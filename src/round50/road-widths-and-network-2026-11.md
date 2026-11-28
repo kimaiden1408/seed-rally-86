@@ -93,8 +93,8 @@ road within 1.2 km of each place:
 | Wallonia (PICC) | Liège, Namur | 45, 19 | 1.4, 1.4 m | 49, 42 % |
 
 Neither side is the truth: the map's widths are mappers' own. The Dutch survey agrees best. France's widths are
-coarse in towns: in Grenoble 961 sections have two lanes in 4 m. The Walloon edges take in the parking (a one-way
-street of one lane reads 7 m).
+coarse in towns: in Grenoble 961 sections have two lanes in 4 m. The Walloon edges seem to take in the parking (a
+one-way street of one lane reads 7 m).
 
 **Japan is not used.** Its edges in Tokyo take in the pavements (a two-lane road reads 10.7 m, four lanes 21.9 m). In
 Sapporo they do not (7.5 m and 13.3 m). The survey doesn't say which.
@@ -155,7 +155,8 @@ two road surfaces mottled through each other, doubled lines and two zebra crossi
   (at 12.0 and 11.5 km). Bollène: all three finish, slower (313, 311, 400 s against 290, 296, 320). Monaco: no seed
   finishes on either round (different places each time).
 
-**Other checks**:
+**Other checks** (the drives above and the Real roads tab ran on build C7CA; C39E changes only a tunnel driven twice,
+which none of those courses has):
 - **Seeded stages**: the stage hash is the same on both builds (`lay1:9845aad8d66c`, `drive1:aa1a392c02b7`,
   `sss:f21bff955ae3` and the rest).
 - **Race Friends** (`results/mp50.log`):
