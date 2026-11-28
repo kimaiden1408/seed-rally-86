@@ -1,11 +1,14 @@
 # Real circuits and the road's own crossfall (round 49, November 2026)
 
-**Status: built and tested, not live.** Waiting for the user's word before anything is published. Round 48 is not live
-either.
+**Status: live** (29 November 2026, about 02:20 KST), with rounds 48 and 50, as the user asked ("publish", 02:17).
+The live builds are round 50's, which carry this round's work:
+- website build C39E (commit `8b1804a` on `main`), fetched back from GitHub Pages and from the race server on Render
+  by hash;
+- game artifact build 5720 (version `1795886381-e0da`), checked by hash.
 
-- **Private test copy** updated: version `1795875113-038a`, checked by hash (`index.html` and the eight courses).
-- **Source and tests**: `src/round49/` on the branch `round49` of `kimaiden1408/seed-rally-86` (made from `round48`),
-  commit `481a94d`. `main`, which serves the website, is unchanged.
+Round 50 changed some of what follows: see `claude/road-widths-and-network-2026-11.md`.
+
+- **Source and tests**: `src/round49/` in `kimaiden1408/seed-rally-86`, on `main` (commit `481a94d`).
 
 - **Website build C48A**: `index.html`, 7,639,053 bytes, sha256 `927f2cfd...`, on round 48's CC74.
   - `real/`: the game's eight courses. The five circuits are new; the three earlier courses carry the road's measured

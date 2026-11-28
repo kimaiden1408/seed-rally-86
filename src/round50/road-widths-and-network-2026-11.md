@@ -1,7 +1,13 @@
 # Real roads: every road once, as wide as it is (round 50, November 2026)
 
-**Status: built and tested, not live.** Laid on round 49 (not live either). The website, the race server and the live
-artifact are unchanged. This round is in the private test copy only (version `1795885849-04c1`, checked by hash).
+**Status: live** (29 November 2026, about 02:20 KST), with rounds 48 and 49, as the user asked ("publish", 02:17).
+- **Website**: commit `8b1804a` on `main`: the round 48 to 50 sources fast-forwarded onto it, then the page, its
+  compressed copies and `real/`.
+  - Fetched back from GitHub Pages and from the race server on Render, both by hash.
+  - Render's brotli copy unpacks to the same file.
+  - `server.js` unchanged.
+- **Game artifact**: version `1795886381-e0da`, checked by hash (`index.html` and the eight courses; its scripts and
+  voices unchanged). The private test copy has the same build (version `1795885849-04c1`).
 
 - **Website build C39E**: `work/site50/index.html`, 7,678,076 bytes, sha256 `6c14a936...`, on round 49's C48A.
 - **Artifact build 5720**: `work/art50/index.html`, 5,861,035 bytes, sha256 `d5c8cb54...`, on round 49's 5A9A.
@@ -19,7 +25,7 @@ artifact are unchanged. This round is in the private test copy only (version `17
   | `spa.json` | 1,515,317 bytes | `d6ea70f3...` |
   | `inje.json` | 1,088,822 bytes | `d6ae4746...` |
 
-- **Source and tests**: `src/round50/` on branch `round50` of `kimaiden1408/seed-rally-86`.
+- **Source and tests**: `src/round50/` in `kimaiden1408/seed-rally-86`, on `main`.
 
 Requests (29 November 2026, KST):
 - 00:00: real road widths, lanes, oncoming lanes, every road's size and the networks, exactly like their real roads.

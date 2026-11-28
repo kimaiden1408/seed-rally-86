@@ -1,10 +1,15 @@
 # Real roads' lanes, lines and heights (round 48, November 2026)
 
-**Status: built and tested, not live.** Waiting for the user's word before anything is published.
+**Status: live** (29 November 2026, about 02:20 KST), with rounds 49 and 50, as the user asked ("publish", 02:17).
+The live builds are round 50's, which carry this round's work:
+- website build C39E (commit `8b1804a` on `main`), fetched back from GitHub Pages and from the race server on Render
+  by hash;
+- game artifact build 5720 (version `1795886381-e0da`), checked by hash.
 
-- **Private test copy** updated: version `1795859141-b3a3`, checked by hash (`index.html` and the three courses).
-- **Source and tests**: `src/round48/` on the branch `round48` of `kimaiden1408/seed-rally-86`, commit `c017d26`.
-  `main`, which serves the website, is unchanged.
+Rounds 49 and 50 changed some of what follows: see `claude/real-circuits-2026-11.md` and
+`claude/road-widths-and-network-2026-11.md`.
+
+- **Source and tests**: `src/round48/` in `kimaiden1408/seed-rally-86`, on `main` (commit `c017d26`).
 
 - **Website build CC74**: `index.html`, 7,598,004 bytes, sha256 `5111a02d...`, on round 47's 9814.
   - `real/`: the game's three courses, updated with the map's lane tags and their country. `server.js` unchanged.
