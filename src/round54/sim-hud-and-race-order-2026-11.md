@@ -2,10 +2,10 @@
 
 **Status: built and tested, not live.** It goes live together with rounds 51–53, on the user's word.
 
-- **Private test copy** updated: version `VERSION_TBD`, checked by hash (`index.html`; `ft51.js` and `hl52.js` as
+- **Private test copy** updated: version `1795945715-4bbc`, checked by hash (`index.html`; `ft51.js` and `hl52.js` as
   before).
 - **Source and tests**: `src/round54/` on the branch `round54` of `kimaiden1408/seed-rally-86` (made from `round53`),
-  commit `COMMIT_TBD`. `main`, which serves the website, is unchanged.
+  commit `2e71973`. `main`, which serves the website, is unchanged.
 
 - **Website build 1C40**: `index.html`, 7,758,793 bytes, sha256 `f507aa34...`, on round 53's 9581. `real/` and
   `server.js` unchanged.
