@@ -1,6 +1,16 @@
 # The Real roads menu's time, weather and laps, and Race friends' laps and replay (round 52, November 2026)
 
-**Status: built and tested, not live.** It goes live together with round 51, on the user's word.
+**Status: live** (29 November 2026, about 23:25 KST), with rounds 51 to 56 together, as the user asked ("publish", 23:23).
+- **Website**: commit `7051c74` on `main`: the round 51 to 56 sources fast-forwarded onto it, then the page (round 56's
+  build 77C4), its compressed copies and `real/` (round 56's courses).
+  - Fetched back from GitHub Pages and from the race server on Render, both by hash (`index.html` `54c274a7...`, and
+    the Nordschleife's, Spa's and the Turini's course files).
+  - Render's brotli copy unpacks to the same file.
+  - `server.js` unchanged.
+- **Game artifact**: version `1795962338-8074`, checked by hash (`index.html` build 7CBC, `ft55.js`, `hl52.js` and the
+  eight courses; its other scripts and voices unchanged). The private test copy has the same build (version
+  `1795960738-37e9`).
+- **What went live is round 56's build**, with this round's change in it: the builds below were laid on by the later rounds first. The source and tests are on `main` now too.
 
 - **Private test copy** updated: version `1795927660-0154`, checked by hash (`index.html` and `hl52.js`; `ft51.js` is
   round 51's).

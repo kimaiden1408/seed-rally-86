@@ -1,6 +1,19 @@
 # A circuit's lap closed into one road, the road under the wheels made smooth, and the ring tyre's spikes (round 51, November 2026)
 
-**Status: built and tested, not live.** Waiting for the user's word before anything is published.
+**Status: live** (29 November 2026, about 23:25 KST), with rounds 51 to 56 together, as the user asked ("publish", 23:23).
+- **Website**: commit `7051c74` on `main`: the round 51 to 56 sources fast-forwarded onto it, then the page (round 56's
+  build 77C4), its compressed copies and `real/` (round 56's courses).
+  - Fetched back from GitHub Pages and from the race server on Render, both by hash (`index.html` `54c274a7...`, and
+    the Nordschleife's, Spa's and the Turini's course files).
+  - Render's brotli copy unpacks to the same file.
+  - `server.js` unchanged.
+- **Game artifact**: version `1795962338-8074`, checked by hash (`index.html` build 7CBC, `ft55.js`, `hl52.js` and the
+  eight courses; its other scripts and voices unchanged). The private test copy has the same build (version
+  `1795960738-37e9`).
+- **What went live is round 56's build**, with this round's change in it: the builds below were laid on by the later rounds first. The source and tests are on `main` now too.
+- **Round 51's memory leak never went live**: a flashback's copy of the car took the whole stage along (the browser's
+  memory grew by about 85 MB a second while driving). Round 53 fixed it before this publish. The ring tyre's code, `ft51.js`
+  here, went live as round 55's `ft55.js`.
 
 - **Private test copy** updated: version `1795899692-1dc6`, checked by hash (`index.html` and `ft51.js`).
 - **Source and tests**: `src/round51/` on the branch `round51` of `kimaiden1408/seed-rally-86` (made from `main`),

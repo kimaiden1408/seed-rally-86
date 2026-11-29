@@ -1,8 +1,16 @@
 # Real barriers where they stand (round 56)
 
-**Status (29 November):**
-- Round 56 is built and tested. It is on branch `round56` and on the private test copy.
-- It is not live: the live game is still round 50. Rounds 51–56 go live together when you say "publish".
+**Status: live** (29 November 2026, about 23:25 KST), with rounds 51 to 56 together, as the user asked ("publish", 23:23).
+- **Website**: commit `7051c74` on `main`: the round 51 to 56 sources fast-forwarded onto it, then the page (round 56's
+  build 77C4), its compressed copies and `real/` (round 56's courses).
+  - Fetched back from GitHub Pages and from the race server on Render, both by hash (`index.html` `54c274a7...`, and
+    the Nordschleife's, Spa's and the Turini's course files).
+  - Render's brotli copy unpacks to the same file.
+  - `server.js` unchanged.
+- **Game artifact**: version `1795962338-8074`, checked by hash (`index.html` build 7CBC, `ft55.js`, `hl52.js` and the
+  eight courses; its other scripts and voices unchanged). The private test copy has the same build (version
+  `1795960738-37e9`).
+- **Source and tests** are on `main` now too.
 
 **Request (29 November, 21:45):** put real barriers and guard rails on the courses, at the exact places their real counterparts stand, with accurate shapes.
 
