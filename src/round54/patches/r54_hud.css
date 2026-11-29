@@ -1,0 +1,149 @@
+/* the sim HUD (round 54): dark panels, condensed figures; which instruments are shown (data-hud) */
+#hud[data-hud=sim]{--h0:rgba(9,11,14,.8);--h1:rgba(255,255,255,.07);--hd:rgba(255,255,255,.1);--hl:#8f9ba6;--hg:#33d17a;--hr:#ff4f45;--hp:#b47cff;--hy:#ffd23f;--hb:#45a6ff;--ho:#ff9a2e;
+  --hf:"Bahnschrift","DIN Alternate","DIN Condensed","Roboto Condensed","Arial Narrow",system-ui,sans-serif}
+#hud:not([data-hud=sim]) .sim-t,#hud:not([data-hud=sim]) .sim-d,#hud:not([data-hud=sim]) .sim-s{display:none!important}
+#hud[data-hud=sim] .clock>#time,#hud[data-hud=sim] .clock>#delta,#hud[data-hud=sim] .clock>#rallyTag,#hud[data-hud=sim] .clock>#lapBox,#hud[data-hud=sim] #dashC,#hud[data-hud=sim] #mpStand,#hud[data-hud=sim] #rxInfo{display:none!important}
+#hud .sim-t,#hud .sim-d,#hud .sim-s{font-family:var(--hf);font-stretch:condensed;font-variant-numeric:tabular-nums;text-shadow:none;color:#f3f5f7;box-sizing:border-box}
+#hud .sim-t small,#hud .sim-d small,#hud .sim-s small{font-weight:700;letter-spacing:.07em;text-transform:uppercase}
+
+/* the timing (top left, where the clock is) */
+#hud .sim-t{width:252px;display:flex;flex-direction:column;gap:5px;background:var(--h0);border:1px solid var(--hd);border-radius:9px;padding:7px 9px 8px;box-shadow:0 10px 26px -14px rgba(0,0,0,.8)}
+#hud .sim-t small{font-size:10px;color:var(--hl)}
+#hud .sim-t i{font-style:normal;font-weight:700;color:var(--hl)}
+#hud .sim-t .st-flag{font-size:12px;font-weight:800;letter-spacing:.08em;text-align:center;border-radius:4px;padding:2px 6px;text-transform:uppercase}
+#hud .sim-t .f-y{background:var(--hy);color:#141100} #hud .sim-t .f-yy{background:var(--hy);color:#141100;box-shadow:inset 0 0 0 2px #141100} #hud .sim-t .f-last{background:#f3f5f7;color:#0b0d10}
+#hud .sim-t .f-chq{color:#0b0d10;background:repeating-conic-gradient(#f3f5f7 0 25%,#c9ced3 0 50%) 0 0/12px 12px}
+#hud .sim-t .st-top{display:flex;flex-wrap:wrap;gap:5px}
+#hud .sim-t .st-pos,#hud .sim-t .st-lap{display:flex;align-items:baseline;gap:4px;border-radius:5px;padding:1px 8px 2px;white-space:nowrap}
+#hud .sim-t .st-pos{background:#f3f5f7;color:#0b0d10} #hud .sim-t .st-pos small,#hud .sim-t .st-pos i{color:#5d6973}
+#hud .sim-t .st-lap{background:var(--h1);flex:1 0 auto}
+#hud .sim-t .st-pos b{font-size:27px;font-weight:800;line-height:1.05}
+#hud .sim-t .st-lap b{font-size:23px;font-weight:800;line-height:1.05}
+#hud .sim-t .st-pos i,#hud .sim-t .st-lap i{font-size:14px;white-space:nowrap}
+#hud .sim-t .st-prog{height:3px;background:var(--h1);border-radius:2px;overflow:hidden}
+#hud .sim-t .st-prog i{display:block;height:100%;background:var(--hy);transform-origin:left;transform:scaleX(0)}
+#hud .sim-t .st-time{font-size:35px;font-weight:800;line-height:1;letter-spacing:.01em;white-space:nowrap}
+#hud .sim-t .st-dbar{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto;column-gap:9px;align-items:center}
+#hud .sim-t .st-dbar .db{grid-row:1/3;position:relative;height:9px;background:var(--h1);border-radius:5px;overflow:hidden}
+#hud .sim-t .st-dbar .db i{position:absolute;left:50%;top:0;bottom:0;width:50%;transform-origin:left center;transform:scaleX(0);background:var(--hr)}
+#hud .sim-t .st-dbar .db i.g{background:var(--hg)}
+#hud .sim-t .st-dbar .db::after{content:'';position:absolute;left:calc(50% - 1px);top:0;bottom:0;width:2px;background:rgba(255,255,255,.75)}
+#hud .sim-t .st-dbar b{font-size:20px;font-weight:800;line-height:1;text-align:right;min-width:4.4ch} #hud .sim-t .st-dbar b.g{color:var(--hg)} #hud .sim-t .st-dbar b.r{color:var(--hr)}
+#hud .sim-t .st-dbar small{grid-column:2;text-align:right;font-size:9.5px;max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#hud .sim-t .st-sec{display:flex;gap:3px}
+#hud .sim-t .st-sec span{flex:1;min-width:0;font-size:11.5px;font-weight:800;text-align:center;border-radius:3px;padding:2px 0;background:var(--h1);color:#c8d0d7;white-space:nowrap;overflow:hidden}
+#hud .sim-t .st-sec span.lp{background:var(--hp);color:#fff} #hud .sim-t .st-sec span.lg{background:var(--hg);color:#04140a} #hud .sim-t .st-sec span.ly{background:var(--hy);color:#181300}
+#hud .sim-t .st-rows{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+#hud .sim-t .st-rows>div{display:flex;flex-direction:column;background:var(--h1);border-radius:4px;padding:1px 6px 2px;min-width:0}
+#hud .sim-t .st-rows b{font-size:14px;font-weight:800;white-space:nowrap}
+#hud .sim-t b.lp{color:var(--hp)} #hud .sim-t b.lg{color:var(--hg)} #hud .sim-t b.ly{color:var(--hy)}
+#hud .sim-t .st-gap{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+#hud .sim-t .st-gap>div{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:6px;align-items:baseline;background:var(--h1);border-radius:4px;padding:1px 6px 2px;min-width:0}
+#hud .sim-t .st-ah{grid-column:1} #hud .sim-t .st-bh{grid-column:2}
+#hud .sim-t .st-gap b{font-size:16px;font-weight:800;text-align:right} #hud .sim-t .st-ah b{color:var(--ho)} #hud .sim-t .st-bh b{color:var(--hb)}
+#hud .sim-t .st-gap span{grid-column:1/3;font-size:11px;font-weight:700;color:#c2cbd3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#hud .sim-t .st-info{font-size:12px;font-weight:800;letter-spacing:.03em;color:#dde3e8;line-height:1.3}
+#hud .sim-t .st-info:empty{display:none}
+#hud .sim-t .st-info .r{color:#fff;background:#c4202f;padding:0 5px;border-radius:3px} #hud .sim-t .st-info .o{color:var(--ho)} #hud .sim-t .st-info .bw{color:#0b0d10;background:linear-gradient(135deg,#fff 50%,#111 50%);padding:0 5px;border-radius:3px}
+#hud[data-hud=sim] .clock>#fbTag{margin-top:5px}
+
+/* the dashboard (bottom right, where the instruments are) */
+#hud #simD{display:flex;flex-direction:column;gap:6px;width:404px;background:var(--h0);border:1px solid var(--hd);border-radius:11px;padding:8px 10px 7px;box-shadow:0 10px 26px -14px rgba(0,0,0,.8);align-items:stretch;justify-items:stretch}
+#hud #simD .sd-led{display:grid;grid-template-columns:repeat(15,minmax(0,1fr));gap:4px;height:12px}
+#hud #simD .sd-led i{border-radius:3px;background:rgba(255,255,255,.08)}
+#hud #simD .sd-led i.g{background:#22d65f;box-shadow:0 0 7px #22d65f} #hud #simD .sd-led i.y{background:#ffd000;box-shadow:0 0 7px #ffd000} #hud #simD .sd-led i.r{background:#ff2b2b;box-shadow:0 0 8px #ff2b2b} #hud #simD .sd-led i.b{background:#2f8cff;box-shadow:0 0 10px #2f8cff}
+#hud #simD .sd-mid{display:flex;gap:9px;align-items:stretch}
+#hud #simD .sd-core{flex:1;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);grid-template-rows:1fr auto;column-gap:8px;align-items:end;min-width:0}
+#hud #simD .sd-spd,#hud #simD .sd-rpm{display:flex;flex-direction:column;min-width:0}
+#hud #simD .sd-spd{align-items:flex-end} #hud #simD .sd-rpm{align-items:flex-start}
+#hud #simD .sd-spd b{font-size:42px;font-weight:800;line-height:.92} #hud #simD .sd-rpm b{font-size:23px;font-weight:800;line-height:1}
+#hud #simD .sd-core small{font-size:9.5px;color:var(--hl)}
+#hud #simD .sd-gear{grid-row:1/2;grid-column:2;font-size:66px;font-weight:800;line-height:.86;min-width:1.15ch;text-align:center;background:var(--h1);border-radius:9px;padding:4px 9px 5px;color:#fff}
+#hud #simD .sd-gear.n{color:var(--hy)} #hud #simD .sd-gear.r{color:var(--hr)} #hud #simD .sd-gear.sh{background:#2f8cff;color:#fff}
+#hud #simD .sd-rbar{grid-column:1/4;position:relative;height:6px;background:var(--h1);border-radius:3px;overflow:hidden;margin-top:7px}
+#hud #simD .sd-rbar i{position:absolute;left:0;top:0;bottom:0;width:100%;background:#e8edf1;transform-origin:left;transform:scaleX(0)} #hud #simD .sd-rbar i.hot{background:var(--hr)}
+#hud #simD .sd-rbar u{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:var(--hb)}
+#hud #simD .sd-ty{display:flex;flex-direction:column;gap:3px;width:96px;flex:none}
+#hud #simD .sd-tyh{font-size:9.5px;font-weight:700;color:var(--hl);letter-spacing:.05em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#hud #simD .sd-tyg{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+#hud #simD .ty{position:relative;display:flex;flex-direction:column;align-items:center;gap:1px;border-radius:5px;padding:2px 7px 3px;background:#25313a;border:1px solid rgba(255,255,255,.07)}
+#hud #simD .ty b{font-size:14px;font-weight:800;line-height:1.05} #hud #simD .ty small{font-size:10px;font-weight:700;letter-spacing:0;color:#d5dde3;text-transform:none}
+#hud #simD .ty.c0{background:#173a73} #hud #simD .ty.c1{background:#1b5a7e} #hud #simD .ty.c2{background:#1d6a3c} #hud #simD .ty.c3{background:#7c5c0e} #hud #simD .ty.c4{background:#7e1d1a}
+#hud #simD .ty.pw small{color:var(--hy)} #hud #simD .ty.fl{background:#a3141b;box-shadow:0 0 0 2px #ff4f45}
+#hud #simD .ty .tz{display:flex;gap:1px;width:100%;height:4px}
+#hud #simD .ty .tz u{flex:1;border-radius:1px;background:#8a96a0} #hud #simD .ty .tz u.z0{background:#4f8dff} #hud #simD .ty .tz u.z1{background:#59c2ea} #hud #simD .ty .tz u.z2{background:#3fe08a} #hud #simD .ty .tz u.z3{background:#ffd23f} #hud #simD .ty .tz u.z4{background:#ff5a4a}
+#hud #simD .ty s{position:absolute;right:2px;top:3px;bottom:3px;width:3px;border-radius:2px;background:rgba(0,0,0,.35);overflow:hidden}
+#hud #simD .ty s i{position:absolute;left:0;right:0;bottom:0;height:100%;background:#e6ecf0;transform-origin:bottom;transform:scaleY(1)}
+#hud #simD .ty em{position:absolute;left:2px;top:3px;bottom:3px;width:3px;border-radius:2px;background:#59636b}
+#hud #simD .ty em.b0{background:#4f8dff} #hud #simD .ty em.b2{background:#3fe08a} #hud #simD .ty em.b3{background:#ff9a2e} #hud #simD .ty em.b4{background:#ff3b30;box-shadow:0 0 6px #ff3b30}
+#hud #simD .sd-ped{display:flex;gap:4px;align-items:stretch;flex:none;padding-top:13px}
+#hud #simD .sd-ped span{position:relative;width:9px;background:var(--h1);border-radius:3px;overflow:hidden}
+#hud #simD .sd-ped i{position:absolute;left:0;right:0;bottom:0;height:100%;transform-origin:bottom;transform:scaleY(0)}
+#hud #simD .pb i{background:var(--hr)} #hud #simD .pt i{background:var(--hg)} #hud #simD .ph i{background:var(--hy)}
+#hud #simD .pt.cut i{background:var(--ho)} #hud #simD .pb.cut i{background:#ffb3b0}
+#hud #simD .sd-chips{display:flex;flex-wrap:wrap;gap:3px;align-items:center;min-height:17px}
+#hud #simD .sd-chips>span{font-size:10.5px;font-weight:800;letter-spacing:.04em;line-height:15px;padding:0 5px;border-radius:3px;background:var(--h1);color:#5f6b75}
+#hud #simD .sd-chips>span.on{color:#e8edf1;background:rgba(255,255,255,.14)} #hud #simD .sd-chips>span.act{color:#121212;background:var(--hy)}
+#hud #simD .sd-chips>.c-lamps{display:flex;gap:4px;background:none;padding:0}
+#hud #simD .c-lamps svg{width:20px;height:14px;fill:none;stroke-width:1.6;stroke-linecap:round;display:none} #hud #simD .c-lamps svg.on{display:block}
+#hud #simD .c-lamps .side,#hud #simD .c-lamps .dip,#hud #simD .c-lamps .fog{stroke:#4fd16a;color:#4fd16a} #hud #simD .c-lamps .main{stroke:#4f8dff;color:#4f8dff} #hud #simD .c-lamps .rfog{stroke:#ffb020;color:#ffb020}
+#hud #simD .c-lamps .side circle,#hud #simD .c-lamps .dip path:first-child,#hud #simD .c-lamps .main path:first-child,#hud #simD .c-lamps .fog path:first-child,#hud #simD .c-lamps .rfog path:first-child{fill:currentColor}
+#hud #simD .sd-chips>.c-eng{color:#e8edf1;background:rgba(255,255,255,.14)} #hud #simD .sd-chips>.c-eng.c{color:#8fc4ff} #hud #simD .sd-chips>.c-eng.h{color:#121212;background:var(--ho)} #hud #simD .sd-chips>.c-eng.r{color:#fff;background:#c4202f}
+#hud #simD .sd-chips>.c-bst{display:flex;align-items:center;gap:5px;color:var(--hl)} #hud #simD .c-bst small{font-size:9.5px;letter-spacing:.05em}
+#hud #simD .c-bst i{display:block;width:34px;height:5px;background:rgba(255,255,255,.12);border-radius:3px;overflow:hidden} #hud #simD .c-bst u{display:block;height:100%;background:var(--hy);transform-origin:left;transform:scaleX(0)}
+#hud #simD .sd-chips>.c-warn{display:contents}
+#hud #simD .c-warn b{font-size:11px;font-weight:800;letter-spacing:.04em;line-height:15px;padding:0 6px;border-radius:3px;background:rgba(0,0,0,.5)} #hud #simD .c-warn b.y{color:var(--hy)} #hud #simD .c-warn b.o{color:var(--ho)} #hud #simD .c-warn b.r{color:#fff;background:#c4202f}
+
+/* the field (top right, where a race's standings are) */
+#hud .sim-s{min-width:248px;max-width:300px;background:var(--h0);border:1px solid var(--hd);border-radius:9px;padding:6px 7px 7px;gap:2px;box-shadow:0 10px 26px -14px rgba(0,0,0,.8)}
+#hud .sim-s .ss-h{display:flex;justify-content:space-between;gap:8px;font-size:10px;font-weight:700;letter-spacing:.08em;color:var(--hl);text-transform:uppercase;padding:0 3px 3px;border-bottom:1px solid var(--hd);margin-bottom:2px}
+#hud .sim-s .ss-r{display:grid;grid-template-columns:22px 3px minmax(0,1fr) auto auto;gap:6px;align-items:center;font-size:14px;font-weight:700;line-height:21px;padding:0 4px;border-radius:4px}
+#hud .sim-s .ss-r b{font-size:13px;line-height:17px;text-align:center;background:rgba(255,255,255,.12);border-radius:3px}
+#hud .sim-s .ss-r i{align-self:stretch;margin:3px 0;border-radius:2px;background:var(--tc,transparent)}
+#hud .sim-s .ss-r span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#hud .sim-s .ss-r small{font-size:12px;color:#c2cbd3;letter-spacing:0;text-transform:none} #hud .sim-s .ss-r small.lp{color:var(--hp)} #hud .sim-s .ss-r small:empty{display:none}
+#hud .sim-s .ss-r em{font-style:normal;font-size:13px;min-width:5ch;text-align:right;color:#dde3e8;white-space:nowrap}
+#hud .sim-s .ss-r.me{background:rgba(242,192,20,.2)} #hud .sim-s .ss-r.me b{background:var(--marshal);color:#121212}
+#hud .sim-s .ss-r.out{opacity:.5}
+#hud .sim-s .ss-gap{text-align:center;font-size:11px;line-height:9px;color:var(--hl)}
+
+/* the map, the driver display and the damage panel: as panels too */
+#hud[data-hud=sim] #mini{background:rgba(9,11,14,.55);border:1px solid var(--hd);border-radius:9px}
+#hud[data-hud=sim] .dmghud{background:var(--h0);border:1px solid var(--hd);border-radius:9px;padding:5px 7px}
+#hud[data-hud=sim] .grip{background:rgba(9,11,14,.6);border-radius:9px;padding:4px 9px 5px}
+#hud[data-hud=sim] #split{font-family:var(--hf);font-stretch:condensed;font-size:26px;background:var(--h0);border:1px solid var(--hd);border-radius:8px;padding:4px 14px 5px;text-shadow:none}
+
+/* a narrow window (not a phone): the dashboard without the tyres */
+@media (pointer:fine),(pointer:none){
+  #hud[data-form=tall] #simD{width:300px} #hud[data-form=tall] #simD .sd-ty{display:none}
+  #hud[data-hud=sim][data-form=tall] .grip{bottom:calc(var(--sb) + 164px)} #hud[data-hud=sim][data-form=tall] #coach{top:calc(var(--st) + var(--tH,150px) + 10px)}
+  #hud[data-form=short] .sim-t{width:228px} #hud[data-form=short] .sim-t .st-time{font-size:28px} #hud[data-form=short] .sim-t .st-rows,#hud[data-form=short] .sim-t .st-gap span{display:none}
+}
+
+/* the touch screen: each panel smaller, the parts a thumb's view has no room for left out */
+@media (pointer:coarse){
+  #hud .sim-t{width:170px;gap:3px;padding:5px 7px 6px;border-radius:8px}
+  #hud .sim-t .st-pos b{font-size:19px} #hud .sim-t .st-lap b{font-size:17px} #hud .sim-t .st-pos i,#hud .sim-t .st-lap i{font-size:12px} #hud .sim-t small{font-size:9px}
+  #hud .sim-t .st-time{font-size:25px} #hud .sim-t .st-dbar b{font-size:15px} #hud .sim-t .st-dbar small{font-size:8.5px}
+  #hud .sim-t .st-sec span{font-size:10px;padding:1px 0} #hud .sim-t .st-rows{display:none}
+  #hud .sim-t .st-gap b{font-size:13px} #hud .sim-t .st-gap span,#hud .sim-t .st-gap small{display:none} #hud .sim-t .st-info{font-size:10.5px}
+  #hud .sim-t .st-gap>div{padding:1px 5px 1px} #hud .sim-t .st-ah::before,#hud .sim-t .st-bh::before{font-size:10px;font-weight:800;align-self:center} #hud .sim-t .st-ah::before{content:'\25B2';color:var(--ho)} #hud .sim-t .st-bh::before{content:'\25BC';color:var(--hb)}
+  #hud .sim-t .st-top{flex-wrap:wrap;gap:4px} #hud .sim-t .st-pos,#hud .sim-t .st-lap{padding:0 6px 1px;gap:3px} #hud .sim-t .st-top small{font-size:8px;letter-spacing:.05em}
+  /* (the damage panel under the timing, however tall it is (--tH, measured); held upright, over the driver display. The
+     field held upright: over the instruments and clear of the driver display) */
+  #hud[data-hud=sim] .dmghud{top:calc(var(--st) + var(--tH,104px) + 6px)}
+  #hud[data-hud=sim][data-form=tall] .dmghud{top:auto;bottom:calc(var(--ov) + 104px)}
+  #hud[data-hud=sim]:not(.fin)[data-form=tall] .sim-s{bottom:calc(var(--ov) + 102px)}
+  #hud[data-form=short] .sim-t,#hud[data-form=tall] .sim-t{width:142px} #hud[data-form=short] .sim-t .st-sec,#hud[data-form=tall] .sim-t .st-sec{display:none}
+  #hud[data-form=short] .sim-t .st-time,#hud[data-form=tall] .sim-t .st-time{font-size:22px}
+  #hud[data-form=short] .sim-t .st-pos b,#hud[data-form=tall] .sim-t .st-pos b{font-size:17px} #hud[data-form=short] .sim-t .st-lap b,#hud[data-form=tall] .sim-t .st-lap b{font-size:15px}
+  #hud #simD{width:170px;gap:4px;padding:5px 6px 5px;border-radius:9px}
+  #hud #simD .sd-ty,#hud #simD .sd-ped,#hud #simD .sd-chips>.c-abs,#hud #simD .sd-chips>.c-tc,#hud #simD .sd-chips>.c-sc,#hud #simD .sd-chips>.c-str,#hud #simD .sd-chips>.c-da,#hud #simD .c-bst small{display:none}
+  #hud #simD .sd-led{gap:2px;height:8px} #hud #simD .sd-spd b{font-size:27px} #hud #simD .sd-gear{font-size:40px;padding:2px 6px 3px;border-radius:7px} #hud #simD .sd-rpm b{font-size:14px} #hud #simD .sd-core small{font-size:8px}
+  #hud #simD .sd-rbar{height:4px;margin-top:4px} #hud #simD .sd-chips{min-height:0;gap:3px} #hud #simD .sd-chips>span,#hud #simD .c-warn b{font-size:10px;line-height:13px;padding:0 4px} #hud #simD .c-bst i{width:30px}
+  #hud[data-nw="1"] #simD{width:128px} #hud[data-nw="1"] #simD .sd-spd b{font-size:22px} #hud[data-nw="1"] #simD .sd-gear{font-size:32px}
+  #hud .sim-s{min-width:150px;max-width:200px;padding:4px 5px 5px}
+  #hud .sim-s .ss-r{grid-template-columns:18px 3px minmax(0,1fr) auto;font-size:12.5px;line-height:18px;gap:4px;padding:0 3px} #hud .sim-s .ss-r small{display:none} #hud .sim-s .ss-r b{font-size:11.5px;line-height:15px} #hud .sim-s .ss-r em{font-size:11.5px}
+  #hud[data-form=short] .sim-s{max-width:170px} #hud[data-form=short] .sim-s .ss-r{font-size:11.5px;line-height:16px}
+  #hud[data-hud=sim] #split{font-size:18px}
+}
