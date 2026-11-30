@@ -7,7 +7,7 @@ them. Publishing needs your "publish".
 - **Builds**: website `1E15`, artifact `8DDC`, both on round 60's (31FD, E9FE).
 - **Private test copy**: version `1796051584-c77d` (https://claude.ai/artifact/LQY5BqNnPD8zqTTsSYuGeE), checked by hash
   (`index.html` `a2eab9f8...`, `ft55.js` `603a9145...`, `wv35.js` `6f3353fb...`; its other files unchanged).
-- **Source and tests**: on the local branch `round61` in the repository (commit COMMIT_LINE), not pushed.
+- **Source and tests**: on the local branch `round61` in the repository (commit `0e1eddd`), not pushed.
 - **Race Friends goes to version 15**. A build's code now carries its tyres, and a page on round 60 can't read such a
   code, so pages on different versions can't race each other until everyone reloads.
 
