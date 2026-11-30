@@ -4,7 +4,7 @@
 
 **Built and tested, not published.** The website, the live game artifact and the race server are as round 60 left
 them. Publishing needs your "publish".
-- **Builds**: website `1E15`, artifact `8DDC`, both on round 60's (31FD, E9FE).
+- **Builds**: website `2289`, artifact `0FE1`, both on round 60's (31FD, E9FE).
 - **Private test copy**: version `1796051584-c77d` (https://claude.ai/artifact/LQY5BqNnPD8zqTTsSYuGeE), checked by hash
   (`index.html` `a2eab9f8...`, `ft55.js` `603a9145...`, `wv35.js` `6f3353fb...`; its other files unchanged).
 - **Source and tests**: on the local branch `round61` in the repository (commit `0e1eddd`), not pushed.
