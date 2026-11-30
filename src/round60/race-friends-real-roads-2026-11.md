@@ -2,7 +2,7 @@
 
 ## Status
 
-**Status: live** (30 November 2026, about 21:42 KST), with rounds 57 to 60 together, as the user asked ("give pictures
+**Live** (30 November 2026, about 21:42 KST), with rounds 57 to 60 together, as the user asked ("give pictures
 and publish", 21:40).
 - **Website**: commit `32b982e` on `main`: the round 57 to 60 sources fast-forwarded onto it, then the page (round 60's
   build 31FD), its compressed copies and `real/` (round 59's courses; round 60 changed none).
