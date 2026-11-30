@@ -1,12 +1,21 @@
 # Buildings as built, and what stands by the roads (round 59)
 
-**Status: not yet published.** The website, the race server and the game artifact are as round 56 left them. Rounds 57
-and 58 are not published either; the three go out together.
-- **Source and tests**: commit on the `round59` branch, made from `round58` (not pushed).
-- **Builds**: website BA1F (on round 58's 5077), artifact 9AFD (on C09C). Stamps in `notes/stamps59.txt`.
-- **Private test copy**: version `1796034307-9084`, checked by hash (`index.html` `7e415587...`, the eight course files;
-  its other files unchanged).
-- Race Friends stays at version 14.
+**Status: live** (30 November 2026, about 21:42 KST), with rounds 57 to 60 together, as the user asked ("give pictures
+and publish", 21:40).
+- **Website**: commit `32b982e` on `main`: the round 57 to 60 sources fast-forwarded onto it, then the page (round 60's
+  build 31FD), its compressed copies and `real/` (round 59's courses; round 60 changed none).
+  - Fetched back from GitHub Pages and from the race server on Render, both by hash (`index.html` `a39d7a31...`, and
+    the Nordschleife's, Spa's and the Turini's course files; the GP-Strecke's from GitHub Pages too).
+  - Render's brotli copy of the page unpacks to the same file.
+  - `server.js` unchanged.
+- **Game artifact**: version `1796042520-afed`, checked by hash (`index.html` build E9FE `43b56588...` and the eight
+  courses; its other scripts and voices unchanged). The private test copy has the same build (version
+  `1796041132-ba5d`).
+- **Source and tests** are on `main` now too.
+- **Race Friends is at version 14** (round 57 raised it from 13): a page still open on round 56 can't join these races
+  until it is reloaded.
+- This round's own builds, never live by themselves: website BA1F (on round 58's 5077), artifact 9AFD (on C09C);
+  stamps in `notes/stamps59.txt`.
 
 **Request (30 November, 16:25):** "Every building's shapes, height and intended using/zoning with purpose-built designs
 should be accurately implemented to match every buildings to their real life counterparts. Every parking lots and

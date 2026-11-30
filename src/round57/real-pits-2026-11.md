@@ -1,11 +1,21 @@
 # Real pits and pit roads (round 57)
 
-**Status: not yet published.** The website, the race server and the game artifact are as round 56 left them.
-- **Source and tests**: commit on the `round57` branch (not pushed).
-- **Builds**: website AE1E (on 77C4), artifact 5F17 (on 7CBC). Stamps in `notes/stamps57.txt`.
-- **Private test copy**: version `1795992685-4b79`, checked by hash (`index.html` `238031a2...` and the six circuits'
-  course files; its other files unchanged).
-- Race Friends goes to version 14: pages still on round 56 can't race pages on round 57.
+**Status: live** (30 November 2026, about 21:42 KST), with rounds 57 to 60 together, as the user asked ("give pictures
+and publish", 21:40).
+- **Website**: commit `32b982e` on `main`: the round 57 to 60 sources fast-forwarded onto it, then the page (round 60's
+  build 31FD), its compressed copies and `real/` (round 59's courses; round 60 changed none).
+  - Fetched back from GitHub Pages and from the race server on Render, both by hash (`index.html` `a39d7a31...`, and
+    the Nordschleife's, Spa's and the Turini's course files; the GP-Strecke's from GitHub Pages too).
+  - Render's brotli copy of the page unpacks to the same file.
+  - `server.js` unchanged.
+- **Game artifact**: version `1796042520-afed`, checked by hash (`index.html` build E9FE `43b56588...` and the eight
+  courses; its other scripts and voices unchanged). The private test copy has the same build (version
+  `1796041132-ba5d`).
+- **Source and tests** are on `main` now too.
+- **Race Friends is at version 14** (round 57 raised it from 13): a page still open on round 56 can't join these races
+  until it is reloaded.
+- This round's own builds, never live by themselves: website AE1E (on 77C4), artifact 5F17 (on 7CBC); stamps in
+  `notes/stamps57.txt`.
 
 **Request (30 November, 00:09):** at the Nürburgring Nordschleife, meshes around the pits block the road. The GP-Strecke's
 pit roads float like an overpass. Implement every real pit and pit road accurately, exactly like the real ones.

@@ -2,9 +2,20 @@
 
 ## Status
 
-Built and tested on 30 November 2026, not yet published. Website build 31FD (on round 59's BA1F), artifact build E9FE
-(on 9AFD). Race Friends stays at version 14, so pages of this build and older ones can still race together. Rounds 57,
-58, 59 and 60 are to be published together.
+**Status: live** (30 November 2026, about 21:42 KST), with rounds 57 to 60 together, as the user asked ("give pictures
+and publish", 21:40).
+- **Website**: commit `32b982e` on `main`: the round 57 to 60 sources fast-forwarded onto it, then the page (round 60's
+  build 31FD), its compressed copies and `real/` (round 59's courses; round 60 changed none).
+  - Fetched back from GitHub Pages and from the race server on Render, both by hash (`index.html` `a39d7a31...`, and
+    the Nordschleife's, Spa's and the Turini's course files; the GP-Strecke's from GitHub Pages too).
+  - Render's brotli copy of the page unpacks to the same file.
+  - `server.js` unchanged.
+- **Game artifact**: version `1796042520-afed`, checked by hash (`index.html` build E9FE `43b56588...` and the eight
+  courses; its other scripts and voices unchanged). The private test copy has the same build (version
+  `1796041132-ba5d`).
+- **Source and tests** are on `main` now too.
+- **Race Friends is at version 14** (round 57 raised it from 13): a page still open on round 56 can't join these races
+  until it is reloaded.
 
 ## What was wrong
 
@@ -121,8 +132,8 @@ Regression checks on the final builds:
 - A driver who still hasn't got the course after 90 seconds misses that race and is ready for the next.
 - If a driver presses Ready at the same instant the host presses Start, the start can still miss them (their Ready
   arrives a moment later). Unchanged.
-- Older pages (version 14 from before this round) can share a room with these, but they don't say how far they have the
-  course, so a host on this build doesn't wait for them unless they are ready.
+- A page of another version can't join these races at all: one still open on round 56 (version 13) has to be reloaded.
+  (Rounds 57 to 59 were never live, so no page in use is on version 14 without this round's changes.)
 - A course made on the host's page is still limited by the race server's message rate: at best about 600 KB a second
   shared between the drivers getting it.
 
