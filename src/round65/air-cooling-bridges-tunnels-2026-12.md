@@ -5,7 +5,7 @@
 Built and checked on both builds (website 8F26, artifact 0333, each on round 64's: 0B6B and DD34). Not published: the
 website, the race server and the live artifact are as they were. The private test copy carries the artifact build
 (version 1796131410-9c7e; index.html checked by its hash, ft55.js and wv35.js are round 64's). Source on the local branch
-`round65` (`src/round65`, commit COMMIT65), not pushed. Race Friends stays at version 17: nothing a page sends changed in
+`round65` (`src/round65`, commit 7e1db6a), not pushed. Race Friends stays at version 17: nothing a page sends changed in
 form. Rounds 61, 62, 63 and 64 are still waiting for "publish" too.
 
 The request, 1 Dec 2026 (20:13), with three screenshots: "Fix near bridge terrain geometry clipping problem and monaco
@@ -61,17 +61,17 @@ The heat an air-cooled engine sheds each second is now the sum of:
 
 | | Ketch 30, Tasman 6R | Ballista as a Formula Vee | Any other air-cooled Workshop build |
 |---|---|---|---|
-| Fan | 1,390 litres a second at 6,100 rpm (the 2.0-litre 911 S's) | 566 litres a second at 4,000 rpm (the Type 1's 1300-1600) | 10.5 litres a second for each kW at its revs of most power |
-| Its oil cooler | in the fan's air, and in the nose: 0.07 m² (Ketch), 0.08 m² (Tasman), est. | inside the fan housing, as Formula Vee rules keep it | in the nose if the build has one (0.35 cm² for each kW, est.); a flat-six without one gets 0.06 m² |
+| Fan | 1,390 litres a second at 6,100 rpm (the 2.0-litre 911 S's) | 566 litres a second at 4,000 rpm (the Type 1's 1300-1600) | a flat-six: the 911's; a flat-four of up to 2.1 litres: the Type 1's; any other: 10.5 litres a second for each kW at its revs of most power |
+| Its oil cooler | in the fan's air, and in the nose: 0.07 m² (Ketch), 0.08 m² (Tasman), est. | inside the fan housing, as Formula Vee rules keep it | in the nose if the build has an oil cooler (0.35 cm² for each kW, est.); a flat-six without one, 0.06 m² |
 | Fins' transfer units | 1.06 (Ketch), 0.86 (Tasman) | 0.48 | set the same way |
-| Warm / hot / overheating | 115 / 121 / 125 °C | 110 / 116 / 120 °C | as the 911-type |
-| Losing power / wearing / smoking | from 128 / 132 / 128 °C | from 124 / 128 / 124 °C | as the 911-type |
+| Warm / hot / overheating | 115 / 121 / 125 °C | 110 / 116 / 120 °C | as the 911-type (a Type 1-type flat-four: as the Vee) |
+| Losing power / wearing / smoking | from 128 / 132 / 128 °C | from 124 / 128 / 124 °C | as the 911-type (a Type 1-type flat-four: as the Vee) |
 
 The fins' transfer units are set for each engine so that, held flat out at 150 km/h on a 25 °C day, its oil settles
 at 110 °C: the hard-driving figure owners and racers of these cars give. The limits are the oil temperatures they
 give: a 911 about 90 °C on the road, time to ease off at 121 °C on a track, 125 to 130 °C too hot; a Volkswagen 90 °C
 best, up to 120 °C, critical beyond. The heads run hotter than the oil (1.7 times as far above the air, est.: about
-175 °C heads with 110 °C oil), which is what the fan's air is warmed by. The readouts (OIL on the dash, the damage
+170 °C heads with 110 °C oil on a 25 °C day), which is what the fan's air is warmed by. The readouts (OIL on the dash, the damage
 panel) turn amber and red at each engine's own limits. Water-cooled engines are as they were.
 
 A blow where an air-cooled engine's cooler sits (the nose for the Ketch and the Tasman; the engine bay for the Vee)
@@ -186,8 +186,8 @@ the Katana steams over its radiator in the nose, the single-seater from its side
 - **The single-seater's crew check** differs from round 64's in the one measure noted then: the driver's arm dips
   4.1 cm into the cockpit wall at its worst against 4.5 cm (it depends on when its samples fall).
 - **Bridges:** only the courses' own bridges were changed. Where another road or a railway crosses over the course,
-  the ground there was not changed or measured. Looking from beside the deck down into Turini's valley, the ground
-  under that bridge is open to the sky on both builds; a driver does not see it.
+  the ground there was not changed or measured. A picture from beside Turini's bridge, down in its valley, shows a pale
+  gap under the deck on both builds; it was not looked into (a driver on the road does not see it).
 - **Tunnels:** a bench, a tree, a crossing and a give-way sign of the map's stand inside Monaco's tube in the map's
   data; the game's scenery already leaves them out there, and the pictures show none.
 - The Workshop still offers a radiator size for an air-cooled build; it only changes how water splashed on the engine
