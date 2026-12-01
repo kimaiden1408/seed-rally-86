@@ -2,12 +2,21 @@
 
 ## Status
 
-- Built and tested here. **Nothing is live.** Publishing the website and the race server needs your "publish".
-- Builds: website `235C`, artifact `57F2` (on round 66's `1078` and `93C9`).
-- The private test copy has the artifact build:
-  - version `1796163377-7b13`;
-  - all 30 files it was sent (`index.html` and 29 course packs) read back with the same sha256 as the build.
-- Local branch `round67`, not pushed.
+- **Live** (2 December 2026, about 07:40 KST), with round 66 together, as the user asked ("publish", 07:29).
+- **Website**: commit `910a7f9` on `main`:
+  - the round 66 and 67 sources fast-forwarded onto it, then the page (build `235C`) and its compressed copies;
+  - `real/` with the 29 courses: 21 new, 5 changed (the Nordschleife, GP-Strecke, 24 Hours, Spa and Inje), Monaco,
+    Turini and La Bollène unchanged;
+  - the repository's README now describes them and credits the Rhineland-Palatinate survey.
+- **Fetched back** from GitHub Pages and from the race server on Render, both by hash: `index.html` (`6f0805ca...`) and
+  all 29 course files from each (`notes/fetchback67.txt`). Render's brotli and gzip copies of the page unpack to
+  the same file. `server.js` unchanged.
+- **Game artifact**: version `1796164785-67c9`. `index.html` (build `57F2`, `8603da0a...`) and the 29 gzipped course
+  packs read back with the build's sha256; its other scripts and voices unchanged. The private test copy has the same
+  build (version `1796163377-7b13`). Checked by hash only: no course was opened on the artifact's host itself.
+- **Source and tests** are on `main` now too (source commit `4fdd884`). Builds: website `235C`, artifact `57F2` (on
+  round 66's `1078` and `93C9`); stamps in `notes/stamps67.txt`.
+- **Race Friends is at version 18**: a page still open on round 65 can't join these races until it is reloaded.
 - **Real roads now has 29 courses of the game's own (21 new).** Each opens in 2 to 11 seconds from its pack, with no map
   fetched and nothing built.
 - **Every course that has a real start line now starts on it.** Six of the eight older courses moved:
@@ -305,6 +314,7 @@ All on this machine, in headless Chrome with software rendering. The tests ran o
 - `notes/`:
   - `starts.md`: each start and finish and what it rests on;
   - `stamps67.txt`: the builds' and packs' hashes;
+  - `fetchback67.txt`, `live_art_files.txt`: the live copies' hashes, as fetched back and as the artifact lists them;
   - `wp/`: the waypoints each pack was built from;
   - the tools:
 

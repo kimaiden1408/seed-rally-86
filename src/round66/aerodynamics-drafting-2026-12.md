@@ -2,10 +2,21 @@
 
 ## Status
 
-**Status: built and tested, not live.** Website build 1078 and artifact build 93C9 (on round 65's 8F26 and 0333). The
-private test copy has the artifact build (version `1796146612-4d16`, its `index.html` checked by hash, `ec69517a...`;
-its other 30 files unchanged); the source and tests are on the local branch `round66`. Nothing is published until the
-user says "publish". Race Friends stays at version 17: nothing a page sends changed in form.
+**Status: live** (2 December 2026, about 07:40 KST), with round 67 together, as the user asked ("publish", 07:29).
+- **Website**: commit `910a7f9` on `main`: the round 66 and 67 sources fast-forwarded onto it, then the page (round 67's
+  build 235C) and its compressed copies, and round 67's courses in `real/`.
+  - Fetched back from GitHub Pages and from the race server on Render, both by hash: `index.html` (`6f0805ca...`) and
+    all 29 course files from each.
+  - Render's brotli and gzip copies of the page unpack to the same file.
+  - `server.js` unchanged.
+- **Game artifact**: version `1796164785-67c9`, checked by hash (`index.html` build 57F2 `8603da0a...` and round 67's 29
+  course packs; `ft55.js`, `wv35.js`, the other scripts and the voices unchanged). The private test copy has the same
+  build (version `1796163377-7b13`).
+- **Source and tests** are on `main` now too.
+- **Race Friends is at version 18**: this round kept 17, round 67 raised it. A page still open on round 65 can't join
+  these races until it is reloaded.
+- This round's own builds, never live by themselves: website 1078 and artifact 93C9 (on round 65's 8F26 and 0333); its
+  private test copy was version `1796146612-4d16`; its source commit `0c8e11c`; stamps in `notes/stamps66.txt`.
 
 The request, 2 Dec 2026 (00:35 KST): "Implement real aerodynamics and drafting(slipstreaming) for all cars which gives
 every shape of cars and parts affecting air flows and car behaviors with real physical mechanisms accurately."
