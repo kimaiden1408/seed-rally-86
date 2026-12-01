@@ -5,7 +5,7 @@
 Built and checked on both builds (website 0B6B, artifact DD34, each on round 63's: F27E and ED4F). Not published: the
 website, the race server and the live artifact are as they were. The private test copy carries the artifact build
 (version 1796122414-c970; index.html, ft55.js and wv35.js checked by their hashes). Source on the local branch
-`round64` (`src/round64`), not pushed. **Race Friends goes from version 16 to 17** (cars now carry tyres an older page
+`round64` (`src/round64`, commit 678c7b7), not pushed. **Race Friends goes from version 16 to 17** (cars now carry tyres an older page
 cannot read), so when this is published everyone racing together needs the new page. Rounds 61, 62 and 63 are still
 waiting for "publish" too.
 
