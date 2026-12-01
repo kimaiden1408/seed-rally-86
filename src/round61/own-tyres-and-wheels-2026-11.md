@@ -2,14 +2,22 @@
 
 ## Status
 
-**Built and tested, not published.** The website, the live game artifact and the race server are as round 60 left
-them. Publishing needs your "publish".
-- **Builds**: website `2289`, artifact `0FE1`, both on round 60's (31FD, E9FE).
-- **Private test copy**: version `1796051584-c77d` (https://claude.ai/artifact/LQY5BqNnPD8zqTTsSYuGeE), checked by hash
-  (`index.html` `a2eab9f8...`, `ft55.js` `603a9145...`, `wv35.js` `6f3353fb...`; its other files unchanged).
-- **Source and tests**: on the local branch `round61` in the repository (commit `0e1eddd`), not pushed.
-- **Race Friends goes to version 15**. A build's code now carries its tyres, and a page on round 60 can't read such a
-  code, so pages on different versions can't race each other until everyone reloads.
+**Status: live** (1 December 2026, about 22:33 KST), with rounds 61 to 65 together, as the user asked ("publish",
+22:31).
+- **Website**: commit `547408c` on `main`: the round 61 to 65 sources fast-forwarded onto it, then the page (round 65's
+  build 8F26) and its compressed copies; `real/` unchanged (none of these rounds changed a course's file).
+  - Fetched back from GitHub Pages and from the race server on Render, both by hash (`index.html` `530c29b9...`; the
+    Nordschleife's course file from GitHub Pages, Spa's from Render).
+  - Render's brotli copy of the page unpacks to the same file.
+  - `server.js` unchanged.
+- **Game artifact**: version `1796132152-ad47`, checked by hash (`index.html` build 0333 `c2d5cd0a...`, `ft55.js`
+  `4bd7b0b0...`, `wv35.js` `e045e244...`; its courses, other scripts and voices unchanged). The private test copy has
+  the same build (version `1796131410-9c7e`).
+- **Source and tests** are on `main` now too.
+- **Race Friends is at version 17** (round 61 raised it from 14 to 15, round 62 to 16, round 64 to 17): a page still
+  open on round 60 can't join these races until it is reloaded.
+- This round's own builds, never live by themselves: website 2289 and artifact 0FE1 (on round 60's 31FD and E9FE);
+  its private test copy was version `1796051584-c77d`; its source commit `0e1eddd`; stamps in `notes/stamps61.txt`.
 
 ## What was wrong
 

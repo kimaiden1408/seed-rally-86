@@ -2,11 +2,22 @@
 
 ## Status
 
-Built and checked on both builds (website F27E, artifact ED4F, each on round 62's: 12CC and 6198). Not published: the
-website, the race server and the live artifact are as they were. The private test copy carries the artifact build
-(version 1796113907-23b5, index.html checked by its hash). Source on the local branch `round63` (`src/round63`, commit
-366660f), not pushed. Race Friends stays at version 16 (round 62's), so this round goes out with round 62 or after it;
-rounds 61 and 62 are still waiting for "publish" too.
+**Status: live** (1 December 2026, about 22:33 KST), with rounds 61 to 65 together, as the user asked ("publish",
+22:31).
+- **Website**: commit `547408c` on `main`: the round 61 to 65 sources fast-forwarded onto it, then the page (round 65's
+  build 8F26) and its compressed copies; `real/` unchanged (none of these rounds changed a course's file).
+  - Fetched back from GitHub Pages and from the race server on Render, both by hash (`index.html` `530c29b9...`; the
+    Nordschleife's course file from GitHub Pages, Spa's from Render).
+  - Render's brotli copy of the page unpacks to the same file.
+  - `server.js` unchanged.
+- **Game artifact**: version `1796132152-ad47`, checked by hash (`index.html` build 0333 `c2d5cd0a...`, `ft55.js`
+  `4bd7b0b0...`, `wv35.js` `e045e244...`; its courses, other scripts and voices unchanged). The private test copy has
+  the same build (version `1796131410-9c7e`).
+- **Source and tests** are on `main` now too.
+- **Race Friends is at version 17** (round 61 raised it from 14 to 15, round 62 to 16, round 64 to 17): a page still
+  open on round 60 can't join these races until it is reloaded.
+- This round's own builds, never live by themselves: website F27E and artifact ED4F (on round 62's 12CC and 6198);
+  its private test copy was version `1796113907-23b5`; its source commit `366660f`; stamps in `notes/stamps63.txt`.
 
 Two requests, 1 Dec 2026: (15:36) "Implement real gauge of Ballista's real life counterpart. Make Ballista fully
 customizable from drivetrain to suspension, aero parts with its own parts which can customize and turn Ballista into

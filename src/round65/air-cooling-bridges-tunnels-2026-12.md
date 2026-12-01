@@ -2,11 +2,22 @@
 
 ## Status
 
-Built and checked on both builds (website 8F26, artifact 0333, each on round 64's: 0B6B and DD34). Not published: the
-website, the race server and the live artifact are as they were. The private test copy carries the artifact build
-(version 1796131410-9c7e; index.html checked by its hash, ft55.js and wv35.js are round 64's). Source on the local branch
-`round65` (`src/round65`, commit 7e1db6a), not pushed. Race Friends stays at version 17: nothing a page sends changed in
-form. Rounds 61, 62, 63 and 64 are still waiting for "publish" too.
+**Status: live** (1 December 2026, about 22:33 KST), with rounds 61 to 65 together, as the user asked ("publish",
+22:31).
+- **Website**: commit `547408c` on `main`: the round 61 to 65 sources fast-forwarded onto it, then the page (round 65's
+  build 8F26) and its compressed copies; `real/` unchanged (none of these rounds changed a course's file).
+  - Fetched back from GitHub Pages and from the race server on Render, both by hash (`index.html` `530c29b9...`; the
+    Nordschleife's course file from GitHub Pages, Spa's from Render).
+  - Render's brotli copy of the page unpacks to the same file.
+  - `server.js` unchanged.
+- **Game artifact**: version `1796132152-ad47`, checked by hash (`index.html` build 0333 `c2d5cd0a...`, `ft55.js`
+  `4bd7b0b0...`, `wv35.js` `e045e244...`; its courses, other scripts and voices unchanged). The private test copy has
+  the same build (version `1796131410-9c7e`).
+- **Source and tests** are on `main` now too.
+- **Race Friends is at version 17** (round 61 raised it from 14 to 15, round 62 to 16, round 64 to 17): a page still
+  open on round 60 can't join these races until it is reloaded.
+- This round's builds are the ones live: website 8F26 and artifact 0333 (on round 64's 0B6B and DD34); its source
+  commit `7e1db6a`; stamps in `notes/stamps65.txt`.
 
 The request, 1 Dec 2026 (20:13), with three screenshots: "Fix near bridge terrain geometry clipping problem and monaco
 wall inside the tunnel. All air-cooled engine quickly overheats like Ketch and Ballista. Are poor air flows to engine
