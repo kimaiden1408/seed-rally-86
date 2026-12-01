@@ -25,9 +25,10 @@ account; each player types a name.
   other languages, read if a newer file can't be fetched. Each file holds every phrase of the pace notes, its index in
   the file's own ID3 tag. The voices are made by computer (speech synthesis), with the open models Supertonic 3
   (Supertone, BigScience OpenRAIL-M licence) and Kokoro-82M (Apache 2.0 licence).
-- `real/`: the game's own real-road courses (Col de Turini, La Bollène there and back, the Monaco streets circuit),
-  each a course made from the map, fetched when a player picks one. Map data © OpenStreetMap contributors (ODbL);
-  heights from Mapterhorn and AWS Terrain Tiles.
+- `real/`: the game's own real-road courses (29: rally stages, rallycross circuits, mountain roads, Pikes Peak and
+  race circuits), each a course made from the map, fetched when a player picks one. Map data © OpenStreetMap
+  contributors (ODbL); heights from Mapterhorn and AWS Terrain Tiles. The Nürburgring's three courses also use the
+  Rhineland-Palatinate survey: ©GeoBasis-DE / LVermGeoRP 2026, dl-de/by-2-0, www.lvermgeo.rlp.de [Daten bearbeitet].
 - `config.js`: the address of the race server, for the page on GitHub Pages.
 - `server.js` and `package.json`: the race server. It needs one library, `ws`.
 - `render.yaml`: settings for Render, so the server sets itself up.
