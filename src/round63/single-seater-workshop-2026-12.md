@@ -4,9 +4,9 @@
 
 Built and checked on both builds (website F27E, artifact ED4F, each on round 62's: 12CC and 6198). Not published: the
 website, the race server and the live artifact are as they were. The private test copy carries the artifact build
-(version 1796113907-23b5, index.html checked by its hash). Source on the local branch `round63` (`src/round63`), not pushed. Race
-Friends stays at version 16 (round 62's), so this round goes out with round 62 or after it; rounds 61 and 62 are still
-waiting for "publish" too.
+(version 1796113907-23b5, index.html checked by its hash). Source on the local branch `round63` (`src/round63`, commit
+366660f), not pushed. Race Friends stays at version 16 (round 62's), so this round goes out with round 62 or after it;
+rounds 61 and 62 are still waiting for "publish" too.
 
 Two requests, 1 Dec 2026: (15:36) "Implement real gauge of Ballista's real life counterpart. Make Ballista fully
 customizable from drivetrain to suspension, aero parts with its own parts which can customize and turn Ballista into
