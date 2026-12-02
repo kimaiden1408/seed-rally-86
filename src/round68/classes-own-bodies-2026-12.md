@@ -2,16 +2,21 @@
 
 ## Status
 
-- Built and tested here. **Nothing is live.** Publishing the website, the race server's page and the game artifact
-  needs your "publish".
-- Builds: website `3FA6`, artifact `FF04` (on round 67's `235C` and `57F2`); stamps in `notes/stamps68.txt`.
-- The private test copy has the artifact build: version `1796207513-028f`, its `index.html` read back with the build's
-  sha256 (`79851c60...`); its courses, scripts and voices are round 67's.
-- Local branch `round68` (commit `d3924ff`), not pushed.
+- **Live** (2 December 2026, about 20:35 KST), as the user asked ("Publish", 20:32).
+- **Website**: commit `6805888` on `main`: this round's source fast-forwarded onto it, then the page (build `3FA6`) and
+  its compressed copies. `real/` and `server.js` unchanged.
+- **Fetched back** from GitHub Pages and from the race server on Render, both by hash: `index.html` (`74982e88...`) and
+  all 29 course files from each (`notes/fetchback68.txt`). Render's brotli and gzip copies of the page unpack to the
+  same file.
+- **Game artifact**: version `1796211279-a53d`. Its `index.html` (build `FF04`) read back with the build's sha256
+  (`79851c60...`); its courses, scripts and voices are round 67's. The private test copy has the same build (version
+  `1796207513-028f`). Checked by hash only: no class was opened on the artifact's host itself.
+- **Source and tests** are on `main` now too (source commit `d3924ff`). Builds: website `3FA6`, artifact `FF04` (on
+  round 67's `235C` and `57F2`); stamps in `notes/stamps68.txt`.
 - **Each of the four classes now has a body of its own.** Until now each was the Grand Prix car's tub, nose and cockpit
   with other parts hung on it.
-- **Race Friends goes to version 19.** A page of round 67 cannot read a single-seater's new build, so older pages must
-  reload before they can race.
+- **Race Friends is at version 19.** A page of round 67 cannot read a single-seater's new build, so a page still open
+  on it must be reloaded before it can race.
 
 The request, 2 Dec 2026 (18:22 KST), with twelve photographs: "Improve F3000, F3, Formula ford, Formula Vee models to
 match real life counterparts accurately."
@@ -252,5 +257,5 @@ All on this machine, in headless Chrome with software rendering, on the final bu
   - `fm68fit.js`: each driver in his body;
   - `fm68shell.js`: contact points and wall boxes;
   - `ws68.js`: the Workshop.
-- `notes/`: `stamps68.txt`; `refgrid.py`, `refsize.py` (a pixel grid over a photograph, for reading sizes off it).
+- `notes/`: `stamps68.txt`; `fetchback68.txt` (the live copies' hashes as fetched back); `refgrid.py`, `refsize.py` (a pixel grid over a photograph, for reading sizes off it).
 - `results/`, `pics/`: the runs and pictures above.
