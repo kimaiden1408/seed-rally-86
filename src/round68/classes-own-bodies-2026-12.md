@@ -44,8 +44,8 @@ The reading taken:
 - **Formula Vee ran on tall road tyres** (145/90-15). It topped out at 164 km/h on the level plane; the class's cars
   reach about 190.
 - **Weights were off**: Formula 3000 587 kg against a published 540, Formula Vee 482 kg against the rules' 465.
-- **Found while testing: the Workshop did not redraw the single-seater when one of its own parts changed.** This dates
-  from round 63 and is live. Choosing a wing, a cover, sidepods or a wheelbase changed the figures but left the car on
+- **Found while testing: the Workshop did not redraw the single-seater when one of its own parts changed.** This dated
+  from round 63 and was live until this round. Choosing a wing, a cover, sidepods or a wheelbase changed the figures but left the car on
   show as it was, until a class's button was pressed or the build was saved. Round 63's write-up said the controls
   redrew the car; that was checked from the figures, not from the mesh.
 
