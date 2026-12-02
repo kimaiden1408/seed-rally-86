@@ -5,8 +5,9 @@
 - Built and tested here. **Nothing is live.** Publishing the website, the race server's page and the game artifact
   needs your "publish".
 - Builds: website `3FA6`, artifact `FF04` (on round 67's `235C` and `57F2`); stamps in `notes/stamps68.txt`.
-- The private test copy has the artifact build (see the end of this section).
-- Local branch `round68`, not pushed.
+- The private test copy has the artifact build: version `1796207513-028f`, its `index.html` read back with the build's
+  sha256 (`79851c60...`); its courses, scripts and voices are round 67's.
+- Local branch `round68` (commit `d3924ff`), not pushed.
 - **Each of the four classes now has a body of its own.** Until now each was the Grand Prix car's tub, nose and cockpit
   with other parts hung on it.
 - **Race Friends goes to version 19.** A page of round 67 cannot read a single-seater's new build, so older pages must
