@@ -1,0 +1,57 @@
+# Round 68: the classes' own bodies in the game's languages -> r68_i18n.js (merged as round 63's are: see r63_tr.py)
+import json, os
+HERE = os.path.dirname(os.path.abspath(__file__))
+def t(en, ko, ja, zh, es, fr, de): return (en, {'ko': ko, 'ja': ja, 'zh': zh, 'es': es, 'fr': fr, 'de': de})
+T = [
+  t('A 1990 car: a 3-litre V8 held to 9,000 rpm, a low nose with the wing on its sides, long sidepods, the air intake over the driver’s head, a five-speed gate, iron brakes.',
+    '1990년 차량: 9,000rpm으로 제한된 3리터 V8, 양옆에 윙을 단 낮은 노즈, 긴 사이드포드, 드라이버 머리 위의 흡기구, 5단 H 게이트, 주철 브레이크.',
+    '1990年の車：9,000rpmに制限された3リッターV8、両脇にウイングを付けた低いノーズ、長いサイドポッド、ドライバーの頭上の吸気口、5速Hゲート、鋳鉄ブレーキ。',
+    '1990年的赛车：限转9,000转的3升V8，低车鼻两侧装有前翼，长侧箱，进气口在车手头顶上方，五速H档，铸铁刹车。',
+    'Un coche de 1990: un V8 de 3 litros limitado a 9.000 rpm, morro bajo con el alerón a los lados, pontones largos, toma de aire sobre la cabeza del piloto, cambio en H de cinco marchas, frenos de hierro.',
+    'Une voiture de 1990 : un V8 de 3 litres limité à 9 000 tr/min, un nez bas portant l’aileron sur ses flancs, de longs pontons, la prise d’air au-dessus de la tête du pilote, une grille en H à cinq rapports, des freins en fonte.',
+    'Ein Auto von 1990: ein auf 9.000 U/min begrenzter 3-Liter-V8, eine tiefe Nase mit dem Flügel an den Seiten, lange Seitenkästen, der Lufteinlass über dem Kopf des Fahrers, eine Fünfgang-H-Schaltung, Graugussbremsen.'),
+  t('A late-1990s car: a 2-litre four breathing through an air restrictor, a slim tub with a raised nose, low sidepods, the air box on the engine cover’s side, a six-speed sequential lever.',
+    '1990년대 후반 차량: 흡기 리스트릭터로 숨 쉬는 2리터 4기통, 노즈를 들어 올린 날씬한 모노코크, 낮은 사이드포드, 엔진 커버 옆의 에어박스, 6단 시퀀셜 레버.',
+    '1990年代後半の車：吸気リストリクターを通して吸気する2リッター4気筒、ノーズを持ち上げた細身のモノコック、低いサイドポッド、エンジンカバー脇のエアボックス、6速シーケンシャルレバー。',
+    '1990年代后期的赛车：通过进气限流器呼吸的2升四缸，车鼻抬高的纤细单体壳，低矮侧箱，发动机罩侧面的进气箱，六速序列式换挡杆。',
+    'Un coche de finales de los 90: un cuatro cilindros de 2 litros que respira por una brida de admisión, monocasco estrecho con el morro elevado, pontones bajos, la caja de aire en el costado del capó motor, palanca secuencial de seis marchas.',
+    'Une voiture de la fin des années 1990 : un quatre-cylindres de 2 litres respirant par une bride d’admission, une coque fine au nez relevé, des pontons bas, la boîte à air sur le flanc du capot moteur, un levier séquentiel à six rapports.',
+    'Ein Auto der späten 1990er: ein 2-Liter-Vierzylinder, der durch einen Luftmengenbegrenzer atmet, ein schlankes Monocoque mit angehobener Nase, niedrige Seitenkästen, die Airbox an der Seite der Motorabdeckung, ein sequenzieller Sechsgang-Schalthebel.'),
+  t('A 1990 car: a 1.6-litre pushrod four on a carburettor in a frame of steel tubes under a slab-sided body with a long flat nose: no wings, treaded tyres, a four-speed gate, an open differential.',
+    '1990년 차량: 길고 납작한 노즈와 평평한 옆면의 차체 아래, 강관 프레임에 카뷰레터를 단 1.6리터 푸시로드 4기통: 윙 없음, 트레드 타이어, 4단 H 게이트, 오픈 디퍼렌셜.',
+    '1990年の車：長く平たいノーズと平らな側面のボディの下に、鋼管フレームとキャブレター付き1.6リッターOHV4気筒：ウイングなし、溝付きタイヤ、4速Hゲート、オープンデフ。',
+    '1990年的赛车：长而扁的车鼻、平直侧面的车身之下，是钢管车架和化油器1.6升推杆四缸：无定风翼，花纹轮胎，四速H档，开放式差速器。',
+    'Un coche de 1990: un cuatro cilindros de 1,6 litros con varillas y carburador en un chasis de tubos de acero bajo una carrocería de costados planos con morro largo y plano: sin alerones, neumáticos con dibujo, cambio en H de cuatro marchas, diferencial abierto.',
+    'Une voiture de 1990 : un quatre-cylindres culbuté de 1,6 litre à carburateur dans un châssis en tubes d’acier, sous une carrosserie à flancs plats au long nez plat : pas d’ailerons, des pneus sculptés, une grille en H à quatre rapports, un différentiel ouvert.',
+    'Ein Auto von 1990: ein 1,6-Liter-Stoßstangen-Vierzylinder mit Vergaser in einem Stahlrohrrahmen unter einer flachwandigen Karosserie mit langer, flacher Nase: keine Flügel, Profilreifen, Viergang-H-Schaltung, offenes Differenzial.'),
+  t('A 1.2-litre air-cooled flat four behind the driver, a saloon car’s beam axle in the open under a round nose, swing axles, drum brakes and narrow 15-inch steel wheels on a 2.12 m wheelbase.',
+    '드라이버 뒤의 1.2리터 공랭 수평대향 4기통, 둥근 노즈 아래에 드러난 승용차의 빔 액슬, 스윙 액슬, 드럼 브레이크, 좁은 15인치 스틸 휠, 휠베이스 2.12m.',
+    'ドライバーの後ろに1.2リッター空冷水平対向4気筒、丸いノーズの下にむき出しの乗用車用ビームアクスル、スイングアクスル、ドラムブレーキ、細い15インチのスチールホイール、ホイールベース2.12m。',
+    '车手身后是1.2升风冷水平对置四缸，圆形车鼻下外露着轿车的梁式前桥，摆动半轴，鼓式刹车，窄的15英寸钢轮，轴距2.12米。',
+    'Un cuatro cilindros bóxer de 1,2 litros refrigerado por aire tras el piloto, el eje rígido de un turismo a la vista bajo un morro redondo, semiejes oscilantes, frenos de tambor y llantas de acero estrechas de 15 pulgadas, con 2,12 m de batalla.',
+    'Un quatre-cylindres à plat de 1,2 litre refroidi par air derrière le pilote, l’essieu rigide d’une berline à l’air libre sous un nez rond, des demi-arbres oscillants, des freins à tambour et d’étroites roues en acier de 15 pouces, sur 2,12 m d’empattement.',
+    'Ein luftgekühlter 1,2-Liter-Boxer hinter dem Fahrer, die Starrachse einer Limousine offen unter einer runden Nase, Pendelachsen, Trommelbremsen und schmale 15-Zoll-Stahlräder bei 2,12 m Radstand.'),
+  t('Body shape', '차체 형태', 'ボディ形状', '车身形状', 'Forma de la carrocería', 'Forme de la carrosserie', 'Karosserieform'),
+  t('Shape', '형태', '形状', '形状', 'Forma', 'Forme', 'Form'),
+  t('Ford', '포드', 'フォード', '福特', 'Ford', 'Ford', 'Ford'),
+  t('Vee', '비', 'Vee', 'Vee', 'Vee', 'Vee', 'Vau'),
+  t('The first car’s: a carbon tub with a raised nose and high cockpit sides, built to the 1996 Grand Prix rules',
+    '첫 차의 것: 노즈를 들어 올리고 콕핏 옆면이 높은 카본 모노코크, 1996년 그랑프리 규정에 맞춤', '最初の車のもの：ノーズを持ち上げ、コクピットの側面が高いカーボンモノコック。1996年のグランプリ規則に合わせたもの', '第一辆车的：车鼻抬高、座舱两侧较高的碳纤维单体壳，按1996年大奖赛规则打造',
+    'La del primer coche: un monocasco de carbono con el morro elevado y laterales de habitáculo altos, según las reglas de Gran Premio de 1996', 'Celle de la première voiture : une coque en carbone au nez relevé et aux flancs de cockpit hauts, selon le règlement Grand Prix de 1996', 'Die des ersten Autos: ein Kohlefaser-Monocoque mit angehobener Nase und hohen Cockpitwänden, nach dem Grand-Prix-Reglement von 1996'),
+  t('A 1990 Formula 3000 car’s: a low pointed nose, an open cockpit, long sidepods',
+    '1990년 포뮬러 3000 차량의 것: 낮고 뾰족한 노즈, 열린 콕핏, 긴 사이드포드', '1990年のフォーミュラ3000のもの：低く尖ったノーズ、開いたコクピット、長いサイドポッド', '1990年三千方程式赛车的：低而尖的车鼻，敞开的座舱，长侧箱',
+    'La de un Fórmula 3000 de 1990: morro bajo y puntiagudo, habitáculo abierto, pontones largos', 'Celle d’une Formule 3000 de 1990 : un nez bas et pointu, un cockpit ouvert, de longs pontons', 'Die eines Formel-3000-Autos von 1990: tiefe, spitze Nase, offenes Cockpit, lange Seitenkästen'),
+  t('A late-1990s Formula 3 car’s: slim, a lightly raised nose, low sidepods',
+    '1990년대 후반 포뮬러 3 차량의 것: 날씬하고, 살짝 들어 올린 노즈, 낮은 사이드포드', '1990年代後半のフォーミュラ3のもの：細身で、わずかに持ち上げたノーズ、低いサイドポッド', '1990年代后期三级方程式赛车的：纤细，车鼻略微抬高，低矮侧箱',
+    'La de un Fórmula 3 de finales de los 90: estrecha, morro ligeramente elevado, pontones bajos', 'Celle d’une Formule 3 de la fin des années 1990 : fine, un nez légèrement relevé, des pontons bas', 'Die eines Formel-3-Autos der späten 1990er: schlank, leicht angehobene Nase, niedrige Seitenkästen'),
+  t('A 1990 Formula Ford’s: slab-sided over a tube frame, a long flat nose, the gearbox in the open',
+    '1990년 포뮬러 포드의 것: 강관 프레임 위의 평평한 옆면, 길고 납작한 노즈, 드러난 기어박스', '1990年のフォーミュラ・フォードのもの：鋼管フレームを覆う平らな側面、長く平たいノーズ、むき出しのギアボックス', '1990年福特方程式赛车的：钢管车架外是平直的侧面，长而扁的车鼻，变速箱外露',
+    'La de un Fórmula Ford de 1990: costados planos sobre un chasis tubular, morro largo y plano, la caja de cambios a la vista', 'Celle d’une Formule Ford de 1990 : des flancs plats sur un châssis tubulaire, un long nez plat, la boîte de vitesses à l’air libre', 'Die eines Formel Ford von 1990: flache Flanken über einem Rohrrahmen, lange, flache Nase, das Getriebe im Freien'),
+  t('A Formula Vee’s: short and narrow, a round nose over the beam axle',
+    '포뮬러 비의 것: 짧고 좁으며, 빔 액슬 위의 둥근 노즈', 'フォーミュラVeeのもの：短く細く、ビームアクスルの上に丸いノーズ', 'Vee方程式赛车的：短而窄，梁式前桥上方是圆形车鼻',
+    'La de un Fórmula Vee: corta y estrecha, morro redondo sobre el eje rígido', 'Celle d’une Formule Vee : courte et étroite, un nez rond au-dessus de l’essieu rigide', 'Die eines Formel Vau: kurz und schmal, runde Nase über der Starrachse'),
+]
+K = [e for e, _ in T]; L = {l: [d[l] for _, d in T] for l in ['ko', 'ja', 'zh', 'es', 'fr', 'de']}
+out = "// (round 68: the classes' own bodies)\n{ const K = " + json.dumps(K, ensure_ascii=False) + ";\n  const L = " + json.dumps(L, ensure_ascii=False) + ";\n" \
+  "  if (typeof I18N_MORE !== 'undefined' && I18N_MORE && I18N_MORE.k) { const n0 = I18N_MORE.k.length; I18N_MORE.k.push(...K); for (const l in I18N_MORE) { if (l === 'k' || !Array.isArray(I18N_MORE[l])) continue; const A = I18N_MORE[l]; while (A.length < n0) A.push(''); A.push(...(L[l] && L[l].length === K.length ? L[l] : K)); } } }\n"
+open(os.path.join(HERE, 'r68_i18n.js'), 'w', encoding='utf-8').write(out); print(len(K), 'texts')
