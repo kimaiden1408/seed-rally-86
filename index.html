@@ -2678,7 +2678,7 @@ function rwLanesOf(t, narrow) {
 function rwWidthOf(t, narrow) {
   if ((t.highway || '') === 'raceway') return clamp(rwRaceW(t) + 2 * rwVB(), 6, 42); // (a circuit's track and its verge bands: see rw_race)
   const w = parseFloat(String(t.width || t['width:carriageway'] || '').replace(',', '.'));
-  if (w > 2 && w < 30) return clamp(w, 2.6, 24);
+  if (w > 2 && w < 30) { if (rwYes(t.bridge) && !t['width:carriageway']) { const wl = rwLanesOf(t, narrow).W + 2 * rwClassOf(t).sh; if (w > 1.5 * wl) return clamp(wl + 1, 2.6, 24); } return clamp(w, 2.6, 24); } // (round 69: on a bridge, a width half as wide again as its lanes is the structure's, with its footways)
   return clamp(rwLanesOf(t, narrow).W + 2 * rwClassOf(t).sh, 2.6, 24);
 }
 function rwSurfOf(t, gravelCountry, snow) {
@@ -2694,6 +2694,153 @@ function rwSurfOf(t, gravelCountry, snow) {
   return snow && k !== 'concrete' ? 'snow' : k;
 }
 const rwYes = v => v === 'yes' || v === '1' || v === 'true' || v === 'viaduct' || v === 'boardwalk' || v === 'cantilever' || v === 'covered' || v === 'trestle' || v === 'aqueduct' || v === 'building_passage' || v === 'avalanche_protector';
+// ==== ROUND 69: THE COURSES' HAIRPINS, THEIR ROADSIDE, AND WHAT STANDS BESIDE THE ROAD ====
+// (round 69) A hairpin's line as a road is laid round it. rwCenter rounds each corner of the map's line on its own; round
+// a hairpin the map's points are close together and unevenly spaced, and where a short run between two of them leaves
+// little room, one piece of the bend comes out far tighter than the rest of it - tighter than half the road is wide, so
+// that its inside edge folds back over itself (Stelvio's hairpins turn through 180 degrees in about 24 m of road, about
+// 7.6 m of radius on the whole, with pieces of under 3.5 m in them). The bend is spread along the line until no piece of
+// it is tighter than the road allows: the inside edge at least RW69.IN from the middle of the bend. Each stretch of road
+// keeps the turn it has (the excess of a piece goes to the pieces each side of it), and the line beyond it stays where it
+// was (what the spreading moved the stretch's end by is taken back smoothly along the stretch); the course's start and
+// finish stay on their marks. CL: rwCenter's line, changed in place; Ws: the road's width at each of its points.
+const RW69 = { on: true, IN: 1.0, dirt: true }; // (for a test, false: on - the hairpins laid as round 68 did; dirt - a cut bend's dirt across the whole road)
+function rw69Hairpin(CL, Ws, closed, anchors) {
+  const n = CL.n, M = n - 1, ds = CL.ds, X = CL.x, Z = CL.z, H = CL.h, st = CL.hp69 = { regions: 0, segs: 0, move: 0, regs: [], left: 0 };
+  if (!RW69.on || M < 8 || !(ds > 0)) return st;
+  const at = m => closed ? ((m % M) + M) % M : m, pt = at; // (a piece's index, and a point's: a lap's last point is its first)
+  // (the points that stay where they are - a lap's line, where it starts; a course's start and finish - and that no
+  // stretch is laid afresh across; a lap anchored at its line is laid as a course with two ends that do not move)
+  const anc = (anchors || []).filter(q => q >= 0 && q <= M).sort((p, q) => p - q), wrap = closed && !anc.includes(0) && !anc.includes(M);
+  const lim = new Float64Array(M); for (let m = 0; m < M; m++) lim[m] = 1 / (Math.max(Ws[m] || 0, Ws[m + 1] || 0, 2.6) / 2 + RW69.IN);
+  const step = (s, k) => { const h = s[2]; if (Math.abs(k) < 1e-9) { s[0] += Math.sin(h) * ds; s[1] += Math.cos(h) * ds; } else { s[0] += (Math.cos(h) - Math.cos(h + k * ds)) / k; s[1] += (Math.sin(h + k * ds) - Math.sin(h)) / k; } s[2] = h + k * ds; };
+  // (three times at most: what is taken back along a stretch bends it a little itself, and the next time evens that out)
+  for (let pass = 0; pass < 3; pass++) {
+    const kap = new Float64Array(M), hit = new Uint8Array(M); for (let m = 0; m < M; m++) kap[m] = wrapAngle(H[m + 1] - H[m]) / ds;
+    let any = 0;
+    for (let it = 0; it < 800; it++) { let moved = 0;
+      for (let m = 0; m < M; m++) { const e = Math.abs(kap[m]) - lim[m] * (pass ? 0.995 : 1); if (e <= 1e-7) continue;
+        const ex = Math.sign(kap[m]) * e, okA = closed || m > 0, okB = closed || m < M - 1; if (!okA && !okB) continue;
+        kap[m] -= ex; if (okA && okB) { kap[at(m - 1)] += ex / 2; kap[at(m + 1)] += ex / 2; } else kap[at(okA ? m - 1 : m + 1)] += ex;
+        hit[m] = 1; if (okA) hit[at(m - 1)] = 1; if (okB) hit[at(m + 1)] = 1; moved++; }
+      if (!moved) break; any += moved; }
+    if (!any || (pass && any < 3)) break;
+    if (wrap && hit.every(v => v)) break; // (a whole lap too tight for its road: nothing to anchor it to)
+    // (the stretches of road changed, each with PAD pieces either side to take the end's shift back over)
+    const PAD = 8, R = [], start = wrap ? hit.findIndex((v, k) => !v && hit[at(k + 1)]) + 1 : 0;
+    for (let c = 0; c < M; c++) { const k = wrap ? at(start + c) : c; if (!hit[k]) continue; let L = 0; while (L < M - c && (wrap ? hit[at(k + L)] : k + L < M && hit[k + L])) L++; R.push([k, L]); c += L - 1; }
+    let runs = []; for (const [k, L] of R) runs.push([k - PAD, k + L - 1 + PAD]);
+    // (stretches that meet joined into one - but not across an anchor - and split at any anchor inside one)
+    const merge = () => { if (!wrap) for (const r of runs) { r[0] = Math.max(0, r[0]); r[1] = Math.min(M - 1, r[1]); }
+      runs.sort((p, q) => p[0] - q[0]); const o = []; for (const r of runs) { const last = o[o.length - 1]; if (last && (r[0] <= last[1] || (r[0] === last[1] + 1 && !anc.includes(r[0])))) last[1] = Math.max(last[1], r[1]); else o.push(r.slice()); }
+      if (wrap && o.length > 1) { const f = o[0], l = o[o.length - 1]; if (l[1] + 1 >= f[0] + M) { f[0] = l[0] - M; o.pop(); } }
+      if (!wrap) { const sp = []; for (const r of o) { let a0 = r[0]; for (const q of anc) if (q > a0 && q <= r[1]) { sp.push([a0, q - 1]); a0 = q; } sp.push([a0, r[1]]); } runs = sp; } else runs = o; };
+    // (how far the stretch laid afresh ends from where the line goes on: taken back over at least 18 m for each metre of
+    // it, so that taking it back bends the line by no more than a few hundredths of a radian - the stretch lengthened
+    // each way until it is, up to an anchor)
+    const gap = (a, b) => { const sn = [X[pt(a)], Z[pt(a)], H[pt(a)]]; for (let j = a; j <= b; j++) step(sn, kap[at(j)]); return Math.hypot(sn[0] - X[pt(b + 1)], sn[1] - Z[pt(b + 1)]); };
+    const lo = a => { let v = wrap ? -1e9 : 0; for (const q of anc) if (q <= a) v = Math.max(v, q); return v; }, hi = b => { let v = wrap ? 1e9 : M - 1; for (const q of anc) if (q > b) v = Math.min(v, q - 1); return v; };
+    merge();
+    for (let g = 0; g < 6; g++) { let grew = false;
+      for (const r of runs) { const L = r[1] - r[0] + 1, need = Math.ceil(gap(r[0], r[1]) * 18 / ds); if (L < need && L < M - 2) { const add = Math.ceil((need - L) / 2), a1 = Math.max(lo(r[0]), r[0] - add), b1 = Math.min(hi(r[1]), r[1] + add); if (a1 < r[0] || b1 > r[1]) { r[0] = a1; r[1] = b1; grew = true; } } }
+      if (!grew) break; merge(); }
+    for (const [a, b] of runs) { const L = b - a + 1; if (L >= M) continue;
+      const openS = !closed && a === 0, openE = !closed && b === M - 1; if (openS && openE) continue;
+      // (the stretch laid afresh from its first point with the curvature as spread, piece by piece, each an arc - the line
+      // as it was wherever the curvature was not changed, the map's corners being rounded within a piece - then what that
+      // leaves between its end and where the line goes on taken back along it, smoothly from nothing to all of it)
+      const sn = [X[pt(a)], Z[pt(a)], H[pt(a)]], nx = new Float64Array(L), nz = new Float64Array(L);
+      for (let j = 0; j < L; j++) { step(sn, kap[at(a + j)]); nx[j] = sn[0]; nz[j] = sn[1]; }
+      const ex = nx[L - 1] - X[pt(a + L)], ez = nz[L - 1] - Z[pt(a + L)];
+      if (openS) { X[0] -= ex; Z[0] -= ez; }
+      for (let j = 0; j < L; j++) { const p = pt(a + j + 1), t = (j + 1) / L, w = openS ? 1 : openE ? 0 : (1 - Math.cos(Math.PI * t)) / 2, fx = nx[j] - ex * w, fz = nz[j] - ez * w;
+        st.move = Math.max(st.move, Math.hypot(fx - X[p], fz - Z[p])); X[p] = fx; Z[p] = fz; }
+      if (closed) { X[M] = X[0]; Z[M] = Z[0]; }
+      // (its points' headings from where they now lie; their curvature, the pieces' each side of each point)
+      for (let j = (openS ? -1 : 0); j < L - (openE ? 0 : 1); j++) { const p = pt(a + j + 1), p0 = closed ? pt(p - 1) : Math.max(0, p - 1), p1 = closed ? pt(p + 1) : Math.min(M, p + 1); if (p0 === p1) continue;
+        H[p] = Math.atan2(X[p1] - X[p0], Z[p1] - Z[p0]); if (CL.k) CL.k[p] = (kap[at(Math.max(0, p - 1))] + kap[at(Math.min(p, M - 1))]) / 2; }
+      if (closed) H[M] = H[0];
+      st.regions++; st.segs += L; if (st.regs.length < 80) st.regs.push([a, b, +Math.hypot(ex, ez).toFixed(3), pass]); }
+  }
+  // (what is left over the limit, for the record)
+  for (let m = 0; m < M; m++) { const k = Math.abs(wrapAngle(H[m + 1] - H[m]) / ds); if (k > lim[m] * 1.04) st.left++; }
+  return st;
+}
+// (the laid line's point nearest the map's point v - among those laid from the map's line near v, as rwLayout finds the
+// course's start and finish)
+function rw69Near(CL, R, v) { let best = 0, bd = 1e18; for (let m = 0; m < CL.n; m++) { if (Math.abs(CL.v[m] - v) > 2) continue; const d = (CL.x[m] - R.x[v]) ** 2 + (CL.z[m] - R.z[v]) ** 2; if (d < bd) { bd = d; best = m; } } return best; }
+// (round 69) Whether a point stands on the course's road (within its edges and m more): a sign, a tent or an arch's post
+// set beside one part of a course must not stand on another part of it - a hairpin's other arm, a circuit's start lane
+// beside its finish straight, a turning circle's ring. By the nearest of the course's points and its neighbours, across
+// the road from each that is beside it (the course's own points: not a side road's).
+function rw69OnRoad(T, x, z, m) {
+  const P = T.pts; if (!P || !P.length) return false; const n = T.cN || P.length;
+  // (the course's own points where they lie now - its grid has them where they were first laid, and some move after - in
+  // a hash of their own, made once for the stage)
+  let C = T._rw69h; if (!C || C.n !== n || C.x0 !== P[0].x) { C = T._rw69h = { n, x0: P[0].x, H: new SHash(8) }; for (let i = 0; i < n; i++) C.H.add(P[i].x, P[i].z, i); }
+  let best = 1e9;
+  // (each point's run on to the next: the nearest place on it, and the road's half width there)
+  C.H.query(x, z, 18, i => { if (i + 1 >= n) return; const a = P[i], b = P[i + 1], ex = b.x - a.x, ez = b.z - a.z, L2 = ex * ex + ez * ez; if (L2 > 36) return;
+    const t = L2 > 1e-9 ? clamp(((x - a.x) * ex + (z - a.z) * ez) / L2, 0, 1) : 0, d = Math.hypot(x - a.x - ex * t, z - a.z - ez * t) - (a.w + (b.w - a.w) * t) / 2; if (d < best) best = d; });
+  return best < m;
+}
+// a sign's board, w wide, at x, z (ux, uz: across its face): its middle and its two ends
+function rw69SignOnCourse(T, x, z, ux, uz, w) { const h = (w || 0.6) / 2; return rw69OnRoad(T, x, z, 0.25) || rw69OnRoad(T, x + ux * h, z + uz * h, 0.25) || rw69OnRoad(T, x - ux * h, z - uz * h, 0.25); }
+// a time control's tent, L beyond the road's edge on side sd of point p: its side as asked if it is clear there, else
+// further out, else across the road; false where none will do
+function rw69TentSpot(T, p, side, L0) {
+  const c = Math.cos(p.h), s = Math.sin(p.h);
+  for (const sd of [side, -side]) for (const L of [L0, L0 + 4, L0 + 9]) { const qx = p.x + c * sd * (p.w / 2 + L), qz = p.z - s * sd * (p.w / 2 + L); let ok = true;
+    for (const [x, z] of [[0, 0], [-1.9, -1.9], [1.9, -1.9], [-1.9, 1.9], [1.9, 1.9]]) if (rw69OnRoad(T, qx + c * x + s * z, qz - s * x + c * z, 0.5)) { ok = false; break; }
+    if (ok) return { sd, L }; }
+  return false;
+}
+// a start or finish arch over the road at p, its posts w apart: where a post would stand on another part of the course
+// (a rallycross circuit's start lane beside its finish straight), that side of it reaches on over that part too - its
+// middle moved across so that it spans both; null where 16 m more will not do (the arch then stands up to 12 m along the
+// course from its line, where it can)
+function rw69ArchFit(T, p, w) {
+  const c = Math.cos(p.h), s = Math.sin(p.h), ext = [w / 2, w / 2];
+  for (const k of [0, 1]) { const sd = k ? -1 : 1; let e = w / 2; while (e < w / 2 + 16 && rw69OnRoad(T, p.x - c * sd * e, p.z + s * sd * e, 0.4)) e += 0.5; if (e >= w / 2 + 16) return null; ext[k] = e; }
+  if (ext[0] === w / 2 && ext[1] === w / 2) return { p, w };
+  const off = (ext[0] - ext[1]) / 2; return { p: { x: p.x - c * off, y: p.y, z: p.z + s * off, h: p.h }, w: ext[0] + ext[1] };
+}
+// the joker lap's arch: at the joker's middle, or the nearest place along it where neither post stands on the course
+// (Q: the joker's points, Lq of them, hw its half width)
+function rw69JokerAt(T, Q, Lq, hw) {
+  const ok = m => { const q = Q[m]; if (!q) return false; const wA = 2 * hw + 2.4; for (const sd of [1, -1]) if (rw69OnRoad(T, q.x - Math.cos(q.h) * sd * wA / 2, q.z + Math.sin(q.h) * sd * wA / 2, 0.4)) return false; return true; };
+  const mid = Math.round(Lq / 2); for (let k = 0; k <= Math.round(Lq * 0.3); k++) { if (ok(mid + k)) return mid + k; if (k && ok(mid - k)) return mid - k; } return mid;
+}
+// (round 69) A lake's level, as the pack has it, held below the course where the course runs over it or beside it: on
+// a bridge with room under its deck (2.5 m), else - under the road or within 5 m of it - just under the road (35 cm). A
+// reservoir's level taken from its banks' heights can come out metres too high - the Dragon's last bridge, over the head
+// of a lake below a dam, lay 5 m under its water - and the course's own heights there, the map's measured profile, are
+// the better witness. The level is lowered over all of the lake, and the land under it with it (its cells' levels: see
+// rwPrep, rwNat). C: the pack; CL, YL: the course's line and its heights (rwHeights). Returns how many were lowered.
+function rw69WaterCap(C, CL, YL) {
+  const rt = C._rt, W = C.wat; if (!rt || !W || !W.length || !rt.wl.size) return 0;
+  const R = C.r, tagOf = m => ((C.ways[R.w[Math.min(R.w.length - 1, CL.v[m])]] || {}).t || {}), cap = new Map();
+  const add = (pid, lim) => { if (pid < 100000) return; const n = pid - 100000, A = W[n]; if (!A || A.lv == null || A.wt === 'sea') return; if (!cap.has(n) || lim < cap.get(n)) cap.set(n, lim); };
+  for (let m = 0; m < CL.n; m++) { const x = CL.x[m], z = CL.z[m], lx = Math.cos(CL.h[m]), lz = -Math.sin(CL.h[m]); add(rwPidAt(rt, x, z), YL[m] - (rwYes(tagOf(m).bridge) ? 2.5 : 0.35));
+    if (!rwYes(tagOf(m).bridge)) for (const L of [-5, 5]) add(rwPidAt(rt, x + lx * L, z + lz * L), YL[m] - 0.35); } // (and beside it: a lake at its edge no higher than it)
+  let k = 0;
+  for (const [n, c] of cap) { const A = W[n]; if (!(c < A.lv - 0.05)) continue; if (A.lv0 == null) A.lv0 = A.lv; A.lv = c; k++;
+    for (const [key, Pd] of rt.pid) { const L = rt.wl.get(key); if (!L) continue; for (let q = 0; q < Pd.length; q++) if (Pd[q] === 100000 + n && L[q] > c) L[q] = c; } }
+  return k;
+}
+// (round 69) A rock laid beside a real course's road, its whole foot clear of it: a slab laid along the road but turned
+// a little stands out across it further than its own half-width (its foot: a row of rounds along its length - see
+// solidsOf), and up to half a metre of it could lie on the asphalt. Set out from the road until its foot is clear of the
+// widest of the road's edges beside it, 15 cm more.
+function rw69RockLat(pts, i, lat, o) {
+  const p = pts[i], a = o.a || 0, b = o.b || a, c = Math.abs(Math.cos((o.th || 0) - p.h)), n = clamp(Math.ceil(2 * a / Math.max(1e-3, b)) - 1, 1, 5), e = n === 1 ? (a + b) / 2 : (a - b) * c + b;
+  let hw = 0; for (let k = Math.max(0, i - 2); k <= Math.min(pts.length - 1, i + 2); k++) hw = Math.max(hw, pts[k].w / 2);
+  const need = hw + 0.15 + e; return Math.abs(lat) < need ? (lat < 0 ? -need : need) * 1 : lat;
+}
+// (round 69) The dirt the cars ahead drag out of a cut bend, on a real course's sealed road: carried on along the line
+// they take out of it (in its wheel tracks, a metre or so either side of it), not across the whole road; what the
+// tractors, a gravel section or the tanks bring out is spread as before. lat: the place across the road, ln: the line's.
+function rw69Dirt(drag, carry, farmMud, tank, lat, ln) { return Math.max(drag * 0.8 * (RW69.dirt ? smooth(2.2, 0.6, Math.abs(lat - ln)) : 1), carry * 0.85, farmMud * 0.55, tank * 0.6); }
 // The road's middle line from the map's: the map draws a road as straight runs between its points; a real road bends
 // smoothly between them. Each corner of the map's line is rounded off with an arc that stays within dev metres of the
 // corner (a fraction of the road's width: the map's line is about that true), as wide as its two neighbouring runs leave
@@ -3100,6 +3247,7 @@ function rwLayout(K) {
   K.svN = SV.any;
   if (CL.fk) for (let m = 0; m < CL.n; m++) if (CL.fk[m] > 0) { const v = CL.v[m], w0 = WsM[m] > 0 ? WsM[m] : wAt(v), w1 = clamp(CL.fw[m] + 0.13 + CL.fvl[m] + CL.fvr[m], 6, 42), l0 = WlM[m] > 0 ? WlM[m] : Math.min(wAt(v), rwLanesOf(tagsAt(v), narrow).W); WsM[m] = w0 + (w1 - w0) * CL.fk[m]; WlM[m] = l0 + (CL.fw[m] + 0.13 - l0) * CL.fk[m]; } // (round 58: the measured width between the white lines - their middles, so their outer edges 13 cm further - and its verges beyond them)
   const n = CL.n, pts = K.pts, Ws = rwEaseW(CL, tagsAt, wAt, closed, WsM), Wl = rwEaseW(CL, tagsAt, v => Math.min(wAt(v), rwLanesOf(tagsAt(v), narrow).W), closed, WlM);
+  K.hp69 = C.hp69 = rw69Hairpin(CL, Ws, closed, closed ? [0] : [rw69Near(CL, R, R.a), rw69Near(CL, R, R.b)]); // (round 69: no piece of a hairpin tighter than its road allows - see rw69Hairpin)
   // (where along the laid line the map's start and far end are: the laid point nearest each)
   const near = v => { let best = 0, bd = 1e18; for (let m = 0; m < n; m++) { if (Math.abs(CL.v[m] - v) > 2) continue; const d = (CL.x[m] - R.x[v]) ** 2 + (CL.z[m] - R.z[v]) ** 2; if (d < bd) { bd = d; best = m; } }
     if (bd > 400) for (let m = 0; m < n; m++) { const d = (CL.x[m] - R.x[v]) ** 2 + (CL.z[m] - R.z[v]) ** 2; if (d < bd) { bd = d; best = m; } } return best; };
@@ -4491,7 +4639,7 @@ function rwHeights(C, CL) {
   const d = new Float64Array(n), sg = new Float64Array(n), st = new Uint8Array(n), lam = new Float64Array(n), gmx = new Float64Array(n), cmx = new Float64Array(n);
   const D0 = new Float64Array(n0), S0 = new Float64Array(n0), T0 = new Uint8Array(n0), V0 = [];
   for (let m = 0; m < n0; m++) { const t = tagOf(m), hw = (t.highway || 'road').replace('_link', ''), h = CL.h[m], lx = Math.cos(h), lz = -Math.sin(h), A = 4;
-    D0[m] = at(along(m)); const s = Math.abs(rwNat(C, CL.x[m] + lx * A, CL.z[m] + lz * A) - rwNat(C, CL.x[m] - lx * A, CL.z[m] - lz * A)) / (2 * A);
+    D0[m] = at(along(m)); if (!rwYes(t.bridge) && !rwYes(t.ford) && C._rt) { const wl = rwWaterAt(C._rt, CL.x[m], CL.z[m]); if (wl !== null && D0[m] < wl + 0.35 && D0[m] > wl - 1.5) D0[m] = wl + 0.35; } /* (round 69: a road dipping into the map's water, no bridge nor ford, kept above it - well under it, the lake's level is the wrong one: see rw69WaterCap) */ const s = Math.abs(rwNat(C, CL.x[m] + lx * A, CL.z[m] + lz * A) - rwNat(C, CL.x[m] - lx * A, CL.z[m] - lz * A)) / (2 * A);
     S0[m] = Math.sqrt(0.25 + (Math.min(s, 1.5) * 2.5) ** 2); T0[m] = rwYes(t.bridge) ? 1 : rwYes(t.tunnel) || t.covered === 'yes' ? 2 : 0; V0.push(hw === 'raceway' ? ((C.xz || 0) >= 0.5 ? RW_VC_RACE : RW_VC.raceway) : RW_VC[hw] || RW_VC.road);
     if (CL.fk && CL.fk[m] > 0 && CL.fy[m] === CL.fy[m]) { D0[m] += (CL.fy[m] - D0[m]) * CL.fk[m]; if (CL.fk[m] >= 0.5) { S0[m] = 0.15; T0[m] = 0; } } } // (round 58: the measured surface's height, on a bridge's deck too - see rwFixLine)
   for (let j = 0; j < n; j++) { const m = src(j), V = V0[m]; d[j] = D0[m]; sg[j] = S0[m]; st[j] = T0[m]; lam[j] = Math.pow(V[0] / (2 * Math.PI * STEP), 4); gmx[j] = V[1] * STEP; cmx[j] = STEP * STEP / V[2]; }
@@ -5756,7 +5904,7 @@ function layStage(seedStr, force) {
   const N = pts.length; let y = new Float64Array(N);
   const RLP = RWL && RWL.kind === 'loop' ? N - 1 : 0, wrp = j => RLP ? ((j % RLP) + RLP) % RLP : clamp(j, 0, N - 1); // (round 51: a circuit's lap - its points round it, the last its first)
   for (let i = 0; i < N; i++) y[i] = natAt(TL, pts[i].x, pts[i].z);
-  if (RWL) { const YL = rwHeights(RWP.pack, RWL.CL), yT = YL[Math.min(YL.length - 1, RWL.iB)], yB = RWL.turn ? YL[RWL.turn.rb] : yT; const TYs = rwTurnYs(YL, RWL); for (let i = 0; i < N; i++) { const p = pts[i], m = p.rwm; y[i] = m >= 0 ? YL[m] : TYs ? TYs(p.rwtf || 0) : yT + (yB - yT) * (p.rwtf || 0); } } // (a real road: as the map's heights have it; a there-and-back's turn from its end's height to where it rejoins the road)
+  if (RWL) { const YL = rwHeights(RWP.pack, RWL.CL); RWL.wcap = rw69WaterCap(RWP.pack, RWL.CL, YL); /* (round 69: see rw69WaterCap) */ const yT = YL[Math.min(YL.length - 1, RWL.iB)], yB = RWL.turn ? YL[RWL.turn.rb] : yT; const TYs = rwTurnYs(YL, RWL); for (let i = 0; i < N; i++) { const p = pts[i], m = p.rwm; y[i] = m >= 0 ? YL[m] : TYs ? TYs(p.rwtf || 0) : yT + (yB - yT) * (p.rwtf || 0); } } // (a real road: as the map's heights have it; a there-and-back's turn from its end's height to where it rejoins the road)
   const box = (a, r) => { const o = new Float64Array(N); for (let i = 0; i < N; i++) { let sm = 0, n = 0; for (let j = Math.max(0, i - r); j <= Math.min(N - 1, i + r); j++) { sm += a[j]; n++; } o[i] = sm / n; } return o; };
   // (a rallycross lap: round and round, its last point its first, so the mean taken round the loop)
   const boxL = (a, r) => { const M = N - 1, o = new Float64Array(N); for (let i = 0; i < M; i++) { let sm = 0; for (let j = -r; j <= r; j++) sm += a[((i + j) % M + M) % M]; o[i] = sm / (2 * r + 1); } o[M] = o[0]; return o; };
@@ -6012,10 +6160,11 @@ function layStage(seedStr, force) {
   const rocksPlaced = [];
   const addRock = (i, lat, o) => {
     i = clamp(i, 0, N - 1); if (i < startIdx + 12 || i > finishIdx - 6) return null;
+    if (pts[i].rwv != null && !o.p2 && o.cls !== 'loose') lat = rw69RockLat(pts, i, lat, o); // (round 69: its whole foot off the road)
     for (let k = -3; k <= 3; k++) { const q = pts[clamp(i + k, 0, N - 1)]; if (blocked.has(q.tag) || q.wall || q.kerb || q.rwro) return null; } // (and none in a village's street)
     const p = pts[i], x = p.x + Math.cos(p.h) * lat, z = p.z - Math.sin(p.h) * lat, rad = Math.max(o.a, o.b); let ok = true;
     // never on another stretch of road, a spur, a chevron board or among the spectators
-    grid.query(x, z, 20, q => { if (!ok || q.r || Math.abs(q.i - i) < 8) return; if (Math.hypot(q.x - x, q.z - z) < pts[q.i].w / 2 + 0.9 + rad) ok = false; });
+    grid.query(x, z, 20, q => { if (!ok || q.r || (Math.abs(q.i - i) < 8 && !(pts[i].rwv != null && Math.cos(pts[q.i].h - pts[i].h) < -0.25))) return; /* (round 69: on a real course, a hairpin's other arm however near along the road) */ if (Math.hypot(q.x - x, q.z - z) < pts[q.i].w / 2 + 0.9 + rad) ok = false; });
     for (const s2 of spurs) for (const q of s2.pts) if (Math.hypot(q.x - x, q.z - z) < q.w / 2 + 1.2 + rad) ok = false;
     for (const e of keepOut) if (Math.hypot(e.x - x, e.z - z) < e.r + rad) ok = false;
     for (const pr of props) if (pr.kind === 'crowd' && Math.abs(i - pr.i) < 16 && Math.sign(lat) === pr.side && Math.abs(lat) - p.w / 2 > 4) ok = false;
@@ -7081,7 +7230,7 @@ function buildGround(T) {
   for (let i = 0; i < N; i++) {
     const p = P[i], hw = p.w / 2, a = Math.max(0, i - 2), b = Math.min(N - 1, i + 2), kp = wrapAngle(P[b].h - P[a].h) / ((b - a) * STEP), rIn = 1 / Math.max(1e-4, Math.abs(kp)), inner = kp > 0 ? 1 : -1;
     const lx = Math.cos(p.h), lz = -Math.sin(p.h), lim = [1e9, 1e9];
-    dense.query(p.x, p.z, Math.max(40, 2 * EXT0 + 6), o => { if (o.spur || Math.abs(o.i - i) <= 28) return; const dx = o.x - p.x, dz = o.z - p.z, la = dx * lx + dz * lz; if (Math.abs(la) < 0.5) return; const L = (dx * dx + dz * dz) / (2 * Math.abs(la)), k = la > 0 ? 0 : 1; if (L < lim[k]) lim[k] = L; });
+    dense.query(p.x, p.z, Math.max(40, 2 * EXT0 + 6), o => { if (o.spur || (Math.abs(o.i - i) <= 28 && !(T.real && Math.cos(o.h - p.h) < -0.25))) return; /* (round 69: on a real course a hairpin's other arm, facing the other way, is another part of the road) */ const dx = o.x - p.x, dz = o.z - p.z, la = dx * lx + dz * lz; if (Math.abs(la) < 0.5) return; const L = (dx * dx + dz * dz) / (2 * Math.abs(la)), k = la > 0 ? 0 : 1; if (L < lim[k]) lim[k] = L; });
     for (const sd of [1, -1]) {
       const k = sd > 0 ? 0 : 1; let ext = EXT0; if (sd === inner) ext = Math.min(ext, 1.03 * rIn - hw); // the fan of a tight bend closes at its centre
       if (lim[k] - hw + 0.4 < ext) { ext = lim[k] - hw + 0.4; VOR[i * 2 + k] = 1; }
@@ -12734,7 +12883,7 @@ function makeLayers(T, cond) {
       // (damp in the shade: dew and the last rain linger there through the night and the morning, longer in winter)
       // (farmland: mud the tractors bring out of the fields, all along in a muddy country and patchily wherever the road runs
       // between fields, thick at a field's gate; by the sea, sand blown onto the road)
-      const fw = p.rwro ? 0 : ZW[i * ZK + 1] + ZW[i * ZK + 6], gate = p.rwro ? 0 : gateAt(i), farmMud = Math.max((BIO.mud || 0), fw * 0.6) * clamp((nz(45, 8.1, 137) - 0.45) * 2.2, 0, 1) * (0.45 + 0.55 * wetW) + gate * (0.5 + 0.4 * wetW);
+      const fw = p.rwro ? 0 : ZW[i * ZK + 1] + ZW[i * ZK + 6], gate = p.rwro ? 0 : gateAt(i), farmMud = (p.rwro ? 0 : Math.max((BIO.mud || 0), fw * 0.6)) * clamp((nz(45, 8.1, 137) - 0.45) * 2.2, 0, 1) * (0.45 + 0.55 * wetW) + gate * (0.5 + 0.4 * wetW);
       const coastSand = ZW[i * ZK + 4] * clamp((nz(30, 9.7, 151) - 0.35) * 2, 0, 1) * (1 - 0.5 * wetW), blownT = dustW * 0.22 * clamp(nz(25, 8.7, 139) * 1.4 - 0.2, 0, 1) + coastSand * 0.35;
       // (an army range: dust and dirt the tanks bring onto the concrete where their tracks cross it, in patches, and
       // grit along it; turned to a greasy film in the rain)
@@ -12760,7 +12909,7 @@ function makeLayers(T, cond) {
       b[L_POOL] = wetW > 0.6 ? cw((wetW - 0.6) * 2 * hl * nz(8, 6.1, 105)) : 0;
       for (let c = 0; c < LAY_NC; c++) { const x = LAY_COLS[c], lat = x * w / 2, edge = smooth(0.62, 0.98, Math.abs(x)), inside = x * ins > 0.25 ? cut[i] * smooth(0.25, 0.7, x * ins) : 0, cen = 1 - Math.abs(x);
         a.fill(0); a[L_SNOW] = MOSS ? clamp(moss0 * Math.max(smooth(0.32, 0.08, Math.abs(x)), 0.9 * edge) * (0.75 + 0.5 * nz(5, 19 + x * 3, 193)), 0, 1) : clamp(snow0 * (0.85 + 0.5 * edge + 0.25 * cen + 0.4 * (nz(4, 11 + x * 3, 107) - 0.5)), 0, 1); a[L_ICE] = clamp(ice0 * (0.9 + 0.2 * nz(5, 13 + x, 109)), 0, 1); a[L_SLUSH] = clamp(snow0 * warmK * 0.45 * (1 - edge * 0.5) + sleet0 * (0.6 + 0.6 * edge), 0, 1);
-        a[L_DIRT] = clamp(inside * 0.9 + dirt0 * 0.55 + farmMud * (0.35 + 0.65 * edge) + (sealed ? 0 : 0.1) + 0.15 * edge * (Wn ? 0.5 : 0.25), 0, 1); a[L_LOOSE] = clamp(inside * 0.55 + carry[i] * 0.4 + 0.25 * edge * nz(5, 15 + x, 111) + blownT * (0.6 + 0.8 * edge) + tank * (0.2 + 0.4 * edge), 0, 1);
+        a[L_DIRT] = clamp(inside * 0.9 + (T.real ? rw69Dirt(drag[i], carry[i], farmMud, tank, lat, line[k]) : dirt0) * 0.55 + farmMud * (0.35 + 0.65 * edge) + (sealed ? 0 : 0.1) + 0.15 * edge * (Wn ? 0.5 : 0.25), 0, 1); a[L_LOOSE] = clamp(inside * 0.55 + carry[i] * 0.4 + 0.25 * edge * nz(5, 15 + x, 111) + blownT * (0.6 + 0.8 * edge) + tank * (0.2 + 0.4 * edge), 0, 1);
         a[L_WET] = cw(wetW * (1 + 0.35 * hl + 0.25 * edge) + damp + melt * 0.8 + (fordNear ? 0.6 : 0)); a[L_POOL] = wetW > 0.55 ? cw((wetW - 0.55) * 2.4 * (0.15 + hl + 0.7 * edge) * (nz(6, 17 + x * 2, 113) - 0.2)) : 0;
         put(k, c, lat); }
     } else if (base === 'snow') {
@@ -16255,7 +16404,7 @@ function langButtons() {
     sel.value = I18N.lang; }
 }
 langButtons();
-const SR86_BUILD = '3FA6';
+const SR86_BUILD = 'B50F';
 // ---------- the co-driver's voice: the recorded phrases ----------
 // Every phrase the pace notes use, read by one voice: made with the open Kokoro-82M speech model (Apache 2.0) from an
 // even blend of two of its male voices, read at the model's own pace and then sped up by half with the pitch kept, as
@@ -19665,6 +19814,7 @@ function signSpot(T, i, sd, o) {
     // (not in a tree, a rock, a post or a solid; a control's board stands whatever is there: force)
     if (!o.force) for (let k = Math.max(0, i - 4); k <= Math.min(N - 1, i + 4); k++) { for (const c of T.colAt[k] || []) if ((c.kind === 'tree' || c.kind === 'rock' || c.kind === 'pole' || c.kind === 'post' || c.kind === 'bale' || c.kind === 'block') && Math.hypot(c.x - x, c.z - z) < (c.r || 0.2) + Math.max(0.35, o.w * 0.5)) return null;
       for (const b of T.boxAt[k] || []) if (!b.soft && b.kind !== 'chev' && ptQuad(x, z, b.q, 0.15)) return null; }
+    if (T.real && rw69SignOnCourse(T, x, z, ux, uz, o.w)) { if (o.force && tries < 7) { L += 1.6; continue; } return null; } // (round 69: not on another part of the course)
     const fy = par ? Math.max(groundY(T, x, z), wt - 0.05) : groundY(T, x, z);
     return { i, x, z, fy, yb, th, sd };
   }
@@ -20124,7 +20274,7 @@ function buildStage(T) {
       const g2 = new THREE.BufferGeometry(); g2.setAttribute('position', new THREE.Float32BufferAttribute(kp, 3)); g2.setAttribute('color', new THREE.Float32BufferAttribute(kc, 3)); g2.setIndex(ki); g2.computeVertexNormals();
       G.add(new THREE.Mesh(g2, new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide })));
       // (the arch over the joker's middle: JOKER on both faces, its posts beyond the tyre walls)
-      if (arch) { const m0 = Math.round(Lq / 2), q = Q[m0], wA = 2 * hw + 2.4, g = new THREE.Group(), pm2 = stdMat(0x222222), tex = bannerTex('JOKER', 'Once a race', '#f2c014', '#141414');
+      if (arch) { const m0 = T.real ? rw69JokerAt(T, Q, Lq, hw) : Math.round(Lq / 2), q = Q[m0], wA = 2 * hw + 2.4, /* (round 69: where its posts are off the course) */ g = new THREE.Group(), pm2 = stdMat(0x222222), tex = bannerTex('JOKER', 'Once a race', '#f2c014', '#141414');
         for (const sd of [1, -1]) { const post = new THREE.Mesh(new THREE.BoxGeometry(0.3, 6.5, 0.3), pm2); post.position.set(sd * wA / 2, 1.75, 0); g.add(post); const px = q.x - Math.cos(q.h) * sd * wA / 2, pz = q.z + Math.sin(q.h) * sd * wA / 2; (T.colAt[q.mi] || (T.colAt[q.mi] = [])).push({ i: q.mi, x: px, z: pz, r: 0.2, kind: 'post' }); }
         const ban = new THREE.Mesh(new THREE.BoxGeometry(wA, 1.1, 0.12), [pm2, pm2, pm2, pm2, new THREE.MeshLambertMaterial({ map: tex }), new THREE.MeshLambertMaterial({ map: tex })]); ban.position.y = 4.6; g.add(ban); g.position.set(q.x, q.y, q.z); g.rotation.y = q.h + Math.PI; G.add(g); } };
     if (S.rx && S.rx.pts && S.rx.pts.length > 2) laneRoad(S.rx, S.rx.jw / 2, true);
@@ -20460,8 +20610,9 @@ function buildStage(T) {
       const tp = []; for (const lat of [-hw - 0.5, -hw * 0.33, hw * 0.33, hw + 0.5]) { const x = q1.x + l1x * lat, z = q1.z + l1z * lat; tp.push({ x, z, y: lat * lat > hw * hw ? gY(x, z) : q1.y }); } tapeLine(tp);
       const ms = R() < 0.5 ? 1 : -1, mx = q3.x + Math.cos(q3.h) * ms * (hw + 1.7), mz = q3.z - Math.sin(q3.h) * ms * (hw + 1.7);
       crowd.push(crowdPerson(T, mx, mz, { R: RC, m: true, face: Math.atan2(a.x - mx, a.z - mz), kind: 'control', i: sp.a }));
-      const q2 = Q[B], bx = q2.x - Math.cos(q2.h) * ms * (hw + 0.9), bz = q2.z + Math.sin(q2.h) * ms * (hw + 0.9);
-      sp.sign = { x: bx, z: bz, y: gY(bx, bz), h: q2.h };
+      const q2 = Q[B]; let bx = q2.x - Math.cos(q2.h) * ms * (hw + 0.9), bz = q2.z + Math.sin(q2.h) * ms * (hw + 0.9);
+      if (T.real && rw69OnRoad(T, bx, bz, 0.4)) { bx = q2.x + Math.cos(q2.h) * ms * (hw + 0.9); bz = q2.z - Math.sin(q2.h) * ms * (hw + 0.9); } // (round 69: on the side road's other side where this one is on the course)
+      if (!(T.real && rw69OnRoad(T, bx, bz, 0.4))) sp.sign = { x: bx, z: bz, y: gY(bx, bz), h: q2.h };
     }
     for (const gB of spB.values()) { const geo = new THREE.BufferGeometry(), nv = gB.pos.length / 3; geo.setAttribute('position', new THREE.Float32BufferAttribute(gB.pos, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(gB.uv, 2));
       for (const k of ['aLA', 'aLB', 'aTA', 'aTB']) geo.setAttribute(k, new THREE.BufferAttribute(new Uint8Array(nv * 4), 4, true)); geo.setAttribute('aLL', new THREE.Float32BufferAttribute(gB.ll, 2));
@@ -20711,7 +20862,7 @@ function buildStage(T) {
       for (let i = T.startIdx + 8; i < N - 8; i++) {
         if (i < next) continue; const p = P[i]; if (p.wall || p.rwhide || p.kerb || skip.has(p.tag) || p.surf === 'gravel' || Math.abs(i - T.finishIdx) < 12 || Math.abs(i - T.stopIdx) < 8) continue; // (a mixed stage: on its tarmac only)
         const kp = Math.abs(wrapAngle(P[Math.min(N - 1, i + 3)].h - P[Math.max(0, i - 3)].h)) / (6 * STEP); next = i + Math.round((kp > 0.025 ? 12 : kp > 0.01 ? 24 : 50) / STEP);
-        for (const sd of [1, -1]) { if (sd > 0 ? p.rl : p.rr) continue; const L = p.w / 2 + p.sh + 0.15, x = p.x + Math.cos(p.h) * sd * L, z = p.z - Math.sin(p.h) * sd * L; marks.push({ x, z, y: gY(x, z), h: p.h, sd, i, lat: sd * L }); }
+        for (const sd of [1, -1]) { if (sd > 0 ? p.rl : p.rr) continue; const L = p.w / 2 + p.sh + 0.15, x = p.x + Math.cos(p.h) * sd * L, z = p.z - Math.sin(p.h) * sd * L; if (T.real && rw69OnRoad(T, x, z, 0.3)) continue; /* (round 69: not on another part of the course) */ marks.push({ x, z, y: gY(x, z), h: p.h, sd, i, lat: sd * L }); }
       }
     }
     if (T.surface === 'snow') {
@@ -20824,7 +20975,7 @@ function buildStage(T) {
   for (const sp of T.spurs || []) if (sp.sign) { const s0 = sp.sign, r = T.fieldAt(s0.x, s0.z); SB.add({ i: r.np && r.np.i >= 0 ? r.np.i : T.startIdx, x: s0.x, z: s0.z, fy: s0.y, yb: s0.y + 1.47, th: s0.h + Math.PI }, 'ctl:rbar', 'disc', 0.95, 0.95, { tex: ctlTex.rbar || (ctlTex.rbar = signTex('rbar')), key: 'ctl:rbar' }); }
   SB.flush(); T.signsN = SB.n;
   Props.build(G, T, propK); // (the props a car can move, drawn on their own once it has)
-  const tent = (i, side, col) => { const p = P[i]; const q = posAt(i, side * (p.w / 2 + Math.max(9.5, p.sh + p.dw + 6))); const th = gAt(q.x, q.z); const g = new THREE.Group(); for (const [x, z] of [[-1.3, -1.3], [1.3, -1.3], [-1.3, 1.3], [1.3, 1.3]]) { const wx = q.x + Math.cos(p.h) * x + Math.sin(p.h) * z, wz = q.z - Math.sin(p.h) * x + Math.cos(p.h) * z, ly = gAt(wx, wz) - th - 0.1, leg = new THREE.Mesh(new THREE.BoxGeometry(0.06, 2.2 - ly, 0.06), stdMat(0xdddddd)); leg.position.set(x, (2.2 + ly) / 2, z); g.add(leg); } /* (each leg down to the ground under it) */ const roof = new THREE.Mesh(new THREE.ConeGeometry(2.1, 0.9, 4), stdMat(col)); roof.position.y = 2.6; roof.rotation.y = Math.PI / 4; const table = new THREE.Mesh(new THREE.BoxGeometry(1.8, 0.08, 0.7), stdMat(0xe9e6df)); table.position.set(0, 0.8, 0.4); const tl = new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.75, 0.6), stdMat(0x5a5a5a)); tl.position.set(0, 0.38, 0.4); const clockBox = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.3, 0.25), stdMat(0x1a1a1a)); clockBox.position.set(0.4, 1.0, 0.4); g.add(roof, table, tl, clockBox); g.position.set(q.x, th, q.z); g.rotation.y = p.h; { const at = (x, z) => [q.x + Math.cos(p.h) * x + Math.sin(p.h) * z, q.z - Math.sin(p.h) * x + Math.cos(p.h) * z], r = T.fieldAt(q.x, q.z); if (r.np && r.np.i >= 0) { for (const [x, z] of [[-1.3, -1.3], [1.3, -1.3], [-1.3, 1.3], [1.3, 1.3]]) { const [wx, wz] = at(x, z); (T.colAt[r.np.i] || (T.colAt[r.np.i] = [])).push({ i: r.np.i, x: wx, z: wz, r: 0.05, kind: 'post' }); } const [a0x, a0z] = at(-0.9, 0.4), [a1x, a1z] = at(0.9, 0.4); solidBox(T, segQuad(a0x, a0z, a1x, a1z, 0.7), th + 0.84, th - 1, 'table'); } } G.add(g); };
+  const tent = (i, side, col) => { const p = P[i]; const tp = T.real ? rw69TentSpot(T, p, side, Math.max(9.5, p.sh + p.dw + 6)) : null; if (tp === false) return; if (tp) side = tp.sd; const q = posAt(i, side * (p.w / 2 + (tp ? tp.L : Math.max(9.5, p.sh + p.dw + 6)))); /* (round 69: not on another part of the course) */ const th = gAt(q.x, q.z); const g = new THREE.Group(); for (const [x, z] of [[-1.3, -1.3], [1.3, -1.3], [-1.3, 1.3], [1.3, 1.3]]) { const wx = q.x + Math.cos(p.h) * x + Math.sin(p.h) * z, wz = q.z - Math.sin(p.h) * x + Math.cos(p.h) * z, ly = gAt(wx, wz) - th - 0.1, leg = new THREE.Mesh(new THREE.BoxGeometry(0.06, 2.2 - ly, 0.06), stdMat(0xdddddd)); leg.position.set(x, (2.2 + ly) / 2, z); g.add(leg); } /* (each leg down to the ground under it) */ const roof = new THREE.Mesh(new THREE.ConeGeometry(2.1, 0.9, 4), stdMat(col)); roof.position.y = 2.6; roof.rotation.y = Math.PI / 4; const table = new THREE.Mesh(new THREE.BoxGeometry(1.8, 0.08, 0.7), stdMat(0xe9e6df)); table.position.set(0, 0.8, 0.4); const tl = new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.75, 0.6), stdMat(0x5a5a5a)); tl.position.set(0, 0.38, 0.4); const clockBox = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.3, 0.25), stdMat(0x1a1a1a)); clockBox.position.set(0.4, 1.0, 0.4); g.add(roof, table, tl, clockBox); g.position.set(q.x, th, q.z); g.rotation.y = p.h; { const at = (x, z) => [q.x + Math.cos(p.h) * x + Math.sin(p.h) * z, q.z - Math.sin(p.h) * x + Math.cos(p.h) * z], r = T.fieldAt(q.x, q.z); if (r.np && r.np.i >= 0) { for (const [x, z] of [[-1.3, -1.3], [1.3, -1.3], [-1.3, 1.3], [1.3, 1.3]]) { const [wx, wz] = at(x, z); (T.colAt[r.np.i] || (T.colAt[r.np.i] = [])).push({ i: r.np.i, x: wx, z: wz, r: 0.05, kind: 'post' }); } const [a0x, a0z] = at(-0.9, 0.4), [a1x, a1z] = at(0.9, 0.4); solidBox(T, segQuad(a0x, a0z, a1x, a1z, 0.7), th + 0.84, th - 1, 'table'); } } G.add(g); };
   if (!T.sss) { tent(T.startIdx + 2, -1, 0xc4202f); tent(rwCtlAt(T, 'fin', 4), T.rwCtl && T.rwCtl.back ? 1 : -1, 0xc4202f); tent(rwCtlAt(T, 'stop', 3), T.rwCtl && T.rwCtl.back ? 1 : -1, 0xf2c014); }
   // the country's houses, field bounds and what stands in the fields, its hedges and walls by the road (buildProps); then
   // its trees, shrubs and tall grasses (plantStage), all their parts drawn instanced (flushPlants); the lakes
@@ -20852,7 +21003,7 @@ function buildStage(T) {
   // (a super special's gantry spans both lanes, over the pair of barriers between them: the twin courses' mirror image,
   // or a loop's other lane, a lap on)
   const beside = i => { const S = T.sss; return !S ? null : S.lane ? S.lane[i] : S.two ? P[sssRivalIdx(T, i)] : null; };
-  const arch = (i, text, sub, bg, fg) => { const p0 = P[i], q = beside(i), p = q ? { x: (p0.x + q.x) / 2, y: p0.y, z: (p0.z + q.z) / 2, h: p0.h } : p0, w = q ? Math.hypot(p0.x - q.x, p0.z - q.z) + p0.w + 3.4 : p0.w + 2.4; const g = new THREE.Group(); const pm2 = stdMat(0x222222); for (const sd of [1, -1]) { const post = new THREE.Mesh(new THREE.BoxGeometry(0.3, 6.5, 0.3), pm2); post.position.set(sd * w / 2, 1.75, 0); g.add(post); const px = p.x - Math.cos(p.h) * sd * w / 2, pz = p.z + Math.sin(p.h) * sd * w / 2, r = T.fieldAt(px, pz); if (r.np && r.np.i >= 0) (T.colAt[r.np.i] || (T.colAt[r.np.i] = [])).push({ i: r.np.i, x: px, z: pz, r: 0.2, kind: 'post' }); } const tex = bannerTex(text, sub, bg, fg); const ban = new THREE.Mesh(new THREE.BoxGeometry(w, 1.1, 0.12), [pm2, pm2, pm2, pm2, new THREE.MeshLambertMaterial({ map: tex }), new THREE.MeshLambertMaterial({ map: tex })]); ban.position.y = 4.6; g.add(ban); g.position.set(p.x, p.y, p.z); g.rotation.y = p.h + Math.PI; G.add(g); };
+  const arch = (i, text, sub, bg, fg) => { let p0 = P[i], q = beside(i), p = q ? { x: (p0.x + q.x) / 2, y: p0.y, z: (p0.z + q.z) / 2, h: p0.h } : p0, w = q ? Math.hypot(p0.x - q.x, p0.z - q.z) + p0.w + 3.4 : p0.w + 2.4; if (T.real && !q) { let af = rw69ArchFit(T, p, w); for (let k = 1; !af && k <= 6; k++) for (const s2 of [-1, 1]) { const p2 = P[clamp(i + s2 * k, 0, P.length - 1)]; af = rw69ArchFit(T, p2, p2.w + 2.4); if (af) break; } if (!af) return; p = af.p; w = af.w; } /* (round 69: over another part of the course beside it too, or a few metres along where it can stand) */ const g = new THREE.Group(); const pm2 = stdMat(0x222222); for (const sd of [1, -1]) { const post = new THREE.Mesh(new THREE.BoxGeometry(0.3, 6.5, 0.3), pm2); post.position.set(sd * w / 2, 1.75, 0); g.add(post); const px = p.x - Math.cos(p.h) * sd * w / 2, pz = p.z + Math.sin(p.h) * sd * w / 2, r = T.fieldAt(px, pz); if (r.np && r.np.i >= 0) (T.colAt[r.np.i] || (T.colAt[r.np.i] = [])).push({ i: r.np.i, x: px, z: pz, r: 0.2, kind: 'post' }); } const tex = bannerTex(text, sub, bg, fg); const ban = new THREE.Mesh(new THREE.BoxGeometry(w, 1.1, 0.12), [pm2, pm2, pm2, pm2, new THREE.MeshLambertMaterial({ map: tex }), new THREE.MeshLambertMaterial({ map: tex })]); ban.position.y = 4.6; g.add(ban); g.position.set(p.x, p.y, p.z); g.rotation.y = p.h + Math.PI; G.add(g); };
   if (!T.loop) { arch(T.startIdx, 'START', T.label || (T.sss ? 'Super special ' : 'Special stage ') + T.seed, '#c4202f', '#fbfbf8');
     if (!T.rwCtl || Math.abs(T.rwCtl.fin - T.startIdx) > 12) arch(rwCtlAt(T, 'fin', 0), 'FINISH', 'Flying finish', '#fbfbf8', '#141414'); }
   // start and finish lines: white paint across the road, lit like the road under it (it faces straight up)
@@ -44005,7 +44156,7 @@ function crewSafe(m, f) {
 //   a new stage after each race, and conditions kept a surprise: the time of day and the weather drawn at the start.
 // Each driver's page also sends, as it races: its times at the splits, its horn (held), a quick reaction (one of
 // MP_REACT, by number: never free text) and, at the end, how its run went for the awards.
-const MP_V = 19, MP_MAX = 8, MP_HZ = 30, MP_HZ_P2P = 60, MP_CODE = 'abcdefghjkmnpqrstuvwxyz23456789', MP_WIDE = 1.8;
+const MP_V = 20, MP_MAX = 8, MP_HZ = 30, MP_HZ_P2P = 60, MP_CODE = 'abcdefghjkmnpqrstuvwxyz23456789', MP_WIDE = 1.8;
 // (round 52) the laps a race can be run for: a rallycross race's as before, a real circuit's from one lap (they started at
 // three); laps a course cannot have taken as the nearest it can, the same on every page (the host's own too)
 const MP_LAPS = { rx: [3, 4, 5, 6, 8], rw: [1, 2, 3, 4, 5, 6, 8, 10] };
@@ -53272,13 +53423,13 @@ function rw59Signs(T, SB) {
     const hs = rw59Approaches(T, o).slice(0, 2);
     // (a place sign: toward the traffic coming in, the name; toward those leaving, the end of it - one board, two faces)
     if (town) { const h0 = o.rh != null ? o.rh : hs[0] || 0, ahead = dens(o.x + Math.sin(h0) * 150, o.z + Math.cos(h0) * 150), behind = dens(o.x - Math.sin(h0) * 150, o.z - Math.cos(h0) * 150), hin = ahead >= behind ? h0 : h0 + Math.PI;
-      const at = rw59At(T, o, hin, 0.6), g = T.fieldAt(at.x, at.z), i = g && g.np && g.np.i >= 0 ? g.np.i : 0, fy = groundY(T, at.x, at.z);
+      const at = rw59At(T, o, hin, 0.6), g = T.fieldAt(at.x, at.z), i = g && g.np && g.np.i >= 0 ? g.np.i : 0, fy = groundY(T, at.x, at.z); if (rw69OnRoad(T, at.x, at.z, 0.25)) continue; // (round 69: none on the course)
       for (const [face, th] of [[o.cl === 'e' ? 'CITY_LIMIT_END' : 'CITY_LIMIT', hin + Math.PI], [o.cl === 'b' ? null : 'CITY_LIMIT_END', hin]]) { if (!face) continue; const F = rw59SignFace(face, o.nm, cc); if (!F) continue;
         SB.add({ i, x: at.x - Math.sin(th) * 0.02, z: at.z - Math.cos(th) * 0.02, fy, yb: fy + 1.5, th, sd: 1 }, F.key, 'rect', F.w, F.h, { tex: F.tex, key: F.key, two: true }); n++; }
       continue; }
     const faces = codes.map(c => rw59SignFace(c, o.nm, cc, o.ms)).filter(Boolean); if (!faces.length) continue;
     for (const h of hs) {
-      const at = rw59At(T, o, h, 0.6), g = T.fieldAt(at.x, at.z), i = g && g.np && g.np.i >= 0 ? g.np.i : 0, fy = groundY(T, at.x, at.z);
+      const at = rw59At(T, o, h, 0.6), g = T.fieldAt(at.x, at.z), i = g && g.np && g.np.i >= 0 ? g.np.i : 0, fy = groundY(T, at.x, at.z); if (rw69OnRoad(T, at.x, at.z, 0.25)) continue; // (round 69: none on the course)
       let yb = fy + 2.0; const th = h + Math.PI; // (the lowest board's foot 2 m up, a pavement's height: as Germany's and France's rules set them; one over another)
       for (let q = faces.length - 1; q >= 0; q--) { const F = faces[q]; SB.add({ i, x: at.x, z: at.z, fy, yb, th, sd: 1 }, F.key, F.shape, F.w, F.h, { tex: F.tex, key: F.key }); yb += F.h + 0.08; n++; }
     }
@@ -53307,7 +53458,7 @@ function rwScenery59(ctx, H) {
   const { T, E, gY } = ctx, C = T.real, B = H.B, lo = Gfx.lo(), st = { lamps: 0, signals: 0, poles: 0, towers: 0, wires: 0, bollards: 0, furniture: 0, turbines: 0, landmarks: 0, bays: 0, bus: 0 };
   const col = h => new THREE.Color(h), grey = col('#6e7174'), dark = col('#2a2c2e'), white = col('#eceae4'), red = col('#c8202a'), yel = col('#f2c200'), galv = col('#9a9ea2'), wood = col('#5e5448'), conc = col('#b8b4aa'), green = col('#2e6a3e');
   const cc = (C.cc || '').toUpperCase(), postC = cc === 'BE' || cc === 'KR' || cc === 'GB' ? red : yel;
-  const clear = (x, z, r) => { const g = T.fieldAt(x, z); if (g && g.np && !g.np.spur && g.nd < g.np.w / 2 + (r || 0.3)) return false; return !rwInTube(C, x, z, gY(x, z), (r || 0.3) + 2.5); };
+  const clear = (x, z, r) => { const g = T.fieldAt(x, z); if (g && g.np && !g.np.spur && g.nd < g.np.w / 2 + (r || 0.3)) return false; if (rw69OnRoad(T, x, z, r || 0.3)) return false; /* (round 69: nor on any other part of the course, a side road nearer it or not) */ return !rwInTube(C, x, z, gY(x, z), (r || 0.3) + 2.5); };
   const solid = (x, z, r, reach) => { const g = T.fieldAt(x, z); const gi = g && g.np && g.np.i >= 0 && !g.np.spur && g.nd < g.np.w / 2 + (reach || 6) ? g.np.i : -1; if (gi >= 0) (T.colAt[gi] || (T.colAt[gi] = [])).push({ i: gi, x, z, r, kind: 'post' }); };
   const faceRoad = (x, z, d) => { if (d != null) return d; const g = T.fieldAt(x, z); if (g && g.np) return Math.atan2(g.np.x - x, g.np.z - z); return 0; };
   for (const o of C.pt || []) {
