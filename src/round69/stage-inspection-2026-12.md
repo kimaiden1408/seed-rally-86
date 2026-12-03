@@ -2,11 +2,18 @@
 
 ## Status
 
-- **Not live.** Built and tested here; nothing is published until you say "publish".
-- **Builds**: website `B50F` (on round 68's `3FA6`), artifact `4429` (on `FF04`). Stamps and hashes are in
-  `notes/stamps69.txt`. The race server file, the artifact's modules and all 29 course packs are round 68's, unchanged.
-- **Source and tests**: on the local branch `round69`, not pushed.
-- **Private test copy**: updated to build `4429` (version `1796305135-372a`) and read back by hash (see Tests).
+- **Live** (3 December 2026, about 22:52 KST), as the user asked ("publish", 22:43).
+- **Website**: commit `0a241bc` on `main`: this round's source fast-forwarded onto it, then the page (build `B50F`) and
+  its compressed copies. `real/` and `server.js` unchanged.
+- **Fetched back** from GitHub Pages and from the race server on Render, both by hash: `index.html` (`2ed2e1f4...`) and
+  all 29 course files from each (`notes/fetchback69.txt`). Render's brotli and gzip copies of the page unpack to the
+  same file.
+- **Game artifact**: version `1796305534-b698`. Its `index.html` (build `4429`) read back with the build's sha256
+  (`191cd0c3...`); its courses, scripts and voices are round 68's. The private test copy has the same build (version
+  `1796305135-372a`). Checked by hash only: no course was opened on the artifact's host itself.
+- **Source and tests** are on `main` now too (source commit `d3b13bf`). Builds: website `B50F`, artifact `4429` (on
+  round 68's `3FA6` and `FF04`); stamps and hashes in `notes/stamps69.txt`. The race server file, the artifact's modules
+  and all 29 course packs are round 68's, unchanged.
 - **Race Friends is at version 20.** A round 68 page lays the hairpins as before, so a page still open on round 68 must
   be reloaded before it can race a round 69 page.
 - **Only the 29 real courses change.** The seeded stages are laid, dressed and driven bit for bit as before.
@@ -336,6 +343,8 @@ Runs finished out of five:
   - `montage69.py`: before-and-after pictures;
   - `plotbend.py`: a bend's laid edges against the map's line;
   - `cmp69.py`: the inspector's table;
-  - `t69_synthetic.js`: the hairpin rule on a made-up bend.
+  - `t69_synthetic.js`: the hairpin rule on a made-up bend;
+  - `fetchback69.sh` (with `unbr.js`): the live page, its compressed copies and the courses fetched back and compared;
+    `fetchback69.txt`: what it found.
 - `results/`: the runs above. `results/tries/` holds the runs of the two things left out, and runs on builds between.
 - `pics/`: the three before-and-after pictures, and four contact sheets of round 68's courses.

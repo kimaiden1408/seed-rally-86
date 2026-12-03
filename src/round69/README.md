@@ -26,7 +26,8 @@ here (website B50F, artifact 4429).
   - the picture tools: `sheet69.py`, `montage69.py`, `plotbend.py`;
   - `cmp69.py`: the inspector's before-and-after table;
   - `probes/`: the probes run with `probe69.js`;
-  - `t69_synthetic.js`: the hairpin rule on a made-up bend.
+  - `t69_synthetic.js`: the hairpin rule on a made-up bend;
+  - `fetchback69.sh` (with `unbr.js`): the live check after publishing; `fetchback69.txt`: its result.
 - `results/`: what the tests wrote, each file named for the build it ran on (`r68` is round 68's 3FA6).
   `results/tries/` holds the runs of what was tried and left out, and runs on builds in between.
 - `pics/`: before and after; four contact sheets of round 68's courses.
