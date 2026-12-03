@@ -6,7 +6,7 @@
 - **Builds**: website `B50F` (on round 68's `3FA6`), artifact `4429` (on `FF04`). Stamps and hashes are in
   `notes/stamps69.txt`. The race server file, the artifact's modules and all 29 course packs are round 68's, unchanged.
 - **Source and tests**: on the local branch `round69`, not pushed.
-- **Private test copy**: updated to build `4429` and read back by hash (see Tests).
+- **Private test copy**: updated to build `4429` (version `1796305135-372a`) and read back by hash (see Tests).
 - **Race Friends is at version 20.** A round 68 page lays the hairpins as before, so a page still open on round 68 must
   be reloaded before it can race a round 69 page.
 - **Only the 29 real courses change.** The seeded stages are laid, dressed and driven bit for bit as before.
@@ -260,6 +260,9 @@ Runs finished out of five:
   - Monaco opened with two laps and reopened from the page's address.
   - It was driven at night in the rain, and its replay opened and closed.
   - No errors, and no request left the page.
+- **The private test copy** now carries build `4429`, as version `1796305135-372a`. Only its page was sent. Read back:
+  6,692,583 bytes, sha256 `191cd0c365c2…`, the same as the build. Its other 51 files are as before, and its modules and
+  course packs match this build's by hash.
 - **Pictures** (`pics/`): before and after.
   - Stelvio's hairpins (`pic_hairpins.jpg`).
   - The Dragon's bridge, Irohazaka's run-off, Silverstone's track and the Dragon's dirt (`pic_water_mud.jpg`).
