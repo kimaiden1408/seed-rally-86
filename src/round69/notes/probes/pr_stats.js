@@ -1,0 +1,2 @@
+window.PROBE69 = (T, arg) => { const C = T.real, h = C.hp69 || {}; return { regions: h.regions, segs: h.segs, move: h.move != null ? +h.move.toFixed(2) : null, left: h.left, regs: (h.regs || []).filter(r => r[2] > 0.5).map(r => [(r[0] - T.startIdx) * STEP, (r[1] - T.startIdx) * STEP, r[2]]).slice(0, 8),
+  lakes: (C.wat || []).filter(A => A.lv0 != null).map(A => [A.wt, +A.lv0.toFixed(2), +A.lv.toFixed(2)]) }; };
