@@ -2,13 +2,16 @@
 
 ## Status
 
-- **Published** on 6 December 2026 (about 16:20 KST), as the user asked ("Publish both", 15:51), with rounds 70 to 74,
-  which had not been published.
+- **Live** since 6 December 2026 (the artifact about 16:20 KST, the website about 16:25), as the user asked ("Publish
+  both", 15:51), with rounds 70 to 74, which had not been published.
 - **Game artifact**: version `1796541646-b276`, build `2A7D`. Its page, all 29 course files and the four scripts the
   page loads were read back by hash and match the tested build (`results/artlive75.txt`). 25 course files changed (17
   by rounds 70 to 74, 21 by this round). The private test copy has the same build (version `1796536205-405c`).
 - **Website**: build `843D`, `index.html` 8,656,075 bytes, sha256 `39f753f0...`, with its compressed copies and the 25
-  changed course files, on `main`. `server.js` unchanged.
+  changed course files: commit `087c39d` on `main`. `server.js` unchanged.
+  - **Fetched back** from GitHub Pages and from the race server on Render (`notes/fetchback75.sh`,
+    `results/fetchback75.txt`): the page from both, Render's brotli and gzip copies unpacked, and all 29 course files
+    from each, all identical to the build's by hash.
   - **How it was made.** Rounds 70 to 74 never reached GitHub. Their source and their website builds stayed on the
     machine of the chat that made them, which this chat can't reach.
   - So the website page was made from what is here (`build75site.sh`): the artifact's own changes from round 69 to
