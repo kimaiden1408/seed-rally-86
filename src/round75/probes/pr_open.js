@@ -1,0 +1,3 @@
+window.PROBE69 = (T, arg, id) => { const P = T.pts; let fine = 0, s75 = 0, n = 0; const kinds = {}; for (let i = T.startIdx; i <= T.finishIdx; i++) { n++; if (P[i].rwf75) fine++; if (P[i].s75) { s75++; const k = Object.keys(S75).find(q => S75[q] === P[i].s75); kinds[k] = (kinds[k] || 0) + 1; } }
+  for (const k in kinds) kinds[k] = Math.round(kinds[k] / n * 100) + '%';
+  return { km: +(T.length / 1000).toFixed(2), survey: Math.round(fine / n * 100), hz: T.real.hz || 0, kinds, road: Math.round(r75RoadTyp(T, regionOf(T), 12.5, WEATHER.clear, 0)), air: Math.round(T.air), note: (document.querySelector('#condNote') || {}).textContent ? document.querySelector('#condNote').textContent.match(/Road surface[^.]*\./) : null }; };
