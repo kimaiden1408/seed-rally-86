@@ -2,12 +2,10 @@
 
 ## Status
 
-- **Not live.** The second pass is on the private test copy only: version `1796637880-9b16` ("Seed Rally 86: round 43
-  test copy"), artifact build `CEEB`. Its page was read back by hash (`0c63fb60…`); every other file of the copy is
-  unchanged.
-- **The live game is still round 75** (artifact `1796541646-b276`, build `2A7D`; website `843D`, commit `087c39d`).
-- **Website build `1285`** is made and tested but not pushed. Only `index.html` (and its `.br` and `.gz` copies) changes;
-  course files and `server.js` are unchanged. Race Friends stays at version 24.
+- **Live since 8 December**, published with round 77, which was built on this round's second pass: artifact version
+  `1796661362-3335` of "Seed Rally 86" (build `0297`), website commit `55debfa` on `main` (build `27D0`), both read back
+  by hash (see `claude/wheel-blowups-2026-12.md`). This round's own builds (`CEEB`, `1285`) were never published alone.
+- Race Friends stays at version 24.
 - **Sound only.** The seeded stages and the hash's own drive come out exactly as round 75's on both builds
   (`fa8afef7b331` with round 66's air off, `890ffbd78ac8` with it on).
 - The first pass's builds (`0327`, `C05F`) are superseded.
@@ -233,9 +231,8 @@ load, steering, lateral force, brake pressure and disc temperature, the shell's 
   `m4_landings.txt`; checks `hash76b.txt`, `warm76b.txt`, `live76b_*.txt`, `art52t_b.txt`, `cost76b.txt`); footage in
   `/home/claude/vid76/dl/<tag>/` (not kept in the repository).
 
-## To publish
+## Published
 
-- **Artifact**: publish `work/art76b/index.html` over the live artifact's `1796541646-b276` (only the page changes), then
-  read it back by hash.
-- **Website**: commit `work/site76b/index.html`, `index.html.br` and `index.html.gz` with `src/round76/` to `main`; fetch
-  the page back from GitHub Pages and Render by hash.
+- With round 77 on 8 December: the artifact's page and its new `wv77.js` over `1796541646-b276` (now `1796661362-3335`),
+  and the website's page with `src/round76/` and `src/round77/` (commit `55debfa`). The page, its compressed copies and
+  all 29 courses were fetched back from GitHub Pages and Render by hash.

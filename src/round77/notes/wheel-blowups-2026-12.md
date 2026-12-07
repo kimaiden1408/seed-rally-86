@@ -2,15 +2,19 @@
 
 ## Status
 
-- **Not live.** Round 77 is on the private test copy only: version `1796660036-f4e7` ("Seed Rally 86: round 43 test copy"),
-  artifact build `0297`. Its page (`5f151f49…`) and its new wheel-drawing module `wv77.js` (`5f8459fa…`) were read back
-  by hash; every other file of the copy is unchanged.
-- **Built on round 76's second pass** (artifact `CEEB`, website `1285`), which is not live either: publishing round 77
-  publishes round 76's body sounds with it.
-- **The live game is still round 75** (artifact `1796541646-b276`, build `2A7D`; website `843D`, commit `087c39d`).
-- **Website build `27D0`** is made and tested but not pushed. Only `index.html` (and its `.br` and `.gz` copies) changes;
-  course files and `server.js` are unchanged. Race Friends stays at version 24: nothing sent between pages changed, only
-  how each page takes what it is sent.
+- **Live since 8 December** (01:36-01:40 Korea time), with round 76's body sounds, on which it was built.
+  - **Artifact**: version `1796661362-3335` of "Seed Rally 86", build `0297`. Its page (`5f151f49…`) and the new
+    wheel-drawing module `wv77.js` (`5f8459fa…`) were read back by hash; every other file is unchanged (the page loads
+    `wv77.js` in place of `wv35.js`, which stays).
+  - **Website**: commit `55debfa` on `main`, build `27D0`. The page (`a840fdcc…`) was fetched back from GitHub Pages and
+    from the race server on Render by hash, Render's brotli and gzip copies unpack to it, and all 29 course files and
+    `config.js` are unchanged (`results/fetchback77.txt`). `server.js` is unchanged.
+- **Race Friends stays at version 24**: nothing sent between pages changed, so a page still on round 75 can still join a
+  race (each page moves its own car by its own round's rules).
+- The private test copy (`1796660036-f4e7`) holds the same page.
+- On publishing, the artifact server noted that people outside the organisation who were invited could not open the
+  previous version (round 75's), because its page could not be reviewed; the new page had not failed review. One
+  possible cause it names is several hundred `data:` URIs in one file.
 - The builds made on the way (seven pairs, `D336`/`05C7` to `6B42`/`013B`) are superseded.
 
 ## What was asked (7 December)
@@ -203,9 +207,9 @@ its section and not at all with no load. Picture: `results/r77/vis/tyre_blob_bef
   `vis/tyre_blob_before_after.jpg`); round 76's own runs of the search and the drops are `results/r77/fuzz_s*_76b.txt`,
   `out76b.txt`.
 
-## To publish
+## Published
 
-- **Artifact**: publish `work/art77/index.html` and the new `wv77.js` over the live artifact's `1796541646-b276` (the page
-  and that one module; the page now loads `wv77.js` in place of `wv35.js`), then read both back by hash.
-- **Website**: commit `work/site77/index.html`, `index.html.br` and `index.html.gz` with `src/round76/` and `src/round77/`
-  to `main`; fetch the page back from GitHub Pages and Render by hash.
+- **Artifact**: `work/art77/index.html` and the new `wv77.js` over `1796541646-b276` (now `1796661362-3335`), read back by
+  hash.
+- **Website**: `work/site77/index.html`, `index.html.br` and `index.html.gz` with `src/round76/` and `src/round77/`, commit
+  `55debfa` on `main`; fetched back from GitHub Pages and Render by hash (`notes/fetchback77.sh`).
