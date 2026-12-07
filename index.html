@@ -9673,6 +9673,50 @@ function airStep(c, S, brk, hb, run, rpm, dt) {
 // a tyre's load at a deflection p: its sidewall, then past kn (7 cm on a rally car's gravel tyre, less on a lower profile:
 // its data sheet's rimDist) the rim crushing it against the ground (three times as stiff). A tyre with a data sheet
 // stiffens a little as it is pressed further (q: a q-th more for each d1, the deflection under its nominal load, further)
+// ==== ROUND 77: a tyre pressed through, a steep face, a car met ====
+// A tyre's spring is its sidewall, then its rim pinching it on the ground (tyreLoad). Pressed further than that - RIM77.p
+// past the rim's knee, its strut on its stop - the rim and the strut are metal on the ground: nothing is left to give the
+// car back what it took, so a press deeper than that is a blow, as the body's own are (its motion into the ground stopped
+// there, the overlap taken out at the body's pace; see bodyContacts), never a spring's push. Before, the spring stiffened
+// on without end: a car slid into a roadside cut drove its wheels 4 m into the face, which pushed back with 3 MN and threw
+// it up at 250 m/s. Ordinary driving presses a tyre 10-15 cm at most (a hard landing: the stage crews' runs), under the
+// limit. The ring tyre's push is held to RIM77.ft times the classic's at the limit. A face steeper than 56 degrees over
+// the tyre's 0.4 m is met at its own slope, up to RIM77.wall (83 degrees): a bank's or a cut's face pushes the wheel back
+// as a wall does, where before it was a ramp of 56 degrees at most
+// A body turning freely keeps its angular momentum, and its energy: the step's turn is taken keeping it (its spin found
+// again from it for the body's new lie), where before the spin's own turning torque was added a step at a time, which
+// feeds a fast tumble - a car spinning at 19 rad/s in the air spun up to 52 in a second, then struck the ground with it.
+// Under RIM77.spin (rad/s: more than any car turns but in a crash - a stage crew's hardest bumps and landings turn the
+// body at 3-4 rad/s) the step is exactly as before
+// A blow another car's page sends (Race friends) is taken as the push it was, over RIM77.pulse seconds (a car-to-car
+// crash's few hundredths), with the ground and the wheels answering it as it goes - not all at once into a car still on
+// the ground, which spun a single-seater at 60 rad/s about its narrow roll axis before the ground had any say
+// Two cars meeting: each page moves only its own car, against the other as it last heard of it - a few hundredths of a
+// second old, or more. Taken whole, those stale meetings fed each other: two cars pressed side by side shook, spun each
+// other up (to 40 rad/s) and flung one off at 100 m/s. In a meeting of two bodies neither gains energy against the
+// other's motion (seen from the other car, this one can only lose it, unless the other's own spin swats it): so the
+// meeting's push on this car is held to what leaves its energy, moving and turning, against the other car's motion no
+// more than it was (e77Guard), and the other's spin is counted to RIM77.wr (rad/s) at most
+const RIM77 = { on: true, p: 0.08, ft: 1.5, wall: 8, spin: 6, pulse: 0.05, wr: 6 };
+function wcap77(W, lim) { const w = Math.hypot(W[0], W[1], W[2]); return w > lim ? [W[0] * lim / w, W[1] * lim / w, W[2] * lim / w] : W; }
+function e77Guard(acc, V, Wv, M, m, Ib) { for (const [r, a] of acc) { const U = r.Vp || r.V; if (!U) continue;
+  const p0 = V[0] - a[0] - U[0], p1 = V[1] - a[1] - U[1], p2 = V[2] - a[2] - U[2], w0 = Wv[0] - a[3], w1 = Wv[1] - a[4], w2 = Wv[2] - a[5];
+  const pb0 = M[0] * w0 + M[1] * w1 + M[2] * w2, pb1 = M[3] * w0 + M[4] * w1 + M[5] * w2, pb2 = M[6] * w0 + M[7] * w1 + M[8] * w2, qb0 = M[0] * a[3] + M[1] * a[4] + M[2] * a[5], qb1 = M[3] * a[3] + M[4] * a[4] + M[5] * a[5], qb2 = M[6] * a[3] + M[7] * a[4] + M[8] * a[5];
+  const A = 0.5 * m * (a[0] * a[0] + a[1] * a[1] + a[2] * a[2]) + 0.5 * (Ib[0] * qb0 * qb0 + Ib[1] * qb1 * qb1 + Ib[2] * qb2 * qb2), B = m * (p0 * a[0] + p1 * a[1] + p2 * a[2]) + Ib[0] * pb0 * qb0 + Ib[1] * pb1 * qb1 + Ib[2] * pb2 * qb2;
+  if (!(A > 1e-9) || A + B <= 1e-6 * m) continue; const s = 1 - Math.max(0, Math.min(1, -B / A));
+  V[0] -= s * a[0]; V[1] -= s * a[1]; V[2] -= s * a[2]; Wv[0] -= s * a[3]; Wv[1] -= s * a[4]; Wv[2] -= s * a[5]; } }
+function bq77Push(c, M, dt, push) { const Q = c.bq77; for (let k = Q.length - 1; k >= 0; k--) { const b = Q[k], f = Math.min(dt, b.t) / (b.T * dt), p = b.p;
+  push(b.J[0] * f, b.J[1] * f, b.J[2] * f, M[0] * p[0] + M[3] * p[1] + M[6] * p[2], M[1] * p[0] + M[4] * p[1] + M[7] * p[2], M[2] * p[0] + M[5] * p[1] + M[8] * p[2]); b.t -= dt; if (b.t <= 1e-9) Q.splice(k, 1); } }
+// (the turn of a fast tumble over a step, by the midpoint rule: the spin found from the angular momentum L (world) at the
+// body half turned - three rounds - and the whole step's turn by it, exactly. A step of the turn taken with the spin at
+// its start, then the spin found again, still gained energy: 4 times over in a second for a single-seater at 19 rad/s)
+const _M77 = new Array(9), _q77 = [0, 0, 0, 1], _w77 = [0, 0, 0];
+function spinFromL77(q, L, Ib, o) { bodyAxes(q, _M77); const A = _M77, bx = (A[0] * L[0] + A[1] * L[1] + A[2] * L[2]) / Ib[0], by = (A[3] * L[0] + A[4] * L[1] + A[5] * L[2]) / Ib[1], bz = (A[6] * L[0] + A[7] * L[1] + A[8] * L[2]) / Ib[2];
+  o[0] = A[0] * bx + A[3] * by + A[6] * bz; o[1] = A[1] * bx + A[4] * by + A[7] * bz; o[2] = A[2] * bx + A[5] * by + A[8] * bz; return o; }
+function turnQ77(q, w, h, o) { const wl = Math.hypot(w[0], w[1], w[2]), a = wl * h; if (!(a > 1e-12)) { o[0] = q[0]; o[1] = q[1]; o[2] = q[2]; o[3] = q[3]; return o; }
+  const s = Math.sin(a / 2) / wl, rx = w[0] * s, ry = w[1] * s, rz = w[2] * s, rw = Math.cos(a / 2), x = rw * q[0] + q[3] * rx + (ry * q[2] - rz * q[1]), y = rw * q[1] + q[3] * ry + (rz * q[0] - rx * q[2]), z = rw * q[2] + q[3] * rz + (rx * q[1] - ry * q[0]), ww = rw * q[3] - (rx * q[0] + ry * q[1] + rz * q[2]), l = Math.hypot(x, y, z, ww);
+  o[0] = x / l; o[1] = y / l; o[2] = z / l; o[3] = ww / l; return o; }
+function tumbleTurn77(Q, Wv, L, Ib, dt) { const w = _w77; w[0] = Wv[0]; w[1] = Wv[1]; w[2] = Wv[2]; for (let it = 0; it < 3; it++) { turnQ77(Q, w, dt / 2, _q77); spinFromL77(_q77, L, Ib, w); } turnQ77(Q, w, dt, Q); }
 const tyreLoad = (kt, p, kn = 0.07, q = 0, d1 = 1) => { const s = Math.min(p, kn); return kt * s * (1 + q * (s / d1 - 1)) + (p > kn ? 3 * kt * (p - kn) : 0); };
 const HBS = [0.08, 20]; // hydraulic bump stop: the length of travel it works over (m), its strength against the main bump damping
 const SUSP_DEF = { fF: 1.8, fR: 1.8, zB: 0.3, zR: 0.55, travel: 0.13, droop: 0.12, arbF: 0.3, arbR: 0.25, rcF: 0.07, rcR: 0.11, antiDive: 0.15, antiSquat: 0.2, camF: -1.5, camR: -1.0, gainF: -14, gainR: -10, rollCam: 1.0, caster: 5, kpi: 10, toeR: 0.2, ack: 0.6, hcg: 0.46, bias: 0.62, brake: 1.35, Ie: 0.17 };
@@ -11731,7 +11775,8 @@ function tyreGround(T, info, c, wh, x, z, hx, hz, half, yC, out, Rw) {
   const at = (dx, dz) => { worldInfoTo(info, c, x + dx, z + dz, q); return surfaceY(T, q.wi, q.x, q.z, yC, sc); };
   worldInfoTo(info, c, x, z, q); const g0 = surfaceY(T, q.wi, x, z, yC, sc), wl = q.wi.lat, ww = q.wi.w; wh.gRaw = g0;
   const gF = at(hx * 0.2, hz * 0.2), gB = at(-hx * 0.2, -hz * 0.2), gL = at(lx * 0.2, lz * 0.2), gR = at(-lx * 0.2, -lz * 0.2);
-  out.sa = clamp((gF - gB) / 0.4, -1.5, 1.5); out.sc = clamp((gL - gR) / 0.4, -1.5, 1.5); out.ge = g0; out.g0 = g0; out.gF = gF; out.gB = gB; // (round 51: the ground at three places, for the next step's: see stepCar)
+  // (round 77: a face steeper than 56 degrees at its own slope, under a tyre near enough the ground to meet it)
+  const sW = RIM77.on && yC - R - g0 <= 0.35 ? RIM77.wall : 1.5; out.sa = clamp((gF - gB) / 0.4, -sW, sW); out.sc = clamp((gL - gR) / 0.4, -sW, sW); out.ge = g0; out.g0 = g0; out.gF = gF; out.gB = gB; // (round 51: the ground at three places, for the next step's: see stepCar)
   if (yC - R - g0 > 0.35 || Math.abs(wl) + 0.25 < ww / 2) return out;
   // (each cam's height over the slope through the middle at its own place: what the cams add to the slope is a step's
   // face or a hole's edge)
@@ -11739,7 +11784,7 @@ function tyreGround(T, info, c, wh, x, z, hx, hz, half, yC, out, Rw) {
   for (let k = 0; k < 4; k++) { const d = ENV_D[k], dev = (d === 0.2 ? gF : d === -0.2 ? gB : at(hx * d, hz * d)) - (g0 + out.sa * d);
     let u = (d - ENV_LS) / ae; if (u > -1 && u < 1) { const h = dev + R * Math.sqrt(1 - u * u); if (h > hf) hf = h; }
     u = (d + ENV_LS) / ae; if (u > -1 && u < 1) { const h = dev + R * Math.sqrt(1 - u * u); if (h > hr) hr = h; } }
-  let ge = g0 + (hf + hr) / 2 - e0; out.sa = clamp(out.sa + (hf - hr) / (2 * ENV_LS), -1.5, 1.5);
+  let ge = g0 + (hf + hr) / 2 - e0; out.sa = Math.abs(out.sa) > 1.5 ? out.sa : clamp(out.sa + (hf - hr) / (2 * ENV_LS), -1.5, 1.5);
   // (an edge on anything much higher than a rut's lip meets it with the sidewall, not the tread: it is not lifted onto it)
   let ga = at(lx * half, lz * half) - out.sc * half; if (ga > ge) ge += Math.min((ga - ge) * 0.5, 0.04);
   ga = at(-lx * half, -lz * half) + out.sc * half; if (ga > ge) ge += Math.min((ga - ge) * 0.5, 0.04);
@@ -12288,7 +12333,7 @@ function stepCar(c, S, inp, dt, T, opts) {
       wh.onRock = false; wh.bSol = null; if (yA > gA) { gA = yA; wh.onRock = kA === 'rock'; wh.bSol = kA; } if (yB > gB) { gB = yB; wh.onRock = wh.onRock || kB === 'rock'; wh.bSol = wh.bSol || kB; }
       const B = beamGround(gA, gB, TD); ge = B.g; sa = (saA + _gr.sa) / 2; scr = (scA + _gr.sc) / 2; wh.bLo = B.lo; wh.bUp = B.up; wh.bH = B.h;
       if (gA > wh.gRaw) wh.gRaw = gA; if (gB > wh.gRaw) wh.gRaw = gB; }
-    else { tyreGround(T, info, c, wh, q0x, q0z, hx, hz, tw0, Cy, _gr, R0); ge = _gr.ge; sa = _gr.sa; scr = _gr.sc;
+    else { tyreGround(T, info, c, wh, q0x, q0z, hx, hz, tw0, Cy, _gr, RIM77.on && DR && DR.w[i].off ? Rw : R0); ge = _gr.ge; sa = _gr.sa; scr = _gr.sc; // (round 77: a lost wheel's hub as the hub it is)
       // (round 51) the world does not move: where the ground at the three places under this tyre a step ago (its middle
       // and 20 cm ahead and behind) is now found higher or lower, by the median of the three, the car has been found on
       // another part of the road whose surface does not meet this one's; the tyre is not handed that jump in one step but
@@ -12336,12 +12381,16 @@ function stepCar(c, S, inp, dt, T, opts) {
     wh.aw = wh.aw || [0, 0, 0]; wh.aw[0] = awx; wh.aw[1] = awy; wh.aw[2] = awz; wh.uw = wh.uw || [0, 0, 0]; wh.uw[0] = uwx; wh.uw[1] = uwy; wh.uw[2] = uwz; wh.fw = wh.fw || [0, 0, 0]; wh.fw[0] = fwx; wh.fw[1] = fwy; wh.fw[2] = fwz;
     // a sudden rise under a wheel (a seam: the road meeting a bridge's deck, a kerb) lifts it; where the ground drops
     // away it falls
-    let dg = ge - wh.gPrev; if (dg > 0.4) { wh.L -= dg; pen -= dg * n[1]; dg = 0; } else if (dg < -0.4) dg = 0; wh.gPrev = ge;
+    let dg = ge - wh.gPrev; if (dg > 0.4) { const lift = RIM77.on ? Math.min(dg, Math.max(0, G.c0 + G.travel + STOP_RUBBER - (G.lst + G.c0 - wh.L))) : dg; wh.L -= lift; pen -= lift * n[1]; dg = 0; } else if (dg < -0.4) dg = 0; wh.gPrev = ge; // (round 77: no further than the strut's stop)
     // (a rock strikes only a tyre on it: a wheel flying over one is not struck by it)
     if (wh.onRock && dg > 0.03 && pen > 0) { const hit = dg * au / R0 * (bog ? 2 : 1); if (hit > 2) c.ev.push('rockw:' + hit.toFixed(1) + ':' + i); if (D && hit > 6) dmgHit(c, 'rock', G.lx, 0.2, G.lz, 0, 1, 0, hit, i); } // a wheel thrown up by a rock
     // tyre: an elastic sidewall, then (past about 7 cm, five times the static load) the rim crushing the tyre against
     // the ground, which is stiff on the way in and gives almost nothing back on the way out
-    const prate = clamp((pen - (wh.penP != null ? wh.penP : pen)) / dt, -20, 20); wh.penP = pen;
+    // (round 77) the spring's press, never past the rim's crush; past it, with the strut on its stop, the rim and the strut
+    // are metal on the ground: the rest is the body's blow (see bodyContacts), not the spring's
+    const kneeR = S.tySh ? S.tySh[G.front ? 0 : 1].rimDist : 0.07, pC77 = kneeR + RIM77.p, pS = RIM77.on ? Math.min(pen, pC77) : pen;
+    wh.ov77 = RIM77.on && pen > pC77 && G.lst + G.c0 - wh.L >= G.c0 + G.travel + STOP_RUBBER - 0.005 ? pen - pC77 : 0;
+    const prate = clamp((pS - (wh.penP != null ? wh.penP : pS)) / dt, -20, 20); wh.penP = pS;
     const shx = S.tySh ? S.tySh[G.front ? 0 : 1] : null, udy = shx ? au / shx.vDyn : 0, ktA = WH.kt * (S.ktAx ? S.ktAx[G.front ? 0 : 1] : 1) * (shx ? 1 + shx.dynK * udy * udy / (1 + udy * udy) : 1), kt = ty ? ktA * clamp(0.55 + 0.45 * ty[i].p / (POX ? POX[i] : S.pOpt), 0.75, 1.25) : ktA; wh.ktK = kt / WH.kt;
     // (a tyre with a data sheet: its own radial stiffness, a little stiffer rolling fast (dynK: its rubber worked quickly), its
     // rim's flange (rimDist) and its curve's rise (cvQ, against its deflection under its nominal load, kd1)
@@ -12351,13 +12400,14 @@ function stepCar(c, S, inp, dt, T, opts) {
     // It comes back out along a line from the deepest it was squashed (pm) to a quarter of the way back, and goes back
     // in along the same line; after the hit it recovers (pm closes on where it is now). The loop follows how far the
     // tyre is squashed, not which way it moves this instant: a load held steady stays steady, step after step.
-    let pm = wh.pm || 0; if (pen > pm) pm = pen; else pm -= (pm - Math.max(pen, 0)) * Math.min(1, dt / 0.15);
-    if (pm <= knee || pen < 0.015) pm = 0; wh.pm = pm;
-    let Fz = tyreLoad(kt, Math.max(0, pen), knee, kq, kd1); if (pm > 0) { const p0 = 0.75 * pm; Fz = Math.min(Fz, tyreLoad(kt, pm, knee, kq, kd1) * clamp((pen - p0) / (pm - p0), 0, 1)); }
+    let pm = wh.pm || 0; if (pS > pm) pm = pS; else pm -= (pm - Math.max(pS, 0)) * Math.min(1, dt / 0.15);
+    if (pm <= knee || pS < 0.015) pm = 0; wh.pm = pm;
+    let Fz = tyreLoad(kt, Math.max(0, pS), knee, kq, kd1); if (pm > 0) { const p0 = 0.75 * pm; Fz = Math.min(Fz, tyreLoad(kt, pm, knee, kq, kd1) * clamp((pS - p0) / (pm - p0), 0, 1)); }
+    wh.fc77 = tyreLoad(kt, pC77, knee, kq, kd1) + WH.ct * 20; // (round 77: the most the classic tyre pushes, for the ring's limit)
     Fz += WH.ct * prate; const dl = bog && TD.dual ? 2 : 1; if (dl > 1) Fz *= dl; // (twin tyres: two of them pressed as far)
     // (a bogie's other tyre: as much again while its beam swings freely; at the beam's stop the lower tyre carries less, or
     // nothing. bS: the front tyre's share, for the tyre forces)
-    if (bog) { const p2 = pen - wh.bLo, F2 = wh.bLo > 0 ? (p2 > 0 ? Math.max(0, tyreLoad(kt, p2) + WH.ct * prate) * dl : 0) : Math.max(0, Fz), F1 = Math.max(0, Fz), Ft = F1 + F2;
+    if (bog) { const p2 = pS - wh.bLo, F2 = wh.bLo > 0 ? (p2 > 0 ? Math.max(0, tyreLoad(kt, p2) + WH.ct * prate) * dl : 0) : Math.max(0, Fz), F1 = Math.max(0, Fz), Ft = F1 + F2;
       wh.bS = Ft > 0 ? (wh.bLo > 0 ? (wh.bUp > 0 ? F1 : F2) / Ft : 0.5) : 0.5; Fz = Ft; }
     // (the flexible-ring tyre, where it is on: its load comes from its blocks meeting the road, below)
     // (the ring while its tread is on the ground itself. A wheel over on its shoulder - tilted to the ground under it past 20
@@ -12413,6 +12463,7 @@ function stepCar(c, S, inp, dt, T, opts) {
       const X = FT_X; X.c = c; X.T = T; X.info = info; X.wh = wh; X.i = i; X.TB = TB; X.TP = TP; X.tw = tw; X.TC = TC; X.WH = RAX ? ty61WH(S, WH, G.front ? 0 : 1) : WH; X.pD = tyrePoptOf(TC); X.pOpt = pOptS || pR; X.fam = fam; X.km = km; X.R0 = R0; X.dt = dt;
       X.V = V; X.Wv = Wv; X.cx = c.x; X.cy = c.yb; X.cz = c.z; X.Ex = Ex; X.Ey = Ey; X.Ez = Ez; X.hx = wh.hx; X.hz = wh.hz; X.pen = wh.pen; X.vx = vx; X.vy = vy; X.slipV = slipV; X.heat = TY.heat * (TC && TC.x64 ? TC.x64.hk : 1);
       X.wearK = tw ? TY.abr * TC.wear / (WH.tk ? TYRE_LIFE * WH.tk[0] * K.NT[i] : TYRE_LIFE * (TKX ? TKX[G.front ? 0 : 1][2] : 1)) : 0; X.Topt = TC ? TC.Topt : 40; ftWheel(X); if (tw && TC && TC.x64) ty64Step(tw, TC, wh.ftPw || 0, dt);
+      if (RIM77.on && wh.fc77 > 0) { const Fc = RIM77.ft * wh.fc77, Ft = Math.hypot(wh.Fz, wh.Fx, wh.Fy); if (Ft > Fc) { const k = Fc / Ft; wh.Fz *= k; wh.Fx *= k; wh.Fy *= k; wh.Mz *= k; wh.ftT *= k; } } // (round 77: the ring's push held, as the classic's)
       wh.ftFz = wh.Fz; wh.crr0 = TB.crr0 || 0.014; if (wh.Fz > 0) anyContact = true; Fzsum += wh.Fz; if (wh.rho > maxRho) maxRho = wh.rho; wh.ux *= 0.8; wh.uy *= 0.8;
       wh.Mk = G.front && wh.Fz > 0 ? wh.Mz - wh.Fy * R0 * Math.tan(SP.caster * Math.PI / 180) - G.side * (wh.Fx * (SP.scrub || 0) + (wh.Td || 0) * ((SP.kpo || 0) - (SP.scrub || 0)) / R0) : 0;
       const gx = wh.Fx * tl[0] + wh.Fy * tt[0], gy = wh.Fx * tl[1] + wh.Fy * tt[1], gz = wh.Fx * tl[2] + wh.Fy * tt[2];
@@ -12721,6 +12772,7 @@ function stepCar(c, S, inp, dt, T, opts) {
     const ox = q[0] - wh.C[0], oy = q[1] - wh.C[1], oz = q[2] - wh.C[2]; TX += fe * (oy * Ez - oz * Ey); TY += fe * (oz * Ex - ox * Ez); TZ += fe * (ox * Ey - oy * Ex);
     TX += wh.Mz * n[0]; TY += wh.Mz * n[1]; TZ += wh.Mz * n[2];
   }
+  if (c.bq77 && c.bq77.length) bq77Push(c, M, dt, push); // (round 77: a blow another car's page sent, as the push it was)
   if (lpT) { TX += lpT * Fx0; TY += lpT * Fy0; TZ += lpT * Fz0; } // (the gearbox's mountings: see lpT)
   // (round 66: the air on each of the car's parts, where each acts - see ae66Step; the old sum kept for AE66.on false)
   if (AE66.on) ae66Step(c, S, K, M, V, Wv, T, info, DR, dt, push);
@@ -12740,12 +12792,13 @@ function stepCar(c, S, inp, dt, T, opts) {
   // the body's acceleration (across the struts the whole car's mass, along them the body's own) and its turn (with the
   // gyroscopic turn of its own spin); each wheel's along its strut, against its mounting's
   const Fe = FX * Ex + FY * Ey + FZ * Ez, ax = (FX - Fe * Ex) / m + Fe * Ex / ms, ay = (FY - Fe * Ey) / m + Fe * Ey / ms, az = (FZ - Fe * Ez) / m + Fe * Ez / ms;
-  { const bx = M[0] * Wv[0] + M[1] * Wv[1] + M[2] * Wv[2], by = M[3] * Wv[0] + M[4] * Wv[1] + M[5] * Wv[2], bz = M[6] * Wv[0] + M[7] * Wv[1] + M[8] * Wv[2];
+  const tumble77 = RIM77.on && Wv[0] * Wv[0] + Wv[1] * Wv[1] + Wv[2] * Wv[2] > RIM77.spin * RIM77.spin; // (round 77: a fast tumble - its turn keeps its angular momentum, below)
+  if (!tumble77) { const bx = M[0] * Wv[0] + M[1] * Wv[1] + M[2] * Wv[2], by = M[3] * Wv[0] + M[4] * Wv[1] + M[5] * Wv[2], bz = M[6] * Wv[0] + M[7] * Wv[1] + M[8] * Wv[2];
     const hx = M[0] * Ib[0] * bx + M[3] * Ib[1] * by + M[6] * Ib[2] * bz, hy = M[1] * Ib[0] * bx + M[4] * Ib[1] * by + M[7] * Ib[2] * bz, hz = M[2] * Ib[0] * bx + M[5] * Ib[1] * by + M[8] * Ib[2] * bz;
     TX -= Wv[1] * hz - Wv[2] * hy; TY -= Wv[2] * hx - Wv[0] * hz; TZ -= Wv[0] * hy - Wv[1] * hx; }
   spinOf(M, Ib, TX, TY, TZ, _sv); const alx = _sv[0], aly = _sv[1], alz = _sv[2];
   for (let i = 0; i < 4; i++) { const wh = W[i], rx = wh.mx, ry = wh.my, rz = wh.mz;
-    const amx = ax + aly * rz - alz * ry + Wv[1] * (Wv[0] * ry - Wv[1] * rx) - Wv[2] * (Wv[2] * rx - Wv[0] * rz), amy = ay + alz * rx - alx * rz + Wv[2] * (Wv[1] * rz - Wv[2] * ry) - Wv[0] * (Wv[0] * ry - Wv[1] * rx), amz = az + alx * ry - aly * rx + Wv[0] * (Wv[2] * rx - Wv[0] * rz) - Wv[1] * (Wv[1] * rz - Wv[2] * ry);
+    const amx = tumble77 ? ax + aly * rz - alz * ry : ax + aly * rz - alz * ry + Wv[1] * (Wv[0] * ry - Wv[1] * rx) - Wv[2] * (Wv[2] * rx - Wv[0] * rz), amy = tumble77 ? ay + alz * rx - alx * rz : ay + alz * rx - alx * rz + Wv[2] * (Wv[1] * rz - Wv[2] * ry) - Wv[0] * (Wv[0] * ry - Wv[1] * rx), amz = tumble77 ? az + alx * ry - aly * rx : az + alx * ry - aly * rx + Wv[0] * (Wv[2] * rx - Wv[0] * rz) - Wv[1] * (Wv[1] * rz - Wv[2] * ry); // (round 77: not flung by a fast tumble's own spin; otherwise the sum exactly as before)
     const aw = (wh.fe - wh.Fs - MW[i] * g * Ey - (i === 2 ? lpF : i === 3 ? -lpF : 0)) / MW[i]; wh.Ld += dt * (amx * Ex + amy * Ey + amz * Ez - aw); }
   c.ax += ((FX * sPs + FZ * cPs) / m - c.ax) * Math.min(1, dt * 10); c.ay += ((FX * cPs - FZ * sPs) / m - c.ay) * Math.min(1, dt * 8);
   V[0] += ax * dt; V[1] += ay * dt; V[2] += az * dt; Wv[0] += alx * dt; Wv[1] += aly * dt; Wv[2] += alz * dt;
@@ -12755,9 +12808,16 @@ function stepCar(c, S, inp, dt, T, opts) {
   const hits = bodyContacts(c, S, T, info, M, D, dt);
   // the body moves, turns, and each wheel along its strut
   c.x += V[0] * dt; c.yb += V[1] * dt; c.z += V[2] * dt;
-  { const hw = 0.5 * dt, Q = c.Q, dq = [Wv[0] * hw, Wv[1] * hw, Wv[2] * hw]; const qx = Q[0] + dq[1] * Q[2] - dq[2] * Q[1] + dq[0] * Q[3], qy = Q[1] + dq[2] * Q[0] - dq[0] * Q[2] + dq[1] * Q[3], qz = Q[2] + dq[0] * Q[1] - dq[1] * Q[0] + dq[2] * Q[3], qw = Q[3] - dq[0] * Q[0] - dq[1] * Q[1] - dq[2] * Q[2], ql = Math.hypot(qx, qy, qz, qw); Q[0] = qx / ql; Q[1] = qy / ql; Q[2] = qz / ql; Q[3] = qw / ql; }
+  // (round 77: a fast tumble's angular momentum, in the world, as the body lies before its turn)
+  let L77 = null; if (tumble77) { const bx = M[0] * Wv[0] + M[1] * Wv[1] + M[2] * Wv[2], by = M[3] * Wv[0] + M[4] * Wv[1] + M[5] * Wv[2], bz = M[6] * Wv[0] + M[7] * Wv[1] + M[8] * Wv[2];
+    L77 = [M[0] * Ib[0] * bx + M[3] * Ib[1] * by + M[6] * Ib[2] * bz, M[1] * Ib[0] * bx + M[4] * Ib[1] * by + M[7] * Ib[2] * bz, M[2] * Ib[0] * bx + M[5] * Ib[1] * by + M[8] * Ib[2] * bz]; }
+  // (round 77: a fast tumble's turn by the midpoint rule)
+  if (L77) tumbleTurn77(c.Q, Wv, L77, Ib, dt); else { const hw = 0.5 * dt, Q = c.Q, dq = [Wv[0] * hw, Wv[1] * hw, Wv[2] * hw]; const qx = Q[0] + dq[1] * Q[2] - dq[2] * Q[1] + dq[0] * Q[3], qy = Q[1] + dq[2] * Q[0] - dq[0] * Q[2] + dq[1] * Q[3], qz = Q[2] + dq[0] * Q[1] - dq[1] * Q[0] + dq[2] * Q[3], qw = Q[3] - dq[0] * Q[0] - dq[1] * Q[1] - dq[2] * Q[2], ql = Math.hypot(qx, qy, qz, qw); Q[0] = qx / ql; Q[1] = qy / ql; Q[2] = qz / ql; Q[3] = qw / ql; }
   for (let i = 0; i < 4; i++) W[i].L += W[i].Ld * dt;
   bodyAxes(c.Q, M);
+  // (round 77: its spin again from that angular momentum, for the body as it now lies)
+  if (L77) { const bx = (M[0] * L77[0] + M[1] * L77[1] + M[2] * L77[2]) / Ib[0], by = (M[3] * L77[0] + M[4] * L77[1] + M[5] * L77[2]) / Ib[1], bz = (M[6] * L77[0] + M[7] * L77[1] + M[8] * L77[2]) / Ib[2];
+    Wv[0] = M[0] * bx + M[3] * by + M[6] * bz; Wv[1] = M[1] * bx + M[4] * by + M[7] * bz; Wv[2] = M[2] * bx + M[5] * by + M[8] * bz; }
   // the ends of the suspension's travel. Past the bump-stop rubber, or past full droop, the wheel and the body move as
   // one: the overlap is shared out by mass and the corner's closing speed passes to the body as an impulse, instead of
   // the wheel being driven on up through the arch (or left hanging off its hub) until a spring catches it
@@ -13553,17 +13613,23 @@ function carPts(S) {
 }
 // a point (offset from a car's centre, in its body frame) inside one of the car's boxes: how deep, and which way out of the
 // box (in its frame: the nearest side, or the top when that is nearer still and the point lies over the middle)
-function boxPen(BX, q) {
+function boxPen(BX, q, qc) { // (round 77: qc, the other car's centre of gravity in the box's frame - see below)
   let best = null;
   for (const b of BX) {
     if (q[0] <= b[0] || q[0] >= b[3] || q[1] <= b[1] || q[1] >= b[4] || q[2] <= b[2] || q[2] >= b[5]) continue;
     const dx0 = q[0] - b[0], dx1 = b[3] - q[0], dz0 = q[2] - b[2], dz1 = b[5] - q[2], dy1 = b[4] - q[1];
     let pen = dx0, n = [-1, 0, 0]; if (dx1 < pen) { pen = dx1; n = [1, 0, 0]; } if (dz0 < pen) { pen = dz0; n = [0, 0, -1]; } if (dz1 < pen) { pen = dz1; n = [0, 0, 1]; }
-    if (dy1 < pen * 0.7 && dy1 < 0.3) { pen = dy1; n = [0, 1, 0]; } // (only from just under the top: a point deep in a tall box's side goes out through the side)
+    if (dy1 < pen * 0.7 && dy1 < 0.3 && (!qc || !RIM77.on || qc[1] > b[4] - 0.15)) { pen = dy1; n = [0, 1, 0]; } // (round 77: out over its top only for a car come down on it) // (only from just under the top: a point deep in a tall box's side goes out through the side)
     if (!best || pen > best.pen) best = { pen, n };
   }
   return best;
 }
+// (round 77) a push through a box's side between two cars is level, along the ground: each page moves only its own car,
+// against the other as it last heard of it, and a car rolled or pitched away from the other presents its side as a ramp.
+// Each page found the other's side leaning back and pushed its own car up it; with the word a few hundredths of a second
+// late both did, and the two climbed each other into the sky. Through a box's top (a car come down on it) a push keeps
+// its own way; a side turned more than 60 degrees from upright (a car on its side) keeps its own too
+function flat77(n, h) { if (!RIM77.on || h.n[1] !== 0) return n; const l = Math.hypot(n[0], n[2]); return l > 0.5 ? [n[0] / l, 0, n[2] / l] : n; }
 function bodyCars(c, S, M, out) {
   const RV = c.rivals; if (!RV || !RV.length) return;
   const BX = shellOf(S).boxes, PT = carPts(S), Px = c.x, Py = c.yb, Pz = c.z, m = carSetup(S).m, rS = shellOf(S).rP;
@@ -13575,20 +13641,23 @@ function bodyCars(c, S, M, out) {
     const ex = r.x - Px, ey = r.yb - Py, ez = r.z - Pz, rch = rS + shellOf(r.S).rP + 0.3; if (ex * ex + ez * ez > rch * rch || Math.abs(ey) > 4) continue;
     const N = r.M, BR = shellOf(r.S).boxes, share = r.m / (m + r.m), found = [];
     const ofR = (x, y, z) => [N[0] * x + N[1] * y + N[2] * z, N[3] * x + N[4] * y + N[5] * z, N[6] * x + N[7] * y + N[8] * z];
-    const vAt = (wx, wy, wz) => [r.V[0] + r.W[1] * wz - r.W[2] * wy, r.V[1] + r.W[2] * wx - r.W[0] * wz, r.V[2] + r.W[0] * wy - r.W[1] * wx]; // (its motion at a point, from its centre)
+    const qcR = RIM77.on ? ofR(Px - r.x, Py - r.yb, Pz - r.z) : null, qcB = RIM77.on ? toBody(r.x - Px, r.yb - Py, r.z - Pz) : null; // (round 77: each car's centre of gravity in the other's frame)
+    // (round 77: as it really moves - its page's word carried forward, the blows it took here - not as the drawn car glides
+    // into its place: that glide, a spring for the eye, threw cars up at its own speed; its spin counted to RIM77.wr at most)
+    const U = RIM77.on && r.Vp ? r.Vp : r.V, Wr = RIM77.on ? wcap77(r.W, RIM77.wr) : r.W, vAt = (wx, wy, wz) => [U[0] + Wr[1] * wz - Wr[2] * wy, U[1] + Wr[2] * wx - Wr[0] * wz, U[2] + Wr[0] * wy - Wr[1] * wx]; // (its motion at a point, from its centre)
     // this car's points in the other's boxes: out through that box's nearest face (turned into the world)
     for (const v of PT) {
       const rx = M[0] * v[0] + M[3] * v[1] + M[6] * v[2], ry = M[1] * v[0] + M[4] * v[1] + M[7] * v[2], rz = M[2] * v[0] + M[5] * v[1] + M[8] * v[2];
-      const qx = Px + rx - r.x, qy = Py + ry - r.yb, qz = Pz + rz - r.z, h = boxPen(BR, ofR(qx, qy, qz)); if (!h) continue;
+      const qx = Px + rx - r.x, qy = Py + ry - r.yb, qz = Pz + rz - r.z, h = boxPen(BR, ofR(qx, qy, qz), qcR); if (!h) continue;
       const n = [N[0] * h.n[0] + N[3] * h.n[1] + N[6] * h.n[2], N[1] * h.n[0] + N[4] * h.n[1] + N[7] * h.n[2], N[2] * h.n[0] + N[5] * h.n[1] + N[8] * h.n[2]];
-      found.push({ r: [rx, ry, rz], n, pen: h.pen, pb: v, sv: vAt(qx, qy, qz) });
+      found.push({ r: [rx, ry, rz], n: flat77(n, h), pen: h.pen, pb: v, sv: vAt(qx, qy, qz) });
     }
     // the other's points in this car's boxes: this car backed off them, the opposite way to its own box's nearest face
     for (const v of carPts(r.S)) {
       const wx = N[0] * v[0] + N[3] * v[1] + N[6] * v[2], wy = N[1] * v[0] + N[4] * v[1] + N[7] * v[2], wz = N[2] * v[0] + N[5] * v[1] + N[8] * v[2];
-      const rx = r.x + wx - Px, ry = r.yb + wy - Py, rz = r.z + wz - Pz, pb = toBody(rx, ry, rz), h = boxPen(BX, pb); if (!h) continue;
+      const rx = r.x + wx - Px, ry = r.yb + wy - Py, rz = r.z + wz - Pz, pb = toBody(rx, ry, rz), h = boxPen(BX, pb, qcB); if (!h) continue;
       const n = [-(M[0] * h.n[0] + M[3] * h.n[1] + M[6] * h.n[2]), -(M[1] * h.n[0] + M[4] * h.n[1] + M[7] * h.n[2]), -(M[2] * h.n[0] + M[5] * h.n[1] + M[8] * h.n[2])];
-      found.push({ r: [rx, ry, rz], n, pen: h.pen, pb, sv: vAt(wx, wy, wz) });
+      found.push({ r: [rx, ry, rz], n: flat77(n, h), pen: h.pen, pb, sv: vAt(wx, wy, wz) });
     }
     found.sort((a, b) => b.pen - a.pen);
     for (const f of found.slice(0, 6)) out.push({ r: f.r, n: f.n, pen: f.pen * share, kind: 'car', e: 0.2, mu: 0.3, pb: f.pb, solid: true, sv: f.sv, im: 1 / r.m, rival: r });
@@ -13623,8 +13692,8 @@ function bodySolids(c, S, T, M, out) {
         if (hi > lo) { const cl = [best.pb[0], (lo + hi) / 2, best.pb[2]]; best.pb = cl; best.r = [M[0] * cl[0] + M[3] * cl[1] + M[6] * cl[2], M[1] * cl[0] + M[4] * cl[1] + M[7] * cl[2], M[2] * cl[0] + M[5] * cl[1] + M[8] * cl[2]]; } }
       out.push(best); }
     // the wheels (a prop that gives takes the wheel's blow as it takes the body's)
-    for (const wh of c.w) { const C = wh.C; if (!C) continue; const dx = C[0] - o.x, dz = C[2] - o.z, dh = Math.hypot(dx, dz), Rh = R0 * 0.9; if (dh >= o.R + Rh || dh < 1e-4) continue;
-      const ybot = C[1] - R0; if (solTop(o, Math.max(0, dh - Rh)) <= ybot + WTOL || climbable(o, ybot) || (o.bot != null && o.bot > C[1] + R0)) continue;
+    for (let k = 0; k < 4; k++) { const wh = c.w[k], C = wh.C; if (!C) continue; const Rk = RIM77.on && wh.Rw && c.dmg && c.dmg.mode === 'real' && c.dmg.w[k] && c.dmg.w[k].off ? wh.Rw : R0, dx = C[0] - o.x, dz = C[2] - o.z, dh = Math.hypot(dx, dz), Rh = Rk * 0.9; if (dh >= o.R + Rh || dh < 1e-4) continue; // (round 77: a lost wheel's hub)
+      const ybot = C[1] - Rk; if (solTop(o, Math.max(0, dh - Rh)) <= ybot + WTOL || climbable(o, ybot) || (o.bot != null && o.bot > C[1] + R0)) continue;
       const reach = solReach(o, C[1]), pen = reach + Rh - dh; if (pen <= 0) continue;
       const n = [dx / dh, 0, dz / dh], r = [C[0] - Rh * n[0] - Px, C[1] - Py, C[2] - Rh * n[2] - Pz]; out.push({ r, n, pen, kind: col.kind || 'hit', e, mu, pb: toBody(r[0], r[1], r[2]), solid: true, wheel: true, mob, col, oR: o.R, air: !!o.air }); }
   };
@@ -13686,11 +13755,16 @@ function bodyContacts(c, S, T, info, M, D, dt) {
     const sx = (gAt(px + 0.25, pz, py) - gAt(px - 0.25, pz, py)) / 0.5, sz = (gAt(px, pz + 0.25, py) - gAt(px, pz - 0.25, py)) / 0.5, nl = Math.hypot(sx, 1, sz);
     hits.push({ r: [rx, ry, rz], n: [-sx / nl, 1 / nl, -sz / nl], pen: (gy - py) / nl, kind: p.floor ? 'floor' : 'roll', e: p.floor ? 0.05 : 0.12, mu: rough, pb: v, floor: !!p.floor, ground: true, p });
   }
+  // (round 77) a wheel pressed past its rim's crush with its strut on its stop: the car's metal on the ground there, a blow
+  // as the body's own (its motion into the ground stopped, the overlap taken out at the body's pace), along the ground's
+  // normal under the tyre - a steep face's own (see tyreGround) - with no bounce
+  if (RIM77.on) for (let i = 0; i < 4; i++) { const wh = c.w[i], ov = wh.ov77, q = wh.q, n = wh.n; if (!(ov > 0) || !q || !n) continue; const rx = q[0] - c.x, ry = q[1] - c.yb, rz = q[2] - c.z;
+    hits.push({ r: [rx, ry, rz], n: [n[0], n[1], n[2]], pen: ov, kind: 'roll', e: 0, mu: rough, pb: [M[0] * rx + M[1] * ry + M[2] * rz, M[3] * rx + M[4] * ry + M[5] * rz, M[6] * rx + M[7] * ry + M[8] * rz], ground: true, wheel: i + 1, w77: i }); }
   // walls, guard rails, parapets, piers and cottages: against the shell's points and the wheels
   const bar = (x, y, z, rad, r, pb, wheel) => { worldInfoTo(info, c, x, z, o); const E = barrierAt(T, o.wi, x, z, y, rad, c.x, c.z); if (!E) return;
     const rr = rad ? [r[0] - E.n[0] * rad, r[1] - E.n[1] * rad, r[2] - E.n[2] * rad] : r; hits.push({ r: rr, n: E.n, pen: E.pen, kind: E.kind, e: E.e, mu: E.mu, pb, wheel }); };
   for (const p of sh.pts) { if (G71 && p.t71 && G71[p.t71]) continue; const v = p.v, rx = M[0] * v[0] + M[3] * v[1] + M[6] * v[2], ry = M[1] * v[0] + M[4] * v[1] + M[7] * v[2], rz = M[2] * v[0] + M[5] * v[1] + M[8] * v[2]; bar(c.x + rx, c.yb + ry, c.z + rz, 0, [rx, ry, rz], v, false); }
-  if (S.formula) fm64WheelBars(c, S, M, bar); else for (const wh of c.w) if (wh.C) bar(wh.C[0], wh.C[1], wh.C[2], R0, [wh.C[0] - c.x, wh.C[1] - c.yb, wh.C[2] - c.z], null, true); // (round 64: an open wheel as its tyre lies)
+  if (S.formula) fm64WheelBars(c, S, M, bar); else c.w.forEach((wh, k) => { if (wh.C) bar(wh.C[0], wh.C[1], wh.C[2], RIM77.on && wh.Rw && D && D.w && D.w[k] && D.w[k].off ? wh.Rw : R0, [wh.C[0] - c.x, wh.C[1] - c.yb, wh.C[2] - c.z], null, true); }); // (round 77: a lost wheel's hub) // (round 64: an open wheel as its tyre lies)
   // the stage's edge, past which the body's outline in plan may not go: the car's motion out of the stage eased away
   // within a few hundredths of a second, scraping off a little of its speed along the edge, all through its centre of
   // gravity (so it neither turns nor tips the car); a car left past it is eased back in (in bodySettle)
@@ -13725,14 +13799,14 @@ function bodyContacts(c, S, T, info, M, D, dt) {
   for (const h of hits) { const col = h.col, MT = col && col.mat ? PROP_MAT[col.mat] : null; if (!MT || !MT.crush || col.gone) continue;
     if (MT.spring && col.uT != null) { col.used = (col.used || 0) * Math.exp(-((T.kN || 0) - col.uT) * dt / MT.spring); col.uT = T.kN || 0; }
     if (col.mob ? h.pen < Math.min(MT.crush[1], 0.85 * (h.oR || 1)) : MT.yield && (col.used || 0) < MT.crush[0] * MT.crush[1]) { col._cap = MT.crush[0] * dt; h.cap = col; } }
-  const blows = []; for (const h of hits) if (h.mob) h.sv = h.mob._svs || (h.mob._svs = h.mob.fly ? h.mob.fly.v.slice() : [0, 0, 0]); else if (h.rival) { h.sv0 = h.sv; h.rival._dv = [0, 0, 0]; }
+  let acc77 = null; const blows = []; for (const h of hits) if (h.mob) h.sv = h.mob._svs || (h.mob._svs = h.mob.fly ? h.mob.fly.v.slice() : [0, 0, 0]); else if (h.rival) { h.sv0 = h.sv; h.rival._dv = [0, 0, 0]; }
   if (R71s) r71Pre(c, S, D, R71s, hits, inv, M, dt); // (round 71: each contact put to its part - see r71Pre)
   for (let it = 0; it < 4; it++) for (const h of hits) {
     if (h.edge) continue;
-    if (h.rival) { const D = h.rival._dv, b = h.sv0; h.sv = [b[0] + D[0], b[1] + D[1], b[2] + D[2]]; }
+    if (h.rival) { const D = h.rival._dv, b = h.sv0; h.sv = [b[0] + D[0], b[1] + D[1], b[2] + D[2]]; if (RIM77.on) h._vb = [V[0], V[1], V[2], Wv[0], Wv[1], Wv[2]]; }
     const r = h.r, n = h.n, sv = h.mob || h.rival ? h.sv : null, im = h.mob ? 1 / h.mob.me : h.rival ? h.im : 0; // (a stone that gives, or another car)
     const vpx = V[0] + Wv[1] * r[2] - Wv[2] * r[1] - (sv ? sv[0] : 0), vpy = V[1] + Wv[2] * r[0] - Wv[0] * r[2] - (sv ? sv[1] : 0), vpz = V[2] + Wv[0] * r[1] - Wv[1] * r[0] - (sv ? sv[2] : 0), vn = vpx * n[0] + vpy * n[1] + vpz * n[2];
-    if (it === 0) { h.vn0 = vn; h.J = 0; h.eU = -vn > 2 ? h.e : 0; const tv = Math.hypot(vpx - vn * n[0], vpy - vn * n[1], vpz - vn * n[2]); if (tv > c.scrape && h.pen > 0 && !h.mob) { c.scrape = tv * (h.ground ? 0.7 : 1); c.scrapeKind = h.edge ? 'bank' : h.ground ? 'roll' : h.kind; } h.tv = tv; }
+    if (it === 0) { h.vn0 = vn; h.J = 0; h.eU = -vn > 2 ? h.e : 0; const tv = Math.hypot(vpx - vn * n[0], vpy - vn * n[1], vpz - vn * n[2]); if (tv > c.scrape && h.pen > 0 && !h.mob) { c.scrape = tv * (h.ground ? 0.7 : 1); c.scrapeKind = h.edge ? 'bank' : h.ground ? (h.floor ? 'floor' : 'roll') : h.kind; } h.tv = tv; }
     if (vn >= 0) continue;
     // (the ground holds a prop up: pushed down, it moves only along the ground - while it is on the ground. One in the
     // air is a free body of its weight every way: under the car, it is thrown down and away, and holds nothing up)
@@ -13740,11 +13814,13 @@ function bodyContacts(c, S, T, info, M, D, dt) {
     const e = -vn > 2 ? h.e : 0; let jn = -(1 + e) * vn / (inv(n[0], n[1], n[2], r[0], r[1], r[2]) + imn); if (h.c71) { jn = Math.min(jn, Math.max(0, h.c71._cap)); h.c71._cap -= jn; } if (h.cap) { jn = Math.min(jn, Math.max(0, h.cap._cap)); h.cap._cap -= jn; } apply(jn, n[0], n[1], n[2], r[0], r[1], r[2]); h.J += jn;
     if (sv) { sv[0] -= jn * n[0] * im; sv[2] -= jn * n[2] * im; if (n[1] < 0 || !gnd) sv[1] -= jn * n[1] * im; }
     const wpx = V[0] + Wv[1] * r[2] - Wv[2] * r[1] - (sv ? sv[0] : 0), wpy = V[1] + Wv[2] * r[0] - Wv[0] * r[2] - (sv ? sv[1] : 0), wpz = V[2] + Wv[0] * r[1] - Wv[1] * r[0] - (sv ? sv[2] : 0), wn = wpx * n[0] + wpy * n[1] + wpz * n[2];
-    let tx = wpx - wn * n[0], ty = wpy - wn * n[1], tz = wpz - wn * n[2]; const ts = Math.hypot(tx, ty, tz);
+    let tx = wpx - wn * n[0], ty = wpy - wn * n[1], tz = wpz - wn * n[2]; if (h.rival && RIM77.on && n[1] === 0) ty = 0; const ts = Math.hypot(tx, ty, tz); // (round 77: two cars' sides rub along the ground only - see flat77)
     if (ts > 1e-4) { tx /= ts; ty /= ts; tz /= ts; const imt = ty < 0 && !h.air ? im * (1 - ty * ty) : im, jt = Math.min(h.mu * jn, ts / (inv(tx, ty, tz, r[0], r[1], r[2]) + imt)); apply(-jt, tx, ty, tz, r[0], r[1], r[2]);
       if (sv) { sv[0] += jt * tx * im; sv[2] += jt * tz * im; if (ty > 0 || h.air) sv[1] += jt * ty * im; } }
-    if (h.rival) { const D = h.rival._dv, b = h.sv0; D[0] = sv[0] - b[0]; D[1] = sv[1] - b[1]; D[2] = sv[2] - b[2]; }
+    if (h.rival) { const D = h.rival._dv, b = h.sv0; D[0] = sv[0] - b[0]; D[1] = sv[1] - b[1]; D[2] = sv[2] - b[2];
+      if (h._vb) { if (!acc77) acc77 = new Map(); let a = acc77.get(h.rival); if (!a) acc77.set(h.rival, a = [0, 0, 0, 0, 0, 0]); const q = h._vb; a[0] += V[0] - q[0]; a[1] += V[1] - q[1]; a[2] += V[2] - q[2]; a[3] += Wv[0] - q[3]; a[4] += Wv[1] - q[4]; a[5] += Wv[2] - q[5]; h._vb = null; } }
   }
+  if (acc77) e77Guard(acc77, V, Wv, M, m, Ib); // (round 77: no energy gained against another car's motion - see e77Guard)
   // the stones struck thrown off with what the blows gave them (each stone once, all its blows together; pressed into
   // one slowly, the car nudges it aside), and the body no longer pushed back out of them
   // another car struck takes the blows as a free body of its weight would (its share of their push, along them; the
@@ -13794,8 +13870,9 @@ function bodyContacts(c, S, T, info, M, D, dt) {
     else if (MT && MT.crush && !col.mob && !MT.yield && E > 0) { const take = Math.min(E, Math.max(0, MT.crush[0] * MT.crush[1] - (col.used || 0))); col.used = (col.used || 0) + take; col.uT = T.kN || 0; E -= take; }
     if (MT && dv > 1.5 && !heard.includes(col) && !(col.mob && !col.shp)) { heard.push(col); c.ev.push(MT.snd + ':' + Math.min(14, dv * Math.sqrt(clamp((col.mob ? col.m : 400) / 150, 0.05, 1))).toFixed(1)); }
     const dvE = Math.sqrt(2 * E / m), nb = toB(h.n[0], h.n[1], h.n[2]), pb = h.pb || toB(h.r[0], h.r[1], h.r[2]);
+    if (h.w77 != null) { const G = K.W[h.w77]; if (dv > 2) c.ev.push('rockw:' + Math.min(30, dv).toFixed(1) + ':' + h.w77); if (D && dv > 6) dmgHit(c, 'rock', G.lx, 0.2, G.lz, 0, 1, 0, dv, h.w77); continue; } // (round 77: the rim struck, as a rock strikes it)
     if (h.ground) {
-      if (h.floor) { if (D && dvE > 2) dmgHit(c, 'belly', pb[0], pb[1] + hc, pb[2], nb[0], nb[1], nb[2], dvE, -1, true, E); if (dvE > 2.5) c.ev.push('hit:' + dvE.toFixed(1)); continue; }
+      if (h.floor) { if (D && dvE > 2) dmgHit(c, 'belly', pb[0], pb[1] + hc, pb[2], nb[0], nb[1], nb[2], dvE, -1, true, E); if (dvE > 2.5) c.ev.push('belly:' + dvE.toFixed(1)); continue; } // (round 76: its own sound)
       if (D && dvE > 1.2) dmgHit(c, 'roll', pb[0], pb[1] + hc, pb[2], nb[0], nb[1], nb[2], dvE, -1, false, E); if (dvE > 2.5) c.ev.push('hit:' + dvE.toFixed(1));
       const p = h.p; if (h.tv > 3 && (p.sc = (p.sc || 0) - 1 / 240) <= 0) { p.sc = 0.15; if (D) dmgHit(c, 'scrape', pb[0], pb[1] + hc, pb[2], nb[0], nb[1], nb[2], 1.6 + h.tv * 0.2); }
       continue;
@@ -13814,14 +13891,20 @@ function bodyContacts(c, S, T, info, M, D, dt) {
 // car's own frame), at pb (m from its centre of gravity, in its frame), the two closing at dv (m/s). Taken as the body
 // takes its own blows (see bodyContacts: its weight along it, its spin about the point it landed), and it dents the body
 // there as a blow of that energy would (half the push times the closing speed, less what bounced back)
-function takeBlow(c, S, Jb, pb, dv) {
+function takeBlow(c, S, Jb, pb, dv, mu77) { // (round 77: mu77, this car's share of the two's closing - the other car's weight over both)
   const K = carSetup(S), m = K.m, ms = K.ms, Ib = K.Ib, M = bodyAxes(c.Q, new Array(9)), V = c.V, Wv = c.Wv, sh = shellOf(S);
-  const j = Math.hypot(Jb[0], Jb[1], Jb[2]); if (!(j > 1) || !V || !Wv) return 0;
+  let j = Math.hypot(Jb[0], Jb[1], Jb[2]); if (!(j > 1) || !V || !Wv) return 0;
   const toW = v => [M[0] * v[0] + M[3] * v[1] + M[6] * v[2], M[1] * v[0] + M[4] * v[1] + M[7] * v[2], M[2] * v[0] + M[5] * v[1] + M[8] * v[2]];
-  const J = toW(Jb), r = toW(pb), nx = J[0] / j, ny = J[1] / j, nz = J[2] / j, Ex = M[3], Ey = M[4], Ez = M[5];
+  const J = toW(Jb), r = toW(pb);
+  // (round 77) a blow can change this car's speed by no more than the two closed at (all of it bounced back, and a little),
+  // nor lift it by more than half of that: what another page saw, not what it can do
+  if (RIM77.on) { const cv = Math.max(0, dv), sh7 = mu77 != null ? mu77 : 1, jm = m * (1.2 * sh7 * cv + 0.5); if (j > jm) { const k = jm / j; J[0] *= k; J[1] *= k; J[2] *= k; j = jm; }
+    const up = m * (0.6 * sh7 * cv + 0.5); if (J[1] > up) { J[1] = up; j = Math.hypot(J[0], J[1], J[2]); if (!(j > 1)) return 0; } }
+  const nx = J[0] / j, ny = J[1] / j, nz = J[2] / j, Ex = M[3], Ey = M[4], Ez = M[5];
   const ne = nx * Ex + ny * Ey + nz * Ez, a = j / m, b = j * ne * (1 / ms - 1 / m), sv = [0, 0, 0];
-  V[0] += a * nx + b * Ex; V[1] += a * ny + b * Ey; V[2] += a * nz + b * Ez;
-  spinOf(M, Ib, r[1] * nz - r[2] * ny, r[2] * nx - r[0] * nz, r[0] * ny - r[1] * nx, sv); Wv[0] += j * sv[0]; Wv[1] += j * sv[1]; Wv[2] += j * sv[2];
+  if (RIM77.on) { const Q7 = c.bq77 || (c.bq77 = []); Q7.push({ J: [nx * j, ny * j, nz * j], p: [pb[0], pb[1], pb[2]], t: RIM77.pulse, T: RIM77.pulse }); if (Q7.length > 6) Q7.shift(); } // (round 77: as a push, see bq77Push)
+  else { V[0] += a * nx + b * Ex; V[1] += a * ny + b * Ey; V[2] += a * nz + b * Ez;
+  spinOf(M, Ib, r[1] * nz - r[2] * ny, r[2] * nx - r[0] * nz, r[0] * ny - r[1] * nx, sv); Wv[0] += j * sv[0]; Wv[1] += j * sv[1]; Wv[2] += j * sv[2]; }
   const E = 0.5 * j * Math.max(0, dv) * (dv > 2 ? 0.8 : 1), dvE = Math.sqrt(2 * E / m), nb = [Jb[0] / j, Jb[1] / j, Jb[2] / j];
   if (c.dmg && dvE > 1.2) dmgHit(c, 'car', clamp(pb[0], -sh.hw, sh.hw), pb[1] + sh.hc, pb[2], nb[0], nb[1], nb[2], dvE, -1, nb[1] > 0.7, E);
   if (dvE > 2.5) c.ev.push('car:' + dvE.toFixed(1));
@@ -17511,7 +17594,7 @@ function langButtons() {
     sel.value = I18N.lang; }
 }
 langButtons();
-const SR86_BUILD = '843D';
+const SR86_BUILD = '27D0';
 // ---------- the co-driver's voice: the recorded phrases ----------
 // Every phrase the pace notes use, read by one voice: made with the open Kokoro-82M speech model (Apache 2.0) from an
 // even blend of two of its male voices, read at the model's own pace and then sped up by half with the pitch kept, as
@@ -34820,6 +34903,7 @@ const Snd = {
     const live = E.f === (G.frameN || 0) - 1 && dt > 0 && dt < 0.1 && Math.hypot(c.x - E.px, c.z - E.pz) < 2 + 3 * sp * dt; E.f = G.frameN || 0; E.px = c.x; E.pz = c.z;
     this.panOf(c.x, c.y + 0.5, c.z); const dCar = this.d, w = [], ev = []; let rs = 0, nr = 0, rb = 0, nb = 0;
     const T0 = G.T, info = c.info, amp = T0.amp && info ? T0.amp[clamp(info.i, 0, T0.amp.length - 1)] : 0.5;
+    const bF76 = c.bpl ? c.bpl[0] : clamp(c.lastBrk || 0, 0, 1), bH76 = c.bpl ? c.bpl[1] : 0; // (round 76: the brake lines' pressure, the foot's and the handbrake's)
     for (let i = 0; i < 4; i++) {
       const wh = c.w[i], G0 = K.W[i], on = wh.Fz > 50, fl = D ? (D.w[i].off ? 2 : D.w[i].deb ? 3 : D.w[i].flat ? 1 : 0) : 0, sc = wh.onRock ? 1 : SURF_CODE[wh.surf] || 2;
       if (on) { rb += ROUGH[sc] || 0.3; nb++; }
@@ -34841,7 +34925,8 @@ const Snd = {
       if (live && on && E.g[i] != null && Math.abs(gw - E.g[i]) < 0.5) { const vg = (gw - E.g[i]) / dt, d = Math.abs(vg - E.vg[i]); E.vg[i] = vg; rs += Math.min(1.5, d / 5); nr++; if (d > 3.2 && sp > 4) ev.push(['knock', { i, v: Math.min(1.5, (d - 2) / 8) }]); }
       else E.vg[i] = 0;
       E.g[i] = gw;
-      w.push({ on: on ? 1 : 0, s: sc, ld: wh.Fz / (m * 9.81 / 4), vr: fl === 2 ? sp : Math.abs(wh.omega) * wheelOf(S).R, vs: Math.hypot(wh.slipL || 0, wh.slipT || 0), rho: wh.rho || 0, dv: rate, fl, pan, gl: Math.sqrt((1 + pan) / 2), gr: Math.sqrt((1 - pan) / 2), ga });
+      w.push({ on: on ? 1 : 0, s: sc, ld: wh.Fz / (m * 9.81 / 4), vr: fl === 2 ? sp : Math.abs(wh.omega) * wheelOf(S).R, vs: Math.hypot(wh.slipL || 0, wh.slipT || 0), rho: wh.rho || 0, dv: rate, fl, pan, gl: Math.sqrt((1 + pan) / 2), gr: Math.sqrt((1 - pan) / 2), ga,
+        bp: G0.front ? bF76 : Math.max(bF76, bH76), bt: c.brk ? c.brk[i] : null, dl: wh.delta || 0, fy: (wh.Fy || 0) / (m * 9.81 / 4) }); // (round 76: its pads' pressure, its disc's temperature, its steering, its lateral force over its share of the weight)
     }
     // how rough the going is: the surface's own texture (a second pass over gravel or snow is cut up more), and the
     // road's shape changing under the wheels
@@ -34849,15 +34934,16 @@ const Snd = {
     E.rough += (tex + (nr ? 2 * rs / nr : 0) - E.rough) * Math.min(1, dt * 3);
     const av = live && E.vyb != null && !c.over ? Math.abs(c.vyb - E.vyb) / dt : 0; E.vyb = c.vyb; E.shake += (Math.min(30, av) - E.shake) * Math.min(1, dt * 8);
     const H = G.mesh && G.mesh.dv, br = H ? H.broken : {}, side = sd => Object.keys(br).some(k => k[0] === sd && br[k]) ? 0.45 : 0, open = clamp(side('L') + side('R') + (br.rw ? 0.3 : 0) + (H && H.wsOut ? 0.35 : H ? Math.min(0.2, H.holes.length * 0.06) : 0), 0, 1); this.openK = open; // (a crazed screen still closes the cabin; holes open it a little) // (each side's windows, the doors' own included)
-    const sk = c.scrapeKind, hardG = c.surfName === 'tarmac' || c.surfName === 'stone' || c.surfName === 'ice', scrK = !c.scrape ? 0 : sk === 'wall' ? 1 : sk === 'rail' || sk === 'car' ? 2 : sk === 'bank' ? 3 : sk === 'roll' ? (hardG ? 4 : 3) : 5;
+    const sk = c.scrapeKind, hardG = c.surfName === 'tarmac' || c.surfName === 'stone' || c.surfName === 'ice', scrK = !c.scrape ? 0 : sk === 'wall' ? 1 : sk === 'rail' || sk === 'car' ? 2 : sk === 'bank' ? 3 : sk === 'roll' ? (hardG ? 4 : 3) : sk === 'floor' ? (hardG ? 6 : 7) : 5;
     const W = Atmos.W, T = G.T, tC = stageAir(T, Atmos.Rg, Atmos.t, W);
     const crowdP = crowdAt ? this.panOf(crowdAt.x, c.y + 1, crowdAt.z) : 0, cheer = clamp(Math.pow(crowdNear, 0.7) * (0.35 + 0.65 * smooth(4, 22, sp)) * (1 + 0.5 * (c.slideAmt || 0)), 0, 1);
     // steam boiling off the hot exhaust and engine: how much, and where (over the hot parts)
     const es = c.es; let siz = 0, sizP = 0; if (es && es.steamR > 0.0005) { siz = clamp(es.steamR * 40, 0, 1.5); const EL = engLayout(S), z = EL.hot[0], sn = Math.sin(c.psi), cs = Math.cos(c.psi); sizP = this.panOf(c.x + sn * z, c.y + 0.5, c.z + cs * z) * (inside ? 0.6 : 1); this.panOf(c.x, c.y + 0.5, c.z); }
+    const B76 = r76Body(S), s76 = CH.b76k !== B76 || !((G.frameN || 0) % 60); CH.b76k = B76; // (round 76: what the car's body is built of - sent with a new car, and once a second)
     const bz = !!(S.air && c.air && c.air.p < S.air.warn && !(c.es && c.es.run === 'lock')); // (an air-braked truck's low-air buzzer)
     CH.post({ t: 'p', p: { siz, sizP, v: sp, view, open, carG: view === 3 ? 1.5 : 1, rough: E.rough, shake: E.shake, scr: c.scrape || 0, scrK, water: c.inWater || 0, wet: T.wet || 0, rain: (T.snowing > 0 && !W.snow ? 0 : W.rain || 0) * Atmos.precipK, wind: (W.wind || 0) * Atmos.gust,
       day: smooth(-6, 3, Atmos.sunEl == null ? 30 : Atmos.sunEl), warm: clamp((tC - 5) / 25, 0, 1), woods: T.bio && T.bio.woods != null ? T.bio.woods : 0.5, snow: T.surface === 'snow' ? 1 : 0, crowd: crowdNear, crowdP, cheer, surf: SURF_CODE[c.surfName] || 2, on: 1, cue: Ctl.ok ? Ctl.feel.cue : 0, w,
-      buzz: bz ? 1 : 0, buzzP: bz && G.mesh && G.mesh.cab ? this.panLocal(G.mesh, [G.mesh.cab.xd - 0.3, G.mesh.cab.dTop - 0.1, G.mesh.cab.dashRear]) : 0 } });
+      buzz: bz ? 1 : 0, buzzP: bz && G.mesh && G.mesh.cab ? this.panLocal(G.mesh, [G.mesh.cab.xd - 0.3, G.mesh.cab.dTop - 0.1, G.mesh.cab.dashRear]) : 0, b76: r76Frame(c, S), ...(s76 ? { b76s: B76 } : {}) } });
     if (this.RV) { // the space around: its share by the country and where the listener is
       const id = T.type ? T.type.id : 'fast', wd = T.bio && T.bio.woods != null ? T.bio.woods : 0.5, rock = ROCKY_SOUND.has(id) ? 1 : T.land && T.land.hilly ? 0.5 : 0;
       // (more where the trees stand close round the car, less out in the open: see probe())
@@ -34878,6 +34964,8 @@ const Snd = {
     return this.panOf(c.x, c.y + 0.5, c.z);
   },
   land(v, interior, loose) { if (this.CH && this.CH.on) { this.chs('land', { v, loose }); return; } this.impact('land', v * 2.2, interior, loose); },
+  // (round 76) the floor or skid plate striking the ground: its own blow in the chassis model (see Body76.belly)
+  belly(v, c) { if (this.CH && this.CH.on && c) { this.chs('impact', { kind: 'belly', v, pan: this.hitPan('belly', c), surf: SURF_CODE[c.surfName] || 2, loose: looseUnder(c) }); return; } this.impact('hit', v, G.camMode === 2, looseUnder(c), c); },
   // the truck's air brakes (see airStep): a circuit's air let out of the foot valve's exhaust under the driver's feet or
   // the bogie's valve on the frame behind the cab, the parking brake's chamber emptying through its quick-release valve
   // under the cab (and the knob's click), the knob pushed back in (the click, the air rushing through the valve on the
@@ -36906,6 +36994,7 @@ function processEvents(c) {
     else if (n === 'esys') engineEvent(c, e.split(':'));
     else if (n === 'air') Snd.air(e.split(':'), c);
     else if (n === 'burst') { const p = e.split(':'); propBurst(p[1], +p[2], +p[3], +p[4], c); }
+    else if (n === 'belly') { Snd.belly(val, c); G.shake = Math.min(1, G.shake + val * 0.05); ScreenFx.impact('hit', val, c.surfName, looseUnder(c), G.T.wet || 0); CoDriver.jolt(val, 'hit'); } // (round 76: the floor struck: its own sound)
     else if (n === 'hedge') { const p = e.split(':'); hedgeBurst(+p[2], +p[3], +p[4], val, c); Snd.impact('bale', val * 0.5, G.camMode === 2, false, c); CoDriver.jolt(val * 0.5, 'light'); }
     else if (['wall', 'bank', 'hit', 'bale', 'tyre', 'rock', 'post', 'chev', 'island', 'crowd', 'rail', 'tree', 'pole', 'car', 'block'].includes(n)) { if (n === 'block') n = 'wall'; Snd.impact(n, val, G.camMode === 2, looseUnder(c), c); G.shake = Math.min(1, G.shake + val * 0.05); if (n === 'bale') burstDust(10, 1); ScreenFx.impact(n, val, c.surfName, looseUnder(c), G.T.wet || 0); CoDriver.jolt(val, n === 'crowd' || n === 'bale' || n === 'tyre' ? 'light' : 'hit'); }
   }
@@ -36916,6 +37005,36 @@ function wheelWorld(c, S, side, front) { const a = S.wb * (1 - S.wf), b = S.wb *
 const SPRAYC = new THREE.Color('#dfe5ea'), MUDC = new THREE.Color('#6b5638');
 const DUST = { gravel: new THREE.Color('#b9a074'), snow: new THREE.Color('#f5f8fb'), snowbank: new THREE.Color('#f5f8fb'), tarmac: new THREE.Color('#cfcfcf'), stone: new THREE.Color('#bdb6aa'), grass: new THREE.Color('#8a7a55'), ice: new THREE.Color('#eef4f8'), // (ice: the powder studs cut from it)
   snowlayer: new THREE.Color('#f7f9fc'), slush: new THREE.Color('#a9aeb0'), dirt: new THREE.Color('#a88f68'), loose: new THREE.Color('#bba276'), hard: new THREE.Color('#b29a70'), powder: new THREE.Color('#d2bc96'), concrete: new THREE.Color('#c8c6c0'), moss: new THREE.Color('#9aa184') };
+// ==== round 76: what a car's body is built of, for its own sounds (see Body76 in the chassis sound model) ====
+// Kept on the car (S._b76). Its parts by its build (its class's kit, or the player's own build: the cage, the trim, the
+// skid plate, the mud flaps, the spare wheels), its suspension's joints (the rally classes' arms on rose joints, the
+// oldest cars' and the road cars' in rubber bushes; how worn, by the cars' age), a strut's top bearing, its brakes (race
+// pads or road pads; the discs' size, see brakeHW), its aero parts (the wings' downforce area, dive planes, a roof
+// scoop: see ae66Sheet), its mirrors and its engine's cylinders. seed: the car's own draw of the many small differences
+// (which of its discs' modes its pads lock onto, its tyres' squeal pitch, its heat shield's pitch)
+function r76Hash(t) { let h = 2166136261; for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619); } return ((h >>> 0) % 100003) / 100003; }
+function r76Body(S) {
+  const key = (S.id || '') + ':' + (S.cuV || 0); if (S._b76 && S._b76.key === key) return S._b76;
+  let B = null; try { B = S.cu || (typeof cuBare === 'function' && cuBody(S.id) ? cuBare(S).B : null); } catch (e) { B = null; }
+  const cls = S.cls || 'A', fm = !!S.formula, road = cls === 'SP' && !fm, K = (typeof CU_KIT0 !== 'undefined' && (CU_KIT0[cls] || CU_KIT0.A)) || {}, b = B || K;
+  let HW = null; try { HW = brakeHW(S); } catch (e) { HW = null; }
+  const su = S.suspT || (typeof SUSP_TYPE !== 'undefined' && SUSP_TYPE[S.id]) || ['strut', 'strut'];
+  let wing = 0, canard = 0, scoop = 0;
+  try { const sh = ae66Sheet(S); for (const o of sh.C || []) { const nm = o.nm || o.src || ''; if (o.k === AE66_K.WG) wing += Math.abs(o.cl || 0); if (nm === 'x35Canards') canard = 1; if (nm === 'roofScoopAir' || nm === 'roofVent') scoop = 1; } } catch (e) { }
+  const AGE = { G4: 0.6, B: 0.45, A: 0.35, F2: 0.3, WRC: 0.2, R2: 0.15, SP: 0.5 }, ROSE = { WRC: 0.9, R2: 0.8, F2: 0.7, B: 0.6, A: 0.5, G4: 0.3 };
+  const CAGE = { none: 0, light: 1, lite: 1, full: 2, fia: 2 }, GUARD = { none: 0, light: 1, full: 2 };
+  return S._b76 = { key, seed: r76Hash(S.id || ''), road: road ? 1 : 0, fm: fm ? 1 : 0, cage: fm ? 0 : CAGE[b.cage] != null ? CAGE[b.cage] : road ? 0 : 2, trim: b.trim === 'full' ? 1 : 0,
+    guard: fm ? 0 : GUARD[b.guard] != null ? GUARD[b.guard] : road ? 0 : 2, flaps: fm ? 0 : b.flaps != null ? +b.flaps : road ? 0 : 1, spare: fm ? 0 : b.spare != null ? +b.spare : 1,
+    rose: road ? 0 : ROSE[cls] != null ? ROSE[cls] : 0.5, age: AGE[cls] != null ? AGE[cls] : 0.35, strut: su[0] === 'strut' ? 1 : 0, race: HW || fm ? 1 : 0, dF: HW ? HW.F.d : 0.28, dR: HW ? HW.R.d : 0.26,
+    wing: Math.min(2, wing), canard, scoop, mirror: fm ? 0 : 1, cyl: S.cyl || 4 };
+}
+// each frame: how the shell is being twisted (the diagonal of the four wheels' loads, over the car's weight), its lateral
+// acceleration, the engine's speed and throttle (what shakes the heat shield) and how loose its damaged panels are
+function r76Frame(c, S) {
+  const m = S.mass || 1200, Fz = i => (c.w[i] && c.w[i].Fz) || 0, D = c.dmg && c.dmg.mode === 'real' ? c.dmg : null;
+  return { tw: ((Fz(0) - Fz(1)) - (Fz(2) - Fz(3))) / (m * 9.81), ay: (c.ay || 0) / 9.81, rpm: c.rpm || 0, thr: c.lastThr || 0, run: !c.es || !c.es.run || c.es.run === 'run' ? 1 : 0,
+    dmg: D ? clamp(((D.dents && D.dents.length) || 0) / 14 + (D.aero || 0) * 0.5, 0, 1) : 0 };
+}
 // what the engine's water and heat do, as the driver hears and is told it (damage itself is told by the damage model)
 function engineEvent(c, p) {
   const k = p[1], a = p[2], D = c.dmg, real = !!(D && D.mode === 'real');
@@ -45424,7 +45543,7 @@ const MPP = { tA: 0.25, tAd: 0.12, sub: 0.02, tv: 0.1, tv2: 0.35, tq: 0.06 };
 const _mpK1 = [0, 0, 0, 0], _mpK2 = [0, 0, 0, 0];
 function mpPredict(s, h, o) {
   const V = s.V, A = s.A, wy = s.W[1], sp = Math.hypot(V[0], V[2]), T = G.T;
-  let aT = 0, wP = wy; if (sp > 0.5) { aT = (A[0] * V[0] + A[2] * V[2]) / sp; wP = (A[0] * V[2] - A[2] * V[0]) / (sp * sp); }
+  let aT = 0, wP = wy; if (sp > 0.5) { aT = (A[0] * V[0] + A[2] * V[2]) / sp; wP = (A[0] * V[2] - A[2] * V[0]) / (sp * sp); if (RIM77.on) { aT = clamp(aT, -45, 25); wP = clamp(wP * sp, -45, 45) / sp; } } // (round 77: no more than a car's own acceleration)
   const ux = sp > 1e-6 ? V[0] / sp : 0, uz = sp > 1e-6 ? V[2] / sp : 0, tA = MPP.tA, tAd = MPP.tAd;
   // (speed and the path's heading, by the midpoint rule over fixed steps and the rest: continuous in h)
   const der = (t, v, th, out) => { const a = aT * (t < tA ? 1 : Math.exp(-(t - tA) / tAd)); out[0] = v > 0 || a > 0 ? a : 0; out[1] = wP; const c = Math.cos(th), n = Math.sin(th); out[2] = v * (ux * c + uz * n); out[3] = v * (-ux * n + uz * c); };
@@ -46191,6 +46310,10 @@ const MP = {
       const P = r.pose || (r.pose = { x: 0, yb: 0, z: 0, Q: [0, 0, 0, 1] }); P.x = N.x + E[0] + KX[0]; P.yb = N.yb + E[1] + KX[1]; P.z = N.z + E[2] + KX[2];
       { const q = mpQmul(mpQexp(e), N.Q), ql = Math.hypot(q[0], q[1], q[2], q[3]) || 1; for (let i = 0; i < 4; i++) P.Q[i] = q[i] / ql; } r.shown = true;
       const RV = r.Vk || (r.Vk = [0, 0, 0]); RV[0] = N.V[0] + Ed[0] + KV[0]; RV[1] = N.V[1] + Ed[1] + KV[1]; RV[2] = N.V[2] + Ed[2] + KV[2];
+      // (round 77: its motion as it really moves, for the blows - see bodyCars: its page's speed along the way it is going, not
+      // that speed carried on by its last acceleration - which, just after a blow, is the blow's, and made a car come on at
+      // 60 m/s that was doing 42 - and the blows it took here)
+      const RP = r.Vp || (r.Vp = [0, 0, 0]); { const sV = S.V, sh = Math.hypot(sV[0], sV[2]), nh = Math.hypot(N.V[0], N.V[2]), k = nh > 0.1 ? sh / nh : 1; RP[0] = N.V[0] * k + KV[0]; RP[1] = N.V[1] + KV[1]; RP[2] = N.V[2] * k + KV[2]; }
       r.x = P.x; r.yb = P.yb; r.z = P.z; r.Q = P.Q; r.V = RV; r.W = S.W; bodyAxes(r.Q, r.M);
       // only a car racing can be struck: not one still waiting for its start (a handicap, a late start), nor one over the
       // finish; nor one whose last word is more than a second old (its page may be gone, or its news held up); nor one
@@ -46244,7 +46367,13 @@ const MP = {
       if ((this.hitAt.get(r.peer) || []).some(f => Math.abs(f - t) < MP_SAME * 1000)) return;
       if (!c || this.phase !== 'race' || G.state !== 'run' || G.finished || c.ghost || !this.cfg || !this.cfg.ct || (this.rc && this.rc.fm === 'rally')) return;
       if (!r.pose || !this.away(r, rnow) || Math.hypot(r.pose.x - c.x, r.pose.z - c.z) > MP_REACH) return;
-      takeBlow(c, G.phys || G.spec, Jb, pb, dv); this.felt(r.peer, t); r.cool = Date.now() + MP_COOL * 1000; return;
+      // (round 77: the blow lands on this car - within its own outline, not 4 m behind it as the other page had it - and comes
+      // no harder than the two close as this page has them, their speeds as each page last told: a page that saw the other
+      // car coming on at 60 m/s sent a blow that spun a car at 52 rad/s)
+      { const S7 = G.phys || G.spec, Hh = carHull(S7), sv = r.sN && r.sN.V ? r.sN.V : r.V || [0, 0, 0], dvH = Math.hypot(c.V[0] - sv[0], c.V[1] - sv[1], c.V[2] - sv[2]);
+        const pbc = RIM77.on ? [clamp(pb[0], -Hh.hw - 0.2, Hh.hw + 0.2), clamp(pb[1], -0.6, 1.2), clamp(pb[2], Hh.zr - 0.2, Hh.zf + 0.2)] : pb;
+        const mR = r.m || (r.S ? carSetup(r.S).m : 0), m7 = carSetup(S7).m, mu = mR > 0 ? mR / (mR + m7) : 0.5;
+        takeBlow(c, S7, Jb, pbc, RIM77.on ? Math.min(dv, dvH + 2) : dv, RIM77.on ? mu : undefined); } this.felt(r.peer, t); r.cool = Date.now() + MP_COOL * 1000; return;
     }
     // (a crash between two others, heard once whichever of their pages tells of it, from where it was, fainter the further)
     const peer = this.gr[k]; if (!peer || peer === r.peer || dv < 1.5 || !Snd.CH || !Snd.CH.on) return;
@@ -49450,7 +49579,7 @@ vec3 transformed = vec3(position);
   else if (kind > 0.5) cord = uS.z * step(wvH(floor(th * 9.0) + floor(aT.z * 3.0) * 17.0), uS.z * 1.2);
   // the ground: toward it in the wheel's plane, and how far the centre stands from it that way
   float rr = length(transformed.yz); vec2 dir = transformed.yz / max(rr, 1e-4);
-  float nl = max(length(uG.yz), 0.2); vec2 cd = -uG.yz / nl; float hP = uG.w / nl;
+  float nl = max(length(uG.yz), 0.2); vec2 cd = -uG.yz / nl; float gw = max(uG.w, (uRe - 0.95 * Hs) * nl), hP = gw / nl; // (round 77: never squashed past 95 % of its section)
   float cph = dot(dir, cd), sph = cd.x * dir.y - cd.y * dir.x, ang = atan(sph, cph);
   // (the belt pressed in onto the ground over the patch, the whole section moving with it)
   float xq = uRe - hP / max(cph, 0.05), dB = max(0.0, 0.5 * (xq + sqrt(xq * xq + 1.6e-5)) - 0.002);
@@ -49467,7 +49596,7 @@ vec3 transformed = vec3(position);
   transformed.yz = dir * (rr - dB * wb + lift);
   transformed.x += dx + sign(transformed.x) * bulge;
   // (nothing below the ground: onto it)
-  float hg = dot(transformed, uG.xyz) + uG.w; if (hg < 0.0) transformed -= uG.xyz * hg;
+  float hg = dot(transformed, uG.xyz) + gw; if (hg < 0.0) transformed -= uG.xyz * hg;
   vK = vec3(kind, worn, cord); }
 `;
 const WV_TYRE_FS = `
@@ -49573,6 +49702,10 @@ const WheelViz = {
     if (!rep && !V.w0) this.start(rig, c); if (rep && !V.w0 && this.w0) V.w0 = this.w0;
     if (!rep && c.tyre) { const E = this.wEnd || (this.wEnd = [[0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0]]); for (let i = 0; i < 4; i++) this.wear(c.tyre[i], E[i]); }
     const Rp = typeof Replay !== 'undefined' ? Replay : null, wF = rep && Rp && Rp.t1 > Rp.t0 ? clamp((Rp.t - Rp.t0) / (Rp.t1 - Rp.t0), 0, 1) : 1;
+    // (round 77: a replay's ground lies as the car's floor does - its slope is not recorded, and the level under a car
+    // tilted in a ditch had its tyres drawn pressed metres into it)
+    let U7 = [0, 1, 0]; if (rep && rig.body) { rig.body.updateWorldMatrix(true, false); const b = rig.body.matrixWorld.elements, bl = Math.hypot(b[4], b[5], b[6]) || 1; U7 = [b[4] / bl, b[5] / bl, b[6] / bl]; }
+    const kt7 = wheelOf(P).kt || 230000;
     for (let i = 0; i < 4; i++) {
       const w = rig.wheels[i], X = V.W[i], wh = c.w[i], Dw = D ? D.w[i] : null, R0 = X.R0 || R00; // (round 61: each axle's own radius)
       w.w.scale.setScalar(1e-3); // (the car's own wheel stays hidden)
@@ -49582,9 +49715,14 @@ const WheelViz = {
       // the ground, in the wheel's own turning frame (live: the contact's own normal; a replay's: level)
       w.piv.updateWorldMatrix(true, false); X.g.updateMatrix(); X.sp.updateMatrix(); const M = this._m || (this._m = new THREE.Matrix4()); M.multiplyMatrices(w.piv.matrixWorld, X.g.matrix).multiply(X.sp.matrix);
       // (M turns, and for a right-hand wheel mirrors: its transpose takes the ground's normal into the tyre's own frame)
-      const e = M.elements, nx0 = !rep && wh.n ? wh.n[0] : 0, ny0 = !rep && wh.n ? wh.n[1] : 1, nz0 = !rep && wh.n ? wh.n[2] : 0, sx = X.sd;
+      const e = M.elements, nx0 = !rep && wh.n ? wh.n[0] : U7[0], ny0 = !rep && wh.n ? wh.n[1] : U7[1], nz0 = !rep && wh.n ? wh.n[2] : U7[2], sx = X.sd;
       let nlx = e[0] * nx0 + e[1] * ny0 + e[2] * nz0, nly = e[4] * nx0 + e[5] * ny0 + e[6] * nz0, nlz = e[8] * nx0 + e[9] * ny0 + e[10] * nz0; const nl = Math.hypot(nlx, nly, nlz) || 1; nlx /= nl; nly /= nl; nlz /= nl;
-      const gy = wh.g, h = isFinite(gy) && isFinite(wh.x) ? (e[12] - wh.x) * nx0 + (e[13] - gy) * ny0 + (e[14] - wh.z) * nz0 : 9;
+      const gy = wh.g, h0 = isFinite(gy) && isFinite(wh.x) ? (e[12] - wh.x) * nx0 + (e[13] - gy) * ny0 + (e[14] - wh.z) * nz0 : 9;
+      // (round 77) the squash as a tyre can take it: none while it bears no load (in the air, or brushed only by its side), never
+      // past 95 % of its section's height (its rim on the ground: a deeper press is the rim's, not the tyre's to draw); a
+      // replay's from the load it recorded (the ground's height it recorded is no guide under a tilted car)
+      const nIn = Math.max(Math.hypot(nly, nlz), 0.2), hLo = (R0 - 0.95 * X.H) * nIn; let h = h0;
+      if (!(wh.Fz > 0)) h = 9; else if (rep) { const F = wh.Fz, d = F <= kt7 * 0.07 ? F / kt7 : 0.07 + (F - kt7 * 0.07) / (3 * kt7); h = (R0 - Math.min(d, 0.95 * X.H)) * nIn; } else h = Math.max(h0, hLo);
       X.uT.uG.value.set(nlx, nly, nlz, clamp(h, -1, 9));
       // flat, shredded, off the rim
       const flat = Dw && Dw.flat ? 1 : 0, deb = !!(Dw && Dw.deb), tl = Dw && Dw.tl != null ? Dw.tl : 1;
@@ -50549,7 +50687,9 @@ function ChassisDSPDef() {
   const saw = (p, dt) => 2 * p - 1 - blep(p, dt), pulse = (p, dt) => { let q = p + 0.7; if (q >= 1) q -= 1; return saw(p, dt) - saw(q, dt); }; // a pulse, 30% of the cycle
   const reed = p => sn(p) + sn(3 * p) / 3 + sn(5 * p) / 5 + sn(7 * p) / 7, CFW = [1, 0.8, 0.5, 0.3], CFQ = [3, 4, 5, 6]; // a horn's reed (odd harmonics); the crowd's voice bands
   // what is scraping (by code: wall, rail, bank or loose ground, the shell on tarmac, a tree or rock): its two bands
-  const SC1F = [1100, 900, 2300, 380, 1500, 1900], SC1Q = [1, 1, 2.5, 0.8, 1.2, 1.4], SC2F = [3000, 2600, 3800, 1200, 3400, 4500];
+  // (round 76: the floor or skid plate along hard ground - a grind with its hump near 900 Hz, as a car recorded
+  // scraping along a street had it - and ploughing loose ground)
+  const SC1F = [1100, 900, 2300, 380, 1500, 1900, 900, 420], SC1Q = [1, 1, 2.5, 0.8, 1.2, 1.4, 1, 0.8], SC2F = [3000, 2600, 3800, 1200, 3400, 4500, 1800, 1500];
   // a rehearsal of everything the model can be asked to do (see warm()): scenes of 20 blocks, and the events in them
   const wh = (q, f) => [0, 1, 2, 3].map(i => Object.assign({ on: 1, s: 2, ld: 1, vr: 20, vs: 0.6, rho: 0.4, dv: 0.1, fl: 0, pan: i % 2 ? -0.4 : 0.4, gl: i % 2 ? 0.55 : 0.83, gr: i % 2 ? 0.83 : 0.55, ga: 1 }, q, f ? f(i) : null));
   const WARMS = [
@@ -50566,7 +50706,12 @@ function ChassisDSPDef() {
     { v: 0, view: 0, crowd: 0, cheer: 0, day: 0, warm: 0.8, woods: 1, wind: 2, snow: 0, w: wh({ vr: 0, vs: 0 }) },
     { v: 0, view: 1, day: 1, warm: 0.9, woods: 1, wind: 10, rain: 1, w: wh({ vr: 0, vs: 0 }) },
     { v: 30, view: 0, day: 1, warm: 0.5, wind: 3, rain: 0, open: 1, w: wh({ s: 1, vr: 30 }) },
-    { v: 30, view: 1, open: 0, buzz: 1, buzzP: 0.3, w: wh({ s: 2, vr: 30 }) }
+    { v: 30, view: 1, open: 0, buzz: 1, buzzP: 0.3, w: wh({ s: 2, vr: 30 }) },
+    // (round 76: the body's own sounds - see Body76.rehearse)
+    { v: 4, view: 1, surf: 2, rough: 0.9, shake: 9, buzz: 0, b76s: { key: 'warm', seed: 0.37, road: 0, fm: 0, cage: 2, trim: 0, guard: 2, flaps: 1, spare: 2, rose: 0.6, age: 0.4, strut: 1, race: 1, dF: 0.3, dR: 0.28, wing: 0.6, canard: 1, scoop: 1, mirror: 1, cyl: 4 },
+      b76: { tw: 0.4, ay: 1, rpm: 3200, thr: 1, run: 1, dmg: 0.6 }, w: wh({ s: 2, vr: 4, vs: 1, dv: 0.05, bp: 0.1, bt: 60, fy: 0.8, dl: 0.2 }) },
+    { v: 40, view: 1, surf: 1, rough: 0.3, shake: 3, scr: 8, scrK: 6, b76: { tw: -0.4, ay: -1, rpm: 6000, thr: 0.5, run: 1, dmg: 0 }, w: wh({ s: 1, vr: 40, vs: 6, rho: 1.4, dv: 1.6, bp: 0.6, bt: 400, fy: -0.8, dl: -0.2 }) },
+    { v: 10, view: 0, surf: 2, scr: 6, scrK: 7, b76: { tw: 0.2, ay: 0.5, rpm: 2000, thr: 0.2, run: 1, dmg: 0.2 }, w: wh({ s: 2, vr: 10, dv: -0.6, fy: 0.5, bp: 0, bt: 200 }) }
   ];
   const WARME = [];
   for (const [k, n, a] of [[5, 'impact', { kind: 'rock', v: 12, surf: 2, loose: true }], [15, 'impact', { kind: 'wall', v: 9 }], [25, 'impact', { kind: 'island', v: 6 }], [35, 'impact', { kind: 'rail', v: 14 }],
@@ -50585,7 +50730,7 @@ function ChassisDSPDef() {
   const KINDS = { rock: [0.0006, 0.05, 0.06, 1, 1.3], island: [0.0012, 0.05, 0.06, 1, 1.2], wall: [0.001, 0.05, 0.07, 1, 1.2], rail: [0.0012, 0.08, 0.1, 1, 1.4],
     tree: [0.0028, 0.07, 0.09, 1, 1], pole: [0.0022, 0.06, 0.08, 1, 1.05], post: [0.0016, 0.03, 0.04, 0.6, 1.1], chev: [0.002, 0.03, 0.04, 0.6, 1.1], hit: [0.002, 0.05, 0.06, 1, 1],
     crowd: [0.006, 0.06, 0.05, 0.7, 0.8], roll: [0.003, 0.05, 0.06, 0.9, 1], bank: [0.008, 0.1, 0.12, 0.85, 0.6], bale: [0.02, 0.1, 0.1, 0.45, 0.5], tyre: [0.012, 0.08, 0.08, 0.6, 0.55],
-    car: [0.0016, 0.07, 0.1, 1, 1.2] }; // (another car: two shells crumpling together, a longer crush and brighter)
+    car: [0.0016, 0.07, 0.1, 1, 1.2], belly: [0.0015, 0.03, 0.04, 0.75, 0.85] }; // (round 76, belly: the floor striking the ground - see Body76.belly) (another car: two shells crumpling together, a longer crush and brighter)
   class BQ {
     constructor() { this.b0 = 0; this.b1 = 0; this.b2 = 0; this.a1 = 0; this.a2 = 0; this.z1 = 0; this.z2 = 0; this.f = -1; this.q = -1; this.ty = ''; }
     set(type, f, q, sr) {
@@ -50637,6 +50782,253 @@ function ChassisDSPDef() {
       this.aRoar = 0; this.aBed = 0; this.aCrn = 0; this.aScrub = 0; this.aRum = 0; this.aDmp = 0; this.aGrind = 0; this.aWet = 0; this.aSpray = 0; this.pS = 0; this.pD = 0; this.snowK = 0; this.cobR = 0; this.flapR = 0;
     }
   }
+  // ==== round 76: the body's own sounds ====
+  // Each part of the car that sounds as it works, by what it is and what is being done to it (set from the game every
+  // frame: each corner's suspension speed, load, steering, lateral force, brake pressure and disc temperature; the shell's
+  // twist and shaking; and once a car, what it is built of - see r76Body). Every sound here is matched to recordings of
+  // real cars or footage of real ones (round 76's second pass; the measurements are in claude/body-sounds-2026-12.md):
+  //  - the suspension's free play taken up when a load through it turns over (a knock: the arms' ball joints and bushes
+  //    when the axle's lateral force reverses, the tie rods when the steering does, the anti-roll bar's drop links when
+  //    the body's roll does) - its sound fitted to the knocks of a worn front suspension recorded inside a car being
+  //    driven (strongest 160-400 Hz, 12 dB down at 630 Hz-1 kHz, 18 at 2 kHz, 26 at 4 kHz, 35 at 8 kHz; its top dying
+  //    20 dB in 4-13 ms)
+  //  - a rubber bush slipping in jerks as its arm swings slowly under load (stick-slip: a squeak), its modes those of a
+  //    link rod recorded squeaking in its bushes
+  //  - a strut's top bearing, wound up by the steering until it slips, slipping in jerks locked onto the strut tower's
+  //    own pitch (a groan: as a car recorded steered at a standstill - 470-690 Hz, 0.27-0.35 s, its pitch wandering
+  //    some 10%, its 2nd harmonic 10-15 dB down and its 3rd 17-20 dB)
+  //  - the shell: its welds and mounts slipping as it twists (creaks, as a car's shell recorded creaking as its weight
+  //    shifts), its loose parts - the skid plate on its bolts, the exhaust in its hangers, the heat shield, the stripped
+  //    panels or trim in their clips, the wiring and pipes in theirs, the spare wheel and the kit in their straps, a
+  //    damaged panel - each a mass on its own mount with play each way, shaken by the shell and knocking against its
+  //    stops when it swings further than its play; each knock's sound fitted to the knocks heard in rally cars on board
+  //    (four stages' onboard footage and a recording made inside a rally car: a broad plateau from 400 Hz to 2.5 kHz,
+  //    13 dB down at 4 kHz, 23 at 8 kHz), each part higher or lower by its size
+  //  - the brakes: a disc's own mode set ringing under the pads' friction (squeal: light pressure, a slow wheel, cold race
+  //    pads; growing over a tenth of a second to a second, steady in pitch, waxing and waning once a turn), as recorded
+  //  - the tyres: each sliding tyre its own squeal (a tone near 1 kHz, its 2nd harmonic 12 dB down and its 3rd 29 dB,
+  //    wandering a few per cent in pitch and some 3.5 dB in level, as recorded)
+  // Not here, because no recording or footage of them could be found to match: the dampers' hiss, crackle and knock,
+  // a remote reservoir's whoosh, a rose joint's ticks, a spring's end shifting on its seat, the heat shield's buzz at the
+  // engine's pitch, a stone caught in a brake, the pads' rasp, a mud flap's thup, rubber picked up into the arches, and
+  // the separate sounds of a wing, its posts, dive planes, a roof scoop and the mirrors (the air inside the cabin as a
+  // whole is matched to a racing car's onboard footage instead: see the cabin's wind)
+  const MD76 = {
+    // (Hz, time to die away by 60 dB in s, share)
+    bush: [[3230, 0.09, 1], [3800, 0.07, 0.9], [4590, 0.06, 0.45], [5810, 0.06, 0.8], [6980, 0.05, 0.45]],
+    seam: [[180, 0.04, 0.8], [330, 0.04, 1], [610, 0.035, 0.9], [1250, 0.03, 0.8], [1900, 0.025, 0.6]],
+    joint: [[160, 0.06, 0.558], [205, 0.055, 1], [260, 0.05, 0.882], [330, 0.045, 0.71], [420, 0.04, 0.62], [540, 0.035, 0.414], [690, 0.03, 0.233], [880, 0.026, 0.363], [1130, 0.022, 0.454],
+      [1450, 0.018, 0.468], [1850, 0.015, 0.466], [2400, 0.012, 0.381], [3100, 0.01, 0.547], [4000, 0.008, 0.392], [5200, 0.007, 0.393], [6700, 0.006, 0.287], [8600, 0.005, 0.199], [11000, 0.004, 0.096]],
+    rat: [[165, 0.06, 0.029], [215, 0.055, 0.105], [280, 0.05, 0.026], [360, 0.045, 0.079], [460, 0.04, 0.346], [590, 0.035, 0.366], [760, 0.03, 1], [980, 0.026, 0.836], [1260, 0.022, 0.811],
+      [1620, 0.018, 0.579], [2080, 0.015, 0.763], [2680, 0.012, 0.806], [3450, 0.01, 0.492], [4450, 0.008, 0.291], [5700, 0.007, 0.164], [7300, 0.006, 0.063], [9400, 0.005, 0.01], [12000, 0.004, 0.028]]
+  };
+  // the cabin's wind (see ChassisDSP: its middle band's centre in Hz, its low band's share, and the power of the speed
+  // its low band grows by beyond the middle band's): fitted so that the cabin's air noise against the speed has the
+  // shape a racing car's onboard footage shows (the ID.R's record lap, 80 to 270 km/h)
+  const CABK76 = [650, 27, 1.15];
+  // a disc's squeal modes (Hz, for a 300 mm disc: scaled by its diameter): squeals recorded locked onto 1.45, 3.2, 4.85,
+  // 5.5, 13.4 and 14.9 kHz, each steady to under 1% of its pitch, its 2nd harmonic 20 to 45 dB down
+  const SQM76 = [2350, 3250, 4400, 5600, 6800, 8100, 9700, 12800];
+  // a set of modes, rung by impulses (each mode a two-pole resonator: an impulse of 1 rings it to its share at the top)
+  class Modes76 {
+    constructor(n) { this.n = 0; this.c = new Float64Array(n); this.r2 = new Float64Array(n); this.b = new Float64Array(n); this.y1 = new Float64Array(n); this.y2 = new Float64Array(n); this.X = new Float64Array(32); this.hot = false; this.en = 0; }
+    set(M, sr, fk, dk) {
+      const n = Math.min(M.length, this.c.length); this.n = n;
+      for (let i = 0; i < n; i++) { const f = Math.min(M[i][0] * (fk || 1), sr * 0.45), th = TAU * f / sr, r = Math.exp(-6.9 / Math.max(8, M[i][1] * (dk || 1) * sr)); this.c[i] = 2 * r * Math.cos(th); this.r2[i] = r * r; this.b[i] = M[i][2] * Math.sin(th); }
+      return this;
+    }
+    hit(j, a) { this.X[j < 0 ? 0 : j > 31 ? 31 : j] += a; this.hot = true; }
+    // m samples of its ringing, added into Y
+    run(Y, m) {
+      if (!this.hot && this.en < 1e-10) return false; const X = this.X; let e = 0;
+      for (let i = 0; i < this.n; i++) { const c = this.c[i], r2 = this.r2[i], b = this.b[i]; let y1 = this.y1[i], y2 = this.y2[i];
+        for (let j = 0; j < m; j++) { const y = c * y1 - r2 * y2 + b * X[j]; y2 = y1; y1 = y; Y[j] += y; }
+        this.y1[i] = y1; this.y2[i] = y2; e += y1 * y1 + y2 * y2; }
+      X.fill(0); this.hot = false; this.en = e; if (e < 1e-10) { this.y1.fill(0); this.y2.fill(0); this.en = 0; } return true;
+    }
+    rest() { this.y1.fill(0); this.y2.fill(0); this.X.fill(0); this.hot = false; this.en = 0; }
+  }
+  // a stick-slip contact: the force stored as it sticks let go each time it slips, so pulses come at a rate set by how
+  // fast it is driven, each ringing its modes (jit: how irregular the slips are)
+  class Slip76 {
+    constructor(M, sr, fk) { this.md = new Modes76(M.length).set(M, sr, fk); this.ph = 0; this.rate = 0; this.amp = 0; this.jit = 0.4; }
+    gen(H, m) {
+      if (!(this.rate > 0) || !(this.amp > 1e-7)) return; const dp = this.rate / H.sr; let ph = this.ph;
+      for (let j = 0; j < m; j++) { ph += dp; if (ph >= 1) { ph -= 1 + this.jit * (H.rnd() - 0.5); if (ph < -0.5) ph = -0.5; this.md.hit(j, this.amp * (0.4 + 1.2 * H.rnd())); } }
+      this.ph = ph;
+    }
+  }
+  // a strut's top bearing slipping: a burst of slips at the strut tower's pitch (the slips lock onto the mode they ring)
+  class Groan76 {
+    constructor(sr, f0) { this.f0 = f0; this.md = new Modes76(3).set([[f0, 0.035, 1], [2 * f0, 0.03, 0.46], [3 * f0, 0.025, 0.3]], sr); this.t = 1; this.dur = 0; this.a = 0; this.ph = 0; this.w = 0; this.k = 1; }
+    gen(H, m) {
+      if (this.t >= this.dur) return; const sr = H.sr; let ph = this.ph, t = this.t, w = this.w;
+      // the slips' rate wandering about the tower's pitch (each burst a little off it, and drifting within it) as the
+      // recorded groans' pitch does (some 5-11%)
+      const kw = Math.exp(-m / (0.05 * sr)); w = w * kw + Math.sqrt(1 - kw * kw) * (H.rnd() * 2 - 1) * 1.732; const dp = this.f0 * this.k * (1 + 0.07 * w) / sr;
+      for (let j = 0; j < m; j++) { t += 1 / sr; if (t >= this.dur) break; ph += dp; if (ph >= 1) { ph -= 1 + 0.6 * (H.rnd() - 0.5); const env = Math.min(1, t / 0.03) * Math.min(1, (this.dur - t) / 0.06); this.md.hit(j, this.a * env * (0.15 + 1.7 * H.rnd())); } }
+      this.ph = ph; this.t = t; this.w = w;
+    }
+  }
+  // a loose part: a mass on its mount (f Hz, damping z) with play g (m) each way; shaken by the shell (its acceleration,
+  // m/s2) it knocks against its stops when it swings further than its play, each knock by its speed ringing its modes,
+  // e of its speed coming back off the stop. k: how loud; ka, ks: its share through the air and through the structure;
+  // fk: its knock's pitch against the measured knock (a heavy part lower, a small clip higher)
+  class Rat76 {
+    constructor(d, sr) { this.f = d[0]; this.z = d[1]; this.g = d[2]; this.e = d[3]; this.k = d[4]; this.md = new Modes76(MD76.rat.length).set(MD76.rat, sr, d[9] || 1); this.ka = d[6]; this.ks = d[7]; const p = clamp(d[8], -1, 1); this.gl = Math.sqrt((1 + p) / 2); this.gr = Math.sqrt((1 - p) / 2); this.x = 0; this.v = 0; this.w = TAU * this.f; this.Y = new Float64Array(32); }
+  }
+  // a disc's squeal and a tyre's squeal, one of each a corner
+  class Sq76 { constructor() { this.f = 3000; this.fT = 3000; this.pw = 0; this.ph = 0; this.a = 0; this.g = 0; this.rv = 0; this.fl = 0; this.flT = 0; this.prop = 0.5; this.sig = 8; } }
+  class Ty76 { constructor() { this.fb = 1080; this.f = 1080; this.fT = 1080; this.ph = 0; this.g = 0; this.a = 0; this.wf = 0; this.wa = 0; this.nb = new BQ(); } }
+  class Body76 {
+    constructor(H, sr) {
+      this.H = H; this.sr = sr; this.on = true; this.s = null; this.bind = false; this.loose = -1;
+      // each corner: its bushes' contacts, its joints, its strut's top, its brake, its tyre
+      this.C = [0, 1, 2, 3].map(i => ({ bush: new Slip76(MD76.bush, sr, 0.9 + 0.05 * i), joint: new Modes76(MD76.joint.length).set(MD76.joint, sr, 0.94 + 0.04 * i), groan: new Groan76(sr, 480),
+        dl: 0, wind: 0, brk: 0.15, fyA: 0, fyL: 0, fyR: 0, sq: new Sq76(), ty: new Ty76() }));
+      this.seam = new Slip76(MD76.seam, sr, 1); this.seam.jit = 0.9; this.twR = 0; this.twP = null;
+      this.R = []; this.shA = 0; this.jolt = 0; this.jph = 0; this.rollP = [0, 0]; this.rollL = [0, 0]; this.rollR = [0, 0]; this.stR = 0; this.stA = 0;
+      // the shell's shaking in two bands, each a resonance on noise scaled to unit variance: its heave and pitch (about 8
+      // Hz), and the road's harshness through the tyres and bushes (about 32 Hz)
+      const ar2 = (f, bw, dt) => { const r = Math.exp(-Math.PI * bw * dt), c = 2 * r * Math.cos(TAU * f * dt), r2 = r * r; return [c, r2, Math.sqrt((1 - r2) * ((1 + r2) * (1 + r2) - c * c) / (1 + r2))]; };
+      this.aL = ar2(8, 10, 32 / sr); this.aH = ar2(32, 40, 32 / sr); this.yL = [0, 0]; this.yH = [0, 0];
+      this.pend = []; this.Y = new Float64Array(32); this.Z = new Float64Array(32);
+    }
+    // ---- once a car: its build (from r76Body: what it is built of) ----
+    car(s) {
+      const sr = this.sr, R = [], h = s.seed || 0.5, hs = k => { const x = Math.sin(h * 917.3 + k * 12.9898) * 43758.5453; return x - Math.floor(x); }; // (the car's own draw of each small difference)
+      // [mount Hz, damping, play m, back off the stop, loudness, (modes), air, structure, pan, pitch against the measured
+      // knock: within 10% either way, the car's own draw] - loudness as the first pass had each part (each new knock given
+      // the energy of the part's old one)
+      if (s.guard > 0) R.push([22 + 6 * hs(1), 0.15, 0.0006, 0.3, (s.guard > 1 ? 0.5 : 0.32) * 1.746, 'rat', 0.7, 0.8, 0, 0.9 + 0.2 * hs(13)]);
+      if (!s.fm) R.push([12 + 3 * hs(2), 0.12, 0.002, 0.4, 0.3 * 1.392, 'rat', 0.7, 0.4, -0.2, 0.9 + 0.2 * hs(14)]);
+      if (!s.fm) R.push([85 + 30 * hs(3), 0.05, 0.0003, 0.5, 0.18 * 0.98, 'rat', 0.6, 0.6, -0.1, 0.9 + 0.2 * hs(15)]);
+      R.push(s.trim ? [45 + 10 * hs(5), 0.12, 0.0002, 0.4, 0.2 * 0.749, 'rat', 0.15, 1, 0.5, 0.9 + 0.2 * hs(16)] : [40 + 8 * hs(5), 0.1, 0.00025, 0.5, 0.28 * 1.126, 'rat', 0.25, 1, 0.55, 0.9 + 0.2 * hs(16)]);
+      if (!s.trim) R.push([38 + 8 * hs(6), 0.1, 0.00025, 0.5, 0.24 * 1.126, 'rat', 0.25, 1, -0.55, 0.9 + 0.2 * hs(17)]);
+      R.push([55 + 10 * hs(7), 0.08, 0.0002, 0.6, 0.12 * 0.422, 'rat', 0.15, 1, 0.3 - 0.6 * hs(8), 0.9 + 0.2 * hs(18)]);
+      if (s.spare > 0 && !s.fm) R.push([9 + 2 * hs(9), 0.3, 0.005, 0.2, 0.5 * 0.648, 'rat', 0.2, 1, 0, 0.9 + 0.2 * hs(19)]);
+      if (!s.road && !s.fm) R.push([14 + 3 * hs(10), 0.2, 0.0025, 0.3, 0.22 * 0.875, 'rat', 0.1, 1, -0.3, 0.9 + 0.2 * hs(100)]);
+      R.push([18 + 4 * hs(11), 0.1, 0.002, 0.4, 0, 'rat', 0.8, 0.5, hs(12) < 0.5 ? 0.5 : -0.5, 0.9 + 0.2 * hs(101)]); this.loose = R.length - 1;
+      for (const d of R) d[4] *= 0.43; // (the measured knock carries more in the 0.7-2.5 kHz band the clatter is heard in: so each part stands out of the road's noise by as much as the first pass's did - no recording here gives a knock's loudness against the rest)
+      this.R = R.map(d => new Rat76(d, sr)); this.plate = s.guard > 0 ? 0 : -1;
+      // the discs' squeal: each corner's mode (by the disc's size), how readily its pads lock onto it, how fast it grows
+      for (let i = 0; i < 4; i++) { const q = this.C[i].sq, d = i < 2 ? s.dF || 0.3 : s.dR || 0.28, k = (Math.pow(hs(20 + i), 1.6) * SQM76.length) | 0; // (the lower modes the commoner)
+        q.f = SQM76[k] * 0.3 / d * (0.98 + 0.04 * hs(30 + i)); q.prop = 0.12 + 0.88 * Math.pow(hs(40 + (i < 2 ? 0 : 1)), 3); q.sig = 6 + 16 * hs(50 + i); // (most pads seldom squeal; a few readily)
+        const t = this.C[i].ty; t.fb = 1080 * (1 + 0.1 * (hs(60 + i) - 0.5)) * (i < 2 ? 1 : 0.96); t.f = t.fb;
+        // the strut tower's pitch the top bearing's slips lock onto (470 to 690 Hz, as recorded)
+        if (i < 2) { const f0 = 470 + 220 * hs(90 + i); this.C[i].groan = new Groan76(sr, f0); } }
+      this.bind = hs(80) < 0.2 + 0.5 * (s.age || 0.3); // (its struts' top bearings binding: a worn or dirty bearing)
+      this.s = s;
+    }
+    ev(k, a) { // a knock from outside (a bump stop, a landing): it shakes the shell
+      if (k === 'bump' || k === 'top' || k === 'knock') this.jolt = Math.min(60, this.jolt + 6 * clamp(a.v || 0, 0, 3));
+      else if (k === 'land') this.jolt = Math.min(80, this.jolt + 9 * clamp(a.v || 0, 0, 8));
+      else if (k === 'impact') this.jolt = Math.min(80, this.jolt + 4 * clamp(a.v || 0, 0, 15));
+    }
+    // ---- every 32 samples: what each part is being made to do ----
+    ctl(n) {
+      const H = this.H, P = H.P, e = H.e, sr = this.sr, dt = n / sr, s = P.b76s; if (!s) return; if (s !== this.s) this.car(s);
+      const B = P.b76 || {}, v = e.v, on = e.on, wet = H.wetK, rough = Math.max(0, e.rough), r = () => H.rnd();
+      // the shell's shaking (m/s2): the body's own heave as the game has it, the road's harshness through the bushes, and
+      // the jolts of this moment's knocks ringing down (at some 15 Hz, over 60 ms)
+      const harsh = 5 * rough * Math.sqrt(sm(1, 25, v) * Math.min(v, 45) / 15) * on, heave = 0.6 * Math.min(30, e.shake) * on;
+      const ns = (a, y) => { const x = (r() * 2 - 1) * 1.732, o = a[0] * y[0] - a[1] * y[1] + a[2] * x; y[1] = y[0]; y[0] = o; return o; };
+      this.jph += 15 * dt; this.jolt *= Math.exp(-dt / 0.06); const A = heave * ns(this.aL, this.yL) + harsh * ns(this.aH, this.yH) + this.jolt * sn(this.jph); this.shA = A;
+      // ---- the loose parts, each on its mount ----
+      const dmg = clamp(B.dmg || 0, 0, 1); if (this.R[this.loose]) this.R[this.loose].k = 0.5 * dmg;
+      for (let q = 0; q < this.R.length; q++) { const R = this.R[q]; if (!(R.k > 0)) continue; const w = R.w, g = R.g * (q === this.loose ? 1 + 2 * dmg : 1);
+        const a = -w * w * R.x - 2 * R.z * w * R.v - A; R.v += a * dt; R.x += R.v * dt;
+        if (R.x > g || R.x < -g) { const vi = Math.abs(R.v); R.x = R.x > 0 ? g : -g; R.v = -R.e * R.v; if (vi > 0.002) R.md.hit((r() * n) | 0, R.k * Math.min(1, vi * 6) * on); } }
+      // ---- each corner ----
+      const play = 0.35 + 0.65 * clamp(s.age || 0.3, 0, 1);
+      for (let i = 0; i < 4; i++) { const W = H.W[i], C = this.C[i], t = W.tg, ld = Math.sqrt(clamp(W.ld, 0, 3)), won = W.on, vs = Math.abs(W.dv), front = i < 2;
+        // stick-slip in the bushes: only while the arm swings slowly (faster, the contact slides smoothly); a bush squeaks
+        // turning one way, under the higher load, as a link recorded squeaking once a bounce; wet rubber hardly squeaks
+        const winB = sm(0.05, 0.08, vs) * (1 - sm(0.25, 0.4, vs)) * (W.dv > 0 ? 1 : 0.01), dry = 1 - 0.7 * wet;
+        C.bush.rate = 700 + 5000 * vs; C.bush.amp = winB * ld * (1 - (s.rose || 0)) * (0.0006 + 0.0012 * (s.age || 0.3)) * dry * on * won; C.bush.jit = 0.5;
+        // free play taken up: the axle's lateral force reversing (arms, ball joints), the steering reversing (tie rods)
+        const fy = t.fy || 0; C.fyR += ((fy - C.fyL) / dt - C.fyR) * Math.min(1, dt / 0.03); C.fyL = fy;
+        if (Math.abs(fy) > 0.08) { if (fy * C.fyA < 0 && Math.abs(C.fyR) > 1 && won > 0.5) this.pend.push([0.004 * r() + (front ? 0 : 0.03), 'joint', i, clamp(Math.abs(C.fyR) / 6, 0.15, 1) * play]); C.fyA = fy; }
+        const dl = t.dl || 0, ddl = dl - C.dl; C.dl = dl;
+        if (front) { if (i === 0) { this.stR += (ddl / dt - this.stR) * Math.min(1, dt / 0.03); const sv = this.stR; if (Math.abs(sv) > 0.25) { if (sv * this.stA < 0 && Math.abs(this.stA) > 0.8 && v > 3) { const k = 0.35 * play * clamp(Math.abs(this.stA) / 3, 0, 1); this.pend.push([0.002 * r(), 'joint', 0, k], [0.002 * r(), 'joint', 1, k]); } this.stA = sv; } }
+          // a strut's top bearing wound up by the steering; the road's shaking lets it creep round, and when the wind-up
+          // beats the bearing's grip it slips - in jerks, a groan - until it grips again
+          if (s.strut && this.bind) { C.wind += ddl; C.wind *= Math.exp(-dt * (0.15 + 5 * rough * sm(2, 15, v) + 0.5 * sm(5, 25, v)));
+            if (Math.abs(C.wind) > C.brk) { this.pend.push([0, 'groan', i, clamp(Math.abs(C.wind) / 0.25, 0.3, 1.3) * (0.6 + 0.4 * ld)]); C.wind = 0; C.brk = 0.1 + 0.25 * r(); } } }
+        // the brake: its squeal (light pressure, a slow wheel, cold pads), grown and dying
+        const q = C.sq, bp = t.bp || 0, bt = t.bt == null ? 300 : t.bt, vr = W.vr;
+        const cP = sm(0.015, 0.06, bp) * (1 - sm(0.18, 0.42, bp)), cV = sm(0.12, 0.6, vr) * (1 - sm(5, 13, vr)), cT = s.race ? 1 - sm(110, 260, bt) : 0.45 - 0.25 * sm(80, 250, bt);
+        const cond = cP * cV * cT * q.prop * (1 - 0.85 * sm(0.3, 0.8, wet)) * on;
+        if (cond > 0.18) q.a += (q.sig * q.a * (1 - q.a / (0.05 + 0.95 * cond)) + 0.002) * dt; else q.a *= Math.exp(-dt * 14);
+        q.a = clamp(q.a, 0, 1); q.rv += vr / (TAU * 0.31) * dt; q.flT -= dt; if (q.flT <= 0) { q.flT = 0.06 + 0.12 * r(); q.fl = (r() - 0.5) * 0.8; }
+        q.pw = q.pw * Math.exp(-dt / 0.4) + (r() - 0.5) * 0.0011; q.fT = q.f * (1 - 0.00006 * clamp(bt - 50, 0, 600)) * (1 + clamp(q.pw, -0.006, 0.006) + 0.0015 * sn(q.rv + 0.25));
+        // the tyre's squeal (see wheelCtl: how much this tyre slides or spins on a hard surface, or is locked)
+        const ty = C.ty, sq = clamp((W.sq76 || 0) + 0.8 * (W.lk76 || 0), 0, 1); ty.a = sq * 0.55 * (1 - 0.75 * wet) * 0.3;
+        if (ty.a > 1e-5 || ty.g > 1e-5) { const ka = Math.exp(-dt / 0.09), kb = Math.exp(-dt / 0.12); ty.wf = ty.wf * ka + Math.sqrt(1 - ka * ka) * (r() * 2 - 1) * 1.732; ty.wa = ty.wa * kb + Math.sqrt(1 - kb * kb) * (r() * 2 - 1) * 1.732;
+          const lk = W.lk76 || 0; ty.fT = ty.fb * (1 + 0.05 * (W.sq76 || 0) + 0.12 * lk) * (1 + 0.04 * ty.wf * (1 - 0.6 * lk)); ty.nb.set('bp', ty.fT | 0, 3.2, sr); }
+      }
+      // the anti-roll bar's drop links: the bar's twist (one side's travel against the other's) turning over, so the load
+      // through the links reverses and their play is taken up (each axle; not at every bump, where both sides move)
+      for (let ax = 0; ax < 2; ax++) { const rl = H.W[2 * ax].dv - H.W[2 * ax + 1].dv; this.rollL[ax] = this.rollL[ax] * Math.exp(-dt / 1.5) + rl * dt; const x = this.rollL[ax];
+        if (Math.abs(x) > 0.004) { if (x * this.rollP[ax] < 0 && Math.abs(rl) > 0.05 && v > 2) this.pend.push([0.003 * r(), 'link', 2 * ax + (r() < 0.5 ? 0 : 1), 0.3 * play * clamp(Math.abs(rl) / 0.4, 0.15, 1)]); this.rollP[ax] = x; } }
+      // ---- the shell twisting: its welds and the cage's mounts creaking ----
+      const tw = B.tw || 0; if (this.twP == null) this.twP = tw; const twr = (tw - this.twP) / dt; this.twP = tw; this.twR += (twr - this.twR) * Math.min(1, dt / 0.04);
+      const atr = Math.abs(this.twR); this.seam.rate = 4 + 10 * Math.min(atr, 2.5); this.seam.amp = sm(0.12, 0.6, atr) * (0.25 + Math.min(1, Math.abs(tw))) * (0.004 + 0.006 * (s.age || 0.3) + 0.004 * dmg) * (s.cage ? 1.1 : 0.8) * on;
+      // ---- what was set off for this block: now or after its delay ----
+      for (let k = this.pend.length - 1; k >= 0; k--) { const p = this.pend[k]; p[0] -= dt; if (p[0] > 0) continue; this.pend.splice(k, 1); this.fire(p[1], p[2], p[3], n); }
+    }
+    fire(k, i, a, n) {
+      const H = this.H, C = this.C[i], r = () => H.rnd(), j = (r() * n) | 0;
+      // (a knock given the energy the first pass gave it: the measured knock's modes are spread wider)
+      if (k === 'joint') { C.joint.hit(j, 0.0447 * a); this.jolt += 2 * a; }
+      else if (k === 'link') C.joint.hit(j, 0.0249 * a);
+      else if (k === 'groan') { const g = C.groan; g.t = 0; g.dur = 0.27 + 0.08 * r(); g.a = 0.006 * a; g.k = 1 + 0.12 * (r() - 0.5); this.jolt += 1.5 * a; }
+    }
+    // ---- a block's sound ----
+    run(m) {
+      const H = this.H, s = this.s; if (!s || !this.on) return; const AL = H.AL, AR = H.AR, SL = H.SL, SR = H.SR, N = H.N, Y = this.Y, Z = this.Z;
+      // each corner: its contacts, knocks and groans (through the structure, a little through the air), its brake's
+      // squeal and its tyre's
+      for (let i = 0; i < 4; i++) { const C = this.C[i], W = H.W[i], gl = W.gl, gr = W.gr; Y.fill(0, 0, m);
+        C.bush.gen(H, m); C.groan.gen(H, m);
+        let any = C.bush.md.run(Y, m); any = C.joint.run(Y, m) || any; any = C.groan.md.run(Y, m) || any;
+        if (any) for (let j = 0; j < m; j++) { const y = Y[j]; AL[j] += y * gl * 0.25; AR[j] += y * gr * 0.25; SL[j] += y * gl; SR[j] += y * gr; }
+        // the squeal of the disc: its mode and two harmonics, waxing and waning once a turn and fluttering
+        const q = C.sq; if (q.a > 1e-4 || q.g > 1e-5) {
+          let ph = q.ph, g = q.g; const f = q.fT, inc = f / H.sr, kg = 1 - Math.exp(-1 / (0.01 * H.sr)), rv = q.rv, am = (1 - 0.42 * (0.5 + 0.5 * sn(rv))) * Math.pow(10, q.fl * 7.5 / 20), gT = q.a * 0.04 * am;
+          for (let j = 0; j < m; j++) { ph += inc; if (ph >= 1) ph -= 1; g += (gT - g) * kg; const y = (sn(ph) + 0.056 * sn(2 * ph) + 0.016 * sn(3 * ph)) * g; AL[j] += y * gl; AR[j] += y * gr; SL[j] += y * gl * 0.45; SR[j] += y * gr * 0.45; }
+          q.ph = ph; q.g = g; }
+        // the tyre's squeal: its tone and two harmonics, and noise in a band on the tone (so it stands some 21 dB over its
+        // surroundings, as recorded), its pitch and level wandering
+        const t = C.ty; if (t.a > 1e-5 || t.g > 1e-5) {
+          H.noise(N, m); t.nb.proc(N, Z, m); let ph = t.ph, g = t.g, f = t.f; const fT = t.fT, kf = 1 - Math.exp(-1 / (0.04 * H.sr)), kg = 1 - Math.exp(-1 / (0.03 * H.sr)), gT = t.a * Math.pow(10, 4 * t.wa / 20);
+          for (let j = 0; j < m; j++) { f += (fT - f) * kf; ph += f / H.sr; if (ph >= 1) ph -= 1; g += (gT - g) * kg; const y = ((sn(ph) + 0.25 * sn(2 * ph) + 0.035 * sn(3 * ph)) * 0.42 + Z[j] * 1.35) * g; AL[j] += y * gl; AR[j] += y * gr; SL[j] += y * gl * 0.55; SR[j] += y * gr * 0.55; }
+          t.ph = ph; t.g = g; t.f = f; }
+      }
+      // the shell's creaks (through the structure: the cabin hears them, outside barely)
+      this.seam.gen(H, m); Y.fill(0, 0, m);
+      if (this.seam.md.run(Y, m)) for (let j = 0; j < m; j++) { const y = Y[j]; SL[j] += y; SR[j] += y; AL[j] += y * 0.15; AR[j] += y * 0.15; }
+      // the loose parts' knocks
+      for (let q = 0; q < this.R.length; q++) { const R = this.R[q], RY = R.Y; RY.fill(0, 0, m); if (!R.md.run(RY, m)) continue; const ka = R.ka, ks = R.ks, gl = R.gl, gr = R.gr; for (let j = 0; j < m; j++) { const y = RY[j]; AL[j] += y * gl * ka; AR[j] += y * gr * ka; SL[j] += y * gl * ks; SR[j] += y * gr * ks; } }
+    }
+    // a blow to the floor: the skid plate (or the floor) struck, and the shell jolted
+    belly(v, pan) { const k = clamp(v / 8, 0.1, 1.5), R = this.R[0]; if (R && this.s && this.s.guard > 0) R.md.hit(0, 0.9 * k); this.jolt = Math.min(80, this.jolt + 8 * k); }
+    // a scrape along the floor: the plate struck again and again as it catches
+    scrapeHit(k) { const R = this.R[0]; if (R && this.s && this.s.guard > 0) R.md.hit((this.H.rnd() * 32) | 0, 0.12 * k * (0.4 + this.H.rnd())); }
+    // the rehearsal (see ChassisDSP.warm): every path once
+    rehearse(k) {
+      const ph = k % 40; if (ph === 3) this.pend.push([0, 'joint', 0, 0.8], [0, 'groan', 1, 0.8], [0, 'link', 3, 0.6]);
+      if (!this.s) return; if (ph === 5) { for (const C of this.C) C.sq.a = 0.5; this.belly(6, 0); this.scrapeHit(1); }
+      if (ph === 25) for (const C of this.C) C.sq.a = 0;
+    }
+    calm() {
+      for (const C of this.C) { C.bush.md.rest(); C.bush.ph = 0; C.joint.rest(); C.groan.md.rest(); C.groan.t = 1; C.groan.dur = 0; C.dl = 0; C.wind = 0; C.fyA = 0; C.fyL = 0; C.fyR = 0;
+        const q = C.sq; q.a = 0; q.g = 0; q.ph = 0; q.rv = 0; q.pw = 0; q.fT = q.f; const t = C.ty; t.g = 0; t.a = 0; t.ph = 0; t.wf = 0; t.wa = 0; t.f = t.fb; t.fT = t.fb; }
+      this.seam.md.rest(); this.seam.ph = 0; for (const R of this.R) { R.md.rest(); R.x = 0; R.v = 0; } this.pend.length = 0; this.jolt = 0; this.twP = null; this.twR = 0; this.rollP[0] = 0; this.rollP[1] = 0; this.rollL[0] = 0; this.rollL[1] = 0; this.rollR[0] = 0; this.rollR[1] = 0; this.stR = 0; this.stA = 0;
+      this.yL.fill(0); this.yH.fill(0);
+      this.s = null; delete this.H.P.b76s; delete this.H.P.b76; // (the rehearsal's car forgotten: the game's own comes with its first frame)
+    }
+  }
   class ChassisDSP {
     constructor(sr) {
       this.sr = sr; this.seed = (0x2545f491 ^ (Math.random() * 1e9 | 0)) || 1;
@@ -50681,6 +51073,8 @@ function ChassisDSPDef() {
       const B = () => new Float64Array(32); this.AL = B(); this.AR = B(); this.SL = B(); this.SR = B(); this.ML = B(); this.MR = B(); this.XL = B(); this.XR = B(); this.IL = B(); this.IR = B(); this.OL = B(); this.OR = B();
       this.X = B(); this.Y = B(); this.Y2 = B(); this.N = B(); this.N2 = B(); this.U = B(); this.TA = B(); this.TS = B(); this.T1 = B(); this.T2 = B(); this.j0 = 0;
       this.kc = 0; this.wetK = 0; this.lv = { siz: 0, ins: 0, op: 0, far: 0, cg: 1, v: 0, windExt: 0, cabRoar: 0, whistleA: 0, buf: 0, leaves: 0, lowWind: 0, roar: 0, rain: 0, rainHiss: 0, pRain: 0, aRainG: 0, rainRoof: 0, pRoof: 0, pDrop: 0, water: 0, wash: 0, spray: 0, scr: 0, aScr: 0, crowd: 0, ch: 0, aCrowd: 0, pClap: 0, cic: 0, crk: 0, pRattle: 0 };
+      this.B76 = new Body76(this, sr); // (round 76: the body's own sounds)
+      this.cabK = [CABK76[0], CABK76[1], CABK76[2]]; this.cabLo2 = 0; // (round 76: the cabin's wind, matched to a racing car's onboard footage)
     }
     rnd() { let s = this.seed | 0; s ^= s << 13; s ^= s >>> 17; s ^= s << 5; this.seed = s; return (s >>> 0) / 4294967296; }
     nz() { return this.rnd() * 2 - 1; }
@@ -50751,7 +51145,7 @@ function ChassisDSPDef() {
     // (how loud each kind is against the engine: a crash louder than the car at full throttle, a window bursting, a
     // landing and a tyre striking a rock loud, a part landing on the road no louder than the car)
     event(k, a) {
-      a = a || {}; if (k === 'impact') { this.vg = 2.8 * (a.g != null ? clamp(a.g, 0, 1) : 1); this.impact(a.kind, a.v || 0, a.pan || 0, a.surf || 0, !!a.loose); this.vg = 1; return; } // (g: how near, for a crash between two other cars)
+      a = a || {}; this.B76.ev(k, a); if (k === 'impact') { this.vg = 2.8 * (a.g != null ? clamp(a.g, 0, 1) : 1); this.impact(a.kind, a.v || 0, a.pan || 0, a.surf || 0, !!a.loose); this.vg = 1; return; } // (g: how near, for a crash between two other cars)
       this.vg = k === 'glass' || k === 'splash' ? 2 : k === 'land' || k === 'hydro' ? 1.8 : k === 'rockwheel' || k === 'rip' ? 1.5 : 1; this.event0(k, a); this.vg = 1;
     }
     event0(k, a) {
@@ -50886,6 +51280,7 @@ function ChassisDSPDef() {
       this.burst('bp', 420 + 240 * r(), 1.1, Math.min(hard, 0.003), 0.03, 0.22 * A, pan, 0.8, 1.2);
       if (!soft) this.burst('bp', 1100 + 600 * r(), 1, 0.0005, 0.014, 0.1 * A, pan, 1, 0.6);
       if (v > 2) this.crush(T, A, br, pan, Math.round(2 + 45 * T * k2), v > 3.5 && kind !== 'bale' && kind !== 'tyre' ? clamp((v - 3.5) / 10, 0, 1.5) : 0);
+      if (kind === 'belly') this.B76.belly(v, pan); // (round 76: the skid plate's bong)
       // spectators close by cry out at a crash
       if (this.e.crowd > 0.25 && v > 5) this.react = Math.max(this.react, clamp(v / 15, 0.3, 1) * Math.min(1, this.e.crowd * 1.3));
       if (kind === 'tree' || kind === 'pole') { // wood: a hollow thock, the bark splitting, the trunk shaking its leaves and twigs coming down (a pole snaps if hit hard)
@@ -50958,12 +51353,13 @@ function ChassisDSPDef() {
       const sq = this.sqS, lk = this.sqK; this.sqA = Math.min(1, sq + lk * 0.8) * 0.55 * (1 - 0.75 * this.wetK);
       this.sqTF = 820 + 260 * sq + 380 * lk * (1 - Math.min(1, sq)) + 40 * Math.sin(this.tt * 2.3); this.sqVF = 5 + 4 * Math.min(1, sq);
       this.stageCtl(n);
+      this.B76.ctl(n); if (this.B76.s) this.sqA = 0; // (round 76: each tyre its own squeal, see Body76)
     }
     // the air's filters, the weather's swells, the crowd's voices, the stage's moments, things waiting to happen
     stageCtl(n) {
       const e = this.e, sr = this.sr;
       // wind past the camera, round the cabin, through an open window
-      const v = e.v; this.windF.set('lp', (260 + 26 * Math.min(v, 60)) | 0, 0.6, sr); this.cabF.set('bp', (750 + 12 * Math.min(v, 60)) | 0, 0.6, sr);
+      const v = e.v; this.windF.set('lp', (260 + 26 * Math.min(v, 60)) | 0, 0.6, sr); this.cabF.set('bp', this.cabK[0] | 0, 0.6, sr);
       const sk = this.P.scrK | 0; if (sk !== this.scK) { this.scK = sk; this.sc1.set('bp', SC1F[sk] || 1100, SC1Q[sk] || 1, sr); this.sc2.set('bp', SC2F[sk] || 3000, 1.5, sr); }
       // gusts: the weather's wind swells and drops
       this.gustT -= n / sr; if (this.gustT <= 0) { this.gustT = 0.6 + 2.5 * this.rnd(); this.gustE = 0.45 + 0.9 * this.rnd(); }
@@ -51033,6 +51429,7 @@ function ChassisDSPDef() {
       // (from the clips) the stones under a slow tyre popping one by one
       w.pCr = on * Gv * sm(0.3, 2, vc) * (6 + 2.6 * Math.min(vc, 30)) * (1 + 1.5 * slip) / sr; const CR41 = 0.26; w.aCp = CR41 * (0.55 + 0.03 * Math.min(vc, 30)) * ld; if (w.pCr > 0) w.crP.set('bp', 800, 1.4, sr);
       // the squeal: on a hard surface, a tyre sliding or spinning (sound only once it is really going), or a locked one
+      w.sq76 = hard > 0.01 && on > 0.01 ? on * hard * Math.max(slide * sm(2, 8, vc), spin * sm(0.5, 5, v)) : 0; w.lk76 = hard > 0.01 && on > 0.01 ? on * hard * locked : 0; // (round 76: this tyre's own)
       if (hard > 0.01 && on > 0.01) { this.sqS += on * hard * Math.max(slide * sm(2, 8, vc), spin * sm(0.5, 5, v)) * 0.25; this.sqK += on * hard * locked * 0.25; }
       const r3 = cl((w.rho - 0.55) / 0.5, 0, 1);
       // (a tyre sliding on ice does not squeal: its studs scrape grooves in it, a dry, high rasp)
@@ -51045,7 +51442,7 @@ function ChassisDSPDef() {
       const RUM41 = 2.6, RO41 = 0.25 + 0.75 * e.ins; w.gv41 = Gv; // (the loose ground's rumble is the cabin's: little of it outside)
       w.aRum = on * (0.008 + 0.03 * cl(e.rough, 0, 1.5)) * cl(v / 12, 0, 1.6) * (hard * 1.6 + (loose + RUM41 * Gv) * RO41 + 0.5 * I) * ld;
       if (w.aRum > 1e-6) { w.tyM.set('bp', 82, 2.5, sr); w.cavF.set('bp', 212, 9, sr); }
-      const adv = Math.abs(w.dv); w.aDmp = 0.045 * Math.max(0, adv - 0.22); if (w.aDmp > 1e-6) w.dmp.set('bp', (520 + 300 * Math.min(adv, 2)) | 0, 0.7, sr);
+      w.aDmp = 0; // (round 76: no recording of a damper's hiss could be found to match it to, so it is off)
       // a flat tyre slapping once a turn and its rim on the road; a hub grinding with the wheel gone
       w.flapR = w.fl === 1 ? v / (TAU * 0.31) : 0; w.aGrind = (w.fl === 2 ? 0.05 : w.fl === 3 ? 0.042 : w.fl === 1 ? 0.012 : 0) * cl(v / 10, 0, 3); if (w.aGrind > 1e-6) w.grind.set('bp', w.fl === 2 ? 1900 : w.fl === 3 ? 2250 : 2600, 1.6, sr);
     }
@@ -51070,6 +51467,7 @@ function ChassisDSPDef() {
     warm(k, L, R) {
       if (k % 20 === 0) this.set(WARMS[(k / 20 | 0) % WARMS.length]);
       const ev = WARME[k % (WARMS.length * 20)]; if (ev) { if (ev[1]) this.event(ev[0], ev[1]); else this[ev[0]](); }
+      this.B76.rehearse(k);
       this.process(L, R, 128);
     }
     // after the rehearsal: every sound stopped, every filter and resonator at rest, the controls as at the start (values
@@ -51088,8 +51486,9 @@ function ChassisDSPDef() {
       Object.assign(this.P, this.P0); Object.assign(this.e, this.E0);
       for (const w of this.W) { Object.assign(w.tg, w.T0); w.on = 0; w.vr = 0; w.vs = 0; w.rho = 0; w.ld = 1; w.dv = 0; w.fl = 0; w.wt.fill(0); w.rb1 = 0; w.rb2 = 0; w.gu = 0; w.gt = 0; w.cg = 0; w.cl1 = 0; w.sh = 0; w.gg = 0; w.lt1 = 0; w.lt2 = 0; w.ph = 0; w.sqF = 0; w.fl1 = 0; w.fl2 = 0; w.wph = 0; w.cob = 0; }
       this.rgE[0] = 0; this.rgE[1] = 0; this.rfE = 0; this.rainLo = 0; this.scG = 1; this.scGT = 1; this.scT = 0; this.scSG = 0; this.scSGT = 0; this.scST = 0; this.leafS[0] = 1; this.leafS[1] = 1; for (const w of this.W) w.sg = 0;
-      this.windL = 0; this.windR = 0; this.cabLo = 0; this.scLo = 0; this.wdF = 0; this.clapE = 0; this.dropA = 0; this.bl[0] = 0; this.bl[1] = 0; this.rumF[0] = 0; this.scK = -1; this.gustE = 1; this.slosh = 1;
+      this.windL = 0; this.windR = 0; this.cabLo = 0; this.cabLo2 = 0; this.scLo = 0; this.wdF = 0; this.clapE = 0; this.dropA = 0; this.bl[0] = 0; this.bl[1] = 0; this.rumF[0] = 0; this.scK = -1; this.gustE = 1; this.slosh = 1;
       const nx = this.next; nx.bird = this.tt + 2; nx.owl = this.tt + 8; nx.horn = this.tt + 3; nx.whistle = this.tt + 2;
+      this.B76.calm();
     }
     // ---- fill a block: L and R. The work is done 32 samples at a time, a source at a time, in small passes over the
     // block (no allocation, every filter's state held in locals), so the audio thread never waits on the collector ----
@@ -51098,7 +51497,7 @@ function ChassisDSPDef() {
         const m = Math.min(32, n - s0); this.control(m); this.levels();
         this.AL.fill(0); this.AR.fill(0); this.SL.fill(0); this.SR.fill(0); this.ML.fill(0); this.MR.fill(0); this.j0 = 0;
         for (let k = 0; k < 4; k++) this.tyre(this.W[k], m);
-        this.squealSnd(m); this.scrape(m); this.rattles(m); this.country(m); this.ticks(m); this.bursts(m); this.grit(m);
+        this.squealSnd(m); this.scrape(m); this.rattles(m); this.B76.run(m); this.country(m); this.ticks(m); this.bursts(m); this.grit(m);
         this.waterSnd(m); this.steamSnd(m); this.airSnd(m); this.jets(m); this.buzzSnd(m); this.songs(m); this.crowdSnd(m);
         this.mix(oL, oR, s0, m);
       }
@@ -51116,7 +51515,7 @@ function ChassisDSPDef() {
       lv.scr = clamp(e.scr / 12, 0, 1.6); lv.aScr = lv.scr * 0.2;
       const crowd = clamp(e.crowd, 0, 1) * e.on, ch = clamp(e.cheer, 0, 1); lv.crowd = crowd; lv.ch = ch; lv.aCrowd = crowd * crowd * (0.012 + 0.05 * ch) + crowd * clamp(this.react, 0, 1) * 0.07; lv.pClap = crowd * ch * 18 / sr;
       lv.cic = this.cic * 0.012; lv.crk = (this.crkK || 0) * 0.01;
-      lv.pRattle = (Math.max(0, e.shake - 2.5) * 6 + Math.max(0, e.rough - 0.2) * 40) * ins / sr;
+      lv.pRattle = this.B76.s ? 0 : (Math.max(0, e.shake - 2.5) * 6 + Math.max(0, e.rough - 0.2) * 40) * ins / sr; // (round 76: the loose parts each on its own mount instead, see Body76)
     }
     // m samples of white noise (-1 to 1), and of uniform chances (0 to 1)
     noise(N, m) { let s = this.seed | 0; for (let j = 0; j < m; j++) { s ^= s << 13; s ^= s >>> 17; s ^= s << 5; N[j] = (s >>> 0) / 2147483648 - 1; } this.seed = s; }
@@ -51191,15 +51590,17 @@ function ChassisDSPDef() {
       this.scT -= m / sr; if (this.scT <= 0) { this.scT = 0.012 + 0.05 * this.rnd(); this.scGT = 0.1 + 1.3 * this.rnd() * (0.5 + 0.5 * this.rnd()); }
       if (metal) { this.scST -= m / sr; if (this.scST <= 0) { this.scST = 0.25 + 0.7 * this.rnd(); this.scSGT = this.rnd() < 0.65 ? 0.15 + 0.25 * this.rnd() : 0; this.scSFT = 2000 + 2600 * this.rnd(); } this.scSF += (this.scSFT - this.scSF) * (1 - Math.exp(-m / (0.15 * sr))); this.scS.set('bp', this.scSF | 0, 9, sr); this.scS.proc(N, Y2, m); }
       else { this.scSGT = 0; Y2.fill(0); }
-      let g = this.scG, sg = this.scSG; const gt = this.scGT, sgt = this.scSGT, kg = 1 - Math.exp(-1 / (0.004 * sr)), ks = 1 - Math.exp(-1 / (0.05 * sr));
+      let g = this.scG, sg = this.scSG, f6 = this.scF6 || 0; const k6 = 1 - Math.exp(-TAU * 1800 / sr), gt = this.scGT, sgt = this.scSGT, kg = 1 - Math.exp(-1 / (0.004 * sr)), ks = 1 - Math.exp(-1 / (0.05 * sr));
       for (let j = 0; j < m; j++) {
         const a = T1[j], b = T2[j], u = U[j]; lo += (N[j] - lo) * 0.02; g += (gt - g) * kg; sg += (sgt - sg) * ks;
-        let y = scK === 2 ? Math.tanh(a * 5) * 0.6 + b * 0.5 : scK === 3 ? a * 1.2 + lo * 0.8 : Math.tanh(a * 3) * 0.7 + b * 0.35;
-        y = (y * (0.75 + 0.5 * u) + Math.tanh(Y[j] * 4) * 0.9) * a0 * g + Y2[j] * 3 * a0 * sg;
+        let y = scK === 2 ? Math.tanh(a * 5) * 0.6 + b * 0.5 : scK === 3 || scK === 7 ? a * 1.2 + lo * 0.8 : scK === 6 ? Math.tanh(a * 2) * 0.8 + b * 0.12 : Math.tanh(a * 3) * 0.7 + b * 0.35;
+        if (scK === 6) { f6 += (y - f6) * k6; y = (f6 * 1.6 + Y[j] * 0.45) * a0 * g; } // (round 76: the floor's plate dragged on tarmac - its grind's hump near 900 Hz falling away above as a car recorded scraping a street had it)
+        else y = (y * (0.75 + 0.5 * u) + Math.tanh(Y[j] * 4) * 0.9) * a0 * g + Y2[j] * 3 * a0 * sg;
         AL[j] += y; AR[j] += y; SL[j] += y * 0.6; SR[j] += y * 0.6;
-        if (u < pS) { this.j0 = j; this.stone(this.W[(u / pS * 4) | 0], 0.8); }
+        if (u < pS && scK !== 6) { this.j0 = j; this.stone(this.W[(u / pS * 4) | 0], 0.8); } // (round 76: the floor on hard ground knocks no stones loose)
       }
-      this.scLo = lo; this.scG = g; this.scSG = sg; this.j0 = 0;
+      this.scLo = lo; this.scG = g; this.scSG = sg; this.scF6 = f6; this.j0 = 0;
+      if (scK >= 6 && this.rnd() < lv.scr * 0.012) this.B76.scrapeHit(Math.min(1.5, lv.scr)); // (round 76: the skid plate struck as it catches)
     }
     // ---- rattles inside: trim, brackets, the cage, the screen in its frame ----
     rattles(m) {
@@ -51300,14 +51701,14 @@ function ChassisDSPDef() {
       }
       const ins = lv.ins; if (ins > 0.01 && v > 3) {
         this.noise(N, m); this.noise(N2, m); this.cabF.proc(N, T1, m);
-        let lo = this.cabLo, bp = this.bufPh, w0 = this.whPh[0], w1 = this.whPh[1]; const cr = lv.cabRoar, buf = lv.buf, wa = lv.whistleA, gw = wa * (0.6 + 0.4 * this.gustE), bInc = (14 + 0.12 * v) / sr, i0 = (1580 + 6 * v) / sr, i1 = (2290 + 9 * v) / sr;
+        let lo = this.cabLo, bp = this.bufPh, w0 = this.whPh[0], w1 = this.whPh[1]; const cr = lv.cabRoar, buf = lv.buf, wa = lv.whistleA, gw = wa * (0.6 + 0.4 * this.gustE), bInc = (14 + 0.12 * v) / sr, i0 = (1580 + 6 * v) / sr, i1 = (2290 + 9 * v) / sr, kL = 1 - Math.exp(-TAU * 200 / sr), crL = cr * this.cabK[1] * Math.pow(Math.max(v, 1) / 30, this.cabK[2]); let lo2 = this.cabLo2;
         for (let j = 0; j < m; j++) {
-          lo += (N2[j] - lo) * 0.008; let y = T1[j] * cr + lo * cr * 2;
+          lo += (N2[j] - lo) * kL; lo2 += (lo - lo2) * kL; let y = T1[j] * cr + lo2 * crL;
           if (buf > 0) { bp += bInc; y += lo * buf * 6 * (0.6 + 0.4 * sn(bp)); }
           if (wa > 0) { w0 += i0; w1 += i1; y += (sn(w0) * 0.7 + sn(w1) * 0.4) * gw; }
           SL[j] += y * ins; SR[j] += y * ins;
         }
-        this.cabLo = lo; this.bufPh = bp - Math.floor(bp); this.whPh[0] = w0 - Math.floor(w0); this.whPh[1] = w1 - Math.floor(w1);
+        this.cabLo = lo; this.cabLo2 = lo2; this.bufPh = bp - Math.floor(bp); this.whPh[0] = w0 - Math.floor(w0); this.whPh[1] = w1 - Math.floor(w1);
       }
     }
     // ---- weather and the countryside ----
