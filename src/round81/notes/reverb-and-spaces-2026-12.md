@@ -1,8 +1,6 @@
 # Reverb and the space round the car (round 81, December 2026)
 
-**Status: on the private test copy only** (artifact build FB38, test copy version 1796720217-e1f6, checked by hash).
-The website build 45FE is built and not pushed. Rounds 78-80 ride along. The live game is unchanged (artifact version
-1796661362-3335, build 0297; website 27D0) until the next "publish".
+**Status: live since 8 December** (22:26-22:33 Korea time), published together with rounds 78-82: artifact version `1796736469-5bb6` of "Seed Rally 86" (build EEA5) and website commit `b5aa3c8` on `main` (build 373E), with the race server fix `ec47092`. The page and all 42 course files were read back by hash from the artifact, GitHub Pages and the race server on Render (see round 82's write-up). This round's own builds (FB38, 45FE) are superseded by round 82's.
 
 Request (8 Dec 2026): a real reverb system in which every sound spreads out and meets the physical surroundings, with
 impulsive sounds ("shockwaves") and the sound inside the car behaving as they do in real life.

@@ -1,8 +1,6 @@
 # Miscellaneous sounds from the FMOD recordings (round 78, December 2026)
 
-**Status: on the private test copy only** (artifact build B40D, test copy version 1796692058-4406, checked by hash).
-The website build 5FE1 is built and not pushed. The live game is unchanged (artifact version 1796661362-3335, build 0297;
-website 27D0) until the next "publish".
+**Status: live since 8 December** (22:26-22:33 Korea time), published together with rounds 78-82: artifact version `1796736469-5bb6` of "Seed Rally 86" (build EEA5) and website commit `b5aa3c8` on `main` (build 373E), with the race server fix `ec47092`. The page and all 42 course files were read back by hash from the artifact, GitHub Pages and the race server on Render (see round 82's write-up). This round's own builds (B40D, 5FE1) are superseded by round 82's.
 
 Request (8 Dec 2026): two FMOD banks of clean miscellaneous recordings. Work out what makes each sound physically,
 analyse the waveforms in detail, and make the game's sounds work the same way.

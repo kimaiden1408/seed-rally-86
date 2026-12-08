@@ -1,8 +1,6 @@
 # Monza's old oval kept off the road, and every raced layout of the game's circuits (round 79, December 2026)
 
-**Status: on the private test copy only** (artifact build C527, test copy version 1796707415-84e6, checked by hash; round
-78 rides along). The website build E320 is built and not pushed. The live game is unchanged (artifact version
-1796661362-3335, build 0297; website 27D0) until the next "publish".
+**Status: live since 8 December** (22:26-22:33 Korea time), published together with rounds 78-82: artifact version `1796736469-5bb6` of "Seed Rally 86" (build EEA5) and website commit `b5aa3c8` on `main` (build 373E), with the race server fix `ec47092`. The page and all 42 course files were read back by hash from the artifact, GitHub Pages and the race server on Render (see round 82's write-up). Race Friends is at version 25: a page still on round 77 must reload to race. This round's own builds (C527, E320) are superseded by round 82's.
 
 Request (8 Dec 2026, with three pictures of Monza's start straight): fix Monza's old layout clipping through the current
 layout's roads; make every real-life layout of the Real roads circuits drivable, each accurate 1:1, without bugs or

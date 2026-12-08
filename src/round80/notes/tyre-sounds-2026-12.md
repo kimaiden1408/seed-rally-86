@@ -1,8 +1,6 @@
 # Tyre, suspension, brake and crash sounds from the tyre bank (round 80, December 2026)
 
-**Status: on the private test copy only** (artifact build 6D9D, test copy version 1796712594-f5c9, checked by hash).
-The website build 2926 is built and not pushed. Rounds 78 and 79 ride along. The live game is unchanged (artifact version
-1796661362-3335, build 0297; website 27D0) until the next "publish".
+**Status: live since 8 December** (22:26-22:33 Korea time), published together with rounds 78-82: artifact version `1796736469-5bb6` of "Seed Rally 86" (build EEA5) and website commit `b5aa3c8` on `main` (build 373E), with the race server fix `ec47092`. The page and all 42 course files were read back by hash from the artifact, GitHub Pages and the race server on Render (see round 82's write-up). This round's own builds (6D9D, 2926) are superseded by round 82's.
 
 Request (8 Dec 2026): an FMOD Studio bank of tyre sounds, its CSP app (BetterTireSounds.lua) and its GUID list. Work out
 the physical mechanism behind each tyre, suspension and miscellaneous sound, and make the game's sounds work the same way.

@@ -1,5 +1,23 @@
 # Real roads: trees and signs from the map (round 82, December 2026)
 
+## Status
+- **Live since 8 December** (22:26-22:33 Korea time), with rounds 78-81, on which it was built.
+  - **Artifact**: version `1796736469-5bb6` of "Seed Rally 86", build EEA5. Its page (`012ab317…`) and all 42 course
+    files (13 of them new, from round 79) were read back by hash and match the private test copy's. The other files are
+    unchanged.
+  - **Website**: commit `b5aa3c8` on `main`, build 373E. The page (`a1bad56e…`) was fetched back from GitHub Pages and from
+    the race server on Render. Render's brotli and gzip copies unpack to it, and all 42 course files and `config.js` match
+    (`src/round82/notes/fetchback82.sh`).
+  - **Race server fix** (commit `ec47092`). The first fetch-back found Render answering "Not found" for
+    `real/silverstone_international.json`: the server took course-file names of up to 24 letters, and that name (round
+    79's) has 25. It now takes up to 40. After the fix all 42 match on Render too. Nothing else in `server.js` changed.
+- Race Friends is at version 25 (from round 79): a page still on round 77 must reload to race.
+- The artifact server warned that invited people outside the organisation can't open this version, because its page
+  could not be reviewed. No reason is recorded; the cause it suggests (hundreds of `data:` URIs) doesn't apply, as the page
+  has one. People in the organisation and the website are unaffected. Round 75's page had the same problem, round 77's
+  did not.
+- The private test copy (`1796732371-a7ec`) holds the same page and courses.
+
 **What this round does.** Every real course draws its plants and road signs from what OpenStreetMap records. That covers the bundled courses and every course a player makes in the map editor, anywhere in the world, built by the same code path. The game's own generated stages are unchanged.
 
 ## Why OpenStreetMap, and what was dropped
@@ -117,5 +135,4 @@ Examples:
 
 ## Builds
 - Artifact build EEA5 (on FB38) and website build 373E (on 45FE).
-- Published to the private test copy only (version 1796732371-a7ec); the live game is unchanged (artifact 0297 / website 27D0).
-- Rounds 78–82 go live together when the user says "publish".
+- Live since 8 December with rounds 78-81 (see Status); the private test copy is version 1796732371-a7ec.
