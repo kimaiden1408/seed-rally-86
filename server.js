@@ -117,8 +117,8 @@ const server = http.createServer((req, res) => {
   { const m = /^\/voice\/((?:[a-z0-9]{1,3}-)?[a-z]{2})\.mp3$/.exec(u); if (m) { const f = path.join(__dirname, 'voice', m[1] + '.mp3'); let b = null; try { b = fs.readFileSync(f); } catch (e) { }
     if (b) { res.writeHead(200, Object.assign(head, { 'Content-Type': 'audio/mpeg', 'Content-Length': b.length, 'Cache-Control': 'public, max-age=86400' })); res.end(req.method === 'HEAD' ? undefined : b); return; } } }
   // (the game's own real courses (real/ID.json), fetched by the page when one is chosen: read and compressed when first
-  // asked for, then kept)
-  { const m = /^\/real\/([a-z0-9_]{1,24})\.json$/.exec(u); if (m) { const f = realFile(m[1]);
+  // asked for, then kept; names of up to 40 letters, as silverstone_international has 25 - round 82)
+  { const m = /^\/real\/([a-z0-9_]{1,40})\.json$/.exec(u); if (m) { const f = realFile(m[1]);
     if (f) { Object.assign(head, { 'Content-Type': 'application/json', 'Cache-Control': 'no-cache', ETag: f.etag, Vary: 'Accept-Encoding' });
       if ((req.headers['if-none-match'] || '').split(/\s*,\s*/).includes(f.etag)) { res.writeHead(304, head); res.end(); return; }
       const gz = /\bgzip\b/.test(String(req.headers['accept-encoding'] || '')), body = gz ? f.gz : f.raw; if (gz) head['Content-Encoding'] = 'gzip'; head['Content-Length'] = body.length;
