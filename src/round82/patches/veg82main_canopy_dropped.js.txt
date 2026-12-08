@@ -1,0 +1,91 @@
+// ==== ROUND 82: THE REAL ROADS' TREES WHERE THEY STAND ====
+// A real course's pack carries its trees as the canopy over the land shows them (K.veg, built from Meta's CHMv2 canopy
+// height at 1.2 m, Copernicus Sentinel-2's greenness with leaves on and leaves off, and the map's own trees and woods:
+// see the pack builder's veg82): out to 150 m from the course every crown's top, and within 40 m the canopy filled
+// between them with trees as wide as their height and kind make them, each as tall as the canopy over it; the map's own
+// trees at their surveyed places; and further out, to 1.4 km, the canopy's cover, height and share of trees that drop
+// their leaves in 20 m cells. Each tree is planted where it stands, as tall as it stands and its crown as wide; of the
+// kind that keeps or drops its leaves as Sentinel-2 saw it, needles or broad leaves as the map says, among the country's
+// own trees (or of the genus the map names). Out past the trees planted one by one the far woods stand where the canopy
+// is, as tall as it is, bare in winter where it drops its leaves (farWoods).
+// (each kind's leaves: N evergreen needles, L needles dropped in winter (a larch), B broad leaves dropped, E broad leaves
+// kept, P a palm's, a fern's, a cactus's - none of the woods')
+const RW82_LEAF = { spruce: 'N', pine: 'N', scots: 'N', maritime: 'N', radiata: 'N', aleppo: 'N', umbrella: 'N', cypress: 'N', cedar: 'N', larch: 'L',
+  birch: 'B', broadleaf: 'B', chestnut: 'B', maple: 'B', fruit: 'B', poplar: 'B', mesquite: 'B', holm: 'E', olive: 'E', corkoak: 'E', gum: 'E', gumwhite: 'E', acacia: 'E', fever: 'E', molle: 'E',
+  cabbage: 'P', euphorbia: 'P', cactus: 'P', yucca: 'P', grasstree: 'P', fern: 'P', bamboo: 'P' };
+// (the map's genus, by the builder's code, to the kinds drawn for it, the country's own first where it has one of them)
+const RW82_GEN = { 1: ['spruce'], 2: ['scots', 'pine', 'maritime', 'aleppo', 'umbrella', 'radiata'], 3: ['larch'], 4: ['spruce'], 5: ['cedar'], 6: ['cypress'], 10: ['birch'], 11: ['broadleaf', 'holm', 'corkoak'],
+  12: ['broadleaf'], 13: ['chestnut'], 14: ['maple'], 15: ['poplar'], 16: ['broadleaf'], 17: ['fruit'], 20: ['olive'], 21: ['gum', 'gumwhite'], 22: ['cabbage'] };
+// (how tall each kind grows at most: a taller tree of the canopy is another kind)
+const RW82_HMAX = { olive: 12, fruit: 11, umbrella: 26, aleppo: 24, holm: 22, corkoak: 18, molle: 15, acacia: 18, fever: 22, mesquite: 12, cypress: 32, birch: 30, maple: 30 };
+// (how far out the trees are planted one by one on each graphics setting: the canopy filled to the first, the crowns'
+// tops to the second; the far woods from there on)
+const RW82_FILL = { high: 32, medium: 24, low: 16, vlow: 10 }, RW82_TOPS = { high: 150, medium: 125, low: 100, vlow: 80 };
+const _rw82V = new WeakMap(), _rw82Fit = {};
+// the pack's trees, read once: places (m, the pack's frame), heights (m), crowns (m: as filled, and as the crown's whole
+// top where the filling is not drawn), distance from the course (m), kind bits, the map's genus; and the far canopy
+function rw82Veg(C) {
+  const V = C && C.veg; if (!V || V.v !== 1 || !V.t || !V.t.x) return null; let D = _rw82V.get(V); if (D) return D;
+  const t = V.t, n = Math.min(V.n | 0, t.x.length), x = new Float32Array(n), z = new Float32Array(n);
+  for (let k = 0; k < n; k++) { x[k] = V.x0 + t.x[k] / 4; z[k] = V.z0 + t.z[k] / 4; }
+  const g = V.g && V.g.cov ? { x0: V.g.x0, z0: V.g.z0, c: V.g.c, nx: V.g.nx, nz: V.g.nz, cov: V.g.cov, h: V.g.h, dec: V.g.dec } : null;
+  D = { n, x, z, h: t.h, r: t.r, R: t.R, d: t.d, k: t.k, s: t.s, g }; _rw82V.set(V, D); return D;
+}
+// the far canopy at a point: its cover (0-1), height (m), share dropping its leaves (0-1, -1 unknown); null outside it
+function rw82GridAt(g, x, z) {
+  const i = Math.floor((x - g.x0) / g.c), j = Math.floor((z - g.z0) / g.c); if (i < 0 || j < 0 || i >= g.nx || j >= g.nz) return null;
+  const k = j * g.nx + i, c = g.cov[k]; if (c === 255) return null; return { cov: c / 250, h: g.h[k], dec: g.dec[k] === 255 ? -1 : g.dec[k] / 250 };
+}
+// how tall each kind stands and how wide its crown is, for the height asked of it (H): measured off its own parts, once
+// (a trunk or cone from its foot up, a crown's mass about its middle)
+function rw82Fit(sp, E) {
+  const key = sp + ':' + (E.season || '') + (E.dry ? 'd' : ''); if (_rw82Fit[key]) return _rw82Fit[key]; let top = 0, rad = 0;
+  for (let s = 0; s < 6; s++) { const parts = []; SPECIES[sp]((...p) => parts.push(p), { x: 0, y: 0, z: 0, H: 10, R: mulberry32(9001 + s * 77), E, snow: 0 });
+    let t = 0, r = 0; for (const p of parts) { const [k, x, y, z, sx, sy, sz, , rx] = p; t = Math.max(t, k === 'blob' || k === 'twig' ? y + sy : y + sy * Math.cos(rx || 0)); if (k !== 'trunk') r = Math.max(r, Math.hypot(x, z) + Math.max(sx, sz)); }
+    top += t; rad += r; }
+  return _rw82Fit[key] = { hk: Math.max(0.3, top / 60), rk: Math.max(0.05, rad / 60) };
+}
+// a part adder that draws a crown s times as wide about the trunk at (x0, z0) (its trunk as it was; a branch reaching
+// out with it)
+function rw82Scaled(A, x0, z0, s) {
+  if (Math.abs(s - 1) < 0.04) return A;
+  return (k, x, y, z, sx, sy, sz, ry, rx, rz, c) => { if (k === 'trunk' && !((rx || 0) > 0.25)) return A(k, x, y, z, sx, sy, sz, ry, rx, rz, c);
+    if (k === 'trunk') return A(k, x0 + (x - x0) * s, y, z0 + (z - z0) * s, sx, sy * s, sz, ry, rx, rz, c);
+    return A(k, x0 + (x - x0) * s, y, z0 + (z - z0) * s, sx * s, sy, sz * s, ry, rx, rz, c); };
+}
+// the kind of a tree: the map's genus if it names one; else among the country's trees (its woods' first in the woods,
+// its open country's first out of them) the ones that keep or drop their leaves as this one does, with needles or broad
+// leaves as the map says, tall enough to stand as tall; else the commonest of that leaf anywhere
+function rw82Pick(F, cyc, lt, code, h, wooded, u) {
+  const want = cyc === 1 ? (lt === 1 ? 'N' : lt === 2 ? 'E' : 'NE') : cyc === 2 ? (lt === 1 ? 'L' : lt === 2 ? 'B' : 'BL') : (lt === 1 ? 'NL' : lt === 2 ? 'BE' : 'NLBE');
+  const ok = sp => SPECIES[sp] && !SHRUB.has(sp) && RW82_LEAF[sp] && RW82_LEAF[sp] !== 'P';
+  if (code && RW82_GEN[code]) { const L = RW82_GEN[code].filter(ok), inF = L.filter(sp => F.forest.some(e => e[0] === sp) || F.open.some(e => e[0] === sp));
+    let M = inF.length ? inF : L; if (code === 11) M = M.filter(sp => (cyc === 1) === (RW82_LEAF[sp] === 'E')).concat(M).slice(0, 3); if (M.length) return M[Math.floor(u * M.length) % M.length]; }
+  const lists = wooded ? [F.forest, F.open] : [F.open, F.forest];
+  for (const tall of [true, false]) for (const L of lists) {
+    const W = L.filter(e => ok(e[0]) && want.includes(RW82_LEAF[e[0]]) && (!tall || (RW82_HMAX[e[0]] || 60) >= h * 0.8)); if (!W.length) continue;
+    let tot = 0; for (const e of W) tot += e[1]; let v = u * tot; for (const e of W) { v -= e[1]; if (v <= 0) return e[0]; } return W[W.length - 1][0]; }
+  const fb = { N: 'spruce', L: 'larch', B: 'broadleaf', E: 'holm' }; return fb[want[0]] || 'broadleaf';
+}
+// the trees planted one by one (from plantStage: H its clearOf, its random, its counts)
+function rw82Plant(ctx, V, H) {
+  const { T, E, A, gY, snowy } = ctx, F = E.flora, lv = Gfx.level, fillR = RW82_FILL[lv] || 32, topR = RW82_TOPS[lv] || 150, st = H.st, R = H.R, g = V.g;
+  const out = { real: 0, moved: 0, off: 0, kinds: {} };
+  for (let k = 0; k < V.n; k++) {
+    const kk = V.k[k], src = (kk >> 4) & 3, d = V.d[k]; if (d > topR || (src === 0 && d > fillR)) continue;
+    let x = V.x[k], z = V.z[k]; const h = V.h[k] / 2; if (h < 1.5) continue;
+    const rc = (src === 1 && d > fillR ? V.R[k] : V.r[k]) / 10;
+    let q = H.clearOf(x, z, 0.4, true);
+    // (a crown's top or the map's own tree over the road's edge: an avenue's tree, set back to the verge it stands on)
+    if (!q && src) { const f = T.fieldAt(x, z), p = f && f.np; if (p && !p.spur && f.nd > 0.3 && f.nd < p.w / 2 + (p.rwclr || 0) + 0.4) { const L = (p.w / 2 + (p.rwclr || 0) + 0.75) / f.nd, nx = p.x + (x - p.x) * L, nz = p.z + (z - p.z) * L;
+      if (Math.hypot(nx - x, nz - z) < 2.5) { q = H.clearOf(nx, nz, 0.4, true); if (q) { x = nx; z = nz; out.moved++; } } } }
+    if (!q) { out.off++; continue; }
+    const u = ((Math.sin(x * 12.9898 + z * 78.233) * 43758.5453) % 1 + 1) % 1, gc = g ? rw82GridAt(g, x, z) : null;
+    const sp = rw82Pick(F, kk & 3, (kk >> 2) & 3, V.s[k], h, !gc || gc.cov > 0.45, u); if (!SPECIES[sp]) continue;
+    const fit = rw82Fit(sp, E), Hp = clamp(h / fit.hk, 1.5, 70), s = clamp(rc / (fit.rk * Hp), 0.65, 1.6), y = gY(x, z);
+    const reach = growTree(sp, rw82Scaled(A, x, z, s), { x, y, z, H: Hp, R, E, snow: snowy(x, y, z) }); st.trees++; out.real++; out.kinds[sp] = (out.kinds[sp] || 0) + 1;
+    if (reach > 0 && q.np && !q.np.spur && q.nd < q.np.w / 2 + 11.5) { const i = q.np.i; (T.colAt[i] || (T.colAt[i] = [])).push({ i, x, z, r: Math.max(0.2, reach * 1.1), kind: 'tree' }); }
+    if (reach > 0 && q.np && q.nd < q.np.w / 2 + 70) { const sk = sp === 'spruce' ? 0.16 * Hp : sp === 'larch' ? 0.12 * Hp : 0; if (sk || q.nd >= q.np.w / 2 + 11.5) walkAddTree(T, x, z, Math.max(0.2, reach * 1.1, sk)); }
+  }
+  T.veg82 = out; return out;
+}
