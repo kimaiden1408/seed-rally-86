@@ -1,0 +1,1 @@
+const K = {}; for (const p of T.props || []) K[p.kind] = (K[p.kind] || 0) + 1; const near = (T.props || []).filter(p => p.i != null && p.i > 260 && p.i < 330).map(p => p.kind + "@" + p.i); return JSON.stringify({ K, near: near.slice(0, 30), spect: Object.keys(T).filter(k => /crowd|spect|fan|ped|marsh|people/i.test(k)) });

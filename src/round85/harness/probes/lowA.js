@@ -1,0 +1,11 @@
+// the decks over the course lower than 5.7 m, by how low and what road
+const C = T.real, P = T.pts, list = (C._ov && C._ov.list) || [], gY = (x, z) => groundY(T, x, z), out = {}, ways = {};
+const topOf = o => { const len = o.len, at = s => rwAlong(o, s), [x0, z0] = at(0), [x1, z1] = at(len), y0 = gY(x0, z0), y1 = gY(x1, z1), lin = s => y0 + (y1 - y0) * s / len;
+  const bumps = o.xs.map(c => { const add = !c.tu && P[c.ic].y - gY(c.x, c.z) > 4 ? 0 : Math.max(0, P[c.ic].y + (c.tu ? (P[c.ic].rwTop || 6.8) + 0.9 : 5.6) - lin(c.s)); return { s: c.s, add, D: Math.max(c.s, len - c.s, 1) }; });
+  const bumpsY = o.L.y ? o.xs.map(c => { const base = rw84Ys(o.L, o.cum, c.s); return { s: c.s, add: base > P[c.ic].y ? Math.max(0, P[c.ic].y + (c.tu ? (P[c.ic].rwTop || 6.8) + 0.9 : 5.6) - base) : 0, D: Math.max(12, Math.min(c.s, len - c.s, 60)) }; }) : [];
+  return s => { const yl = o.L.y ? rw84Ys(o.L, o.cum, s) : null; let y = yl !== null ? yl : lin(s); for (const b of (yl !== null ? bumpsY : bumps)) y += b.add * Math.max(0, 1 - ((s - b.s) / b.D) ** 2); const [x, z] = at(s); return Math.max(y, rw85Land(T, x, z) + 0.15); }; };
+for (const o of list) { if (o.kind !== 'net' || o.len < 4) continue; const L = o.L, w = Math.max(3, L.w || 4), top = topOf(o); if (/^(footway|path|pedestrian|cycleway|steps)$/.test(L.hw || '')) continue;
+  for (let s = 1; s < o.len - 1; s += 2) { if (L.clip85 && rw85Clipped(L, s)) continue; const tl = rw85Tr(o, s, 1), tr = rw85Tr(o, s, -1); if (w - tl - tr < 1.6) continue; const [x0, z0, h] = rwAlong(o, s), x = x0 + Math.cos(h) * (tr - tl) / 2, z = z0 - Math.sin(h) * (tr - tl) / 2;
+    const f = rw84Pt(T, x, z); if (!f) continue; const p = f.p, ov = p.w / 2 + (w - tl - tr) / 2 - f.d; if (ov < 1.5) continue; const dy = top(s) - p.y; if (!(dy > 0.5 && dy < 5.7)) continue;
+    const band = dy < 3 ? '<3' : dy < 4.5 ? '3-4.5' : dy < 5 ? '4.5-5' : '5-5.7', cls = /motorway|trunk/.test(L.hw) ? 'hw' : 'street'; out[cls + ' ' + band] = (out[cls + ' ' + band] || 0) + 1; if (dy < 4.5) { const k = L.id; ways[k] = ways[k] || { id: k, hw: L.hw, n: 0, dy: 99, at: +(f.i / rw85N(T)).toFixed(4), nm: ((C.nt || {})[k] || {}).nm }; ways[k].n++; ways[k].dy = Math.min(ways[k].dy, +dy.toFixed(1)); } } }
+return JSON.stringify(out) + '\n' + Object.values(ways).sort((a, b) => b.n - a.n).slice(0, 8).map(w => JSON.stringify(w)).join('\n');

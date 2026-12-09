@@ -1,0 +1,3 @@
+const C = T.real, o = (C._ov.list || []).find(o => o.L.id === globalThis.DBGID85), L = o.L, out = [];
+for (let s = 29; s <= 547; s += 2) { const tl = rw85Tr(o, s, 1), tr = rw85Tr(o, s, -1), [x, z] = rwAlong(o, s), f = rw84Pt(T, x, z); const cl = L.clip85 && rw85Clipped(L, s); if (s % 20 === 9 || s < 40) out.push([s, +tl.toFixed(1), +tr.toFixed(1), f ? +f.d.toFixed(1) : null, f ? f.i : null, f ? +f.p.w.toFixed(1) : null, cl ? 'clip' : '', +(rw84Ys(L, o.cum, s) - (f ? f.p.y : 0)).toFixed(1)]); }
+return JSON.stringify({ look: (T.c85.look || []).map(r => [r.length, r[0], r[r.length - 1]]), samp: out });

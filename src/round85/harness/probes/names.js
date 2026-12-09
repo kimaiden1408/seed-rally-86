@@ -1,0 +1,5 @@
+const C = T.real, P = T.pts, nt = C.nt || {}, ids = (globalThis.IDS85 || '45068172,23705286,813251268,813251269,45068168,45068170,229389521,23297444,4853804,24636451,857789830,24039815,41520088,199311847,44804643,1085022601').split(',');
+const out = [];
+for (const id of ids) { const L = (C.net || []).find(L => String(L.id) === id), o = nt[id] || {}; out.push({ id, hw: L && L.hw, ly: L && L.ly, br: L && L.br, w: L && L.w, ln: L && L.ln, nm: o.nm, ref: o.ref, ds: o.ds, dr: o.dr, ms: o.ms }); }
+const cw = []; for (const f of [0.1462, 0.1501, 0.155, 0.1591, 0.172, 0.3724, 0.6005, 0.8092, 0.8186, 0.9511, 0.9549, 0.957]) { const i = Math.round(f * rw85N(T)), p = P[i], w = C.r && C.r.w ? C.r.w[p.rwv] : null; cw.push({ f, i, y: +p.y.toFixed(1), w: +p.w.toFixed(1), tag: p.tag || '-', rwv: p.rwv, way: w ? { id: w.id, nm: w.t && w.t.name, ly: w.t && w.t.layer, br: w.t && w.t.bridge, ln: w.t && w.t.lanes, ms: w.t && w.t.maxspeed } : null }); }
+return JSON.stringify(out, null, 0).replace(/\},\{/g, '},\n{') + '\n' + JSON.stringify(cw).replace(/\},\{"f"/g, '},\n{"f"');

@@ -1,0 +1,2 @@
+const S = rw85SaPa(T), Z = rw85Zones(T); const st = T.rwStats || {};
+return JSON.stringify({ n: rw85N(T), N: T.pts.length, sa: S.map(s => ({ nm: s.nm, kind: s.kind, i: s.i, a: s.a, d: Math.round(s.d), sd: s.sd, near: s.near })), draw: st.sa85, zones: Z ? { ref: Z.ref, n: Z.nodes.length, nodes: Z.nodes.slice(0, 40).map(o => o.i + ':' + o.nm + ':' + o.kind) } : null, at: [100, 1000, 3000, 5000].map(i => { const z = rw85ZoneAt(T, i); return z ? (z.a ? z.a.nm : '-') + ' -> ' + (z.b ? z.b.nm : '-') + ' ' + Math.round(z.m) : null; }) });

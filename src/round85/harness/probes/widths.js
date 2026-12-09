@@ -1,0 +1,1 @@
+const P = T.pts, n = rw85N(T), C = {}; for (let i = 0; i < n; i += 5) { const k = P[i].w.toFixed(1); C[k] = (C[k] || 0) + 1; } return JSON.stringify(C) + ' net: ' + JSON.stringify((T.real.net || []).filter(L => L._w85).length);
