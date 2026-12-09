@@ -1,9 +1,8 @@
 # Famous highways (round 84, December 2026)
 
-**Status: on the private test copy only.** Artifact build B73C is on the test copy as version `1796808981-a28a`; its
-page and the fourteen new packs were checked there by hash. The website build 5DA9 is built and not pushed. The live
-game is still round 82 (artifact version `1796736469-5bb6`, website 373E). Rounds 83 and 84 go live together at the
-next "publish".
+**Status: live since 10 December 2026** with rounds 83 to 85 together: the artifact as version `1796854826-26fe` (build D85A) and the website (build 21BB, commit `e07f2b0`, on GitHub Pages and the race server on Render). The page and all 56 courses fetched back from GitHub Pages and from Render match the build's by hash (`src/round85/results/fetchback85.txt`); the artifact's page and courses match by hash too. On publishing, the artifact server warned again that invited people outside the organisation can't open this version, because its page could not be reviewed (no reason given; as with rounds 75 and 82, whose page was live before it). People in the organisation and the website are unaffected. Round 84 went live inside round 85's builds, which carry it; its own builds (artifact B73C,
+test copy version `1796808981-a28a`; website 5DA9) were never published. The fourteen courses went live with round
+85's service and parking areas added to them.
 
 Request (9 Dec 2026): "Let's add famous and enthusiastic highways like Shuto Expressway, Autobahn A8, etc accurately.
 The whole road networks and props should be implemented accurately." Answers to the questions asked: each famous route
@@ -190,7 +189,7 @@ All on the test build's page (`work/dev84/test.html`, the same patch as the buil
 - Artifact build **B73C** (on 4B0F): `index.html` 7,142,251 bytes, sha256 `016c5c45…71d7ed`. It has 56 packs in
   `real/` (round 83's 42 and the 14 highways, gzipped). On the test copy as version `1796808981-a28a`.
 - Website build **5DA9** (on F4CB): `index.html` 8,969,138 bytes, sha256 `e78477b2…be26d6`, with the 56 packs as plain
-  JSON. Not pushed.
+  JSON. Never pushed: round 85's website build 21BB, which carries it, went live instead.
 - Stamps: `notes/stamps84.txt`. Patch: `patches/r84.py` and its parts `patches/hw84elev.js`, `hw84deck.js`,
   `hw84far.js`, `hw84props.js`, `hw84menu.py`. Lengths as built: `notes/r84-km.json`.
 - Tools: `tools/hw84_fetch.py`, `hw84_lay.py`, `hw84_ways.py`, `courses84.py`, `install84.py`, `build84q.sh`;

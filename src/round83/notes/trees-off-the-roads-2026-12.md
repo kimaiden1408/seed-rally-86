@@ -1,8 +1,7 @@
 # Nothing grows on a road (round 83, December 2026)
 
-**Status: on the private test copy only** (artifact build 4B0F, test copy version `1796740729-67a8`, checked by hash).
-The website build F4CB is built and not pushed. The live game (rounds 78-82: artifact version `1796736469-5bb6`, build
-EEA5; website 373E) still has the bug until the next "publish".
+**Status: live since 10 December 2026** with rounds 83 to 85 together: the artifact as version `1796854826-26fe` (build D85A) and the website (build 21BB, commit `e07f2b0`, on GitHub Pages and the race server on Render). The page and all 56 courses fetched back from GitHub Pages and from Render match the build's by hash (`src/round85/results/fetchback85.txt`); the artifact's page and courses match by hash too. On publishing, the artifact server warned again that invited people outside the organisation can't open this version, because its page could not be reviewed (no reason given; as with rounds 75 and 82, whose page was live before it). People in the organisation and the website are unaffected. Round 83 went live inside round 85's builds, which carry it; its own builds (artifact 4B0F,
+test copy version `1796740729-67a8`; website F4CB) were never published.
 
 Request (8 Dec 2026, after rounds 78-82 went live): "Vegetations are all over the place on the roads."
 
@@ -92,7 +91,7 @@ when its centre is within 6 m of the edge.
   bytes. Published to the private test copy 9d26e3e1-d801-4445-9fb2-b5e06018aebb (version 1796740729-67a8); only
   index.html changed.
 - **Website F4CB** (on 373E): index.html 996f9b0d4c47ba06ffa7ba2b0d9c3c7f3db23063c4ed1feadeb72f6eceb6fe5e, 8,892,203
-  bytes. Not pushed.
+  bytes. Never pushed: round 85's website build 21BB, which carries it, went live instead.
 - **Patch and build:** `patches/r83.py` (16 replacements), `patches/veg83main.js`, `build83.sh`.
 - **Harness:** `harness/onroad83.js` (plants on roads), `shot83.js` (pictures), `editor83.js` (a course made as the map
   editor makes it).

@@ -1,9 +1,6 @@
 # Interchanges and junctions (round 85, December 2026)
 
-**Status: on the private test copy only.** Artifact build D85A is on the test copy as version `1796833316-aaf5`, with
-the fourteen highway packs updated (their new `sapa` layer); the page and packs were checked there by hash. The live
-game is still round 82. Rounds 83, 84 and 85 go live together at the next "publish" (the website build is made from
-round 84's 5DA9 then).
+**Status: live since 10 December 2026** with rounds 83 to 85 together: the artifact as version `1796854826-26fe` (build D85A) and the website (build 21BB, commit `e07f2b0`, on GitHub Pages and the race server on Render). The page and all 56 courses fetched back from GitHub Pages and from Render match the build's by hash (`src/round85/results/fetchback85.txt`); the artifact's page and courses match by hash too. On publishing, the artifact server warned again that invited people outside the organisation can't open this version, because its page could not be reviewed (no reason given; as with rounds 75 and 82, whose page was live before it). People in the organisation and the website are unaffected. The private test copy (`1796833316-aaf5`) holds the same page and courses.
 
 Request (9 Dec 2026, 22:24 KST): "Highway Junctions and Interchanges should be connected accurately since current
 Japan highways overlapped roads are all messed up. Implement real IC, JC/JCT, Ramp, Exit, Merge, Diverge,
@@ -138,5 +135,15 @@ Checks on the test build:
   drawn instead).
 - The sections' names are the map's. Korea's conzone codes are not in it, so a section is shown by its two ends.
 
-Files: `patches/hw85junc.js`, `patches/hw85sapa.js`, `patches/r85.py`, `tools/sapa85.py`, `tools/sapa85_add.py`,
-`harness/jview85.js`, `harness/menuprobe85.js`, probes in `work/r85/probes/`.
+## Builds and files
+
+- Artifact build **D85A** (on B73C): `index.html` 7,209,185 bytes, sha256 `ef220e16…5089ffa`, with the 56 packs
+  (the 14 highways' with their areas, gzipped). Live as version `1796854826-26fe`; on the test copy as `1796833316-aaf5`.
+- Website build **21BB** (on 5DA9): `index.html` 9,036,072 bytes, sha256 `7bdcf947…5641e8`, with the 56 packs as plain
+  JSON. Live from commit `e07f2b0`. Checked before going live: all 14 highway courses open from the menu with no page
+  errors; the generated stages' hash is unchanged (890ffbd78ac8).
+- `build85.sh` builds both pages; stamps in `notes/stamps85.txt`; `notes/fetchback85.sh` checks the live website.
+- Patch: `patches/r85.py` and its parts `patches/hw85junc.js`, `patches/hw85sapa.js`. Tools: `tools/sapa85.py`,
+  `tools/sapa85_add.py` (and the fetched areas, `tools/sapa/`), `tools/plan85.py`, `tools/psheet85.py`,
+  `tools/linecomment_check.py` (a comment-only remainder no longer counts as code swallowed). Harness:
+  `harness/jview85.js`, `harness/menuprobe85.js`, probes in `harness/probes/`. Results: `results/`.
