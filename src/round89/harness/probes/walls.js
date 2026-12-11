@@ -1,0 +1,6 @@
+// (the walls round the car at its start, and the roads' edges there)
+const c = G.car, t = EARTH.tileAt(c.x, c.z), P = t.ph, W = P.walls, lx = (c.x - t.px) * t.isc, lz = (c.z - t.pz) * t.isc, out = [];
+for (let i = 0; i < W.length / 6; i++) { const ax = W[i * 6], az = W[i * 6 + 1], bx = W[i * 6 + 2], bz = W[i * 6 + 3], ex = bx - ax, ez = bz - az, L2 = ex * ex + ez * ez || 1e-9, tt = clamp(((lx - ax) * ex + (lz - az) * ez) / L2, 0, 1), d = Math.hypot(ax + ex * tt - lx, az + ez * tt - lz); if (d < 12) out.push([+d.toFixed(2), P.wk[i], +W[i * 6 + 4].toFixed(1), +W[i * 6 + 5].toFixed(1), [ax, az, bx, bz].map(v => +(v - (v === ax || v === bx ? lx : lz)).toFixed(1))]); }
+out.sort((a, b) => a[0] - b[0]);
+const R = []; for (const Q of t.roads) for (let k = 0; k + 1 < Q.x.length; k++) { const ax = Q.x[k], az = Q.z[k], ex = Q.x[k + 1] - ax, ez = Q.z[k + 1] - az, L2 = ex * ex + ez * ez || 1e-9, tt = clamp(((lx - ax) * ex + (lz - az) * ez) / L2, 0, 1), d = Math.hypot(ax + ex * tt - lx, az + ez * tt - lz); if (d < 12) { R.push([+d.toFixed(2), Q.i, Q.rank, +Q.hw.toFixed(2), Q.name]); break; } }
+return { car: [lx, lz, c.yb, c.psi], walls: out.slice(0, 14), roads: R.sort((a, b) => a[0] - b[0]).slice(0, 6), wall: EARTH.wall(c.x, c.z, c.yb, 0.4, c.x, c.z) };

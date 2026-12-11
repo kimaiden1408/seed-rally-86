@@ -1,0 +1,25 @@
+// (the car carried along the Earth's roads at window._v m/s (25) for window._secs s (90) - from its start, at each road's
+// end on to the next road nearest straight on at the same level - set down on the surface each 1/30 s (settleCar), the
+// Earth ticked as in the drive: its steps in height under the car, its time off the roads, the ticks' cost, the frames'
+// render time every 6th frame, the pieces built, the frame set again)
+const c = G.car, V = window._v || 25, secs = window._secs || 90, dt = 1 / 30;
+const W = (t, R, k) => [t.px + R.x[k] / t.isc, t.pz + R.z[k] / t.isc];
+const all = () => { const L = []; for (const t of EARTH.tiles.values()) if (t.st === 2 && t.roads) for (const R of t.roads) L.push([t, R]); return L; };
+let cur = null; { let best = null; for (const [t, R] of all()) { if (R.hw < 1.6) continue; for (let k = 0; k + 1 < R.x.length; k++) { const [ax, az] = W(t, R, k), [bx, bz] = W(t, R, k + 1), ex = bx - ax, ez = bz - az, L2 = ex * ex + ez * ez || 1e-9, tt = clamp(((c.x - ax) * ex + (c.z - az) * ez) / L2, 0, 1), d = Math.hypot(ax + ex * tt - c.x, az + ez * tt - c.z); if (Math.abs(R.h[k] - c.yb + 0.45) > 3) continue; const h = Math.atan2(ex, ez), a1 = Math.abs(wrapAngle(h - c.psi)), dir = a1 < Math.PI / 2 ? 1 : -1, sc = d - R.hw * 0.5 + Math.min(a1, Math.PI - a1) * 3; if (!best || sc < best.sc) best = { t, R, k: dir > 0 ? k : k + 1, dir, sc, x: ax + ex * tt, z: az + ez * tt }; } } cur = best; }
+if (!cur) return 'no road';
+const next = (C, psi) => { const R = C.R, e = C.dir > 0 ? R.x.length - 1 : 0, [ex, ez] = W(C.t, R, e); let best = null; for (const [t, Q] of all()) { if (Q.id === R.id || Q === R || Q.hw < 1.6) continue; for (const [k0, dir] of [[0, 1], [Q.x.length - 1, -1]]) { const [qx, qz] = W(t, Q, k0); if (Math.hypot(qx - ex, qz - ez) > 3 || Math.abs(Q.h[k0] - R.h[e]) > 2.5) continue; const [nx, nz] = W(t, Q, k0 + dir), h = Math.atan2(nx - qx, nz - qz), a = Math.abs(wrapAngle(h - psi)) - (Q.rank <= R.rank ? 0.15 : 0) + (window._wander ? Math.random() * 0.8 : 0); if (a > 2.0) continue; if (!best || a < best.a) best = { t, R: Q, k: k0, dir, a }; } } return best; };
+let x = cur.x, z = cur.z, psi = c.psi, t = 0, frame = 0, steps = [], off = 0, offN = 0, tick = [], rend = [], built0 = EARTH.stats.built, y0 = null, roads = 1, dist = 0, ends = 0, trace = [], lastY = null, gl = renderer.getContext();
+for (; t < secs; t += dt, frame++) {
+  // (on along the road by V dt)
+  let rem = V * dt; while (rem > 0) { const k2 = cur.k + cur.dir; if (k2 < 0 || k2 >= cur.R.x.length) { const N = next(cur, psi); if (!N) { ends++; rem = 0; break; } cur = N; roads++; const [qx, qz] = W(cur.t, cur.R, cur.k); x = qx; z = qz; continue; }
+    const [bx, bz] = W(cur.t, cur.R, k2), d = Math.hypot(bx - x, bz - z); if (d > 1e-6) psi = Math.atan2(bx - x, bz - z); if (d >= rem) { x += (bx - x) * rem / d; z += (bz - z) * rem / d; rem = 0; } else { rem -= d; x = bx; z = bz; cur.k = k2; } }
+  if (ends > 0) break;
+  Object.assign(c, { x, z, psi, u: V, v: 0, r: 0 }); settleCar(c, G.phys, G.T); G.camYaw = psi; dist += V * dt;
+  const y = EARTH.surf(x, z, (c.yb || 0) + 0.6); if (EARTH.sk === 0) { off++; offN++; } if (lastY !== null && Math.abs(y - lastY) > 0.35) steps.push([frame, Math.round(x), Math.round(z), +lastY.toFixed(2), +y.toFixed(2), EARTH.sk]); lastY = y;
+  const t0 = performance.now(); EARTH.tick(dt); tick.push(performance.now() - t0);
+  if (frame % 6 === 0) { snapCamera(); const t1 = performance.now(); renderer.render(scene, camera); gl.finish(); rend.push(performance.now() - t1); }
+  if (frame % 90 === 0) { trace.push([+t.toFixed(0), Math.round(x), Math.round(z), +(c.yb || 0).toFixed(1), EARTH.sf, EARTH.tiles.size, [...EARTH.tiles.values()].filter(q => q.st === 2).length, EARTH.jobs.size]); await new Promise(r => setTimeout(r, 0)); }
+  if (frame % 15 === 0) await new Promise(r => setTimeout(r, 1)); }
+if (window._stop) { Object.assign(c, { u: 0, v: 0, r: 0 }); settleCar(c, G.phys, G.T); G.camYaw = c.psi; snapCamera(); if (window._cam) { const q = window._cam, h = c.psi, fx = Math.sin(h), fz = Math.cos(h), lx = Math.cos(h), lz = -Math.sin(h); window.__co = { p: [c.x + lx * q[0] + fx * q[2], (c.yb || 0) + q[1], c.z + lz * q[0] + fz * q[2]], l: [c.x + lx * q[3] + fx * q[5], (c.yb || 0) + q[4], c.z + lz * q[3] + fz * q[5]] }; } for (let k = 0; k < 200; k++) { EARTH.pump({ x: camera.position.x, y: camera.position.y, z: camera.position.z, cx: c.x, cz: c.z }, 1 / 30, true); if (k > 20 && !EARTH.jobs.size && !EARTH.done.length) break; await new Promise(r => setTimeout(r, 40)); } }
+const st = a => { const b = [...a].sort((p, q) => p - q), q = f => b.length ? +b[Math.min(b.length - 1, Math.floor(b.length * f))].toFixed(1) : 0; return { p50: q(0.5), p95: q(0.95), max: b.length ? +b[b.length - 1].toFixed(1) : 0 }; };
+return { secs: +t.toFixed(1), km: +(dist / 1000).toFixed(2), roads, ends, offFrames: offN, steps: steps.slice(0, 12), nSteps: steps.length, tick: st(tick), render: st(rend), built: EARTH.stats.built - built0, rebases: EARTH.rebaseN, A: [+EARTH.A.X0.toFixed(0), +EARTH.A.Z0.toFixed(0), +EARTH.A.k.toFixed(5)], trace };

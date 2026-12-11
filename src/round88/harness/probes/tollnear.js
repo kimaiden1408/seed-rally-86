@@ -1,0 +1,3 @@
+const F = W86.fr, out = [];
+for (const [wx, wz] of [[8363, -17891], [-14681, 23054]]) { const x = wx * F.K + F.OX, z = wz * F.K + F.OZ; let best = null; for (const o of W86.ft.toll) { const d = Math.hypot(o.x - x, o.z - z); if (!best || d < best.d) best = { d: Math.round(d), kind: o.kind, w: +(o.el + o.er).toFixed(1) }; } let bc = null; for (const o of W86.ft.cushions) { const d = Math.hypot(o.x - x, o.z - z); if (!bc || d < bc) bc = Math.round(d); } let bx = null; for (const o of W86.ft.close) { const d = Math.hypot(o.x - x, o.z - z); if (!bx || d < bx) bx = Math.round(d); } out.push({ toll: best, cush: bc, close: bx }); }
+return out;

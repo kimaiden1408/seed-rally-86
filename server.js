@@ -1,6 +1,7 @@
 // Seed Rally 86 on its own website: this runs the race rooms (with their fast channel for the cars' states, and the
 // signals that set up direct links between the players' browsers), the players' names and the shared board of stage times,
-// and serves the game page too (index.html, and the game's own real courses beside it in real/; the config.js beside it
+// and serves the game page too (index.html, and the game's own real courses beside it in real/, with the Shuto network's
+// land and photographs in real/w86 and real/w88; the config.js beside it
 // tells a page kept elsewhere, as on GitHub Pages, where this server is, while the page served here talks to this
 // server). Start it with "npm install" and then "npm start". Settings, all optional, from the environment:
 //   PORT         the port to listen on (8080 when not set; hosting services set it themselves)
@@ -123,6 +124,19 @@ const server = http.createServer((req, res) => {
       if ((req.headers['if-none-match'] || '').split(/\s*,\s*/).includes(f.etag)) { res.writeHead(304, head); res.end(); return; }
       const gz = /\bgzip\b/.test(String(req.headers['accept-encoding'] || '')), body = gz ? f.gz : f.raw; if (gz) head['Content-Encoding'] = 'gzip'; head['Content-Length'] = body.length;
       res.writeHead(200, head); res.end(req.method === 'HEAD' ? undefined : body); return; } } }
+  // (the land along the Shuto network (real/w86/b_A_B.json, gzipped as made, and its index.json) and its photographs
+  // (real/w88/b_A_B.jpg), fetched by the page for a Shuto course: sent from the disk as they are, not kept here - round 90)
+  { const m = /^\/real\/(w86\/(?:b_-?\d{1,3}_-?\d{1,3}|index)\.json|w88\/b_-?\d{1,3}_-?\d{1,3}\.jpg)$/.exec(u); if (m) {
+    const f = path.join(__dirname, 'real', m[1]);
+    fs.stat(f, (e, st) => {
+      if (e || !st.isFile()) { res.writeHead(404, Object.assign(head, { 'Content-Type': 'text/plain' })); res.end('Not found'); return; }
+      const etag = '"' + st.size.toString(36) + '-' + Math.floor(st.mtimeMs).toString(36) + '"';
+      Object.assign(head, { 'Content-Type': m[1].endsWith('.jpg') ? 'image/jpeg' : 'application/json', 'Cache-Control': 'no-cache', ETag: etag });
+      if ((req.headers['if-none-match'] || '').split(/\s*,\s*/).includes(etag)) { res.writeHead(304, head); res.end(); return; }
+      head['Content-Length'] = st.size; res.writeHead(200, head);
+      if (req.method === 'HEAD') { res.end(); return; }
+      fs.createReadStream(f).on('error', () => res.destroy()).pipe(res);
+    }); return; } }
   if (u === '/healthz') { res.writeHead(200, Object.assign(head, { 'Content-Type': 'text/plain', 'Cache-Control': 'no-store' })); res.end('ok'); return; }
   if (u === '/favicon.ico') { res.writeHead(204, head); res.end(); return; }
   res.writeHead(404, Object.assign(head, { 'Content-Type': 'text/plain' })); res.end('Not found');

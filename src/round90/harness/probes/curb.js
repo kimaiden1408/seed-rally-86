@@ -1,0 +1,11 @@
+const c = G.car; EARTH.noRebase = true; T = G.T;
+const settleAt = async (x, z, ms) => { const t0 = performance.now(); let quiet = 0; while (performance.now() - t0 < ms) { const y = EARTH.top(x, z) + 30; EARTH.pump({ x, y, z, cx: x, cz: z }, 1 / 30, true); EARTH.tick(1 / 30); await new Promise(r => setTimeout(r, 30)); if (!EARTH.jobs.size && !EARTH.done.length) { if (++quiet > 12) break; } else quiet = 0; } };
+await settleAt(c.x, c.z, 60000);
+const tiles = [...EARTH.tiles.values()].filter(t => t.st === 2); let J = null; if (window._J) J = window._J; else for (const t of tiles) for (const p of (t.r90 && t.r90.jc) || []) { const x = p[0] / t.isc + t.px, z = p[1] / t.isc + t.pz, d = Math.hypot(x - c.x, z - c.z); if (!J || d < J.d) J = { x, z, d, dx: p[3], dz: p[4], av: p[5] }; }
+await settleAt(J.x, J.z, 30000);
+const D = Math.min(20, J.av * 0.6), x0 = J.x + J.dx * D, z0 = J.z + J.dz * D, nx = -J.dz, nz = J.dx; // (on the arm, its right-hand side across)
+const prof = []; for (let d = -9; d <= 9; d += 0.25) { const x = x0 + nx * d, z = z0 + nz * d; prof.push([d, +EARTH.top(x, z).toFixed(3), EARTH.sk]); }
+// (the car on the arm, across it, driven at its right-hand curb at 5 m/s)
+const psi = Math.atan2(nx, nz); Object.assign(c, { x: x0, z: z0, psi, u: 5, v: 0, r: 0 }); settleCar(c, G.phys, T); c.u = 5; const log = [];
+for (let k = 0; k < 120; k++) { for (let q = 0; q < 4; q++) stepCar(c, G.phys, { steer: 0, throttle: 0.2, brake: 0, handbrake: false, auto: true }, 1 / 240, T, {}); if (k % 6 === 0) { const fx = Math.sin(c.psi), fz = Math.cos(c.psi), w = []; for (const [a, l] of [[1.3, 0.75], [1.3, -0.75], [-1.3, 0.75], [-1.3, -0.75]]) { const x = c.x + fx * a + fz * l, z = c.z + fz * a - fx * l; w.push(+(EARTH.surf(x, z, c.yb - 0.2) - 512).toFixed(3) + ':' + EARTH.sk); } log.push([k, +((c.x - x0) * nx + (c.z - z0) * nz).toFixed(2), +(c.yb - 512).toFixed(3), +c.u.toFixed(2), +(c.pitch || 0).toFixed(3), +(c.gPitch || 0).toFixed(3), +(c.y - 512).toFixed(3), w.join(' ')]); } }
+return JSON.stringify({ J: { d: Math.round(J.d), x: J.x, z: J.z, dx: J.dx, dz: J.dz, av: J.av }, prof: prof.filter((p, i) => i % 2 === 0), log, keys: Object.keys(c).filter(k => /pitch|roll|y/.test(k)).slice(0, 12) });

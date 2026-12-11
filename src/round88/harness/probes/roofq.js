@@ -1,0 +1,5 @@
+const c = G.car, R = W86.ways.find(r => r.id === 23349662), k = 300; Object.assign(c, { x: R.x[k], z: R.z[k] });
+for (let w = 0; w < 200 && !W86S.idx; w++) { w86LandIndex(); await new Promise(r => setTimeout(r, 50)); } const F = W86.fr, idx = W86S.idx, TS = idx.ts, xw = (c.x - F.OX) / F.K, zw = (c.z - F.OZ) / F.K, a = Math.floor(xw / TS), b = Math.floor(zw / TS), key = a + ',' + b;
+const B = w86Bundle(W86S.has.get(key)); await B.p; const q = B.data.get(key); const out = [];
+q.bld.forEach((bd, i) => { let x = 0, z = 0, P = []; for (let j = 2; j + 1 < bd.length; j += 2) { x += bd[j]; z += bd[j + 1]; P.push([a * TS + x / 10, b * TS + z / 10]); } let cx = 0, cz = 0; for (const p of P) { cx += p[0]; cz += p[1]; } cx /= P.length; cz /= P.length; const d = Math.hypot(cx - xw, cz - zw); if (d < 90) out.push([i, bd[0], bd[1] / 2, Math.round(d), q.rc ? q.rc[i].toString(16) : 'none', Math.round(cx - a * TS), Math.round(cz - b * TS)]); });
+return { key, xw: Math.round(xw - a * TS), zw: Math.round(zw - b * TS), hasRc: !!q.rc, near: out.sort((p, q2) => p[3] - q2[3]).slice(0, 12) };

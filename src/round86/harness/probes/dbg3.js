@@ -1,0 +1,5 @@
+const WS = W86.ways, R = WS.find(r => r.id === (window._wid || 4853044)), out = [];
+for (let k = (window._k0 || 20); k <= Math.min(R.n - 1, (window._k1 || 32)); k++) { const x = R.x[k], z = R.z[k], cand = [];
+  for (const e of W86.grid.get(Math.floor(x / 16) * 131072 + Math.floor(z / 16)) || []) { const Q = WS[e >>> 16], j = e & 65535, ax = Q.x[j], az = Q.z[j], ex = Q.x[j + 1] - ax, ez = Q.z[j + 1] - az, L2 = ex * ex + ez * ez, t = ((x - ax) * ex + (z - az) * ez) / L2, L = Math.sqrt(L2), lat = ((x - ax) * ez - (z - az) * ex) / L; if (t < -0.04 || t > 1.04) continue; const tc = Math.max(0, Math.min(1, t)), el = Q.el[j] + (Q.el[j + 1] - Q.el[j]) * tc, er = Q.er[j] + (Q.er[j + 1] - Q.er[j]) * tc; if (lat > el + 0.05 || -lat > er + 0.05) continue; cand.push([Q.id % 100000, j, +(Q.y[j] + (Q.y[j + 1] - Q.y[j]) * tc + (Q.cs[j] + (Q.cs[j + 1] - Q.cs[j]) * tc) * lat).toFixed(2), +lat.toFixed(1)]); }
+  out.push([k, +R.y[k].toFixed(2), R.f[Math.min(k, R.n - 2)], +R.cs[k].toFixed(3), JSON.stringify(cand)]); }
+return out.map(o => o.join(' ')).join('\n');

@@ -15,6 +15,11 @@ account; each player types a name.
   browser: OpenStreetMap's map tiles, Overpass for the roads and what is around them, Nominatim to find a place, and
   terrain tiles for the heights. The race server isn't involved. When those services are busy, building a course can
   take a while or fail, and trying again later works.
+- **The Earth** (driving anywhere at 1:1, alone, or racing or cruising with friends from a start the host picks on the
+  map) streams the land round the car straight from the player's browser too: roads, buildings, water and land cover
+  from Overture Maps' tiles, the heights from Mapterhorn and AWS Terrain Tiles, the colour seen from space from EOX's
+  Sentinel-2 cloudless map, and a race's route from the OSRM server of FOSSGIS (routing.openstreetmap.de). The race
+  server only runs the race room.
 
 ## The files
 
@@ -25,10 +30,17 @@ account; each player types a name.
   other languages, read if a newer file can't be fetched. Each file holds every phrase of the pace notes, its index in
   the file's own ID3 tag. The voices are made by computer (speech synthesis), with the open models Supertonic 3
   (Supertone, BigScience OpenRAIL-M licence) and Kokoro-82M (Apache 2.0 licence).
-- `real/`: the game's own real-road courses (29: rally stages, rallycross circuits, mountain roads, Pikes Peak and
-  race circuits), each a course made from the map, fetched when a player picks one. Map data © OpenStreetMap
-  contributors (ODbL); heights from Mapterhorn and AWS Terrain Tiles. The Nürburgring's three courses also use the
-  Rhineland-Palatinate survey: ©GeoBasis-DE / LVermGeoRP 2026, dl-de/by-2-0, www.lvermgeo.rlp.de [Daten bearbeitet].
+- `real/`: the game's own real-road courses (56: rally stages, rallycross circuits, mountain roads, Pikes Peak, race
+  circuits and famous highways), each a course made from the map, fetched when a player picks one. Map data ©
+  OpenStreetMap contributors (ODbL); heights from Mapterhorn and AWS Terrain Tiles. The Nürburgring's courses also use
+  the Rhineland-Palatinate survey: ©GeoBasis-DE / LVermGeoRP 2026, dl-de/by-2-0, www.lvermgeo.rlp.de [Daten
+  bearbeitet]. The game's credits list every source.
+- `real/shuto_net.json`, `real/w86/` and `real/w88/`: the Shuto Expressway network a Shuto course is laid in (every
+  carriageway and slip road), the land along it (buildings, streets, railways and water: 172 files, each a square of
+  2.4 km, and their index, gzipped) and its aerial photographs (172 pictures, one to each square), fetched when a Shuto
+  course is opened. 出典
+  国土地理院 (GSI Japan): シームレス空中写真を加工して作成 (aerial photographs, processed), 地理院地図Vector and
+  基盤地図情報 (map, heights); PLATEAU, 国土交通省 (MLIT Japan), CC BY 4.0 (bridge and building models, processed).
 - `config.js`: the address of the race server, for the page on GitHub Pages.
 - `server.js` and `package.json`: the race server. It needs one library, `ws`.
 - `render.yaml`: settings for Render, so the server sets itself up.
@@ -60,7 +72,7 @@ Prices and limits are Render's and GitHub's as of October 2026 and may change.
 ## Updating the game
 
 Replace `index.html` on GitHub with the new one, together with `index.html.br` and `index.html.gz` if you have new
-ones, and the files in `real/` when a new version changes them. GitHub Pages shows the new page within a minute or
+ones, and the files in `real/` and its folders when a new version changes them. GitHub Pages shows the new page within a minute or
 two, and Render restarts the server with it by itself. If the compressed copies don't match the page, the server
 ignores them and compresses the page itself.
 

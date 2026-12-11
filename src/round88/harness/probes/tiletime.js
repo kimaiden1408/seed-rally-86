@@ -1,0 +1,6 @@
+const out = []; let tot = 0, n = 0, tris = 0, maxT = 0;
+for (const key of W86.tileSegs.keys()) { if (n >= 60) break; const A = W86.tileSegs.get(key); if (A.length < 400) continue; const t0 = performance.now(); const t = W86.makeTile(key); const dt = performance.now() - t0; let tr = 0; t.g.traverse(o => { if (o.geometry && o.geometry.index) tr += o.geometry.index.count / 3; }); W86.dropTile(t); tot += dt; n++; tris += tr; maxT = Math.max(maxT, dt); if (out.length < 8) out.push([A.length, Math.round(dt), Math.round(tr)]); }
+// land squares
+let lt = 0, ln = 0, ltr = 0; const idx = await w86LandIndex(); const keys = [...W86S.has.keys()].slice(0, 400);
+for (const k of keys) { if (ln >= 12) break; const B = w86Bundle(W86S.has.get(k)); await B.p; const q = B.data && B.data.get(k); if (!q || !q.bld || q.bld.length < 1500) continue; const t0 = performance.now(); const t = w86LandSquare(W86, q, idx.ts); lt += performance.now() - t0; let tr = 0; t.g.traverse(o => { if (o.geometry && o.geometry.index) tr += o.geometry.index.count / 3; }); ltr += tr; W86.dropTile(t); ln++; }
+return { tiles: n, avgMs: +(tot / n).toFixed(1), maxMs: Math.round(maxT), avgTris: Math.round(tris / n), ex: out, land: ln, landAvgMs: +(lt / Math.max(1, ln)).toFixed(1), landAvgTris: Math.round(ltr / Math.max(1, ln)) };
