@@ -1,0 +1,1 @@
+window._views = [[138, -104, 30, 150, -112, 11, "Yan'an Elevated Road: the split from above"], [128, -103, 2.2, 160, -112, 9.5, "Yan'an: driving into the split"]]; window._w = 900; window._h = 560; window._cols = 1;

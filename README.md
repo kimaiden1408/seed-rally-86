@@ -18,7 +18,9 @@ account; each player types a name.
 - **The Earth** (driving anywhere at 1:1, alone, or racing or cruising with friends from a start the host picks on the
   map) streams the land round the car straight from the player's browser too: roads, buildings, water and land cover
   from Overture Maps' tiles, the heights from Mapterhorn and AWS Terrain Tiles, the colour seen from space from EOX's
-  Sentinel-2 cloudless map, and a race's route from the OSRM server of FOSSGIS (routing.openstreetmap.de). The race
+  Sentinel-2 cloudless map, the aerial photographs of the countries that serve them openly (swisstopo, PDOK in the
+  Netherlands, basemap.at, Bavaria's survey, Japan's GSI, Spain's IGN, France's IGN and the USGS), and a race's route
+  from the OSRM server of FOSSGIS (routing.openstreetmap.de). The race
   server only runs the race room.
 
 ## The files

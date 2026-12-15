@@ -1,0 +1,116 @@
+Seed Rally 86 performance report · build D104 · 2026-12-15T07:15:00.195Z
+earth (Earth) · setting medium (medium) · drawing 960x540 at dpr 1 · fog 22000 m · shadows 1024 · WebGL2 · ANGLE (Mesa, Vulkan 1.4.335 (llvmpipe (LLVM 20.1.2 256 bits) (0x00000000)), llvmpipe) · 2 cores · 8 GB
+79 frames in 29.54 s: 2.64 fps. Own work a frame: median 15.5 ms, p90 23.8, p99 43.4, max 43.4 (4 frames over twice the median). Between frames: median 383.3 ms, p99 466.6, 79 gaps over 50 ms. Graphics card: median 356.76 ms, p90 388.88.
+Drawn a frame (median): 400 draw calls, 1760129 triangles; the world 400 calls, 1760129 triangles (most 403 calls, 1781445 triangles). Driven 0.05 km at 45 km/h.
+Long tasks (over 50 ms) on the page's thread: 78, 29272 ms in all, the longest 461 ms.
+The Earth's pieces built meanwhile: 276, 0 ms of the workers' time; 0 waiting at the end.
+Against 60 frames a second (16.7 ms): the page's own work takes 93% of a frame, the graphics card 2136% (the shadows' pass 20.81 ms).
+
+by kind of work (ms a frame, own time):  Drawing 7.58 · Your car 3.32 · Interface 1.75 · Game loop 1.44 · World 0.65 · Culling 0.58 · Benchmark driver 0.47 · Sound 0.4 · Simulation 0.31 · Effects 0.17
+
+part                         own ms  with calls   p90    p99    max  calls
+draw world                      6.93      7.48   11.0   27.6   27.6      1
+car physics                     3.03      3.03    5.5   18.9   18.9     12
+hud                             1.33      1.72    6.7    9.8    9.8      1
+run update (its own)            1.25      8.25   14.8   30.3   30.3      1
+earth streaming                 0.61      0.61    2.6    4.9    4.9      1
+culling pools                   0.57      0.57    0.7    3.4    3.4      1
+draw shadows                    0.55      0.55    0.8    3.8    3.8      1
+benchmark driver                0.47      0.47    0.2   18.0   18.0     12
+sound                           0.40      0.40    0.4    5.3    5.3      1
+sim hud                         0.39      0.39    0.7    4.4    4.4      1
+physics step (its own)          0.30      3.33    6.0   18.9   18.9     12
+car lights                      0.13      0.13    0.2    0.3    0.3      1
+atmosphere                      0.10      0.10    0.2    0.3    0.3      1
+render (its own)                0.10      8.22   12.2   29.9   29.9      1
+detailed wheels                 0.07      0.07    0.1    3.1    3.1      1
+camera                          0.07      0.07    0.1    1.5    1.5      1
+frame                           0.06     16.69   23.8   43.4   43.4      1
+input                           0.05      0.05    0.1    0.9    0.9      1
+car shadows                     0.05      0.05    0.1    0.2    0.2      1
+body damage                     0.04      0.04    0.1    0.2    0.2      1
+windscreen                      0.04      0.04    0.2    0.6    0.6      1
+earth (its own)                 0.03      0.64    2.6    4.9    4.9      1
+co-driver                       0.02      0.02    0.1    0.2    0.2      1
+particles                       0.02      0.02    0.1    0.7    0.7      1
+culling (its own)               0.02      0.58    0.7    3.4    3.4      1
+events                          0.01      0.01    0.0    0.1    0.1      1
+wipers                          0.01      0.01    0.0    0.1    0.1      1
+stones                          0.01      0.01    0.0    0.1    0.1      1
+car model update                0.01      0.01    0.1    0.1    0.1      3
+network                         0.00      0.00    0.0    0.1    0.1      1
+rallycross                      0.00      0.00    0.0    0.0    0.0      1
+duel                            0.00      0.00    0.0    0.1    0.1      1
+damage                          0.00      0.00    0.0    0.0    0.0      1
+earth plants                    0.00      0.00    0.0    0.0    0.0      1
+shuto network                   0.00      0.00    0.0    0.1    0.1      1
+crowd                           0.00      0.00    0.0    0.0    0.0      1
+environment                     0.00      0.00    0.0    0.1    0.1      1
+flags                           0.00      0.00    0.0    0.1    0.1      1
+coach                           0.00      0.00    0.0    0.1    0.1      1
+racing line                     0.00      0.00    0.0    0.1    0.1      1
+ghosts                          0.00      0.00    0.0    0.1    0.1      1
+replay recording                0.00      0.00    0.0    0.1    0.1      1
+engine sound                    0.00      0.00    0.0    0.1    0.1      1
+debris                          0.00      0.00    0.0    0.1    0.1      1
+rain and snow                   0.00      0.00    0.0    0.1    0.1      1
+culling chunks                  0.00      0.00    0.0    0.0    0.0      1
+
+slowest frames: ms - what took most of each (own ms)
+   43.4  draw world 26.6, car physics 8, culling pools 2.1, camera 1.5, run update (its own) 1
+   39.6  car physics 18.9, draw world 12.2, sound 5.3, draw shadows 0.8, run update (its own) 0.7
+   35.5  benchmark driver 18, hud 6.9, draw world 4, car physics 3.6, run update (its own) 1
+   33.8  car physics 15.1, draw world 7.3, draw shadows 3.3, detailed wheels 3.1, run update (its own) 2.2
+   28.7  draw world 9.1, run update (its own) 7.2, car physics 5.5, sim hud 4.4, culling pools 0.6
+   25.4  draw world 7.8, hud 7.6, car physics 6, run update (its own) 1.5, culling pools 0.6
+   23.9  benchmark driver 9, draw world 6.5, earth streaming 3.4, car physics 1.9, run update (its own) 0.9
+   23.8  hud 9.6, draw world 8.1, car physics 1.9, run update (its own) 1.5, physics step (its own) 0.8
+
+in view, by kind                     triangles   calls  instances
+earth paint                             312280      20         20
+earth bldW                              229526      44         44
+earth pole                              197506      12       5809
+earth roof                              183253      44         44
+earth struct                            158285      44         44
+land                                    139138      41         41
+earth props                             125910      26         26
+plants                                  102748      16       6148
+car (yours)                              89849      19         16
+earth jun                                78304      21         21
+earth road                               70004      20         20
+earth roadS                              21596      18         18
+earth sig                                17712      25         25
+earth tun                                 7656      18         18
+other basic                               6000       1          1
+earth lotA                                4318       8          8
+sky: warmBgTick:19441 ← updateFlyo        2208       1          1
+other glows and particles                 1800       1          1
+trees far                                  984      10         72
+earth water                                660       6          6
+earth tglow                                508       6          6
+other: put:19832 ← frame:19850              48       1          1
+
+cost of each kind here (the car held still; with everything: 366.7 ms between frames, 12.8 ms own work, 344.89 ms graphics card; at the end: 366.6, 13.8; the timings with everything spread 9%)
+left out                                  triangles  calls   saves ms: between frames  own work  graphics card
+earth bldW                                   229526     44                    33.35     -3.55          32.44
+land                                         165772     47                    33.45     -1.35          29.88
+earth roof                                   183253     44                     0.15     -0.65          14.06
+earth struct                                 161894     44                    16.75      0.35          30.27
+earth paint                                  333258     21                    24.95     -0.95          27.15
+earth props                                  112414     23                    -8.25      2.35          -8.68
+earth pole                                   199104     12                     0.10      0.00          13.56
+car (yours)                                   90209     21                    33.30     -0.10          34.17
+earth jun                                     78304     21                    -8.30     -1.30          -5.77
+earth road                                    71692     21                    24.90     -1.40          17.39
+(the shadows’ pass)                                                           16.60     -1.95           9.42
+(half the pixels)                                                             99.90      0.75          81.11
+
+loading steps timed (ms)
+  load: crowd: 0
+  load: earth stage: 5.2
+  load: car model: 340.8
+  load: car model: 894.7
+  load: run start: 1684.5 (own 788.9)
+
+held: {"geometries":733,"textures":213,"programs":135,"sceneGeos":1469,"sceneBufMB":187.9,"pools":68,"poolInstances":82342,"poolGpuMB":11.9,"chunks":0,"heapMB":431,"heapLimitMB":4108,"earth":{"tiles":6,"nodes":414,"jobs":0,"plantJobs":0,"built":832,"buildMs":32870}}
+growth a minute: {"heapMB":2.2,"geometries":72,"textures":66}

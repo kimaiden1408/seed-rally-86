@@ -1,0 +1,127 @@
+Seed Rally 86 performance report · build D104 · 2026-12-15T06:34:55.337Z
+stage (202) · setting vlow (vlow, 30 fps) · drawing 672x378 at dpr 1 · fog 432 m · shadows off · WebGL2 · ANGLE (Mesa, Vulkan 1.4.335 (llvmpipe (LLVM 20.1.2 256 bits) (0x00000000)), llvmpipe) · 2 cores · 8 GB
+358 frames in 29.95 s: 11.92 fps. Own work a frame: median 8.4 ms, p90 13.8, p99 30.1, max 36.7 (17 frames over twice the median). Between frames: median 83.3 ms, p99 133.4, 356 gaps over 50 ms. Graphics card: median 70.72 ms, p90 81.94.
+Drawn a frame (median): 72 draw calls, 167738 triangles; the world 70 calls, 165274 triangles (most 79 calls, 194686 triangles). Driven 0.23 km at 45 km/h.
+Long tasks (over 50 ms) on the page's thread: 244, 19324 ms in all, the longest 114 ms.
+Against 60 frames a second (16.7 ms): the page's own work takes 50% of a frame, the graphics card 423%.
+
+by kind of work (ms a frame, own time):  Your car 3.11 · Drawing 2.35 · Game loop 1.5 · Interface 0.63 · Sound 0.43 · World 0.42 · Culling 0.41 · Effects 0.35 · Simulation 0.23 · Benchmark driver 0.17
+
+part                         own ms  with calls   p90    p99    max  calls
+car physics                     2.82      2.82    5.3   16.8   27.0     12
+draw world                      1.94      1.94    3.6    6.8    7.6      1
+run update (its own)            1.21      6.47    9.8   24.3   33.3      1
+sound                           0.43      0.43    0.5    3.4    9.4      1
+crowd                           0.42      0.42    0.5    2.9    4.4      1
+culling pools                   0.36      0.36    0.4    3.1    4.6      1
+hud                             0.28      0.45    0.9    3.9    5.0      1
+draw sky                        0.27      0.27    0.4    1.8    5.3      1
+physics step (its own)          0.22      3.03    5.4   18.0   27.3     12
+windscreen                      0.21      0.21    0.6    4.4    5.5      1
+sim hud                         0.17      0.17    0.2    2.3    4.7      1
+benchmark driver                0.17      0.17    0.3    3.1    6.1     12
+racing line                     0.13      0.13    0.2    1.5    3.1      1
+car lights                      0.12      0.12    0.2    0.3    1.5      1
+camera                          0.11      0.11    0.2    0.7    1.3      1
+atmosphere                      0.11      0.11    0.2    0.3    3.0      1
+frame                           0.09      9.61   13.8   30.1   36.7      1
+input                           0.09      0.09    0.1    1.1    8.8      1
+car shadows                     0.08      0.08    0.2    0.2    0.3      1
+render (its own)                0.08      2.85    4.9    7.7   14.2      1
+body damage                     0.07      0.07    0.1    0.2    2.7      1
+culling (its own)               0.05      0.41    0.5    3.2    4.7      1
+co-driver                       0.04      0.04    0.1    0.2    1.7      1
+windscreen maps                 0.04      0.05    0.1    0.2    6.0    0.8
+particles                       0.02      0.02    0.1    0.1    2.4      1
+network                         0.01      0.01    0.0    0.1    0.8      1
+events                          0.01      0.01    0.0    0.2    1.0      1
+coach                           0.01      0.01    0.0    0.1    0.1      1
+engine sound                    0.01      0.01    0.0    0.1    0.1      1
+stones                          0.01      0.01    0.0    0.1    0.1      1
+draw shadows                    0.01      0.01    0.0    0.1    1.4      2
+car model update                0.01      0.01    0.0    0.1    0.5      3
+rallycross                      0.00      0.00    0.0    0.0    0.1      1
+duel                            0.00      0.00    0.0    0.1    0.1      1
+damage                          0.00      0.00    0.0    0.1    0.7      1
+detailed wheels                 0.00      0.00    0.0    0.1    0.2      1
+wipers                          0.00      0.00    0.0    0.1    0.1      1
+earth (its own)                 0.00      0.00    0.0    0.1    0.1      1
+shuto network                   0.00      0.00    0.0    0.1    0.1      1
+environment                     0.00      0.00    0.0    0.1    0.1      1
+flags                           0.00      0.00    0.0    0.1    0.1      1
+ghosts                          0.00      0.00    0.0    0.1    0.1      1
+replay recording                0.00      0.00    0.0    0.1    0.3      1
+debris                          0.00      0.00    0.0    0.1    0.1      1
+rain and snow                   0.00      0.00    0.0    0.1    0.1      1
+culling chunks                  0.00      0.00    0.0    0.1    0.1      1
+draw other                      0.00      0.00    0.0    0.0    0.8      0
+
+slowest frames: ms - what took most of each (own ms)
+   36.7  car physics 17.4, physics step (its own) 7.3, run update (its own) 3.8, culling pools 3.7, draw world 1.1
+   36.1  car physics 27, benchmark driver 2.2, draw world 1.5, sim hud 1.4, run update (its own) 0.8
+   31.5  car physics 18.2, culling pools 4.6, run update (its own) 3.8, draw world 1.2, hud 0.9
+   30.1  car physics 16.8, draw world 4.6, racing line 2.2, physics step (its own) 1.2, culling pools 1.2
+   26.6  input 8.8, car physics 8.8, run update (its own) 3.8, draw world 1.2, hud 0.7
+   26.5  run update (its own) 11.3, sound 9.4, draw world 1.3, crowd 1, car physics 0.9
+   24.1  draw world 7.6, windscreen 5.5, windscreen maps 5.2, car physics 1.8, run update (its own) 1.1
+   21.8  run update (its own) 6.3, car physics 3.6, sim hud 3.6, draw world 2.9, crowd 0.3
+
+in view, by kind                     triangles   calls  instances
+stage ground and road                    66683      17         17
+plants                                   40472       6       2170
+car (yours)                              27189      13         10
+stage: buildStage:23182 ← setSeed:       25288       1          1
+stage: batchStatic:24170 ← buildSt       11430       1          1
+other basic                               6000       1          1
+stage: inst:23271 ← buildStage:239        3605       1        515
+stage: crowdDress:45394 ← startRun        2784       1         29
+stage: buildStage:24024 ← setSeed:        2580       1          1
+sky: warm:19409 ← startRun:38855          2208       1          1
+trees far                                 2136       4         40
+other glows and particles                 1800       1          1
+stage: inst:23271 ← buildStage:239        1464       1        122
+stage: SlotMesh:45123 ← buildCrowd         612       3         30
+other: pts:34848 ← setup:34853             496       1          1
+stage: build:22680 ← buildStage:23         360       2          2
+sky shader                                 256       1          1
+stage: inst:23271 ← buildStage:240         240       1         10
+stage: inst:23271 ← buildStage:239         204       1         17
+other: init:40112 ← update:40118           142       1          1
+stage: inst:23271 ← flush:22943            120       1          5
+stage: buildStage:23211 ← setSeed:          80       1          1
+stage: inst:23271 ← buildStage:239          80       1          2
+stage: build:22726 ← buildStage:24          80       4          2
+stage: inst:23271 ← buildStage:240          72       1          6
+stage: inst:23271 ← buildStage:238          48       1          6
+other: put:19832 ← frame:19850              48       1          1
+other: put:19845 ← frame:19850              48       1          1
+stage: inst:23271 ← flush:22941             10       2          5
+stage: inst:23271 ← flush:22942             10       2          5
+
+cost of each kind here (the car held still; with everything: 83.3 ms between frames, 9 ms own work, 70.37 ms graphics card; at the end: 66.7, 5.4; the timings with everything spread 20% - unsteady, read the savings loosely)
+left out                                  triangles  calls   saves ms: between frames  own work  graphics card
+stage ground and road                         68357     16                    33.30      1.60          33.31
+car (yours)                                   26829     11                    16.60      2.00          13.02
+plants                                        33776      6                    16.60      0.45           8.55
+trees far                                      1964      5                     0.00      0.15          -3.02
+stage: buildStage:23182 ← setSeed:38513       25288      1                     0.00      0.60          -0.52
+stage: build:22726 ← buildStage:24079            80      4                     0.00      0.00          -5.03
+stage: SlotMesh:45123 ← buildCrowd:45332        612      3                     0.00      0.45          -1.77
+stage: batchStatic:24170 ← buildStage:24      11430      1                     0.00     -1.25          -1.19
+stage: build:22680 ← buildStage:23871           360      2                     8.30     -1.65          -1.94
+other basic                                    6000      1                     8.30     -0.15          -1.90
+(half the pixels)                                                             16.80     -0.85          26.98
+
+loading steps timed (ms)
+  load: stage laid: 259
+  load: stage generated: 259.4 (own 0.4)
+  load: ground: 1338.3
+  load: props: 42.4
+  load: plants: 63.7
+  load: crowd: 25
+  load: stage built: 2510.7 (own 1041.3)
+  load: car model: 412.2
+  load: run start: 1235.9 (own 821.5)
+
+held: {"geometries":94,"textures":46,"programs":81,"sceneGeos":398,"sceneBufMB":34,"pools":45,"poolInstances":38723,"poolGpuMB":4.2,"chunks":296,"heapMB":203,"heapLimitMB":4108,"earth":null}
+growth a minute: {"heapMB":65.5,"geometries":36,"textures":22}

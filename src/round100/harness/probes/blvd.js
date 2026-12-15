@@ -1,0 +1,7 @@
+// (round 100) along the road nearest window._ll: the eye in its middle 10 m up, looking 45 degrees to each side at the facades' tops
+const [la, lo] = window._ll, MX = lo * D2R * E89.RE, MY = Math.log(Math.tan(Math.PI / 4 + la * D2R / 2)) * E89.RE, [px, pz] = EARTH.m2w(MX, MY);
+await new Promise(r => setTimeout(r, 8000)); let best = null;
+for (const t of EARTH.tiles.values()) if (t.st === 2) for (const R of t.roads || []) { const sc = t.isc || 1; for (let k = 0; k + 1 < R.x.length; k++) { const ax = t.px + R.x[k] / sc, az = t.pz + R.z[k] / sc, bx = t.px + R.x[k + 1] / sc, bz = t.pz + R.z[k + 1] / sc, ex = bx - ax, ez = bz - az, L2 = ex * ex + ez * ez || 1e-9, f = Math.max(0, Math.min(1, ((px - ax) * ex + (pz - az) * ez) / L2)), d = Math.hypot(ax + ex * f - px, az + ez * f - pz); if (R.hw / sc >= 5 && (!best || d < best.d)) best = { d, x: ax + ex * f, z: az + ez * f, dx: ex / Math.sqrt(L2), dz: ez / Math.sqrt(L2), hw: R.hw / sc }; } }
+const b = best, nx = -b.dz, nz = b.dx;
+window._views = [[b.x, b.z, 9, b.x + nx * 30 + b.dx * 30, b.z + nz * 30 + b.dz * 30, 16, 'boulevard, 9 m up, left'], [b.x, b.z, 9, b.x - nx * 30 + b.dx * 30, b.z - nz * 30 + b.dz * 30, 16, 'right'], [b.x, b.z, 1.7, b.x + nx * 30 + b.dx * 22, b.z + nz * 30 + b.dz * 22, 5, 'eye height, left'], [b.x, b.z, 1.7, b.x - nx * 30 + b.dx * 22, b.z - nz * 30 + b.dz * 22, 5, 'eye height, right']];
+window._w = 760; window._h = 430; if (G.mesh && G.mesh.root) G.mesh.root.visible = false;

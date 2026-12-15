@@ -1,0 +1,5 @@
+// (round 100) every built square's building meshes: triangles of walls (bld/bldW) and roofs, per square, wherever the camera is
+const t0 = performance.now(); let quiet = 0; const c = G.car; while (performance.now() - t0 < 120000) { EARTH.pump({ x: c.x, y: EARTH.top(c.x, c.z) + 2, z: c.z, cx: c.x, cz: c.z }, 1 / 30, true); EARTH.tick(1 / 30); await new Promise(r => setTimeout(r, 15)); if (!EARTH.jobs.size && !EARTH.done.length) { if (++quiet > 60) break; } else quiet = 0; }
+const M = EARTH.materials(), names = new Map(); for (const k of Object.keys(M)) { const v = M[k]; if (Array.isArray(v)) v.forEach((q, i) => names.set(q, k + i)); else if (v && v.isMaterial) names.set(v, k); }
+const per = {}; for (const t of EARTH.tiles.values()) { if (t.st !== 2 || !t.g) continue; const e = per[t.key] = {}; t.g.traverse(o => { if (!o.isMesh || !o.geometry) return; const k = names.get(Array.isArray(o.material) ? o.material[0] : o.material) || '?'; if (!/^(bld|bldW|roof)$/.test(k)) return; const geo = o.geometry, tri = (geo.index ? geo.index.count : geo.attributes.position.count) / 3; e[k] = (e[k] || 0) + tri; }); }
+return JSON.stringify(per);

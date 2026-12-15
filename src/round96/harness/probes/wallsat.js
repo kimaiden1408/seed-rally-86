@@ -1,0 +1,8 @@
+// (round 96: what stands at window._pts - the physics' wall pieces within 3 m (ends, bottom, top) and trees within 4 m)
+const R0R = window.__r0 || (window.__r0 = renderer.render.bind(renderer)); renderer.render = () => {};
+let quiet = 0; const t0 = performance.now(); for (let k = 0; k < 9000 && performance.now() - t0 < 150000; k++) { EARTH.tick(1 / 30); if (EARTH.jobs.size === 0 && EARTH.done.length === 0) quiet++; else quiet = 0; if (quiet > 90) break; await new Promise(r => setTimeout(r, 10)); }
+const out = []; for (const [x, z] of window._pts) { const t = EARTH.tileAt(x, z), o = { x, z, walls: [], trees: [] }; if (!t) { out.push(o); continue; } const P = t.ph, Wl = P.walls, isc = t.isc, lx = (x - t.px) * isc, lz = (z - t.pz) * isc;
+  for (let i = 0; i * 6 < Wl.length; i++) { const q = i * 6, ax = Wl[q], az = Wl[q + 1], bx = Wl[q + 2], bz = Wl[q + 3], ex = bx - ax, ez = bz - az, L2 = ex * ex + ez * ez || 1e-9, tt = Math.max(0, Math.min(1, ((lx - ax) * ex + (lz - az) * ez) / L2)), d = Math.hypot(ax + ex * tt - lx, az + ez * tt - lz) / isc; if (d < 3) o.walls.push([+((ax - lx) / isc).toFixed(1), +((az - lz) / isc).toFixed(1), +((bx - lx) / isc).toFixed(1), +((bz - lz) / isc).toFixed(1), +Wl[q + 4].toFixed(2), +Wl[q + 5].toFixed(2), +d.toFixed(2), P.wk ? P.wk[i] : null]); }
+  const Tr = t.trees !== undefined ? t.trees : (t.trees = EARTH.treeIndex(t)); if (Tr) for (const L of Tr.values()) for (const tr of L) { const d = Math.hypot(lx - tr[0], lz - tr[2]) / isc; if (d < 4) o.trees.push([+((tr[0] - lx) / isc).toFixed(1), +((tr[2] - lz) / isc).toFixed(1), +tr[1].toFixed(1), tr[3]]); }
+  o.surf = +EARTH.surf(x, z, 1e4).toFixed(2); o.sk = EARTH.sk; out.push(o); }
+return JSON.stringify(out);
