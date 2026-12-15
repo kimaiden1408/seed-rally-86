@@ -37,3 +37,13 @@ Project doc: claude/performance-analyser-2026-12.md (local copy work/r104/doc/).
   savings in "between frames" are quantized to the screen's frames - read the graphics card column.
 - Kinds are named by the code that built them only for what was built while the analyser was on.
 - Earth worker time (EARTH.stats.ms) counts tiles only.
+
+## Published live (15 Dec, about 16:54-17:01 KST), rounds 91 to 104 together
+- Artifact 9f7422b5-bdd7-4521-8310-1c5ee37770a4: 1796998917-50f5 (D90A) -> 1797321276-99a3 (D104). Changed files only:
+  index.html (e92f350e...), i18n-more.js (1904c5b8...); checked by list_files. ft51.js (not loaded by the page) left out;
+  the voice files are kept as they were.
+- Website: commit 36cfa5d (index.html 9FA2 a33cfc4f... and its compressed copies, README, src/round91 to src/round104).
+  Race server tested before the push (harness/srv90.js: every file the same, a Shuto course built with its photographs):
+  work/r104/srv104.txt. After it: notes/fetchback104.sh -> work/r104/fetchback104.txt, the page and its compressed
+  copies, a sample of the courses and config.js identical on GitHub Pages and Render.
+- Write-ups updated to say live: earth-everywhere, earth-fixes, earth-more-real, shared-world, performance-analyser.
