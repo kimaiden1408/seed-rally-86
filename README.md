@@ -3,6 +3,10 @@
 Anyone with the link can play every mode: single stages, full rallies, and races against friends. Nobody needs an
 account; each player types a name.
 
+## Build 115
+
+[Watch the Sentai GT4 headlights and inspect the eight Group A wings](src/round115/README.md). The Lamps button operates the retractors during a stage. Wipers now follow the glass on all 53 enclosed vehicles. The review includes front and rear blade measurements and a repeatable browser test.
+
 ## Build 114
 
 [Review the eight Group A body revisions](src/round114/README.md) in front, side, rear and overhead views. The gallery includes close-ups of the lights, grilles and bumpers, plus reference links and browser geometry costs.

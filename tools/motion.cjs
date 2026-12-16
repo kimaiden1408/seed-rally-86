@@ -1,0 +1,188 @@
+'use strict';
+// Drive built-in controls, rig and windscreen on the actual browser page.
+// FRAMES optionally exports a sequence of the same live WebGL renders.
+const fs=require('node:fs');
+const path=require('node:path');
+const {chromium}=require('playwright');
+const origin='http://127.0.0.1:'+(process.env.PORT||8080);
+const dir=process.env.FRAMES;
+const level=process.env.LEVEL||'high';
+const ids=require('../src/round106/reference.json').map(q=>q.id);
+function check(level) {
+  frame=()=>{};
+  Gfx.level=level;
+  const verify=(x,s)=>{if(!x)throw Error(s);};
+  const near=(x,y)=>Math.abs(x-y)<1e-5;
+  window.blades115=id=>{
+    const s=carById(id),r=buildCarMesh(s,false,false);
+    try{
+      if(s.formula){verify(!r.wipers.length,id+' open cockpit');return [];}
+      const arms=r.wipePlans,front=arms.filter(w=>!w.rear);
+      verify(front.length===(id==='limber_4x4'?3:2),id+' arm count');
+      const mesh=r.root.getObjectByName('BodyMesh'),sk=mesh.skeleton;
+      const geo=r.root.getObjectByName('GlassMesh').geometry;
+      const glass=geo.index?geo.toNonIndexed():geo;
+      const result=[];
+      for(const w of arms){
+        const surface=glass115(glass.attributes.position.array,w);
+        let min=1,max=-1;
+        const start=w.nodes[0].position.clone();
+        const indices=w.nodes.map(b=>sk.bones.indexOf(b));
+        verify(indices.every(i=>i>=5)&&new Set(indices).size===5,id+' skeleton');
+        for(const i of indices)verify(mesh.geometry.attributes.skinIndex.array.includes(i),id+' missing skinned part');
+        const p=new THREE.Vector3(),v=new THREE.Vector3();
+        for(let j=0;j<=32;j++){
+          const f=j/32;
+          r.sync({wipers:f});
+          verify(w.nodes[0].position.distanceTo(start)<1e-7,id+' spindle moved');
+          for(const bn of w.nodes){
+            bn.updateMatrix();
+            verify(bn.matrix.elements.every(Number.isFinite),id+' nonfinite blade');
+          }
+          p.set(w.mid,0,0).applyMatrix4(w.nodes[0].matrix);
+          verify(p.distanceTo(w.nodes[3].position)<.019,id+' disconnected saddle');
+          for(let n=1;n<=4;n++){
+            for(let k=n===1?0:1;k<=4;k++){
+              v.set(k*w.len/16,0,0).applyMatrix4(w.nodes[n].matrix);
+              const along=(v.y-w.baseY)*w.sn-(v.z-w.baseZ)*w.cs;
+              const h=(v.y-w.baseY)*w.cs+(v.z-w.baseZ)*w.sn;
+              const glassHeight=surface(v.x,along);
+              verify(glassHeight!=null,id+' off glass '+w.nodes[n].name+' at '+j+','+k);
+              min=Math.min(min,h-glassHeight);
+              max=Math.max(max,h-glassHeight);
+            }
+            if(n<4)verify(v.distanceTo(w.nodes[n+1].position)<.00001,id+' split rubber');
+          }
+        }
+        verify(min>-.001&&max<.021,id+' contact gap '+min+' … '+max);
+        result.push({pane:w.rear?'rear':'front',rubberMM:Math.round(w.len*1000),
+          sweepDeg:Math.round(w.sweep*180/Math.PI),gapMM:[min,max].map(g=>+(g*1000).toFixed(1))});
+      }
+      if(geo.index)glass.dispose();
+      r.sync({wipers:0});
+      return result;
+    }finally{dropCarMesh(r);}
+  };
+  const r=G.mesh=buildCarMesh(carById('sentai_gt4'),false,false);
+  G.state='run';
+  const click=()=>document.querySelector('#tLights').click();
+  const update=(dt=1/60)=>CarLights.update(dt,r,{});
+  const motor=r.pods,lights=CarLights;
+  Object.assign(Atmos,{amb:1,vis:1000,dark:.65});
+  Atmos.W={...Atmos.W,rain:0,snow:0};Atmos.precipK=1;
+  lights.mode='auto';lights.fogMode='off';lights.flashT=0;
+  update();
+  const lens=motor.lamps[0].light;
+  const home=lens.p.slice();
+  const assertPose=()=>{
+    for(const row of motor.lamps){
+      const l=row.light,point=l._gp[0];
+      const g=r._glow.geometry.attributes.position;
+      verify(near(g.getY(point),l.p[1])&&near(g.getZ(point),l.p[2]),'glow lost bucket');
+      verify(near(r._lampAt.head[1],l.p[1]),'beam source height');
+      const n=r._faces.geometry.attributes.normal;
+      verify(near(n.getZ(l._fv[0]),l.n[2]),'lens normal');
+    }
+  };
+  for(const mode of ['off','side','dip','main','auto']){
+    click();verify(lights.mode===mode,'Lamps button '+mode);
+    for(let i=0;i<35;i++){update();assertPose();}
+    const open=['dip','main'].includes(mode);
+    verify(motor.step===+open&&!!lights.head.intensity===open,'deployment '+mode);
+    if(mode==='side')verify(lights.gmat.uniforms.uI.value[8]>0,'bumper lamps');
+  }
+  verify(near(home[1],lens.p[1]),'rest drift');
+  Atmos.amb=.08;
+  update(.16);const rise=motor.step;
+  verify(rise>0&&rise<1,'automatic partial travel');
+  Atmos.amb=1;
+  update(.08);verify(motor.step<rise&&motor.step>0,'reverse during travel');
+  update(.5);
+  lights.flashOn();update(.37);update(.12);
+  verify(lights.st.main&&motor.step===1,'flash clearance');update(.5);update(.5);
+  lights.update(0,r,{},false,(1+127+256)/1024);
+  verify(motor.step===.5,'replay seek');assertPose();
+  update(.5);
+  const night=buildCarMesh(carById('sentai_gt4'),false,true);
+  verify(night.pods.step===1,'night initial');
+  lights.mode='off';lights.update(.5,night,{});
+  verify(night.pods.step===0,'night switch');
+  dropCarMesh(night);
+  for(let pass=0;pass<2;pass++){
+    ScreenFx.attach(r);
+    verify(ScreenFx.W.length===2,'front FX count');
+    for(const w of ScreenFx.W){
+      verify(w.inner>0&&w.reach>w.inner&&w.fo.length>0,'wet grid cache');
+      const v=ScreenFx.bladeUV(w,.48,.62);
+      verify(v&&ScreenFx.swept(v[0],v[1],.45,.51)>=0,'rubber footprint');
+      const f=ScreenFx.polar(w,ScreenFx.at(v[0],v[1],ScreenFx._p));
+      verify(Math.abs(f[0]-.62)<.065&&Math.abs(f[1]-.48)<.065,'blade projection');
+    }
+    ScreenFx.film.fill(.4);ScreenFx.wipe(.7,.1,.1);
+    verify(ScreenFx.film.some(x=>x<.2)&&ScreenFx.film.some(x=>x>.3),'wet film sweep');
+  }
+  ScreenFx.reset();
+  Atmos.W.rain=.8;
+  for(let i=0;i<20;i++)Wipers.update(1/60,0);
+  Atmos.W.rain=0;
+  for(let i=0;i<120;i++)Wipers.update(1/60,0);
+  verify(!Wipers.pos&&!Wipers.phase,'return to park');
+  ScreenFx.wash=3;
+  let turns=0;
+  for(let i=0;i<245;i++){Wipers.update(1/60,0);if(Wipers.prev<.5&&Wipers.pos>=.5)turns++;}
+  verify(turns===3&&Wipers.pos===0,'washer request');
+  lights.mode='off';lights.flashT=0;update(.5);
+  window.initFrames115=()=>{
+    const T=THREE,scene=new T.Scene(),gl=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});
+    gl.setSize(792,480);gl.toneMapping=T.CustomToneMapping;gl.toneMappingExposure=.96;
+    const key=new T.DirectionalLight(0xfff5e4,.8),fill=new T.DirectionalLight(0xcbdefa,.56);
+    key.position.set(4,8,5);fill.position.set(-4,4,-5);
+    scene.add(new T.HemisphereLight(0xf4f9ff,0x8b8790,.65),key,fill,r.root);
+    scene.background=new T.Color(0x93a4b8);
+    const cam=new T.OrthographicCamera(-1.23,1.23,.746,-.746,.01,80);
+    cam.position.set(2.54,4.56,9.4);cam.lookAt(0,.89,1.1);
+    const panel=document.createElement('canvas'),ctx=panel.getContext('2d');
+    panel.width=792;panel.height=532;
+    const names={off:'Off',side:'Position lights',dip:'Dipped beam',main:'Main beam',auto:'Automatic'};
+    window.capture115=i=>{
+      if([8,20,40,55,70].includes(i))click();
+      update(1/15);
+      const f=.5-.5*Math.cos(2*Math.PI*i/30);
+      r.sync({wipers:f});
+      r._glow.visible=false;
+      gl.render(scene,cam);
+      ctx.fillStyle='#112339';ctx.fillRect(0,0,792,532);
+      ctx.drawImage(gl.domElement,0,52);
+      ctx.font='bold 21px sans-serif';ctx.fillStyle='#f7d486';ctx.fillText('10    Sentai GT4',20,33);
+      ctx.fillStyle='#ffffff';ctx.font='18px sans-serif';ctx.fillText('Toyota Celica GT-Four ST185',211,33);
+      ctx.fillStyle='#f7d486';ctx.textAlign='right';ctx.fillText(names[lights.mode],771,33);ctx.textAlign='left';
+      return panel.toDataURL('image/jpeg',.96).split(',')[1];
+    };
+  };
+  return 'Lighting, replay, wet glass, parking and washer checks passed';
+}
+(async()=>{
+  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+  try{
+    const p=await browser.newPage({viewport:{width:800,height:450}}),errors=[];
+    p.on('pageerror',e=>errors.push(e.message));
+    await p.route('**/*',r=>r.request().url().startsWith(origin+'/')?r.continue():r.abort());
+    await p.addInitScript(()=>localStorage.setItem('sr86.gfx','"vlow"'));
+    await p.goto(origin+'/#202/midday/clear',{waitUntil:'domcontentloaded',timeout:90000});
+    await p.waitForFunction(()=>typeof G==='object'&&G.T,null,{timeout:65000});
+    console.log(await p.evaluate(check,level));
+    if(dir){
+      fs.mkdirSync(dir,{recursive:true});
+      await p.evaluate(()=>initFrames115());
+      for(let i=0;i<90;i++){
+        const data=await p.evaluate(i=>capture115(i),i);
+        fs.writeFileSync(path.join(dir,String(i).padStart(3,'0')+'.jpg'),Buffer.from(data,'base64'));
+      }
+    }
+    const rows={};
+    for(const id of ids)rows[id]=await p.evaluate(id=>blades115(id),id);
+    if(process.env.REPORT)fs.writeFileSync(process.env.REPORT,JSON.stringify(rows,null,2));
+    console.log(Object.values(rows).flat().length+' assemblies checked across '+ids.length+' models');
+    if(errors.length)throw Error(errors.join('\n'));
+  }finally{await browser.close();}
+})().catch(e=>{console.error(e);process.exitCode=1;});

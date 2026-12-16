@@ -6590,14 +6590,7 @@ function ck74Pod(s, c, sd, hw, hh, zg, k) {
   for (let i = 0; i < 8; i++) { const j = (i + 1) % 8; s.quad(R0[i], R0[j], R1[j], R1[i], k); s.quad(R1[i], R1[j], R2[j], R2[i], k); s.tri(tip, R2[i], R2[j], k); s.quad(R0[i], R0[j], Ri[j], Ri[i], k); }
   for (let i = 0; i < 8; i++) s.tri([c[0], c[1], zg], Ri[i], Ri[(i + 1) % 8], [0.03, 0.03, 0.035]); s.end(); // (the glass's backing)
 }
-// a windscreen wiper on its bone: the blade on the glass, the arm over it from the spindle at its pivot's end to the
-// blade's middle, the spindle's cap. c0: the old bar's middle; WL: the blade's length; rot: its pose
-function ck74Wiper(s, c0, WL, rot, k) {
-  const at = v => { const r = ckRot(v, rot); return [c0[0] + r[0], c0[1] + r[1], c0[2] + r[2]]; };
-  ckBox(s, at([0, -0.004, 0]), [WL, 0.008, 0.012], k, rot);
-  ckBox(s, at([WL * 0.27, 0.007, 0]), [WL * 0.5, 0.006, 0.016], k, rot);
-  ckBox(s, at([WL / 2 + 0.006, 0.004, 0]), [0.032, 0.022, 0.032], k, rot);
-}
+
 // a door handle of the car's time, on the door's face at (hz, y): a 1970s car's bright bar on its plate with a push
 // button; a black flap in its recess; a modern car's pull in the body's colour over a dark recess. first: with a keyhole
 function ck74Handle(c, sd, hz, y, era, first) {
@@ -6630,7 +6623,7 @@ function ck74Exterior(c) {
   // (a line across the deck or the roof at z, between x either side of the middle)
   const cross = (z, xm) => { if (!(xm > 0.2)) return; const P = profileAt(z), xs = [...new Set([-xm, ...[P[9][0], P[10][0]].filter(x => x < xm - 0.02).flatMap(x => [-x, x]), 0, xm])].sort((a, b) => a - b), v = (x, dz) => [x, topAtX(z + dz, x) + 0.0035, z + dz];
     trim.begin('shut', [0, P[11][1] - 1, z], false); for (let i = 0; i < xs.length - 1; i++) trim.quad(v(xs[i], -0.0035), v(xs[i + 1], -0.0035), v(xs[i + 1], 0.0035), v(xs[i], 0.0035), K0); trim.end(); };
-  if (hoodP) { gap(hoodP.zEnd - 0.05, hoodP.z0 + 0.012); cross(hoodP.z0 + 0.03, profileAt(hoodP.z0 + 0.03)[9][0]); }
+  if (hoodP) { gap(hoodP.zEnd - (D.gb107==='sentai_gt4' ? .405 : .05), hoodP.z0 + 0.012); cross(hoodP.z0 + 0.03, profileAt(hoodP.z0 + 0.03)[9][0]); }
   if (rearP && rearP.hatch) cross(rearP.z0 - 0.025, profileAt(rearP.z0 - 0.025)[8][0] - 0.03);
   if (rearP && !rearP.hatch) gap(rearP.z0 - 0.012, rearP.zEnd + 0.05);
   // a disc lying on the deck
@@ -6643,18 +6636,13 @@ function ck74Exterior(c) {
   if (hoodP) { const zj = hoodP.z0 + 0.1, xj = profileAt(zj)[9][0];
     // (the washer jets: a hand's breadth ahead of the screen's foot)
     if (xj > 0.3 && era !== 'modern') mir(sd => { const d = deck(sd * 0.2, zj); ckBox(trim, [sd * 0.2, d.y + 0.004, zj], [0.024, 0.01, 0.018], K0); });
-    if (c.rally) { const zp = hoodP.zEnd - 0.24, xp = profileAt(zp)[9][0] - 0.085; if (xp > 0.2 && zp > hoodP.z0 + 0.3 && deck(xp, zp).n[1] > 0.8) mir(sd => pin(sd * xp, zp)); } }
+    if (c.rally) { const zp = hoodP.zEnd - (D.gb107==='sentai_gt4' ? .483 : .24), xp = profileAt(zp)[9][0] - 0.085; if (xp > 0.2 && zp > hoodP.z0 + 0.3 && deck(xp, zp).n[1] > 0.8) mir(sd => pin(sd * xp, zp)); } }
   if (rearP && !rearP.hatch && c.rally) { const zp = rearP.zEnd + 0.16, xp = profileAt(zp)[9][0] - 0.085; if (xp > 0.2 && zp < rearP.z0 - 0.2 && deck(xp, zp).n[1] > 0.8) mir(sd => pin(sd * xp, zp)); }
   // the side repeaters: on each front wing between the wheel's opening and the door
   if (era !== 'modern') { const fd = doors.filter(d => d.kind === 'door'), zF = fd.length ? fd[0].zF : null, zW = axles[0][0] - Ra;
     if (zF != null && zW - zF > 0.075) { const zc = (zW + zF) / 2 - 0.005, y = lowerAt(zc).P[6][1] - 0.115;
       mir(sd => { const on = (dz, dy) => [sd * (surfX(zc + dz, y + dy) + 0.005), y + dy, zc + dz]; body.begin('panel', [0, y, zc], false); body.quad(on(-0.024, -0.011), on(0.024, -0.011), on(0.024, 0.011), on(-0.024, 0.011), CK74.amber); body.end(); }); } }
-  // a rear wiper lying along the foot of a tailgate's glass, its arm from a spindle at the middle
-  if (rearP && rearP.hatch && rwInfo && !(D.aero || []).some(e => e[0] === 'glassLouvres') && !D.noRearWiper) { const rw = rwInfo, t = 0.14, zz = ckLerp(rw.zBase, rw.zTop, t), dy = rw.yTop - rw.yBase, dz = rw.zTop - rw.zBase, l = Math.hypot(dy, dz) || 1;
-    const ang = -Math.atan2(dy, dz), n = [0, dz / l, -dy / l], WL = Math.min(0.34, ckLerp(rw.wBase, rw.wTop, t) * 0.36);
-    if (WL > 0.16 && dz > 0.08) { const g = x => topAtX(zz, x), xm = -WL * 0.28, yb = Math.max(g(xm - WL / 2), g(xm), g(xm + WL / 2));
-      const c0 = [xm, yb + n[1] * 0.012, zz + n[2] * 0.012], rot = [ang, 0, 0], at = v => { const r = ckRot(v, rot); return [c0[0] + r[0], c0[1] + r[1], c0[2] + r[2]]; };
-      ckBox(trim, at([0, -0.004, 0]), [WL, 0.008, 0.012], K0, rot); ckBox(trim, at([WL * 0.27, 0.007, 0]), [WL * 0.5, 0.006, 0.016], K0, rot); ckBox(trim, at([WL / 2 + 0.006, 0.004, 0]), [0.032, 0.022, 0.032], K0, rot); } }
+
   // a 1970s car's bright strip along its waist, just under the windows, from the screen's foot to the rear window's
   if (era === 'classic' && wsInfo && c.waist) { const zA = wsInfo.zBase - 0.04, zB = (rwInfo ? rwInfo.zBase : c.roofRear.z - 0.2) + 0.04, cut = []; for (const d of doors) cut.push(d.zF, d.zR);
     if (zA - zB > 0.5) { const Z = [zA, ...[...new Set([...st, ...cut])].filter(z => z < zA - 0.01 && z > zB + 0.01).sort((a, b) => b - a), zB];
@@ -24156,6 +24144,111 @@ function clipConvex(S, K) {
 // the lamps' light, as the eye takes it (LAMP_GLSL's response): its strength in the scene's own light units at night
 const LAMP_K = 1.0;
 const LAMP_COL = { head: '#fff6e4', aux: '#fff8ec', fog: '#ffe9a8', tail: '#ff2414', rev: '#f4f7ff', rfog: '#ff1a10', drl: '#f2f7ff' };
+// ST185. Both buckets share one hinge line and actuator. The neutral
+// skin is fully raised. Bind it once, then rotate it into the bonnet.
+function buckets115(c){
+  const {body,C,mir,zf}=c,edge=zf-.405;
+  const pin=c.topAtX(edge,.48)+.012;
+  const motor=c.pods={pin,edge,angle:.672,step:1,lamps:[],bone:new THREE.Bone()};
+  motor.bone.name='Retractors';
+  motor.bone.position.set(0,pin,edge);
+  const dark=[.014,.016,.02],lip=[.029,.033,.04];
+  const idx=c.base115+c.extras115.length;
+  c.extras115.push(motor.bone);
+  const cos=Math.cos(motor.angle),sin=Math.sin(motor.angle);
+  const cap=(x,d,h)=>{
+    const z=edge+d,rake=Math.abs(x)*GA114.sentai_gt4.sweep[0];
+    const u=z>zf-.31?zf-(zf-z-rake)/(1-rake/.31):z;
+    const y=c.topAtX(u,x)+h-pin;
+    return [x,pin+cos*y+sin*d,edge+cos*d-sin*y];
+  };
+  mir(sd=>{
+    const x=sd*.514,side=(sign,t,h)=>cap(x+sign*(.136-.009*t),.246*t,h);
+    body.bone=idx;
+    const nose=cap(x,.246,.015),y=nose[1]-.081;
+    const a=side(-1,0,.015),b=side(1,0,.015),q=side(-1,1,.015),r=side(1,1,.015);
+    // The lid curves across the nose. The reflector and its black
+    // surround sit on one plane ahead of that curved leading edge.
+    const z=Math.max(q[2],r[2])+.002;
+    const u=[x-.126,y-.074,z],v=[x+.126,y-.074,z];
+    const l=[x-.126,y+.071,z],h=[x+.126,y+.071,z];
+    body.begin('bucket',null,false,true);
+    body.tri(a,u,q,dark);body.tri(b,r,v,dark);
+    body.tri(q,u,l,dark);body.tri(r,h,v,dark);
+    body.quad(q,l,h,r,lip);body.quad(l,u,v,h,lip);body.quad(a,b,v,u,dark);
+    body.end();
+    // The lid follows the stamped surface in its parked position.
+    body.begin('cover',[x,y-.16,z],false);
+    for(let i=0;i<4;i++){
+      const f=i/4,g=f+.25;
+      body.quad(side(-1,f,.016),side(1,f,.016),side(1,g,.016),side(-1,g,.016),C.base);
+      for(const s of [-1,1])body.quad(side(s,f,.016),side(s,g,.016),side(s*1.049,g,.013),side(s*1.049,f,.013),dark);
+    }
+    for(const t of [0,1])body.quad(side(-1,t,.016),side(1,t,.016),side(1,t,.008),side(-1,t,.008),dark);
+    body.end();
+    f2Lamp(c,'head',[x,y,z+.008],[0,0,1],.217,.111,C.lamp,
+      {sd,flat:true,rim:0,depth:.024,shape:(w,h)=>f2Oct(w,h,.009)});
+    const light=c.lamps[c.lamps.length-1];
+    motor.lamps.push({light,home:light.p.slice()});
+    c.headF.push([x-.135,x+.135,y-.076,y+.076,z]);
+    c.occupyF(x,y,.27,.152,z);
+    body.bone=0;
+    // The fixed position lamps stay visible with the buckets retracted.
+    const xx=sd*.223;
+    f2Lamp(c,'position',[xx,.524,zf+.018-rake114(c,zf)*Math.abs(xx)],[sd*.17,0,.985],.17,.039,C.lamp,
+      {sd,flat:true,rim:.004,depth:.021,shape:(w,h)=>f2Oct(w,h,.004),rec:{cells:[['sdip','drl',0,1,0,1]]}});
+  });
+}
+// LampFaces and the halo points are separate from the skinned shell.
+// Retain just the affected coordinates in the neutral pose. Absolute
+// transforms also work when playback seeks backwards or reverses a stroke.
+function optics115(rig){
+  const m=rig.pods;
+  for(const row of m.lamps){
+    row.buffers=[];
+    for(const [mesh,indices,keys] of [[rig._glow,row.light._gp,['position','aN']],[rig._faces,row.light._fv,['position','normal','aY']]]){
+      if(!indices)continue;
+      for(const k of keys){
+        const attr=mesh.geometry.attributes[k];
+        const saved=indices.map(i=>[i,attr.getY(i),attr.getZ(i)]);
+        row.buffers.push({attr,saved,point:k==='position'});
+      }
+    }
+  }
+}
+function retract115(rig,phase,force=false){
+  const m=rig.pods;
+  if(!m||(!force&&phase===m.step))return;
+  m.step=phase;
+  const angle=m.angle*(1-phase*phase*(3-2*phase));
+  m.bone.rotation.x=angle;
+  const cs=Math.cos(angle),sn=Math.sin(angle);
+  for(const row of m.lamps){
+    const l=row.light,dy=row.home[1]-m.pin,dz=row.home[2]-m.edge;
+    l.p[1]=m.pin+dy*cs-dz*sn;l.p[2]=m.edge+dy*sn+dz*cs;
+    l.n[1]=-sn;l.n[2]=cs;l.ay[1]=cs;l.ay[2]=sn;
+    if(!row.buffers||l.broken)continue;
+    for(const {attr,saved,point} of row.buffers){
+      const a=point?m.pin:0,b=point?m.edge:0;
+      for(const [i,y,z] of saved)attr.setXYZ(i,attr.getX(i),a+cs*(y-a)-sn*(z-b),b+sn*(y-a)+cs*(z-b));
+      attr.needsUpdate=true;
+    }
+  }
+  if(rig._lampAt){
+    const a=rig._lampAt.head,p=m.lamps[0].light.p;
+    a[1]=p[1];a[2]=p[2];
+  }
+}
+function drive115(rig,dt,up){
+  const m=rig.pods;
+  if(!m)return;
+  const t=m.step+Math.max(0,dt)/(up ? .36 : -.41);
+  retract115(rig,Math.max(0,Math.min(1,t)));
+}
+function smoothstep115(f){
+  const t=Math.min(1,Math.max(0,(f-.7)/.3));
+  return t*t*(3-2*t);
+}
 const LIGHT_MODES = ['auto', 'off', 'side', 'dip', 'main'], LIGHT_NAMES = { auto: 'Lights: automatic', off: 'Lights off', side: 'Sidelights', dip: 'Dipped beam', main: 'Main beam' };
 const CarLights = {
   mode: 'auto', fogMode: 'auto', st: { side: 0, dip: 0, main: 0, fog: 0, rfog: 0, brake: 0, rev: 0 }, rig: null,
@@ -24206,6 +24299,8 @@ const CarLights = {
   // a rig's lamp faces and glow points (one at each bulb: every lit piece of every lens), made once and kept on the rig
   glowFor(rig) {
     if (!rig || !rig.lamps) return null; if (rig._glow) return rig._glow;
+    const phase115=rig.pods?.step;
+    if(rig.pods)retract115(rig,1);
     lensAtlas(); const UV = TEX.lensUV, segs = lampSegments(rig.lamps), P = [], N = [], R = [], Gk = [], C = [];
     // a point of a lens given as body x and y across its face: straight onto the lens's own plane where the lens is set at
     // an angle (ax / ay: its across and up directions), else at the lens's z; a bent lens (l.bend) carries it on along
@@ -24251,13 +24346,14 @@ const CarLights = {
     // where the lamps are, for the lights: centre and height of each group, and the front and rear of the body
     const avg = kind => { const L = rig.lamps.filter(l => l.kind === kind); if (!L.length) return null; return L.reduce((s, l) => [s[0] + l.p[0] / L.length, s[1] + l.p[1] / L.length, s[2] + l.p[2] / L.length], [0, 0, 0]); };
     rig._lampAt = { head: avg('head') || [0, 0.65, 2], aux: avg('aux'), fog: avg('fog') || avg('head') || [0, 0.4, 2], tail: avg('tail') || [0, 0.7, -2], rev: avg('rev') || avg('tail') || [0, 0.5, -2] };
+    if(rig.pods){optics115(rig);retract115(rig,phase115,true);}
     return pts;
   },
   cycle() { this.mode = LIGHT_MODES[(LIGHT_MODES.indexOf(this.mode) + 1) % LIGHT_MODES.length]; flash(LIGHT_NAMES[this.mode]); },
   cycleFog() { this.fogMode = { auto: 'on', on: 'off', off: 'auto' }[this.fogMode]; flash('Fog lamps: ' + { auto: 'automatic', on: 'on', off: 'off' }[this.fogMode]); },
-  flashOn() { if (G.state === 'run' || G.state === 'countdown') this.flashT = 0.35; },
+  flashOn() { if (G.state === 'run' || G.state === 'countdown') this.flashT = .35+(G.mesh?.pods ? .36*(1-G.mesh.pods.step) : 0); },
   // decide which lamps are lit and drive the glows and lights; car is the simulated car (or null for a parked car)
-  update(dt, rig, car, parked) {
+  update(dt, rig, car, parked, recorded115) {
     const st = this.st; this.rig = rig; if (!rig || !this.head) return;
     { const y = rig.lkHead === 'yellow'; if (this._yl !== y) { this._yl = y; this.head.color.setHex(y ? 0xffd15e : 0xffe9c6); this.aux.color.setHex(y ? 0xffd768 : 0xfff1d8); } }
     if (!this.glowFor(rig)) { this.off(); return; } const amb = Atmos.amb, vis = Atmos.vis, W = Atmos.W, wet = (W.rain || 0) + (W.snow || 0);
@@ -24272,6 +24368,14 @@ const CarLights = {
     // or off)
     if (this.flashT > 0) { this.flashT -= dt; main = 1; }
     if (main) dip = 1;
+    if(rig.pods){
+      if(recorded115>0){
+        // Fractional part of the existing replay light switch field.
+        const data=Math.round(recorded115*1024);
+        main=data&512?1:0;dip=data&256?1:0;
+        retract115(rig,((data&255)-1)/254);
+      }else drive115(rig,dt,!!dip);
+    }
     const brake = car && (car.lastBrk || 0) > 0.05 ? 1 : 0, rev = car && car.gear === -1 ? 1 : 0;
     Object.assign(st, { side, dip, main, fog, rfog, brake, rev });
     // glows: head (a faint sidelight, dipped, main), aux on main, fog, tail and brake, reversing, rear fog, main-beam
@@ -24281,8 +24385,12 @@ const CarLights = {
     // daytime running lamps (the light signatures of the newest cars) burn whenever the lights are not switched off, dimmed
     // to a position light once the headlamps are on
     I[8] = this.mode === 'off' ? 0 : beam ? 0.5 : 0.9;
-    for (let k = 0; k < 9; k++) IF[k] = I[k]; IF[0] = beam; IF[7] = I[3] * 0.08; // a little of the tail lamps' light spills into the indicator and reflector
-    { const u = this.lmat.uniforms; u.uSide.value = side && !beam ? 1 : 0; u.uSky.value.copy(hemi.color).multiplyScalar(hemi.intensity); u.uGnd.value.copy(hemi.groundColor).multiplyScalar(hemi.intensity); u.uSunC.value.copy(sun.color).multiplyScalar(sun.intensity); u.uSunD.value.copy(Atmos.lightDir); u.uFogC.value.copy(scene.fog.color); u.uFogN.value = scene.fog.near; u.uFogF.value = scene.fog.far; }
+    if(rig.pods){
+      I[0]=beam*smoothstep115(rig.pods.step);
+      I[8]=side?.48:0;
+    }
+    for (let k = 0; k < 9; k++) IF[k] = I[k]; IF[0] = rig.pods?I[0]:beam; IF[7] = I[3] * 0.08; // a little of the tail lamps' light spills into the indicator and reflector
+    { const u = this.lmat.uniforms; u.uSide.value = !rig.pods && side && !beam ? 1 : 0; u.uSky.value.copy(hemi.color).multiplyScalar(hemi.intensity); u.uGnd.value.copy(hemi.groundColor).multiplyScalar(hemi.intensity); u.uSunC.value.copy(sun.color).multiplyScalar(sun.intensity); u.uSunD.value.copy(Atmos.lightDir); u.uFogC.value.copy(scene.fog.color); u.uFogN.value = scene.fog.near; u.uFogF.value = scene.fog.far; }
     this.gmat.uniforms.uDark.value = dk; this.gmat.uniforms.uScale.value = window.innerHeight * renderer.getPixelRatio() * 0.5; this.gmat.uniforms.uFogF.value = Atmos.fogFar;
     // lights in the world, scaled by how dark it is (by day they are lost in the sunlight)
     rig.root.updateMatrixWorld(true); const M = rig.body.matrixWorld, A = rig._lampAt, dl = Math.pow(dk, 1.3), wp = (v, x, y, z) => v.set(x, y, z).applyMatrix4(M);
@@ -24294,7 +24402,7 @@ const CarLights = {
     const hasAux = !!A.aux, hz = A.head[2], L = rig._lampN || (rig._lampN = (() => { const n = k => rig.lamps.filter(l => l.kind === k).length; return { head: n('head'), aux: n('aux'), fog: n('fog') }; })());
     const nLow = Math.min(2, L.head || 2) * ok.head, nHigh = (L.head >= 4 ? 4 : 2) * ok.head;
     wp(this.head.position, 0, A.head[1], hz + 0.05); wp(this.head.target.position, 0, A.head[1], hz + 100);
-    this.head.decay = 20 + nLow / 100; this.head.angle = Math.acos(main ? nHigh / 4 : 0); this.head.intensity = dip ? LAMP_K * dl : 0;
+    this.head.decay = 20 + nLow / 100; this.head.angle = Math.acos(main ? nHigh / 4 : 0); this.head.intensity = dip ? LAMP_K * dl * (rig.pods?smoothstep115(rig.pods.step):1) : 0;
     if (hasAux) { wp(this.aux.position, 0, A.aux[1], A.aux[2] + 0.05); wp(this.aux.target.position, 0, A.aux[1], A.aux[2] + 100); }
     this.aux.decay = 21 + Math.min(8, L.aux) * ok.aux / 100; this.aux.angle = Math.acos(L.aux >= 4 ? 2 / L.aux : 0); this.aux.intensity = main && hasAux ? LAMP_K * dl : 0;
     wp(this.fog.position, 0, A.fog[1], A.fog[2] + 0.05); wp(this.fog.target.position, 0, A.fog[1], A.fog[2] + 100);
@@ -24330,7 +24438,12 @@ const CarLights = {
     for (const k of ['uSky', 'uGnd', 'uSunC', 'uFogC', 'uSunD']) l[k].value.copy(l0[k].value); l.uFogN.value = l0.uFogN.value; l.uFogF.value = l0.uFogF.value;
     const brake = fl & 1, side = fl & 2, main = fl & 8, dip = (fl & 4) || main, fog = fl & 16, rev = fl & 32, rfog = fl & 64, beam = main ? 1.25 : dip ? 1 : 0, I = g.uI.value, IF = l.uI.value;
     I[0] = beam || (side ? 0.16 : 0); I[1] = main ? 1.3 : 0; I[2] = fog ? 0.95 : 0; I[3] = brake ? 1.05 : side ? 0.38 : 0; I[4] = rev ? 1 : 0; I[5] = rfog ? 1.1 : 0; I[6] = main ? 1.25 : 0; I[7] = 0; I[8] = beam ? 0.5 : 0.9;
-    for (let k = 0; k < 9; k++) IF[k] = I[k]; IF[0] = beam; IF[7] = I[3] * 0.08; l.uSide.value = side && !beam ? 1 : 0;
+    if(rig.pods){
+      const now=performance.now(),p=rig.pods;
+      drive115(rig,Math.min(.1,(now-(p.tick||now))/1000),!!dip);p.tick=now;
+      I[0]=beam*smoothstep115(p.step);I[8]=side?.48:0;
+    }
+    for (let k = 0; k < 9; k++) IF[k] = I[k]; IF[0] = rig.pods?I[0]:beam; IF[7] = I[3] * 0.08; l.uSide.value = !rig.pods && side && !beam ? 1 : 0;
   },
   telltales() { const el = $('#lamps'); if (!el) return; const st = this.st, key = [st.side, st.dip, st.main, st.fog, st.rfog].join(''); if (key === this._tk) return; this._tk = key; for (const k of ['side', 'dip', 'main', 'fog', 'rfog']) { const i = el.querySelector('.' + k); if (i) i.classList.toggle('on', !!st[k] && (k !== 'dip' || !st.main)); } }
 };
@@ -24346,9 +24459,25 @@ const Wipers = {
     const ask = ScreenFx.wipesWanted(); if (ask > this.extra) this.extra = ask;
     if (this.extra > 0) { period = Math.min(period || 1.1, 1.1); wait = 0; this.rest = 0; }
     this.prev = this.pos;
-    if (!period) { this.pos = Math.max(0, this.pos - dt * 2); return this.pos; }
-    if (this.rest > 0) { this.rest -= dt; this.pos = 0; return 0; }
-    this.phase += dt / period; if (this.phase >= 1) { this.phase = 0; this.rest = wait; if (this.extra > 0) this.extra--; if (G.camMode === 2) Snd.wiper(); }
+    // Switch off at the park contact, even when the weather clears
+    // halfway through a stroke. Heavy rain cancels a pending drizzle pause.
+    if(!period&&!this.phase){this.rest=0;return this.pos=0;}
+    if(!period)period=this.period||1.3;
+    this.period=period;
+    if(!wait)this.rest=0;
+    if(this.rest>0){
+      const pause=Math.min(this.rest,dt);
+      this.rest-=pause;dt-=pause;
+      if(!dt)return this.pos=0;
+    }
+    this.phase+=dt/period;
+    if(this.phase>=1){
+      const excess=(this.phase-1)*period;
+      if(this.extra>0)this.extra--;
+      this.rest=Math.max(0,wait-excess);
+      this.phase=(p>.04||this.extra>0)&&!this.rest?Math.min(1,(excess-Math.min(excess,wait))/period):0;
+      if(G.camMode===2)Snd.wiper();
+    }
     this.pos = 0.5 - 0.5 * Math.cos(this.phase * Math.PI * 2); return this.pos;
   }
 };
@@ -26538,32 +26667,178 @@ function ckScreenFit(Q, P, Hs) {
   const at = (u, v) => [0, 1, 2].map(k => { const b = Q[0][k] + (Q[1][k] - Q[0][k]) * u, t = Q[3][k] + (Q[2][k] - Q[3][k]) * u; return +(b + (t - b) * v).toFixed(5); });
   return [at(u0, v0), at(u1, v0), at(u1, v1), at(u0, v1)];
 }
-// a wiper kept on the glass through its sweep. The blade (0.44 m from its pivot at P.pos, or P.len, turned by P.rot: the
-// glass's slope, the sweep about the normal (from 0.08 rad parked, or P.park, to 1.6 rad less at the end of its stroke;
-// half a turn more for one hung from the top, P.top), a roll) sweeps a
-// plane, but the glass bows out of that plane in places: for each step of the stroke, how far the blade must stand off
-// the plane along its normal to clear the glass under it (the windscreen's triangles of P, as CarDmg takes them).
-// Returns { N: the normal, lift: the stand-off at each of 17 steps of the stroke } or null (the blade clears the glass)
-function ckWiperLift(W, P, Hs) {
-  const T = []; for (let t = 0; t < P.length / 9; t++) { const a = t * 9, ux = P[a + 3] - P[a], uy = P[a + 4] - P[a + 1], uz = P[a + 5] - P[a + 2], vx = P[a + 6] - P[a], vy = P[a + 7] - P[a + 1], vz = P[a + 8] - P[a + 2];
-    const nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx, L = Math.hypot(nx, ny, nz) || 1, cz = (P[a + 2] + P[a + 5] + P[a + 8]) / 3, cy = (P[a + 1] + P[a + 4] + P[a + 7]) / 3;
-    if (ckScreenTri(nx / L, ny / L, nz / L, cy, cz, Hs)) T.push(a); }
-  if (!T.length) return null;
-  const M = new THREE.Matrix4(), E = new THREE.Euler(), v = new THREE.Vector3(), [ang, , roll] = W.rot, N = [0, Math.cos(ang), Math.sin(ang)], p0 = W.pos;
-  // (how far along N from p the glass lies: + outward; null where the line misses the windscreen)
-  const hit = p => { let best = null;
-    for (const a of T) { const e1 = [P[a + 3] - P[a], P[a + 4] - P[a + 1], P[a + 5] - P[a + 2]], e2 = [P[a + 6] - P[a], P[a + 7] - P[a + 1], P[a + 8] - P[a + 2]], h = ckCross(N, e2), d = ckDot(e1, h); if (Math.abs(d) < 1e-10) continue;
-      const sv = [p[0] - P[a], p[1] - P[a + 1], p[2] - P[a + 2]], uu = ckDot(sv, h) / d; if (uu < -1e-6 || uu > 1 + 1e-6) continue; const q = ckCross(sv, e1), vv = ckDot(N, q) / d; if (vv < -1e-6 || uu + vv > 1 + 1e-6) continue;
-      const t = ckDot(e2, q) / d; if (best == null || Math.abs(t) < Math.abs(best)) best = t; }
-    return best; };
-  const lift = new Float32Array(17); let any = false;
-  const y0 = (W.top ? Math.PI : 0) + (W.park != null ? W.park : 0.08), WL = W.len || 0.44;
-  for (let k = 0; k < 17; k++) { const ry = y0 - k / 16 * 1.6; M.makeRotationFromEuler(E.set(ang, W.mir ? Math.PI - ry : ry, roll)); let need = 0;
-    // (along the blade, its rubber 6 mm under its middle line: kept 2 mm clear of the glass)
-    for (let s = 0; s <= 12; s++) { v.set(-WL * s / 12, 0, 0).applyMatrix4(M); const t = hit([p0[0] + v.x, p0[1] + v.y, p0[2] + v.z]); if (t != null && t + 0.008 > need) need = t + 0.008; }
-    lift[k] = need; if (need > 0.0005) any = true; }
-  return any ? { N, lift } : null;
+// Fitted blade lengths in mm, spindle centres as fractions of half glass
+// width, nominal driver / passenger sweep in degrees. A narrow screen can
+// limit either stroke. +X is the driver's side of the works cars.
+const wiperSpec115={
+  ardent_5t:[480,455,.766,.004,87,99],vespera_sc:[465,430,.757,-.023,85,101],
+  petrel_m4:[480,450,.783,.012,88,100],halberd_x4:[460,430,.758,-.02,86,98],
+  mamba_tc:[475,442,.756,-.03,88,98],tasman_6r:[400,400,.706,-.015,89,105],
+  bantam_6x:[452,430,.748,-.019,88,104],corbeau_maxi:[450,425,.713,-.028,91,106],
+  veloce_hr:[475,450,.772,-.017,87,101],sentai_gt4:[510,460,.756,-.069,85,98],
+  acrobat_2t:[525,475,.79,-.054,86,100],katana_evo:[525,455,.78,-.051,87,103],
+  bastion_rs:[500,472,.769,-.053,88,104],kaiser_3r:[500,475,.78,-.044,87,102],
+  ronin_tx:[500,455,.777,-.054,85,103],hiryu_18t:[475,450,.763,-.025,86,103]
+};
+// Project the drawn glass triangles into the spindle plane once per build.
+// Heights are measured along the normal, including crown and screen bow.
+function glass115(P,W){
+  const {sn,cs,baseY,baseZ,height}=W,tri=[];
+  for(let a=0;a<P.length;a+=9){
+    if(Math.abs((P[a+2]+P[a+5]+P[a+8])/3-baseZ)>height+.1)continue;
+    const x=P[a],s=(P[a+1]-baseY)*sn-(P[a+2]-baseZ)*cs,h=(P[a+1]-baseY)*cs+(P[a+2]-baseZ)*sn;
+    const u=P[a+3]-x,v=P[a+4]-P[a+1],w=P[a+5]-P[a+2];
+    const i=P[a+6]-x,j=P[a+7]-P[a+1],k=P[a+8]-P[a+2];
+    const b=v*sn-w*cs,d=j*sn-k*cs,det=u*d-i*b;
+    // Reject the side panes and edge seals.
+    if(Math.abs(det)<1e-9||Math.abs(v*k-w*j)>Math.abs(det)*.91)continue;
+    tri.push({x,s,h,u:u/det,b:b/det,i:i/det,d:d/det,dh:v*cs+w*sn,dk:j*cs+k*sn});
+  }
+  return (x,s)=>{
+    let best=Infinity;
+    for(const a of tri){
+      const dx=x-a.x,ds=s-a.s,p=a.d*dx-a.i*ds,q=a.u*ds-a.b*dx;
+      if(p<-.001||q<-.001||p+q>1.001)continue;
+      const y=a.h+p*a.dh+q*a.dk;
+      if(Math.abs(y)<Math.abs(best))best=y;
+    }
+    return Math.abs(best)<.22?best:null;
+  };
 }
+function plan115(id,D,info,P,rear=false){
+  if(!info)return [];
+  const dir=rear?-1:1,wd=rear?{}:D.wipers||{},top=wd.at==='top',sg=dir*(top?-1:1),sx=(top?-1:1)*(wd.mir?-1:1);
+  const dy=info.yTop-info.yBase,dz=info.zTop-info.zBase,height=Math.hypot(dy,dz);
+  if(height<.15||info.wBase<.3)return [];
+  const ang=Math.atan2(dir*dy,-dir*dz),sn=Math.sin(ang),cs=Math.cos(ang);
+  const plane={ang,sn,cs,height,baseY:info.yBase,baseZ:info.zBase};
+  const sample=glass115(P,plane),spec=wiperSpec115[id]||[495,450,.768,-.036,88,102];
+  const half=info.wBase*.5,tip=info.wTop*.5;
+  const count=rear?1:wd.x?.length||2,plans=[];
+  for(let i=0;i<count;i++){
+    const wide=wd.x!=null;
+    const len=rear?Math.min(.36,half*.635):wide?wd.len:spec[i]/1000;
+    const park=rear?-.066:wide?Math.min(-.04,wd.park||-.045):i===0?-.053:-.048;
+    const inner=rear?.052:wide?.032:i===0?.065:.069;
+    const edge=top?tip:half;
+    let x=rear?.017:wide?wd.x[i]+sx*len*.5:edge*spec[2+i];
+    // Leave space for the passenger spindle beyond the parked driver tip.
+    if(i===1&&!wide)x=Math.min(x,plans[0].p0[0]-plans[0].reach-.031);
+    const offset=wd.t==null ? .046 : height*(top?1-wd.t:wd.t)-Math.sin(-park)*(inner+len*.5);
+    let foot=rear?.054:wide?Math.max(.029,Math.min(.128,offset)):.038+i*.016;
+    // On strongly bowed screens the lower corners are clipped by the
+    // seal. Seat the parked rubber on real facets before computing stops.
+    let s0=dir*(top?height-foot:foot);
+    if(P.length && !wide && !rear){
+      for(let n=0;n<22;n++){
+        if(i&&foot>.084)break;
+        const radius=i?Math.min(inner+len,height-foot-.034,edge+sx*x-.04):inner;
+        const a=x-sx*Math.cos(park)*radius,b=s0-sg*Math.sin(park)*radius;
+        if(sample(a,b-.007)!=null && (i||sample(x+.008,s0+inner)!=null))break;
+        if(!i)x-=.009;
+        foot+=.005;s0+=.005;
+      }
+    }
+    const widthAt=s=>half+(tip-half)*dir*s/height;
+    let reach=Math.min(inner+len,height-foot-.034,edge+sx*x-.04);
+    if(!wide&&!rear){
+      if(!i)reach=Math.min(reach,x+.059);
+      else while(reach>inner+.27&&sample(x-Math.cos(park)*reach,s0-Math.sin(park)*reach-.005)==null)reach-=.005;
+    }
+    // Keep the outer tip inside the tapered A-posts, including on the way
+    // up, with a separate stop for each spindle.
+    let sweep=(rear?147:wide?83:spec[4+i])*Math.PI/180;
+    for(let j=0;j<=48;j++){
+      const th=sweep*j/48-park;
+      const y=s0+sg*Math.sin(th)*reach;
+      if(Math.abs(x-sx*Math.cos(th)*reach)>widthAt(y)-.034){
+        if(j<16){reach=Math.min(reach,(widthAt(y)+sx*x-.037)/Math.max(.001,Math.cos(th)));continue;}
+        sweep*=Math.max(1,j-1)/48;break;
+      }
+    }
+    const mid=(inner+reach)*.5;
+    const pivot=sample(x,s0)??sample(x,s0+sg*.04)??0;
+    const p0=[x,info.yBase+s0*sn,info.zBase-s0*cs];
+    const table=new Float32Array(33*5);
+    for(let step=0;step<=32;step++){
+      const th=step*sweep/32-park,dx=-sx*Math.cos(th),ds=sg*Math.sin(th);
+      const at=r=>sample(x+dx*r,s0+ds*r);
+      // Four linked lengths follow the glass. Measure the five joints
+      // and lift only those next to a convex break in the glass surface.
+      const offset=5*step,quarter=(reach-inner)/4;
+      for(let j=0;j<=4;j++)table[offset+j]=at(inner+j*quarter)??pivot;
+      for(let j=0;j<4;j++){
+        const a=offset+j,b=a+1;
+        let lift=0;
+        for(let k=1;k<4;k++){
+          const f=k*.25,q=at(inner+(j+f)*quarter);
+          if(q!=null)lift=Math.max(lift,q-table[a]*(1-f)-table[b]*f);
+        }
+        table[a]+=lift;table[b]+=lift;
+      }
+      for(let j=0;j<=4;j++)table[offset+j]+=.0024;
+    }
+    plans.push({...plane,rear,sg,sx,top,mir:!!wd.mir,park,sweep,p0,pivot,inner,reach,mid,len:reach-inner,table});
+  }
+  return plans;
+}
+// Arm and the four sections of the blade stay in the existing skin.
+// The stationary spindle and the moving saddle have different heights.
+function pose115(w,f){
+  if(w.last===f)return;
+  w.last=f;
+  const t=32*f,i=Math.min(31,t|0),a=t-i,k=5*i,T=w.table;
+  const h=T[k+2]+a*(T[k+7]-T[k+2]);
+  const theta=f*w.sweep-w.park,ry=(w.sx>0?Math.PI:0)-w.sg*w.sx*theta;
+  const x=w.p0[0],y=w.p0[1],z=w.p0[2],pin=w.pivot+.024;
+  const dz=h+.018-pin,run=w.mid,ds=w.sg*Math.sin(theta),dx=-w.sx*Math.cos(theta);
+  const arm=w.nodes[0];
+  arm.position.set(x,y+w.cs*pin,z+w.sn*pin);
+  arm.rotation.set(w.ang,ry,Math.atan2(dz,run));
+  arm.scale.x=Math.hypot(run,dz)/run;
+  const quarter=w.len*.25;
+  let y0=T[k]+a*(T[k+5]-T[k]);
+  for(let j=1;j<=4;j++){
+    const bn=w.nodes[j],s=w.inner+(j-1)*quarter;
+    const y1=T[k+j]+a*(T[k+j+5]-T[k+j]);
+    bn.position.set(x+dx*s,y+w.sn*ds*s+w.cs*y0,z-w.cs*ds*s+w.sn*y0);
+    bn.rotation.set(w.ang,ry,Math.atan2(y1-y0,quarter));
+    bn.scale.x=Math.hypot(quarter,y1-y0)/quarter;
+    y0=y1;
+  }
+}
+function fit115(s,w,armIndex,base,extra,fine){
+  const name=w.rear?'TailWiper':'Wiper'+(armIndex-4);
+  const nodes=w.nodes=Array.from({length:5},()=>new THREE.Bone());
+  nodes[0].name=name;
+  for(let i=1;i<=4;i++)nodes[i].name=name+'Blade'+i;
+  if(w.rear){armIndex=base+extra.length;extra.push(nodes[0]);}
+  const first=base+extra.length;
+  extra.push(...nodes.slice(1));
+  const {p0,top,park,len,mir,sx,sg,inner,reach,sweep,ang}=w;
+  Object.assign(nodes[0].userData,{p0,top,park,len,mir,sx,sg,inner,reach,sweep,ang});
+  pose115(w,0);
+  const rubber=[.009,.011,.014],metal=[.034,.039,.046],cap=[.075,.082,.093];
+  const prev=s.tag;s.tag=w.rear?'rearWiper':'wiper';
+  const box=(j,c,size,col)=>{
+    const n=nodes[j],r=n.rotation;
+    s.bone=j?first+j-1:armIndex;
+    ckBox(s,c,size,col,null,q=>{
+      const v=ckRot([q[0]*n.scale.x,q[1],q[2]],[r.x,r.y,r.z]);
+      return [v[0]+n.position.x,v[1]+n.position.y,v[2]+n.position.z];
+    });
+  };
+  const pin=h=>[p0[0],p0[1]+w.cs*(w.pivot+h),p0[2]+w.sn*(w.pivot+h)];
+  s.bone=0;
+  if(fine)ckCyl(s,pin(-.008),pin(.032),.015,cap,4,true);
+  box(0,[w.mid*.5,0,0],[w.mid,.008,.014],metal);
+  if(fine)box(0,[w.mid*.207,.003,0],[w.mid*.405,.012,.021],metal);
+  box(3,[0,.014,0],[.044,.019,.021],cap);
+  for(let j=1;j<=4;j++)box(j,[w.len/8,.005,0],[w.len/4,.01,.012],rubber);
+  s.bone=0;s.tag=prev;
+  return nodes[0];
+}
+
 function ckBox(s, c, size, k, rot, xf) {
   const P = [];
   for (const i of [-1, 1]) for (const j of [-1, 1]) for (const l of [-1, 1]) { let v = ckRot([i * size[0] / 2, j * size[1] / 2, l * size[2] / 2], rot); v = [v[0] + c[0], v[1] + c[1], v[2] + c[2]]; P.push(xf ? xf(v) : v); }
@@ -26910,13 +27185,14 @@ const CK_PARTS = {
   // roofLip: roof spoiler seated on the rear of the roof, overhanging the rear glass, trailing edge up; lift stands it on
   // brackets (brackets: 'plate' makes them body-colour vertical plates). { z: last roof rib, over, chord, ang, lift, span }
   roofLip(c, o) {
+    if(c.D.ga113)return worksWing115(c,o);
     const z = o.z + c.zOff, over = o.over != null ? o.over : 0.1, zF = z + over, lift = o.lift || 0, yF = c.roofAt(zF).r + lift, span = o.span || c.roofAt(zF).wr - 0.06, ang = o.ang != null ? o.ang : 0.1;
     c.wingFrom(c.body, zF, yF, span, o.chord || 0.28, ang, c.C.band, 0.04);
     if (lift > 0 && o.brackets === 'plate') c.mir(sd => { const x = sd * span * 0.36, zb = zF - Math.min(over - 0.01, 0.13), yr = c.roofAt(zF).r - 0.012, yrb = c.roofAt(zb).r - 0.012;
       ckPrism(c.body, [[zF - 0.005, yr], [zF - 0.005, yF + 0.012], [zb, yF + (zF - zb) * Math.tan(ang) + 0.012], [zb, yrb]], x - 0.014, x + 0.014, c.C.base, 'bracket'); });
     else if (lift > 0) c.mir(sd => ckBox(c.trim, [sd * span * 0.32, yF - lift / 2 + 0.01, zF - 0.06], [0.04, lift + 0.03, 0.08], c.K0));
   },
-  hatchWing(c, o) { const z = o.z + c.zOff; ckBox(c.body, [0, o.y, z], [o.span, 0.05, 0.3], c.C.band, [0.1, 0, 0]); const ty = c.topAt(z); c.mir(sd => ckBox(c.trim, [sd * o.span * 0.35, (o.y + ty) / 2, z + 0.03], [0.04, Math.max(0.05, o.y - ty), 0.08], c.K0)); },
+  hatchWing(c, o) { const z = o.z + c.zOff; c.wingFrom(c.body,z+.15,o.y-.038,o.span,.3,.1,c.C.band,.05); const ty = c.topAt(z); c.mir(sd => ckBox(c.trim, [sd * o.span * 0.35, (o.y + ty) / 2, z + 0.03], [0.04, Math.max(0.05, o.y - ty), 0.08], c.K0)); },
   tailLip(c, o) { // ducktail: rises out of the engine deck and kicks up past the tail
     const z = o.z + c.zOff, zr = c.zr, zF = z + 0.15, zT = Math.min(z - 0.07, zr - 0.03), yD = c.topAt(zF), rise = o.rise || 0.045, span = Math.min(o.span, 2 * (c.lowAt(zF).wb / 2 - c.SH_IN));
     ckPrism(c.body, [[zF, yD - 0.04], [zT, yD + rise], [zT, yD + rise - 0.05], [zr + 0.005, c.topAt(zr + 0.005) - 0.03]], -span / 2, span / 2, c.C.base, 'lip');
@@ -26932,12 +27208,13 @@ const CK_PARTS = {
   // upper: false leaves only the lower aerofoil (no upper wing, stanchions, end plates or strip).
   // { z: stanchion foot, y: upper wing height, back, span, chord, ang, plate, stX, stW, tiers, upper, lower: { z, lift, chord, ang, span } }
   whaleTail(c, o) {
+    if(c.D.ga113)return worksWing115(c,o);
     const zM = o.z + c.zOff, span = o.span, hs = span / 2, ang = o.ang != null ? o.ang : 0.1, chord = o.chord || 0.3;
     if (o.upper !== false) {
     const zU = zM - (o.back != null ? o.back : 0.04), U = c.wingFrom(c.body, zU, o.y, span, chord, ang, c.C.band, 0.05);
     const sx = hs * (o.stX || 0.62), sw = o.stW || 0.07, zb0 = zM + 0.07, zb1 = zM - 0.07, foot = z => Math.min(c.topAtX(z, sx) - 0.03, o.y - 0.08); // feet stay below the wing
-    if(c.D.ga113)stanchion114(c,o);
-    else c.mir(sd => ckPrism(c.body, [[zb0, foot(zb0)], [zU - chord * 0.12, o.y + 0.02], [zU - chord * 0.72, o.y + 0.02 + chord * 0.6 * Math.sin(ang)], [zb1, foot(zb1)]], sd * (sx - sw / 2), sd * (sx + sw / 2), c.C.base, 'stanchion'));
+
+    c.mir(sd => ckPrism(c.body, [[zb0, foot(zb0)], [zU - chord * 0.12, o.y + 0.02], [zU - chord * 0.72, o.y + 0.02 + chord * 0.6 * Math.sin(ang)], [zb1, foot(zb1)]], sd * (sx - sw / 2), sd * (sx + sw / 2), c.C.base, 'stanchion'));
     if (o.plate) c.mir(sd => ckBox(c.trim, [sd * (hs + 0.012), o.y + chord * 0.5 * Math.sin(ang) - o.plate * 0.3, zU - chord / 2], [0.022, o.plate, chord + 0.08], c.K0));
     ckBox(c.trim, [0, U.yT + 0.028, U.zT + 0.008], [span - 0.04, 0.035, 0.012], c.K0);
     }
@@ -26949,7 +27226,8 @@ const CK_PARTS = {
   },
   // archWing: a bridge wing arching over the rear deck, its ends curving down into feet on the deck sides. { z, y: crown height, span, chord, ang }
   archWing(c, o) {
-    if(c.D.ga113&&["sentai_gt4","acrobat_2t"].includes(c.D.gb107))return bridge114(c,o);
+    if(c.D.ga113)return worksWing115(c,o);
+
     const z = o.z + c.zOff, hs = o.span / 2, ang = o.ang != null ? o.ang : 0.06, ch = o.chord || 0.26, th = 0.045, yT = o.y, yF = c.topAtX(z, hs - 0.05) - 0.02, H = yT - yF;
     const pts = [[-hs, yF], [-hs * 0.94, yF + H * 0.62], [-hs * 0.72, yT - 0.015], [hs * 0.72, yT - 0.015], [hs * 0.94, yF + H * 0.62], [hs, yF]];
     for (let i = 0; i < pts.length - 1; i++) { const [x0, y0] = pts[i], [x1, y1] = pts[i + 1], len = Math.hypot(x1 - x0, y1 - y0) + th * 0.8;
@@ -26970,15 +27248,11 @@ const CK_PARTS = {
   },
   // deckSpoiler: flat boot-deck spoiler on two short mounts with a Gurney flap along its trailing edge. { z: trailing edge, span, chord, lift, ang, gurney }
   deckSpoiler(c, o) {
+    if(c.D.ga113)return worksWing115(c,o);
     const zT = o.z + c.zOff, ch = o.chord || 0.22, zF = zT + ch, lift = o.lift != null ? o.lift : 0.05, yF = c.topAt(zF) + lift, g = o.gurney || 0.04;
     const W = c.wingFrom(c.body, zF, yF, o.span, ch, o.ang != null ? o.ang : 0.03, c.C.base, 0.035);
-    if(c.D.ga113&&c.D.gb107==='kaiser_3r'){
-      c.mir(sd=>{
-        const x=o.span*.405;
-        ckPrism(c.body,[[zF+.023,c.topAtX(zF,x)-.024],[zF-.005,yF+.012],
-          [zT+.019,W.yT+.014],[zT+.006,c.topAtX(zT,x)-.034]],sd*(x-.039),sd*(x+.049),c.C.base,'mount');
-      });
-    }else c.mir(sd => ckBox(c.trim, [sd * o.span * 0.32, c.topAt(zF - ch * 0.45) + (yF - c.topAt(zF - ch * 0.45)) / 2 + 0.01, zF - ch * 0.45], [0.04, yF - c.topAt(zF - ch * 0.45) + 0.03, 0.08], c.K0));
+
+    c.mir(sd => ckBox(c.trim, [sd * o.span * 0.32, c.topAt(zF - ch * 0.45) + (yF - c.topAt(zF - ch * 0.45)) / 2 + 0.01, zF - ch * 0.45], [0.04, yF - c.topAt(zF - ch * 0.45) + 0.03, 0.08], c.K0));
     ckBox(c.trim, [0, W.yT + 0.035 + g / 2 - 0.016, W.zT + 0.006], [o.span, g, 0.012], c.K0);
   }
 };
@@ -29636,52 +29910,136 @@ function sides114(c){
     }
   });
 }
-// The two bridge wings are bent sections, with a swept leading edge
-// and a continuous return under the centre span.
-function bridge114(c,o){
-  const {body,C}=c,z=o.z+c.zOff,w=o.span/2;
-  const celica=c.D.gb107==='sentai_gt4';
-  const section=u=>{
-    const t=Math.abs(u),x=w*u,k=t*t;
-    const drop=celica?.041:.024;
-    const foot=c.topAtX(z,w-.064)-.061;
-    const h=t===1?foot:o.y-drop*k-(t>.9?.021:0);
-    const a=z+o.chord*.5+k*(celica?.083:.037),b=z-o.chord*.5+k*.029;
-    const rise=t===1?.002:(a-b)*o.ang;
-    const thickness=.045+k*.012;
-    return [[x,h,a],[x,h+.015,a-.026],[x,h+rise+.02,b+.023],[x,h+rise+.008,b],
-      [x,h+rise-.018,b+.009],[x,h-thickness+.02,a-.02]];
-  };
-  const rows=(c.fine?[-1,-.93,-.782,-.5,0,.5,.782,.93,1]:[-1,-.91,-.65,0,.65,.91,1]).map(section);
-  body.begin('bridge',null,false,true);
+// A spanwise loft of closed sections. Each station specifies lateral offset,
+// leading edge z, lower datum, chord, trailing rise and local thickness.
+// Keep the contact face on the pylon datum. Close the tips with the same
+// ring as the skin so rolled, swept and tapered elements share every edge.
+function foil115(s,stations,color,fine=true,kind='aerofoil',roll=0){
+  const section=fine?[[0,.46],[.057,.795],[.24,1],[.63,.951],[1,.63],[1,.38],[.39,0],[.066,.117]]:
+    [[0,.49],[.204,1],[1,.604],[1,.338],[.191,0]];
+  const N=section.length,mid=.5*(stations[0][0]+stations[stations.length-1][0]);
+  const rows=stations.map(([x,z,y,d,h,t])=>section.map(([a,b])=>
+    [x,y+a*h+b*t+(x-mid)*Math.tan(roll),z-a*d]));
+  s.begin(kind,null,true,true);
   for(let i=1;i<rows.length;i++){
     const a=rows[i-1],b=rows[i];
-    for(let j=0;j<a.length;j++){
-      const k=(j+1)%a.length;
-      body.quad(a[j],b[j],b[k],a[k],C.base);
+    for(let j=0;j<N;j++){
+      const q=(j+1)%N;
+      s.quad(a[j],b[j],b[q],a[q],color);
     }
   }
-  body.end();
+  const l=rows[0],r=rows[rows.length-1];
+  for(let j=1;j<N-1;j++){
+    s.tri(l[0],l[j],l[j+1],color);
+    s.tri(r[0],r[j+1],r[j],color);
+  }
+  s.end();
 }
-function stanchion114(c,o){
-  const {body,C,mir,zOff}=c,E=c.D.gb107==='katana_evo',z=o.z+zOff;
-  const u=z-o.back,h=o.y,d=o.chord,w=o.span/2;
-  if(o.upper===false)return;
-  mir(sd=>{
-    const foot=q=>c.topAtX(q,w-.106)-.026;
-    const a=z+.11,b=z-(E?.165:.121),x=w*(E?.914:.85);
-    const outside=u-d+.006;
-    const poly=E?[[a,foot(a)],[a-.021,h-.045],[u+.014,h+.035],[u-.028,h+.063],
-      [outside,h+.07],[outside-.015,h-.021],[b,foot(b)]]:
-      [[a,foot(a)],[u-.023,h+.017],[u-d*.382,h+.034],[u-d*.88,h+.03],
-        [b-.014,h-.041],[b,foot(b)]];
-    ckPrism(body,poly,sd*(x-.042),sd*(x+.047),C.base,'sail');
-    if(E)ckPrism(body,[[u+.028,h-.052],[u+.023,h+.053],[u-.04,h+.072],[outside,h+.076],
-      [outside-.02,h+.006],[outside+.041,h-.032]],sd*(w-.054),sd*(w+.005),C.base,'endplate');
-  });
-  if(!E)ckPrism(body,[[z+.045,c.topAt(z+.045)-.017],[u-.065,h],[u-d*.612,h+.032],[z-.054,c.topAt(z-.054)-.017]],
-    -.017,.017,C.base,'spine');
+function plane115(s,x,span,z,y,chord,ang,k,th=.045,roll=0){
+  const d=chord*Math.cos(ang),h=chord*Math.sin(ang),w=span*.5;
+  const rows=[-w,w].map(u=>[x+u*Math.cos(roll),z,y,d,h,th]);
+  foil115(s,rows,k,ck74On(),'aerofoil',roll);
+  return {zT:z-d,yT:y+h};
 }
+function worksWing115(c,o){
+  const {body,trim,C,K0,D,zOff,fine,mir}=c;
+  const id=D.gb107,paint=C.base,black=[.014,.017,.021],grey=[.135,.14,.152];
+  const w=o.span*.5,z=o.z+zOff;
+  // Each side leg or end fence is an extrusion of its side elevation.
+  const leg=(x,t,points,k=paint,kind='mount')=>mir(sd=>
+    ckPrism(body,points,sd*x-t/2,sd*x+t/2,k,kind));
+  const blade=(rows,k=paint,part='aerofoil',detail=fine)=>{
+    const a=rows.slice(1).reverse().map(([x,...rest])=>[-x,...rest]);
+    foil115(body,a.concat(rows),k,detail,part);
+  };
+  const deck=(u,x)=>c.topAtX(Math.max(c.zr+.001,u),x);
+  const fastener=(x,y,z)=>{if(fine)mir(sd=>ckCyl(body,[sd*(x-.009),y,z],[sd*(x+.003),y,z],.012,grey,6,true));};
+  if(id==='veloce_hr'){
+    // Raised setting on the Evoluzione's hinged flap with separate cheeks.
+    const a=z+.058,y=c.topAt(a)+.012;
+    blade([[0,a,y,.225,.075,.029],[w*.82,a-.003,y-.014,.224,.074,.031],
+      [w,a-.01,y-.022,.212,.068,.026]],black);
+    const x=w-.084,h=c.roofAt(a).r;
+    leg(x,.022,[[a+.015,h-.014],[a+.004,y-.009],[a-.105,y+.037],[a-.114,h-.039]],black);
+    leg(w-.008,.016,[[a,y-.026],[a-.014,y+.013],[a-.203,y+.077],[a-.216,y+.024],[a-.118,y-.025]],black,'cheek');
+    fastener(w+.001,y+.005,a-.043);
+  }else if(id==='sentai_gt4'){
+    // The ST185 centre section travels with the hatch. The swept extensions
+    // follow the shoulders beyond the hatch shut lines.
+    const a=z+.111,h=1.029;
+    blade([[0,a,h,.208,.024,.051],[.36,a+.012,h-.009,.212,.023,.05],
+      [.541,a+.042,h-.024,.226,.025,.055]]);
+    mir(sd=>{
+      const rows=[[.545,a+.043,h-.025,.226,.024,.054],[.632,a+.092,h-.05,.255,.019,.069],
+        [.7,a+.171,h-.081,.312,.011,.065],[w,a+.218,h-.105,.306,-.011,.039]];
+      foil115(body,sd>0?rows:rows.slice().reverse().map(([x,...q])=>[-x,...q]),paint,fine,'extension');
+    });
+    leg(.493,.073,[[a+.028,deck(a+.028,.493)-.024],[a+.007,h+.013],[a-.134,h+.018],[a-.146,deck(a-.146,.493)-.031]]);
+    leg(.655,.081,[[a+.133,deck(a+.133,.655)-.032],[a+.096,h-.022],[a-.118,h-.01],[a-.138,deck(a-.138,.655)-.023]]);
+  }else if(id==='acrobat_2t'){
+    // Low GC8 bridge with a curved crown and wide, moulded outer feet.
+    const a=z+.126,h=1.045;
+    blade([[0,a,h,.22,.032,.053],[w*.64,a+.006,h-.004,.214,.031,.052],
+      [w*.843,a+.023,h-.015,.219,.032,.055],[w*.956,a+.056,h-.056,.231,.03,.071],
+      [w,a+.069,h-.118,.231,.021,.059]]);
+    leg(.626,.105,[[a+.047,deck(a+.047,.626)-.035],[a+.023,h-.014],
+      [a-.15,h+.015],[a-.177,deck(a-.177,.626)-.03]]);
+    ckBox(body,[0,h+.029,a-.217],[.326,.017,.009],[.27,.007,.004],[.135,0,0]);
+  }else if(id==='katana_evo'){
+    // CP9A adjustable centre element, high side pods and a return at the
+    // trailing edge. The axis caps sit on the external faces of both pods.
+    const a=z+.047,h=o.y-.015,d=.264;
+    blade([[0,a,h,d,.032,.037],[.657,a-.003,h,d,.032,.037],[w-.025,a-.007,h,d-.008,.029,.039]],black);
+    ckBox(trim,[0,h+.061,a-d+.004],[1.413,.023,.009],K0);
+    const x=w-.078;
+    leg(x,.108,[[z+.133,deck(z+.133,x)-.026],[z+.09,h-.074],[a+.012,h+.028],
+      [a-.193,h+.051],[a-.224,h-.029],[z-.158,deck(z-.158,x)-.034]]);
+    leg(w-.027,.073,[[a+.03,h-.072],[a+.026,h+.049],[a-.046,h+.08],
+      [a-d+.015,h+.086],[a-d-.029,h+.066],[a-d-.032,h-.019],[a-.19,h-.061]],paint,'endplate');
+    fastener(w+.012,h+.021,a-.089);fastener(w+.012,h+.03,a-.199);
+  }else if(id==='bastion_rs'){
+    // Escort two-level tail. The upper aerofoil and the lower shelf have
+    // different spans and rake. A narrow centre brace joins them.
+    const a=z+.2,h=o.y-.028,d=.341;
+    if(o.upper!==false){
+      blade([[0,a,h,d,.051,.06],[.361,a+.004,h-.002,d,.049,.062],
+        [.638,a+.044,h-.018,.352,.048,.069],[.726,a+.079,h-.049,.361,.054,.075],
+        [w,a+.094,h-.088,.342,.062,.063]]);
+      leg(.657,.095,[[z+.14,deck(z+.14,.657)-.047],[a+.031,h-.028],
+        [a-.124,h+.025],[a-.245,h-.005],[z-.092,deck(z-.092,.657)-.044]]);
+      ckPrism(body,[[z+.094,c.topAt(z+.094)-.025],[a-.04,h+.014],
+        [a-.183,h+.031],[z-.039,c.topAt(z-.039)-.022]],-.017,.017,paint,'spine');
+    }
+    const b=z+.121,y=c.topAt(b)+.001;
+    blade([[0,b,y,.294,.022,.048],[.513,b+.012,y-.016,.299,.028,.051],
+      [.681,b+.063,y-.052,.306,.041,.056],[.736,b+.113,y-.099,.306,.038,.051]],paint,'shelf');
+    leg(.566,.136,[[b+.012,deck(b+.012,.566)-.05],[b,y-.003],
+      [b-.237,y+.012],[b-.237,deck(b-.237,.566)-.021]]);
+  }else if(id==='kaiser_3r'){
+    // Early E30 bridge. Broad swept pads land on the raised boot.
+    const a=c.zr+.233,h=deck(a,.41)+.093;
+    blade([[0,a,h,.218,.026,.047],[.551,a+.013,h-.008,.217,.026,.046],
+      [w,a+.044,h-.022,.207,.031,.044]],paint,'aerofoil',false);
+    leg(.604,.109,[[a+.048,deck(a+.048,.604)-.024],[a+.004,h+.015],
+      [a-.152,h+.017],[a-.183,deck(a-.183,.604)-.02]]);
+    ckBox(trim,[0,h+.048,a-.211],[1.076,.012,.012],K0);
+  }else{
+    const nissan=id==='ronin_tx',a=z+.054,y=c.topAt(a)-.009;
+    const d=nissan?.358:.246;
+    blade([[0,a,y,d,nissan?.061:.041,.055],[w*.61,a+.008,y-.012,d-.008,nissan?.059:.038,.057],
+      [w*.91,a+.029,y-.044,d-.024,.039,.069],[w,a+.042,y-.081,d-.045,.017,.06]]);
+    const h=c.roofAt(a).r;
+    leg(w-.067,nissan?.094:.069,[[a+.03,h-.039],[a+.013,y-.037],
+      [a-d*.74,y-.012],[a-d*.68,h-(nissan?.129:.103)],[a-.044,h-.107]],paint,'cheek');
+    if(nissan){
+      leg(w-.012,.029,[[a+.023,h-.04],[a-.018,y-.019],[a-d+.099,y-.01],
+        [a-d+.089,y-.066],[a-.125,h-.169]],paint,'sail');
+    }else{
+      ckBox(body,[0,y+.052,a-d+.007],[.327,.019,.011],[.26,.009,.009]);
+    }
+  }
+}
+
 CK_PARTS.worksBody107 = c => {
   const {D,body,trim,mir,C,K0,zf,zr,zOff,fine}=c, id=D.gb107;
   const B=C.base, dark=[0.101,0.111,0.124];
@@ -29844,15 +30202,7 @@ CK_PARTS.worksBody107 = c => {
           mir(sd=>extractor(sd*.401,zf-.538,.105,.169,.017,1.18,2,sd*.019));
           // Offset cambelt cooling inlet on the RC bonnet.
           extractor(.257,zf-.869,.095,.105,.021,.88,1);
-          if(!c.night)mir(sd=>{
-            const x=sd*.49;
-            for(let i=0;i<4;i++){
-              const z=zf-.157-i*.058;
-              deck(x,z,.243+i*.01,.058,B,.012,1.042);
-              for(const u of [-1,1])deck(x+u*(.121+i*.005),z,.006,.058,null,.018);
-            }
-            for(const u of [-1,1])deck(x,zf-.244+u*.116,.258-u*.015,.006,null,.018);
-          });
+
           break;
         case 'acrobat_2t':
           scoop(zf-.544,.497,.297,.064);
@@ -30274,13 +30624,7 @@ CK_PARTS.coachwork108 = c=>{
       flat(0,.766,zr-.014,.582,.011,grey);
       break;
     case 'sentai_gt4':
-      if(c.night&&L37.hs==='own'){
-        mir(sd=>{const x=sd*.519;
-          ckPrism(body,[[zf-.117,.66],[zf-.117,.861],[zf-.371,.809],[zf-.371,.73]],x-.14,x+.14,B,'bucket');
-          flat(x,.78,zf-.113,.261,.15,null,.012);
-        });
-        head(.519,.78,.223,.113,.003,{z:-.107});
-      }else head(.223,.524,.173,.041,.003,{rim:.004});
+      if(L37.hs==='own')buckets115(c);
       flat(0,.525,zf+.007,1.024,.072,null,.024);
       signal(.418,.527,zf+.018,.156,.044);
       pocket(0,.347,F+.006,.836,.182,[[-50,13],[-39,-34],[-28,-47],[28,-47],[39,-34],[50,13],[48,40],[39,50],[-39,50],[-48,40]],B,.021,.023);
@@ -31685,20 +32029,15 @@ class RallyCarKit {
       const hx = sd * (xb + out), hy = yb + (D.mirrorUp != null ? D.mirrorUp : 0.085), hz = z - 0.02, gz = hz - MH[2] / 2 - 0.001, gw = MH[0] / 2 - 0.015, gh = MH[1] / 2 - 0.015;
       ckBox(body, [hx, hy, hz], MH, C.base);
       trim.begin('panel', [hx, hy, hz + 1], false); trim.quad([hx - gw, hy - gh, gz], [hx + gw, hy - gh, gz], [hx + gw, hy + gh, gz], [hx - gw, hy + gh, gz], K0); trim.end(); body.tag = trim.tag = ''; });
-    if (wsInfo) { const ang = Math.atan2(wsInfo.yTop - wsInfo.yBase, wsInfo.zBase - wsInfo.zTop), WD = D.wipers || {}, top = WD.at === 'top', t = WD.t != null ? WD.t : top ? 0.88 : 0.13, zz = ckLerp(wsInfo.zBase, wsInfo.zTop, t), yy = ckLerp(wsInfo.yBase, wsInfo.yTop, t);
-      // tandem wipers parked along the base of the screen, pointing to the passenger side; each sweeps up about its
-      // own pivot at the driver-side end (bones 5 and 6 in the body mesh, turned about the glass normal)
-      // (on a screen bowed up in the middle (screenK) or crowned, each blade sits on the glass under its middle, rolled to
-      // the glass's fall across it)
-      // A design's own (D.wipers): { at: 'top' (hung from the top of the screen, as a truck's or a box body's: each parked
-      // along the top from a pivot at its right-hand end, sweeping down) or the base, x: each blade's middle across as it
-      // lies parked, len: the blade's length, park: its angle parked (rad: under the top's line for a hung one, a negative
-      // angle), t: the blade's middle up the screen, parked (0 its base, 1 its top), mir: each pivot at the blade's other
-      // end (a hung blade's at its left-hand end, a base one's at its right), the sweep turned the other way }
-      const WL = WD.len || 0.44, park = WD.park != null ? WD.park : 0.08, mirW = !!WD.mir, y0 = (top ? Math.PI : 0) + park;
-      (WD.x || [0.28, -0.2]).forEach((x, k) => { const g = q => SK ? topAtX(zz, q) : yy, roll = SK ? Math.atan2((g(x + WL / 2) - g(x - WL / 2)) * Math.cos(ang), WL) : 0, rot = [ang, mirW ? Math.PI - y0 : y0, roll];
-        const c0 = [x, (SK ? (g(x - WL / 2) + g(x + WL / 2)) / 2 : yy) + Math.cos(ang) * 0.012, zz + Math.sin(ang) * 0.012], e = ckRot([WL / 2, 0, 0], rot);
-        body.bone = 5 + k; if (X74) ck74Wiper(body, c0, WL, rot, C.black); else ckBox(body, c0, [WL, 0.012, 0.024], C.black, rot); body.bone = 0; wiperAt.push({ pos: [c0[0] + e[0], c0[1] + e[1], c0[2] + e[2]], rot, top, park, len: WL, mir: mirW }); }); }
+    const plans115=plan115(id,D,wsInfo,glass.p);
+    const extras115=[],base115=5+Math.max(2,plans115.length)+(S.tandem?2:0);
+    for(const w of plans115)wiperAt.push(fit115(body,w,5+wiperAt.length,base115,extras115,X74));
+    if(rearP?.hatch&&rwInfo&&!D.noRearWiper&&!D.aero.some(q=>q[0]==='glassLouvres')){
+      for(const w of plan115(id,D,rwInfo,glass.p,true)){
+        fit115(body,w,0,base115,extras115,X74);
+        plans115.push(w);
+      }
+    }
     const pil = ribs.find(r => r.p);
     (D.handles ? D.handles.map(z => z + zOff) : [pil ? pil.z + 0.14 : wsT - 0.6]).forEach((hz, hi) => mir(sd => { const y = lowerAt(hz).P[6][1] - 0.07;
       if (X74 && CAR74) ck74Handle({ body, trim, C, K0, surfX }, sd, hz, y, ERA74, hi === 0); else ckBox(trim, [sd * (surfX(hz, y) + 0.006), y, hz], [0.016, 0.026, 0.13], K0); })); // (on the door's face; round 74: of the car's time)
@@ -31745,7 +32084,7 @@ class RallyCarKit {
       return { y: mid + up, rot: [-Math.atan(pitch), 0, Math.sign(x) * Math.atan(roll)], gap, buried: true };
     };
     // a wing plane whose lower front edge sits at (zF, yF), reaching rearward by its chord with its trailing edge raised by ang
-    const wingFrom = (sink, zF, yF, span, chord, ang, k, th) => { th = th || 0.045; const ya = -th / 2 * Math.cos(ang) - chord / 2 * Math.sin(ang), za = -th / 2 * Math.sin(ang) + chord / 2 * Math.cos(ang); ckBox(sink, [0, yF - ya, zF - za], [span, th, chord], k, [ang, 0, 0]); return { zT: zF - chord * Math.cos(ang), yT: yF + chord * Math.sin(ang) }; };
+    const wingFrom = (sink,zF,yF,span,chord,ang,k,th)=>plane115(sink,0,span,zF,yF,chord,ang,k,th);
     const lamp = (x, y, z, r, k, seg, kind) => { // a round lamp set into a face (a pod's, a recess's): lens a little domed on the body, bezel ring on trim
       seg = seg || 16; if (kind) addLamp(kind, [x, y, z + 0.008], [0, 0, 1], r); const ring = (i, rr, zz) => [x + Math.cos(i / seg * Math.PI * 2) * rr, y + Math.sin(i / seg * Math.PI * 2) * rr, zz];
       body.begin('lens', [x, y, z - 1], false); for (let i = 0; i < seg; i++) { body.tri([x, y, z + 0.0072], ring(i, r * 0.6, z + 0.0063), ring(i + 1, r * 0.6, z + 0.0063), k); body.quad(ring(i, r * 0.6, z + 0.0063), ring(i, r, z + 0.003), ring(i + 1, r, z + 0.003), ring(i + 1, r * 0.6, z + 0.0063), k); } body.end(); // (the dome under the lamp's face, 8 mm out)
@@ -31768,7 +32107,7 @@ class RallyCarKit {
     // occupyF / occupyR (x, y, w, h, z): a part's footprint on an end face and the depth of its outer face;
     // fogSpots: openings in the bumper that can take the fog lamps ({ x, y, z: opening back, w, h })
     const occupyF = (x, y, w, h, z) => occupy(busyF, x, y, w, h, z), occupyR = (x, y, w, h, z) => occupy(busyR, x, y, w, h, z);
-    const ctx = { D, body, trim, glass, C, K0, mir, zOff, zf, zr, front, rear, ribs, axles, Ra, SH_IN, topAt, topAtX, slopeAt, lowAt, lowerAt, sideX, profileAt, roofAt, roofFront, roofRear, wsInfo, rwInfo, faceF, faceR, bumpF, bumpR, bodyBumpers, deckPose, shellTop, wingFrom, lamp, recess, addLamp, occupyF, occupyR, fogSpots, flares, headF, lamps, surfX, fine:X74, night: !!options.night };
+    const ctx = { base115,extras115, D, body, trim, glass, C, K0, mir, zOff, zf, zr, front, rear, ribs, axles, Ra, SH_IN, topAt, topAtX, slopeAt, lowAt, lowerAt, sideX, profileAt, roofAt, roofFront, roofRear, wsInfo, rwInfo, faceF, faceR, bumpF, bumpR, bodyBumpers, deckPose, shellTop, wingFrom, lamp, recess, addLamp, occupyF, occupyR, fogSpots, flares, headF, lamps, surfX, fine:X74, night: !!options.night };
     // (a fitting marked night, such as a lamp pod, is fitted only for a stage run in the dark: options.night)
     for (const [kind, o] of D.aero) { const part = CK_PARTS[kind]; if (!part) throw new Error(`${this.label}: unknown part '${kind}' on ${id}`); if (o && o.night && !options.night) continue; body.tag = trim.tag = glass.tag = kind; part(ctx, o || {}); body.unit = trim.unit = glass.unit = body.group = trim.group = glass.group = ''; }
     body.tag = trim.tag = glass.tag = '';
@@ -32671,9 +33010,9 @@ class RallyCarKit {
       let y = Infinity; for (let a = -3; a <= 3; a++) { const dz = a / 3 * 0.8 * R, h = Math.sqrt(R * R - dz * dz), xs = profileAt(z0 + dz)[6][0];
         for (let b = -2; b <= 2; b++) { const x = x0 + b / 2 * hw; if (x <= xs) y = Math.min(y, topAtX(z0 + dz, x) - 0.02 - h); } }
       if (y > R + 0.04 && y < R + 0.5) W.yTop = y; });
-    const wipers = wiperAt.map((P, k) => { const bn = new THREE.Bone(); bn.name = 'Wiper' + (k + 1); bn.position.set(P.pos[0], P.pos[1], P.pos[2]); bn.rotation.set(P.rot[0], P.rot[1], P.rot[2]); bodyG.add(bn);
-      bn.userData.p0 = P.pos.slice(); bn.userData.top = P.top; bn.userData.park = P.park; bn.userData.len = P.len; bn.userData.mir = P.mir; const lift = ckWiperLift(P, glass.p, carShape(S)); if (lift) Object.assign(bn.userData, lift); return bn; });
-    while (wipers.length < 2) { const bn = new THREE.Bone(); bn.name = 'Wiper' + (wipers.length + 1); bodyG.add(bn); wipers.push(bn); }
+    const wipers=wiperAt;
+    for(const bone of [...wipers,...extras115])bodyG.add(bone);
+    while(wipers.length<2){const bone=new THREE.Bone();bodyG.add(bone);wipers.push(bone);}
     const bodyMesh = new THREE.SkinnedMesh(geo(body, true, true), ghost ? this.mats.ghost : this.mats.body); bodyMesh.name = 'BodyMesh'; bodyMesh.castShadow = !ghost; bodyMesh.receiveShadow = !ghost; bodyG.add(bodyMesh);
     const I = {}; let eye = null, hood = null, tail = null, cabMesh = null, crewMesh = null, crewLow = null, crewBones = null;
     if (!ghost) {
@@ -32703,7 +33042,7 @@ class RallyCarKit {
       I.cabBone = cabBone;
     }
     root.updateMatrixWorld(true);
-    bodyMesh.bind(new THREE.Skeleton([bodyBone].concat(wheels.map(w => w.w), wipers, wheels.filter(w => w.w2).map(w => w.w2))));
+    bodyMesh.bind(new THREE.Skeleton([bodyBone].concat(wheels.map(w => w.w), wipers, wheels.filter(w => w.w2).map(w => w.w2),extras115)));
     if (cabMesh) cabMesh.bind(new THREE.Skeleton([I.cabBone, I.wheel, I.tach, I.boost, I.head, I.cohead].concat(I.air ? [I.air] : I.g35 ? [I.cabBone] : [], I.g35 ? I.g35.map(q => q.bone) : [])));
     if (crewMesh) { const sk = new THREE.Skeleton(crewBones); crewMesh.bind(sk); if (crewLow) crewLow.bind(sk); }
     // a backfire's flame: a ball of it out of the end of each tailpipe (both of a pair), shown and sized together - the
@@ -32715,7 +33054,7 @@ class RallyCarKit {
     const needle = v => Math.PI * 0.75 - Math.min(1, Math.max(0, v)) * Math.PI * 1.5, oilGauge = S.boost === 'na', dash = this.mats.interior.userData.dash;
     const screenQ = wsInfo ? [[wsInfo.wBase / 2, wsInfo.yBase, wsInfo.zBase], [-wsInfo.wBase / 2, wsInfo.yBase, wsInfo.zBase], [-wsInfo.wTop / 2, wsInfo.yTop, wsInfo.zTop], [wsInfo.wTop / 2, wsInfo.yTop, wsInfo.zTop]] : null;
     const rig = {
-      id, root, tilt, body: bodyG, wheels, wheelR: R, flame, I, eye, hood, tail, cab: cabInfo, livery: L, lamps, wipers, panels, bay: bayInfo, speedo, design: D, lkHead: D.lk ? D.lk.head : null, shift35: sh35 ? dash : null,
+      id, root, tilt, body: bodyG, wheels, wheelR: R, flame, I, eye, hood, tail, cab: cabInfo, livery: L, lamps, wipers, pods:ctx.pods,wipePlans:plans115, panels, bay: bayInfo, speedo, design: D, lkHead: D.lk ? D.lk.head : null, shift35: sh35 ? dash : null,
       // a digital display, if the car has one: { kind: 'lcd' | 'tft', scale: the revs its bar reaches } (see CK_SCR)
       display: scrInfo, trip109: D.gb107 && !ghost ? dash.trip.value : null,
       // the exhaust's open end (the tailpipe's, and where the pipe ends under the tail if the tailpipe is torn off), and
@@ -32763,12 +33102,14 @@ class RallyCarKit {
         }
         if (I.head && t.cockpit != null) { const k = t.cockpit ? 1e-3 : 1; I.head.scale.set(k, k, k); }
         if (t.backfire != null) flame.visible = !!t.backfire;
-        if (t.wipers != null) for (const bn of wipers) { const f = Math.min(1, Math.max(0, t.wipers)), u = bn.userData; const ry = (u.top ? Math.PI : 0) + (u.park != null ? u.park : 0.08) - f * 1.6; bn.rotation.y = u.mir ? Math.PI - ry : ry;
-          // (lifted off the plane it sweeps in as far as the glass bows out under the blade there: see ckWiperLift)
-          if (u.lift) { const x = f * (u.lift.length - 1), i = Math.min(u.lift.length - 2, x | 0), l = u.lift[i] + (u.lift[i + 1] - u.lift[i]) * (x - i); bn.position.set(u.p0[0] + u.N[0] * l, u.p0[1] + u.N[1] * l, u.p0[2] + u.N[2] * l); } }
+        if(t.wipers!=null){
+          const f=Math.max(0,Math.min(1,t.wipers));
+          for(const w of plans115)pose115(w,f);
+        }
         return rig;
       }
     };
+    if(rig.pods)retract115(rig,options.night?1:0,true);
     if (!ghost) rig.mech = MechParts.build(rig, S, D); // (the running gear between the body and the wheels: see MechParts)
     root.userData.carId = id; root.rig = rig;
     return rig;
@@ -33738,8 +34079,7 @@ function lmLoft(sink, rings, k, kind) {
 // a wing plane centred at lateral xc, its lower front edge at (zF, yF), reaching back by chord with its trailing edge raised
 // by ang and rolled by roll (about the car's length, + raising its +x end); returns its trailing edge
 function lmWingBox(sink, xc, span, zF, yF, chord, ang, k, th, roll) {
-  th = th || 0.045; const ya = -th / 2 * Math.cos(ang) - chord / 2 * Math.sin(ang), za = -th / 2 * Math.sin(ang) + chord / 2 * Math.cos(ang);
-  ckBox(sink, [xc, yF - ya, zF - za], [span, th, chord], k, [ang, 0, roll || 0]); return { zT: zF - chord * Math.cos(ang), yT: yF + chord * Math.sin(ang) };
+  return plane115(sink,xc,span,zF,yF,chord,ang,k,th,roll);
 }
 // the height a wing clears over the roof at z (a crowned roof stands higher on its centre line)
 const lmRoofY = (c, z) => Math.max(c.roofAt(z).r + 0.015, c.topAt(z) + 0.004);
@@ -34861,7 +35201,7 @@ class F2KitCarFactory extends RallyCarKit {
     const rig = supplied || this.buildRig(id, Object.assign({}, options, { ghost: false })), quiet = !!options.quiet;
     const report = super.debugInspectCar(id, Object.assign({}, options, { car: rig.root, quiet: true }));
     let bodyBones = 0, cabBones = 0; rig.root.traverse(o => { if (o.isSkinnedMesh) { if (o.name === 'BodyMesh') bodyBones = o.skeleton.bones.length; else if (o.name === 'InteriorMesh') cabBones = o.skeleton.bones.length; } });
-    report.bones = { body: bodyBones, interior: cabBones, total: bodyBones + cabBones, layout: 'BodyMesh: 0 body, 1-4 wheels FL/FR/RL/RR, 5-6 wipers; InteriorMesh: 0 cabin, 1 steering wheel, 2 rev needle, 3 oil needle, 4 driver head, 5 co-driver head' };
+    report.bones = { body: bodyBones, interior: cabBones, total: bodyBones + cabBones, layout: 'BodyMesh: 0 body, 1-4 wheels FL/FR/RL/RR, 5 onward front arms, bogie wheels if fitted, blade sections, tail wiper and retractors as fitted; InteriorMesh: 0 cabin, 1 steering wheel, 2 rev needle, 3 oil needle, 4 driver head, 5 co-driver head' };
     const lc = f2LandmarkCheck(rig, F2_LANDMARKS[id], F2_SHAPE[id]); report.landmarks = lc.rows; report.landmarkDeviations = lc.deviations;
     for (const d of lc.deviations) report.issues.push(`landmark ${d.landmark}: ${d.measured} ${d.unit} against ${d.target} (${d.deviationPct}%)`);
     if (!quiet && typeof console !== 'undefined') {
@@ -35275,7 +35615,7 @@ class WRCCarFactory extends RallyCarKit {
     const rig = supplied || this.buildRig(id, Object.assign({}, options, { ghost: false })), quiet = !!options.quiet;
     const report = super.debugInspectCar(id, Object.assign({}, options, { car: rig.root, quiet: true }));
     let bodyBones = 0, cabBones = 0; rig.root.traverse(o => { if (o.isSkinnedMesh) { if (o.name === 'BodyMesh') bodyBones = o.skeleton.bones.length; else if (o.name === 'InteriorMesh') cabBones = o.skeleton.bones.length; } });
-    report.bones = { body: bodyBones, interior: cabBones, total: bodyBones + cabBones, layout: 'BodyMesh: 0 body, 1-4 wheels FL/FR/RL/RR, 5-6 wipers; InteriorMesh: 0 cabin, 1 steering wheel, 2 rev needle, 3 boost needle, 4 driver head, 5 co-driver head' };
+    report.bones = { body: bodyBones, interior: cabBones, total: bodyBones + cabBones, layout: 'BodyMesh: 0 body, 1-4 wheels FL/FR/RL/RR, 5 onward front arms, bogie wheels if fitted, blade sections, tail wiper and retractors as fitted; InteriorMesh: 0 cabin, 1 steering wheel, 2 rev needle, 3 boost needle, 4 driver head, 5 co-driver head' };
     const lc = f2LandmarkCheck(rig, WRC_LANDMARKS[id], WRC_SHAPE[id]); report.landmarks = lc.rows; report.landmarkDeviations = lc.deviations;
     for (const d of lc.deviations) report.issues.push(`landmark ${d.landmark}: ${d.measured} ${d.unit} against ${d.target} (${d.deviationPct}%)`);
     if (!quiet && typeof console !== 'undefined') {
@@ -35635,7 +35975,7 @@ class Rally2CarFactory extends RallyCarKit {
     const rig = supplied || this.buildRig(id, Object.assign({}, options, { ghost: false })), quiet = !!options.quiet;
     const report = super.debugInspectCar(id, Object.assign({}, options, { car: rig.root, quiet: true }));
     let bodyBones = 0, cabBones = 0; rig.root.traverse(o => { if (o.isSkinnedMesh) { if (o.name === 'BodyMesh') bodyBones = o.skeleton.bones.length; else if (o.name === 'InteriorMesh') cabBones = o.skeleton.bones.length; } });
-    report.bones = { body: bodyBones, interior: cabBones, total: bodyBones + cabBones, layout: 'BodyMesh: 0 body, 1-4 wheels FL/FR/RL/RR, 5-6 wipers; InteriorMesh: 0 cabin, 1 steering wheel, 2 rev needle, 3 boost needle, 4 driver head, 5 co-driver head' };
+    report.bones = { body: bodyBones, interior: cabBones, total: bodyBones + cabBones, layout: 'BodyMesh: 0 body, 1-4 wheels FL/FR/RL/RR, 5 onward front arms, bogie wheels if fitted, blade sections, tail wiper and retractors as fitted; InteriorMesh: 0 cabin, 1 steering wheel, 2 rev needle, 3 boost needle, 4 driver head, 5 co-driver head' };
     const lc = f2LandmarkCheck(rig, R2_LANDMARKS[id], R2_SHAPE[id]); report.landmarks = lc.rows; report.landmarkDeviations = lc.deviations;
     for (const d of lc.deviations) report.issues.push(`landmark ${d.landmark}: ${d.measured} ${d.unit} against ${d.target} (${d.deviationPct}%)`);
     if (!quiet && typeof console !== 'undefined') {
@@ -36127,7 +36467,7 @@ class Group4CarFactory extends RallyCarKit {
     const rig = supplied || this.buildRig(id, Object.assign({}, options, { ghost: false })), quiet = !!options.quiet;
     const report = super.debugInspectCar(id, Object.assign({}, options, { car: rig.root, quiet: true }));
     let bodyBones = 0, cabBones = 0; rig.root.traverse(o => { if (o.isSkinnedMesh) { if (o.name === 'BodyMesh') bodyBones = o.skeleton.bones.length; else if (o.name === 'InteriorMesh') cabBones = o.skeleton.bones.length; } });
-    report.bones = { body: bodyBones, interior: cabBones, total: bodyBones + cabBones, layout: 'BodyMesh: 0 body, 1-4 wheels FL/FR/RL/RR, 5-6 wipers; InteriorMesh: 0 cabin, 1 steering wheel, 2 rev needle, 3 boost or oil needle, 4 driver head, 5 co-driver head' };
+    report.bones = { body: bodyBones, interior: cabBones, total: bodyBones + cabBones, layout: 'BodyMesh: 0 body, 1-4 wheels FL/FR/RL/RR, 5 onward front arms, bogie wheels if fitted, blade sections, tail wiper and retractors as fitted; InteriorMesh: 0 cabin, 1 steering wheel, 2 rev needle, 3 boost or oil needle, 4 driver head, 5 co-driver head' };
     const lc = f2LandmarkCheck(rig, G4_LANDMARKS[id], G4_SHAPE[id]); report.landmarks = lc.rows; report.landmarkDeviations = lc.deviations;
     for (const d of lc.deviations) report.issues.push(`landmark ${d.landmark}: ${d.measured} ${d.unit} against ${d.target} (${d.deviationPct}%)`);
     if (!quiet && typeof console !== 'undefined') {
@@ -55628,7 +55968,9 @@ const Rec = {
     const I = c.info; F[o + 39] = (c.over ? RF.over : 0) | (c.stuck ? RF.stuck : 0) | (c.grounded ? RF.ground : 0) | (c.flooded ? RF.flood : 0) | (hb ? RF.hb : 0) | (c.shiftDn ? RF.shDn : 0) | (this.jump ? RF.jump : 0) | (I && Math.abs(I.lat) > I.w / 2 + 1 ? RF.off : 0); this.jump = false;
     F[o + 40] = c.scrape || 0; F[o + 41] = this.sid(c.scrapeKind); F[o + 42] = this.sid(c.surfName);
     F[o + 43] = this.sid(es.run); F[o + 44] = es.mis || 0; F[o + 45] = es.wet || 0; F[o + 46] = es.crank || 0; F[o + 47] = es.steamR || 0; F[o + 48] = es.tailSteam || 0; F[o + 49] = es.bub || 0; F[o + 50] = es.Tc || 0;
-    F[o + 51] = wpos || 0; F[o + 52] = Math.max(0, RLIGHT.indexOf(CarLights.mode)) * 4 + Math.max(0, RFOG.indexOf(CarLights.fogMode)); F[o + 53] = G.time + G.penalty; F[o + 54] = G.state === 'countdown' ? 0 : G.finished ? 2 : 1; F[o + 55] = G.cd || 0;
+    F[o + 51] = wpos || 0; F[o + 52] = Math.max(0, RLIGHT.indexOf(CarLights.mode)) * 4 + Math.max(0, RFOG.indexOf(CarLights.fogMode));
+    if(G.mesh?.pods)F[o+52]+=(1+Math.round(G.mesh.pods.step*254)+(CarLights.st.dip?256:0)+(CarLights.st.main?512:0))/1024;
+    F[o + 53] = G.time + G.penalty; F[o + 54] = G.state === 'countdown' ? 0 : G.finished ? 2 : 1; F[o + 55] = G.cd || 0;
     const real = D && D.mode === 'real'; F[o + 56] = real ? cool65Fume(D) : 0; F[o + 57] = real ? clamp((0.75 - D.eng) * 2, 0, 1.5) * (0.4 + (c.lastThr || 0)) : 0;
     F[o + 58] = V[0]; F[o + 59] = V[1]; F[o + 60] = V[2]; F[o + 61] = Wv[1];
     F[o + 62] = D ? D.turbo : 1; F[o + 63] = D && D.crack ? 1 : 0; F[o + 64] = D && D.cwheel ? 1 : 0; let wb = 0; if (D) for (let i = 0; i < 4; i++) { const Dw = D.w[i]; wb |= (Dw.flat ? 1 << i : 0) | (Dw.off ? 16 << i : 0) | (Dw.deb ? 256 << i : 0) | (Dw.flat && !Dw.deb ? Math.round(3 * (1 - clamp(Dw.tl == null ? 1 : Dw.tl, 0, 1))) << (12 + 2 * i) : 0); } F[o + 65] = wb;
@@ -55940,7 +56282,7 @@ const Replay = {
     this.waterWas = c.inWater;
     // the car: its lamps, wipers, windscreen, sound, the spectators, dust and spray, steam
     const wpos = this.X[RI.wpos]; Wipers.prev = Wipers.pos; Wipers.pos = wpos;
-    CarLights.update(dtR, m, c); m.sync({ wipers: wpos });
+    CarLights.update(dtR,m,c,false,this.X[RI.lights]%1); m.sync({ wipers: wpos });
     if (dtR > 0) { const s = screenState(c, sp, wpos); s.show = interior; s.dmg = false; ScreenFx.update(dtR, s); }
     const RC = RCAM[V] || RCAM.chase; G.camMode = RC.mode;
     if (go) { const rp0 = c.rpm, sk = this.reel ? this.reel.slowK : 0; if (sk > 0.02) c.rpm *= 1 - 0.3 * sk; Snd.update(c, S, sp, c.surfName, c.inWater, interior, RC.snd, dtR, G.engEv); c.rpm = rp0; } // (in the highlights' slow motion the engine lower, and the whole of it muffled: Snd.slowmo)
@@ -68202,23 +68544,28 @@ const ScreenFx = {
     // each wiper's reach over the dirt grid: the cells it can reach sorted by their angle up from the parked blade (so a
     // sweep visits only what it passes over), each one's place along the blade, and the same for the sheet's grid. Worked
     // out once for each car (and kept for the last few)
-    // (a car's own blades: their length and parked angle; one hung from the top of the glass sweeps down, sg -1)
-    const w0 = (rig.wipers || [])[0], u0 = w0 ? w0.userData : {}; this.REACH = (u0.len || 0.44) + 0.01; this.PARK = u0.park != null ? u0.park : 0.08;
-    const p = this._p, dW = this.dW, dH = this.dH, NB = this.NB, FW = this.FW, FH = this.FH, f32 = k => new Float32Array(k), ckey = rig.id + ':' + JSON.stringify(Q) + ':' + (rig.wipers || []).map(b => (b.userData.p0 || b.position.toArray()).map(x => x.toFixed(4)).join(',') + ',' + b.rotation.x.toFixed(4) + (b.userData.top ? 't' : '') + (b.userData.mir ? 'm' : '')).join(';') + ':' + this.REACH;
+    // Distance is a fraction along the rubber, angle is a fraction of
+    // that spindle's stroke. Neither the arm nor the hub cleans the glass.
+    this.REACH=1;this.PARK=0;
+    const p = this._p, dW = this.dW, dH = this.dH, NB = this.NB, FW = this.FW, FH = this.FH, f32 = k => new Float32Array(k), ckey = rig.id + ':' + JSON.stringify(Q) + ':' + (rig.wipers || []).map(b => (b.userData.p0 || b.position.toArray()).map(x => x.toFixed(4)).join(',') + ',' + [b.userData.ang,b.userData.inner,b.userData.reach,b.userData.park,b.userData.sweep].join(',') + (b.userData.top ? 't' : '') + (b.userData.mir ? 'm' : '')).join(';') + ':' + this.REACH;
     const C = this.cache || (this.cache = new Map()), hit = C.get(ckey);
     if (hit) { for (const w of hit.W) this.W.push(Object.assign({}, w, { lm: f32(NB), ld: f32(NB), ls: f32(NB), water: 0 })); this.streak.set(hit.streak); this.dustMap.set(hit.dustMap); return; }
-    for (const bn of rig.wipers || []) { if (!bn.parent) continue; const p0 = bn.userData.p0, P = p0 ? { x: p0[0], y: p0[1], z: p0[2] } : bn.position, ang = bn.rotation.x, W = { P: [P.x, P.y, P.z], es: [Math.sin(ang), -Math.cos(ang)], sg: bn.userData.top ? -1 : 1, sx: (bn.userData.top ? -1 : 1) * (bn.userData.mir ? -1 : 1), lm: f32(NB), ld: f32(NB), ls: f32(NB), water: 0 };
+    for(const bn of rig.wipers||[]){
+      const {p0,ang,sg,sx,park,sweep,inner,reach,len}=bn.userData;
+      if(!p0)continue;
+      const P={x:p0[0],y:p0[1],z:p0[2]},W={P:p0,es:[Math.sin(ang),-Math.cos(ang)],sg,sx,
+        park,sweep,inner,reach,len,lm:f32(NB),ld:f32(NB),ls:f32(NB),water:0};
       // (a counting sort by angle into fine bins, 0.0015 rad: quick, and fine enough for any sweep)
-      const n = dW * dH, RR = f32(n), AB = 4096, A0 = -Math.PI, AS = AB / (2 * Math.PI), cnt = new Int32Array(AB + 1), ab = new Int32Array(n).fill(-1), RM = this.REACH + 0.01, [Px, Py, Pz] = W.P, [e0, e1] = W.es, sg = W.sg, sx = W.sx; let m = 0;
+      const n = dW * dH, RR = f32(n), AB = 4096, A0 = -Math.PI, AS = AB / (2 * Math.PI), cnt = new Int32Array(AB + 1), ab = new Int32Array(n).fill(-1), [Px, Py, Pz] = W.P, [e0, e1] = W.es, rMin=inner*inner,rMax=reach*reach; let m = 0;
       for (let j = 0; j < dH; j++) { const v = (j + 0.5) / dH, ax = Q[0][0] + (Q[3][0] - Q[0][0]) * v, ay = Q[0][1] + (Q[3][1] - Q[0][1]) * v, az = Q[0][2] + (Q[3][2] - Q[0][2]) * v, bx = Q[1][0] + (Q[2][0] - Q[1][0]) * v, by = Q[1][1] + (Q[2][1] - Q[1][1]) * v, bz = Q[1][2] + (Q[2][2] - Q[1][2]) * v;
-        for (let i = 0; i < dW; i++) { const u = (i + 0.5) / dW, dX = sx * (ax + (bx - ax) * u - Px), dS = sg * ((ay + (by - ay) * u - Py) * e0 + (az + (bz - az) * u - Pz) * e1), r2 = dX * dX + dS * dS; if (r2 >= RM * RM || r2 <= 0.0004) continue;
-          const k = j * dW + i, b = Math.min(AB - 1, ((Math.atan2(dS, -dX) - A0) * AS) | 0); RR[k] = Math.sqrt(r2); ab[k] = b; cnt[b + 1]++; m++; } }
+        for (let i = 0; i < dW; i++) { const u = (i + 0.5) / dW, dX = sx * (ax + (bx - ax) * u - Px), dS = sg * ((ay + (by - ay) * u - Py) * e0 + (az + (bz - az) * u - Pz) * e1), r2 = dX * dX + dS * dS; if (r2>=rMax||r2<=rMin) continue;
+          const k = j * dW + i, b = Math.min(AB - 1, (((Math.atan2(dS,-dX)+park)/sweep-A0) * AS) | 0); RR[k]=(Math.sqrt(r2)-inner)/len; ab[k] = b; cnt[b + 1]++; m++; } }
       for (let b = 0; b < AB; b++) cnt[b + 1] += cnt[b];
       W.ord = new Int32Array(m); W.fo = f32(m); W.bin = new Uint8Array(m);
       for (let k = 0; k < n; k++) { const b = ab[k]; if (b < 0) continue; const q = cnt[b]++; W.ord[q] = k; W.fo[q] = A0 + b / AS; W.bin[q] = Math.min(NB - 1, (RR[k] / this.REACH * NB) | 0); }
       // the rubber isn't perfect: a few rings of its reach it wipes less well, the same every pass
-      const RS = mulberry32(strHash(rig.id + ':blade' + this.W.length)), ST = f32(1024); for (let q = 0; q < 7; q++) { const rr = 0.04 + RS() * 0.4, w = 0.002 + RS() * 0.008, a = 0.3 + RS() * 0.6; for (let t = 0; t < 1024; t++) { const x = ((t + 0.5) / 1024 * RM - rr) / w; if (x > -3 && x < 3) ST[t] = Math.max(ST[t], a * Math.exp(-x * x)); } }
-      for (let q = 0; q < m; q++) { const k = W.ord[q], s = ST[Math.min(1023, (RR[k] / RM * 1024) | 0)]; if (s > this.streak[k]) this.streak[k] = s; }
+      const RS = mulberry32(strHash(rig.id + ':blade' + this.W.length)), ST = f32(1024); for (let q = 0; q < 7; q++) { const rr = .03+RS()*.94, w = 0.002 + RS() * 0.008, a = 0.3 + RS() * 0.6; for (let t = 0; t < 1024; t++) { const x = ((t + 0.5) / 1024 - rr) / w; if (x > -3 && x < 3) ST[t] = Math.max(ST[t], a * Math.exp(-x * x)); } }
+      for (let q = 0; q < m; q++) { const k = W.ord[q], s = ST[Math.min(1023, (RR[k] * 1024) | 0)]; if (s > this.streak[k]) this.streak[k] = s; }
       W.cx = [Q[0][0] - P.x, Q[1][0] - Q[0][0], Q[3][0] - Q[0][0], Q[0][0] - Q[1][0] + Q[2][0] - Q[3][0]];
       W.cs = [0, 1, 2, 3].map(t => { const c = t === 0 ? [Q[0][1] - P.y, Q[0][2] - P.z] : t === 1 ? [Q[1][1] - Q[0][1], Q[1][2] - Q[0][2]] : t === 2 ? [Q[3][1] - Q[0][1], Q[3][2] - Q[0][2]] : [Q[0][1] - Q[1][1] + Q[2][1] - Q[3][1], Q[0][2] - Q[1][2] + Q[2][2] - Q[3][2]]; return c[0] * W.es[0] + c[1] * W.es[1]; });
       if (sx < 0) W.cx = W.cx.map(c => -c); if (sg < 0) W.cs = W.cs.map(c => -c); // (a hung blade: its frame turned half round; a mirrored one's across)
@@ -68229,7 +68576,7 @@ const ScreenFx = {
     for (let j = 0; j < dH; j++) { const v = j / dH, ev = 1 + 0.8 * Math.exp(-v / 0.12), gy = v * 20, y0 = gy | 0, ty = gy - y0;
       for (let i = 0; i < dW; i++) { const gx = i / dW * 40, x0 = gx | 0, tx = gx - x0, a = nz2[y0 * 41 + x0], b = nz2[y0 * 41 + x0 + 1], c = nz2[(y0 + 1) * 41 + x0], e = nz2[(y0 + 1) * 41 + x0 + 1];
         this.dustMap[j * dW + i] = (0.55 + 0.6 * ((a * (1 - tx) + b * tx) * (1 - ty) + (c * (1 - tx) + e * tx) * ty)) * (ev + ec[i]); } }
-    C.set(ckey, { W: this.W.map(w => ({ P: w.P, es: w.es, sg: w.sg, sx: w.sx, cx: w.cx, cs: w.cs, ord: w.ord, fo: w.fo, bin: w.bin, fR: w.fR, fF: w.fF })), streak: this.streak.slice(), dustMap: this.dustMap.slice() }); if (C.size > 3) C.delete(C.keys().next().value);
+    C.set(ckey, { W: this.W.map(w => ({ P: w.P, es: w.es, sg: w.sg, sx:w.sx,park:w.park,sweep:w.sweep,len:w.len,inner:w.inner,reach:w.reach, cx: w.cx, cs: w.cs, ord: w.ord, fo: w.fo, bin: w.bin, fR: w.fR, fF: w.fF })), streak: this.streak.slice(), dustMap: this.dustMap.slice() }); if (C.size > 3) C.delete(C.keys().next().value);
   },
   // a point on (or by) the glass, its (u, v) by the corners Q (as CarDmg places the glass's pieces): v by its height, u
   // across at that height
@@ -68248,18 +68595,18 @@ const ScreenFx = {
   },
   // a point in the body frame as a wiper sees it: how far from its pivot, and its angle up from the parked blade (down,
   // for a blade hung from the top)
-  polar(W, p) { const sg = W.sg || 1, dX = (W.sx || sg) * (p[0] - W.P[0]), dS = sg * ((p[1] - W.P[1]) * W.es[0] + (p[2] - W.P[2]) * W.es[1]), q = this._q; q[0] = Math.hypot(dX, dS); q[1] = Math.atan2(dS, -dX); return q; },
+  polar(W, p) { const sg = W.sg || 1, dX = (W.sx || sg) * (p[0] - W.P[0]), dS = sg * ((p[1] - W.P[1]) * W.es[0] + (p[2] - W.P[2]) * W.es[1]), q = this._q; q[0]=(Math.hypot(dX,dS)-W.inner)/W.len; q[1]=(Math.atan2(dS,-dX)+W.park)/W.sweep; return q; },
   // the wiper whose blade swept (u, v) between angles lo and hi (its index, or -1), and how far along the blade (in _r)
-  swept(u, v, lo, hi) { const R2 = this.REACH * this.REACH, uv = u * v;
-    for (let i = 0; i < this.W.length; i++) { const W = this.W[i], cx = W.cx, cs = W.cs, dX = cx[0] + cx[1] * u + cx[2] * v + cx[3] * uv, dS = cs[0] + cs[1] * u + cs[2] * v + cs[3] * uv, r2 = dX * dX + dS * dS; if (r2 >= R2) continue;
-      const f = Math.atan2(dS, -dX); if (f >= lo && f <= hi) { this._r = Math.sqrt(r2); return i; } }
+  swept(u, v, lo, hi) { const uv = u * v;
+    for (let i = 0; i < this.W.length; i++) { const W = this.W[i], cx = W.cx, cs = W.cs, dX = cx[0] + cx[1] * u + cx[2] * v + cx[3] * uv, dS = cs[0] + cs[1] * u + cs[2] * v + cs[3] * uv, r2 = dX * dX + dS * dS; if (r2>=W.reach*W.reach||r2<=W.inner*W.inner) continue;
+      const f = (Math.atan2(dS,-dX)+W.park)/W.sweep; if (f >= lo && f <= hi) { this._r=(Math.sqrt(r2)-W.inner)/W.len; return i; } }
     return -1; },
   // the glass's (u, v) of a point in the body frame on it (or near it), or null off it
   toUV(x, y, z) { const Q = this.rig.screen, v = (y - Q[0][1]) / (Q[3][1] - Q[0][1]); if (v < -0.02 || v > 1.02) return null; const w = (Q[0][0] - Q[1][0]) * (1 - v) + (Q[3][0] - Q[2][0]) * v, u = (Q[0][0] * (1 - v) + Q[3][0] * v - x) / w; return u < -0.02 || u > 1.02 ? null : [u, v]; },
   // the first index of a sorted list at or above x
   lb(A, x) { let a = 0, b = A.length; while (a < b) { const c = (a + b) >> 1; if (A[c] < x) a = c + 1; else b = c; } return a; },
   // a point on the blade of wiper W at angle ph, rr from its pivot, as (u, v)
-  bladeUV(W, ph, rr) { const sg = W.sg || 1, x = W.P[0] - (W.sx || sg) * Math.cos(ph) * rr, sd = sg * Math.sin(ph) * rr; return this.toUV(x, W.P[1] + sd * W.es[0], W.P[2] + sd * W.es[1]); },
+  bladeUV(W, ph, rr) { ph=ph*W.sweep-W.park;rr=W.inner+rr*W.len; const sg = W.sg || 1, x = W.P[0] - (W.sx || sg) * Math.cos(ph) * rr, sd = sg * Math.sin(ph) * rr; return this.toUV(x, W.P[1] + sd * W.es[0], W.P[2] + sd * W.es[1]); },
 
   // ---- what lands on the glass ----
   addDrop(u, v, r) { const D = this.drops; let i = D.n; if (i >= this.MAXD) { i = (Math.random() * D.n) | 0; if (D.r[i] > r) return; } else D.n++; D.u[i] = u; D.v[i] = v; D.r[i] = r; D.vu[i] = 0; D.vv[i] = 0; D.s[i] = 0; },
@@ -68405,10 +68752,9 @@ const ScreenFx = {
       F.u[k] = F.u[i]; F.v[k] = v; F.r[k] = F.r[i]; F.m[k] = m; F.sd[k] = F.sd[i]; k++; }
     F.n = k;
   },
-  // the wipers between last frame's sweep and this one's. A blade's angle up from parked is 1.6 * sweep - 0.08 rad (less
-  // the car's own parked angle, PARK; down from the top's line for a blade hung from the top).
+  // A common motor fraction maps to a separate physical arc on each arm.
   wipe(w, pw, dt) {
-    if (!this.W.length) return; const PK = this.PARK != null ? this.PARK : 0.08, a0 = 1.6 * pw - PK, a1 = 1.6 * w - PK, dd = a1 - a0, dir = dd > 1e-6 ? 1 : dd < -1e-6 ? -1 : 0;
+    if (!this.W.length) return; const a0=pw,a1=w, dd = a1 - a0, dir = dd > 1e-6 ? 1 : dd < -1e-6 ? -1 : 0;
     // a stroke ends where the blades turn back or come to rest: what they carry is left there
     if (this.dir && dir !== this.dir) this.strokeEnd(a0, this.dir);
     this.dir = dir; this.bladeA = a1; if (!dir) return;
@@ -68421,12 +68767,12 @@ const ScreenFx = {
       F.u[fk] = F.u[i]; F.v[fk] = F.v[i]; F.r[fk] = F.r[i]; F.m[fk] = F.m[i]; F.sd[fk] = F.sd[i]; fk++; } F.n = fk;
     // the sheet and the mist
     const film = this.film, mist = this.mist, fm = this.filmM; this.fDirty = true;
-    for (const W of this.W) { const fR = W.fR, fF = W.fF; for (let k = 0; k < film.length; k++) { if (fR[k] >= REACH) continue; const f = fF[k]; if (f < lo - 0.03 || f > hi + 0.03) continue; if (film[k] > 0.01) { const v3 = film[k] * 3e-8; W.water += v3; got += v3; } film[k] *= 0.05; mist[k] *= 0.03; fm[k] *= 0.5; } }
+    for (const W of this.W) { const fR = W.fR, fF = W.fF; for (let k = 0; k < film.length; k++) { if (fR[k]<0||fR[k]>=REACH) continue; const f = fF[k]; if (f < lo - 0.03 || f > hi + 0.03) continue; if (film[k] > 0.01) { const v3 = film[k] * 3e-8; W.water += v3; got += v3; } film[k] *= 0.05; mist[k] *= 0.03; fm[k] *= 0.5; } }
     // the spots: snow, grit and wet mud go onto the rubber; dried mud is only half scraped off, smeared along the stroke
     const S = this.spots, cellA = this.gw / this.dW * (this.gh / this.dH); let sc = false;
     for (let i = 0; i < S.n; i++) { const wi = this.swept(S.u[i], S.v[i], lo - 0.01, hi + 0.01); if (wi < 0) continue; const W = this.W[wi], b = Math.min(NB - 1, (this._r / REACH * NB) | 0), amt = S.a[i] * 0.6 * Math.PI * S.r[i] * S.r[i] * S.e[i] / cellA, k = S.k[i];
       if (k === 1) { W.ls[b] += amt; S.a[i] = 0; } else if (k === 2) { W.ld[b] += amt; S.a[i] = 0; } else if (S.w[i] > 0.35 || this.wetGlass > 0.5) { W.lm[b] += amt; S.a[i] = 0; }
-      else { W.lm[b] += amt * 0.4; S.a[i] *= 0.55; S.e[i] = Math.min(5, S.e[i] * 1.35); S.d[i] = a1 + Math.PI / 2; }
+      else { W.lm[b] += amt * 0.4; S.a[i] *= 0.55; S.e[i] = Math.min(5, S.e[i] * 1.35); S.d[i] = Math.atan2(W.sg*Math.sin(a1*W.sweep-W.park),-W.sx*Math.cos(a1*W.sweep-W.park)) + Math.PI / 2; }
       sc = true; }
     if (sc) { this.compactSpots(); this.spotsDirty = true; }
     // the film of dirt (each cell once a stroke): what the rubber takes, what it leaves behind as a smear
@@ -68443,7 +68789,7 @@ const ScreenFx = {
         // what it carries washes off the rubber in the water running off it
         if (wg > 0.5) { const f = Math.exp(-dt / 0.7); for (let b = 0; b < NB; b++) { lm[b] *= f; ld[b] *= f; } } } }
     // where the glass was wet the blade leaves a few fine droplets behind it
-    if (got > 0 && this.wetGlass > 0.5) for (const W of this.W) for (let q = 0; q < 3; q++) { const uv = this.bladeUV(W, a1 - dir * (0.02 + 0.06 * R()), 0.04 + 0.4 * R()); if (uv) this.addDrop(uv[0], uv[1], 0.00015 + 0.00025 * R()); }
+    if (got > 0 && this.wetGlass > 0.5) for (const W of this.W) for (let q = 0; q < 3; q++) { const uv = this.bladeUV(W, a1 - dir * (0.02 + 0.06 * R()), .035+.93*R()); if (uv) this.addDrop(uv[0], uv[1], 0.00015 + 0.00025 * R()); }
   },
   // the end of a stroke: the dirt the blade carried left in a band just beyond it, its water as a line of drops (most
   // of it runs off the bottom of the glass when it parks)
@@ -68458,7 +68804,7 @@ const ScreenFx = {
       W.lm.fill(0); W.ld.fill(0); W.ls.fill(0);
       const vol = W.water * (dir > 0 ? 0.8 : 0.3); W.water = 0; if (vol <= 0) continue;
       const n = Math.min(40, 2 + Math.round(vol * 2e8)), r3 = vol / n;
-      for (let i = 0; i < n; i++) { const uv = this.bladeUV(W, a + dir * (0.01 + 0.015 * R()), 0.04 + 0.4 * R()); if (uv) this.addDrop(uv[0], uv[1], Math.min(0.003, Math.cbrt(r3 * (0.4 + 1.2 * R())))); }
+      for (let i = 0; i < n; i++) { const uv = this.bladeUV(W, a + dir * (0.01 + 0.015 * R()), .035+.93*R()); if (uv) this.addDrop(uv[0], uv[1], Math.min(0.003, Math.cbrt(r3 * (0.4 + 1.2 * R())))); }
     }
   },
   // five times a second: the dust settling, the dirt drying (mud lightens and goes opaque), rain wetting and washing
@@ -68573,7 +68919,7 @@ const ScreenFx = {
     const D = this.drops, g = this.dPts.geometry, P = g.attributes.position.array, A = g.attributes.aR.array, V = g.attributes.aV.array; let n = 0;
     for (let i = 0; i < D.n; i++, n++) { P[n * 3] = D.u[i]; P[n * 3 + 1] = D.v[i]; A[n] = D.r[i]; const sv = Math.hypot(D.vu[i], D.vv[i]), e = Math.min(2.5, sv * 5); V[n * 2] = sv > 1e-4 ? D.vu[i] / sv * e : 0; V[n * 2 + 1] = sv > 1e-4 ? D.vv[i] / sv * e : 0; }
     if (this.dir) for (const W of this.W) { if (W.water <= 2e-9) continue; const k = Math.min(1, W.water * 3e6), RB = mulberry32((W.P[0] * 1e4) | 0);
-      const cu = Math.cos(this.bladeA), cv = Math.sin(this.bladeA);
+      const angle=this.bladeA*W.sweep-W.park,cu=Math.cos(angle)*W.sx,cv=Math.sin(angle)*W.sg;
       for (let j = 0; j < 80; j++) { const f = (j + RB()) / 80, w = (0.25 + 0.75 * f) * k * (0.5 + 0.9 * RB() * RB()), uv = this.bladeUV(W, this.bladeA + this.dir * (0.006 + 0.006 * w), 0.03 + (this.REACH - 0.04) * f); if (!uv || w < 0.08) continue;
         P[n * 3] = uv[0]; P[n * 3 + 1] = uv[1]; A[n] = 0.0002 + 0.0006 * w; V[n * 2] = cu * 2.5; V[n * 2 + 1] = cv * 2.5; n++; } }
     g.setDrawRange(0, n); g.attributes.position.needsUpdate = true; g.attributes.aR.needsUpdate = true; g.attributes.aV.needsUpdate = true;
