@@ -1,5 +1,5 @@
 'use strict';
-// Browser regression and contact sheets. Usage in src/round106/models.md, src/round109/README.md and src/round111/README.md
+// Browser regression and contact sheets. See src/round112/README.md for usage.
 const { chromium } = require('playwright');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -13,13 +13,16 @@ const cabin = process.argv.includes('--cabin');
 const plumbing = process.argv.includes('--plumbing');
 const drivetrain = plumbing || process.argv.includes('--drivetrain');
 const groupB = drivetrain || cabin || bodywork || process.argv.includes('--group-b');
+const groupA = process.argv.includes('--group-a');
+const render = process.argv.includes('--render');
+assert.ok(!(groupA && groupB),'Choose only one car class per run');
 const night = process.argv.includes('--night');
 const software = process.argv.includes('--software');
 const failures = [];
 const report = [];
 if (out) fs.mkdirSync(out,{recursive:true});
 
-function prepare({level,night,images,groupB,bodywork,cabin,drivetrain,plumbing}) {
+function prepare({level,night,images,render,groupB,bodywork,cabin,drivetrain,plumbing}) {
   // Measure the factory rigs without running a race behind the studio.
   frame = () => {};
   Gfx.level = level;
@@ -29,8 +32,8 @@ function prepare({level,night,images,groupB,bodywork,cabin,drivetrain,plumbing})
   fill.position.set(-4,4,-5);
   scene.add(new T.HemisphereLight(0xf4f9ff,0x8b8790,0.68),key,fill);
   scene.background = new T.Color(0xc4cbd3);
-  const gl = images && new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});
-  if (gl) gl.setSize(800,420);
+  const gl = (images || render) && new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});
+  if (gl) gl.setSize(images ? 800 : 320,images ? 420 : 168);
   if (bodywork && gl) {
     gl.toneMapping=T.CustomToneMapping;gl.toneMappingExposure=0.94;
     key.intensity=0.69;fill.intensity=0.53;
@@ -55,12 +58,30 @@ function prepare({level,night,images,groupB,bodywork,cabin,drivetrain,plumbing})
       if (!s.formula && (!summary.lamps.includes('tail') || summary.lamps.filter(k=>k==='head').length<2)) throw Error(id+' missing lamps');
       r.root.traverse(m=>{
         if (m.name==='BackfireFlame') m.visible=false;
-        if (!m.isMesh || !['BodyMesh','GlassMesh','TrimMesh'].includes(m.name)) return;
+        if (!m.isMesh) return;
+        const geo = m.geometry, attrs = geo.attributes, size = attrs.position.count;
+        for (const [key,attr] of Object.entries(attrs)) {
+          if (attr.count !== size) throw Error(id+' '+m.name+' '+key+' length');
+          for (const x of attr.array) if (!Number.isFinite(x)) summary.bad++;
+        }
+        if (geo.index) for (const v of geo.index.array) if (v>=size) throw Error(id+' '+m.name+' index');
+        if (m.isSkinnedMesh) {
+          const bone = attrs.skinIndex, wt = attrs.skinWeight;
+          if (bone.itemSize!==4 || wt.itemSize!==4) throw Error(id+' '+m.name+' skin width');
+          for (let i=0;i<size*4;i+=4) {
+            let sum=0;
+            for (let j=i;j<i+4;j++) {
+              if (bone.array[j]>=m.skeleton.bones.length || wt.array[j]<0) throw Error(id+' '+m.name+' bone or weight '+j);
+              sum+=wt.array[j];
+            }
+            if (Math.abs(1-sum)>1e-5) throw Error(id+' '+m.name+' skin total '+sum+' at '+i/4);
+          }
+        }
+        if (!['BodyMesh','GlassMesh','TrimMesh'].includes(m.name)) return;
         const g=m.geometry, P=g.attributes.position.array, idx=g.index?.array;
         const count=(idx ? idx.length : P.length/3)/3;
         summary.meshes++;
         summary.exterior+=count;
-        for (const a of Object.values(g.attributes)) for (const x of a.array) if (!Number.isFinite(x)) summary.bad++;
         const gb=g.userData.gb;
         if (gb.pn.length!==count || (gb.cov && gb.cov.length!==count) ||
             gb.parts.some(p=>p.start<0 || p.end>count || p.start>=p.end)) throw Error(id+' panel range');
@@ -229,10 +250,32 @@ function prepare({level,night,images,groupB,bodywork,cabin,drivetrain,plumbing})
       const check=factoryFor(id).debugInspectCar(id,{car:r,quiet:true});
       summary.shell=check.shell;
       summary.issues=check.issues;
-      if(groupB) for(const issue of check.issues) {
+      summary.render=check.render;
+      summary.authored=check.triangles;
+      summary.untagged=check.submeshes.reduce((n,row)=>n+row.untagged,0);
+      const cockpit=r.root.getObjectByName('InteriorMesh').geometry;
+      if (summary.authored!==summary.exterior+cockpit.attributes.position.count/3)
+        throw Error(id+' incomplete triangle count');
+      const gear=r.mech;
+      if (gear) {
+        const geo=gear.mesh.geometry;
+        summary.gearVertices=geo.attributes.position.count;
+        if (!geo.index || summary.gearVertices!==gear.nv) throw Error(id+' running gear layout');
+        if (gear.mesh.visible!==(level!=='vlow'||!!s.formula)) throw Error(id+' running gear visibility');
+        const pos=geo.attributes.position.array;
+        for (const p of gear.P) {
+          if (p.o+p.nv>gear.nv || !p.nv) throw Error(id+' part overflow');
+          if (p.hid) continue;
+          for (let i=3*p.o;i<3*(p.o+p.nv);i+=3)
+            if (!pos[i] && !pos[i+1] && !pos[i+2]) throw Error(id+' unwritten running gear vertex');
+        }
+      }
+      summary.budget=check.budget;
+      if (!check.render.calls || !check.render.triangles || !check.render.geometryBytes) throw Error(id+' empty model');
+      for(const issue of check.issues) {
         if(!issue.includes('budget')&&!issue.includes('boundary edges')) failures.push({id,issue});
       }
-      if (!images) return {summary};
+      if (!gl) return {summary};
       if (!num) { sheet.width=1200;sheet.height=rowHeight*total; }
       const y=num*rowHeight;
       const bounds=new T.Box3().setFromBufferAttribute(r.root.getObjectByName('BodyMesh').geometry.attributes.position);
@@ -240,6 +283,18 @@ function prepare({level,night,images,groupB,bodywork,cabin,drivetrain,plumbing})
       const width=Math.max(1.09*size.z,2.19*size.y,1.74*size.x);
       const camera=new T.OrthographicCamera(-width/2,width/2,0.2625*width,-0.2625*width,0.01,80);
       scene.add(r.root);
+      if (render) {
+        // Measure the same pose and visibility set as the report. A single
+        // ortho colour pass includes every car mesh inside the frame.
+        camera.position.set(centre.x+8,centre.y+5,centre.z+10);
+        camera.lookAt(centre);
+        gl.render(scene,camera);
+        const {calls,triangles}=gl.info.render;
+        summary.webgl={calls,triangles};
+        if (calls!==check.render.calls || triangles!==check.render.triangles)
+          failures.push({id,measured:summary.webgl,expected:[check.render.calls,check.render.triangles]});
+        if (!images) return {summary};
+      }
       if(groupB){
         if(r._glow) r._glow.visible=false;
         const board=document.createElement('canvas'), ctx=board.getContext('2d');
@@ -300,7 +355,11 @@ function prepare({level,night,images,groupB,bodywork,cabin,drivetrain,plumbing})
             };
             g.setIndex(indices(g.userData.gb.parts.filter(p=>p.unit==='drive110').map(p=>[3*p.start,3*p.end])));
             g.clearGroups();
-            drive.geometry.setIndex(indices(r.mech.P.filter(p=>p.halfshaft||p.prop110).map(p=>[p.o,p.o+p.nv])));
+            // Filter the static triangle index, retaining the winding and the
+            // cap fans of the independently animated shafts.
+            const shafts=r.mech.P.filter(p=>p.halfshaft||p.prop110);
+            const selected=drive.geometry.index.array.filter(i=>shafts.some(p=>i>=p.o && i<p.o+p.nv));
+            drive.geometry.setIndex(new T.BufferAttribute(selected,1));
             drive.geometry.clearGroups();
             r.root.traverse(m=>{if(m.isMesh)m.visible=m===body||m===r.detail110;});
             scene.background=new T.Color(0xbac5cb);
@@ -451,10 +510,10 @@ function prepare({level,night,images,groupB,bodywork,cabin,drivetrain,plumbing})
     await page.addInitScript(()=>localStorage.setItem('sr86.gfx','"vlow"'));
     await page.goto(origin+'/#202/midday/clear',{waitUntil:'domcontentloaded',timeout:90000});
     await page.waitForFunction(()=>typeof G==='object' && G.T,null,{timeout:60000});
-    const ids=await page.evaluate(prepare,{level,night,images:!!out,groupB,bodywork,cabin,drivetrain,plumbing});
+    const ids=await page.evaluate(prepare,{level,night,images:!!out,render,groupB,bodywork,cabin,drivetrain,plumbing});
     assert.deepEqual(ids.sort(),ref.map(q=>q.id).sort());
     for (const cls of new Set(ref.map(c=>c.cls))) {
-      if (groupB && cls!=='B') continue;
+      if ((groupB && cls!=='B') || (groupA && cls!=='A')) continue;
       const list=ref.filter(q=>q.cls===cls);
       for (const [num,item] of list.entries()) {
         const {summary:q,image}=await page.evaluate(data=>captureCar(data),{...item,num,total:list.length});
