@@ -89,20 +89,90 @@ const page = (() => {
   const gz = ready('.gz', zlib.gunzipSync) || zlib.gzipSync(raw, { level: 9 });
   return { raw, br, gz, etag };
 })();
+// Same renderer on a static site and the Node host. The URL includes its revision.
+const engine = (() => {
+  const raw = fs.readFileSync(path.join(__dirname, 'vendor', 'three.r128.min.js'));
+  return { raw, gzip: zlib.gzipSync(raw, { level: 9 }) };
+})();
+function accepts(req, encoding) {
+  return String(req.headers['accept-encoding'] || '').split(',').some(part => {
+    const [name, weight] = part.toLowerCase().trim().split(/\s*;\s*q\s*=\s*/);
+    return name === encoding && (weight === undefined || Number(weight) > 0);
+  });
+}
 const HEAD = { 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer' };
-const REAL = new Map();
+// Course downloads share this process with the race relay. Keep file reads, hashing
+// and compression off its event loop. Bound both concurrent work and resident buffers.
+const gzipCourse = require('util').promisify(zlib.gzip);
+const courses = new Map(), loading = new Map(), queue = [];
+const COURSE_BUDGET = 32 * 1024 * 1024;
+let courseBytes = 0, active = 0;
+async function loadCourse(id) {
+  if (active >= 2) await new Promise(resolve => queue.push(resolve));
+  else active++;
+  try {
+    const raw = await fs.promises.readFile(path.join(__dirname, 'real', id + '.json'));
+    const hash = await crypto.webcrypto.subtle.digest('SHA-1', raw);
+    const etag = '"' + Buffer.from(hash).toString('hex').slice(0, 20) + '"';
+    const gz = await gzipCourse(raw, { level: 6 });
+    const file = { raw, gz, etag, size: raw.length + gz.length };
+    if (file.size <= COURSE_BUDGET) {
+      while (courseBytes + file.size > COURSE_BUDGET) {
+        const oldest = courses.keys().next().value;
+        courseBytes -= courses.get(oldest).size;
+        courses.delete(oldest);
+      }
+      courses.set(id, file); courseBytes += file.size;
+    }
+    return file;
+  } finally {
+    const next = queue.shift(); if (next) next(); else active--;
+  }
+}
 function realFile(id) {
-  if (REAL.has(id)) return REAL.get(id); let raw; try { raw = fs.readFileSync(path.join(__dirname, 'real', id + '.json')); } catch (e) { return null; }
-  const f = { raw, gz: zlib.gzipSync(raw, { level: 9 }), etag: '"' + crypto.createHash('sha1').update(raw).digest('hex').slice(0, 20) + '"' }; REAL.set(id, f); return f;
+  if (courses.has(id)) {
+    const file = courses.get(id);
+    courses.delete(id); courses.set(id, file);
+    return Promise.resolve(file);
+  }
+  if (!loading.has(id)) {
+    if (queue.length >= 16) return Promise.reject(Object.assign(new Error('Busy'), { code: 'BUSY' }));
+    loading.set(id, loadCourse(id).finally(() => loading.delete(id)));
+  }
+  return loading.get(id);
+}
+async function sendCourse(id, req, res, head) {
+  let f;
+  try { f = await realFile(id); }
+  catch (err) {
+    if (res.destroyed) return;
+    const missing = err.code === 'ENOENT';
+    res.writeHead(missing ? 404 : err.code === 'BUSY' ? 503 : 500, Object.assign(head, { 'Content-Type': 'text/plain' }));
+    res.end(missing ? 'Not found' : 'Course unavailable'); return;
+  }
+  if (res.destroyed) return;
+  Object.assign(head, { 'Content-Type': 'application/json', 'Cache-Control': 'no-cache', ETag: f.etag, Vary: 'Accept-Encoding' });
+  if ((req.headers['if-none-match'] || '').split(/\s*,\s*/).includes(f.etag)) { res.writeHead(304, head); res.end(); return; }
+  const gz = accepts(req, 'gzip'), body = gz ? f.gz : f.raw;
+  if (gz) head['Content-Encoding'] = 'gzip';
+  head['Content-Length'] = body.length;
+  res.writeHead(200, head); res.end(req.method === 'HEAD' ? undefined : body);
 }
 const stats = { pages: 0, bytes: 0, most: 0 };
 const server = http.createServer((req, res) => {
   const u = (req.url || '/').split('?')[0], head = Object.assign({}, HEAD);
   if (req.method !== 'GET' && req.method !== 'HEAD') { res.writeHead(405, Object.assign(head, { Allow: 'GET, HEAD' })); res.end(); return; }
+  if (u === '/vendor/three.r128.min.js') {
+    const gzip = accepts(req, 'gzip'), body = gzip ? engine.gzip : engine.raw;
+    if (gzip) head['Content-Encoding'] = 'gzip';
+    res.writeHead(200, Object.assign(head, { 'Content-Type': 'text/javascript; charset=utf-8',
+      'Cache-Control': 'public, max-age=31536000, immutable', Vary: 'Accept-Encoding', 'Content-Length': body.length }));
+    res.end(req.method === 'HEAD' ? undefined : body); return;
+  }
   if (u === '/' || u === '/index.html') {
     Object.assign(head, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache', ETag: page.etag, Vary: 'Accept-Encoding' });
     if ((req.headers['if-none-match'] || '').split(/\s*,\s*/).includes(page.etag)) { res.writeHead(304, head); res.end(); return; }
-    const ae = String(req.headers['accept-encoding'] || ''), enc = /\bbr\b/.test(ae) ? 'br' : /\bgzip\b/.test(ae) ? 'gzip' : '';
+    const enc = accepts(req, 'br') ? 'br' : accepts(req, 'gzip') ? 'gzip' : '';
     const body = enc === 'br' ? page.br : enc === 'gzip' ? page.gz : page.raw;
     if (enc) head['Content-Encoding'] = enc; head['Content-Length'] = body.length;
     if (req.method === 'GET') { stats.pages++; stats.bytes += body.length; }
@@ -115,15 +185,16 @@ const server = http.createServer((req, res) => {
     res.writeHead(200, Object.assign(head, { 'Content-Type': 'text/javascript; charset=utf-8', 'Cache-Control': 'no-cache' })); res.end(req.method === 'HEAD' ? undefined : js); return;
   }
   // (the co-drivers' recordings, each voice's in each language (voice/ID-LANG.mp3), fetched by the page when it is chosen)
-  { const m = /^\/voice\/((?:[a-z0-9]{1,3}-)?[a-z]{2})\.mp3$/.exec(u); if (m) { const f = path.join(__dirname, 'voice', m[1] + '.mp3'); let b = null; try { b = fs.readFileSync(f); } catch (e) { }
-    if (b) { res.writeHead(200, Object.assign(head, { 'Content-Type': 'audio/mpeg', 'Content-Length': b.length, 'Cache-Control': 'public, max-age=86400' })); res.end(req.method === 'HEAD' ? undefined : b); return; } } }
-  // (the game's own real courses (real/ID.json), fetched by the page when one is chosen: read and compressed when first
-  // asked for, then kept; names of up to 40 letters, as silverstone_international has 25 - round 82)
-  { const m = /^\/real\/([a-z0-9_]{1,40})\.json$/.exec(u); if (m) { const f = realFile(m[1]);
-    if (f) { Object.assign(head, { 'Content-Type': 'application/json', 'Cache-Control': 'no-cache', ETag: f.etag, Vary: 'Accept-Encoding' });
-      if ((req.headers['if-none-match'] || '').split(/\s*,\s*/).includes(f.etag)) { res.writeHead(304, head); res.end(); return; }
-      const gz = /\bgzip\b/.test(String(req.headers['accept-encoding'] || '')), body = gz ? f.gz : f.raw; if (gz) head['Content-Encoding'] = 'gzip'; head['Content-Length'] = body.length;
-      res.writeHead(200, head); res.end(req.method === 'HEAD' ? undefined : body); return; } } }
+  { const m = /^\/voice\/((?:[a-z0-9]{1,3}-)?[a-z]{2})\.mp3$/.exec(u); if (m) {
+    fs.readFile(path.join(__dirname, 'voice', m[1] + '.mp3'), (err, b) => {
+      if (res.destroyed) return;
+      if (err) { res.writeHead(err.code === 'ENOENT' ? 404 : 500, head); res.end(); return; }
+      res.writeHead(200, Object.assign(head, { 'Content-Type': 'audio/mpeg', 'Content-Length': b.length, 'Cache-Control': 'public, max-age=86400' }));
+      res.end(req.method === 'HEAD' ? undefined : b);
+    });
+    return; } }
+  { const m = /^\/real\/([a-z0-9_]{1,40})\.json$/.exec(u);
+    if (m) { sendCourse(m[1], req, res, head); return; } }
   // (the land along the Shuto network (real/w86/b_A_B.json, gzipped as made, and its index.json) and its photographs
   // (real/w88/b_A_B.jpg), fetched by the page for a Shuto course: sent from the disk as they are, not kept here - round 90)
   { const m = /^\/real\/(w86\/(?:b_-?\d{1,3}_-?\d{1,3}|index)\.json|w88\/b_-?\d{1,3}_-?\d{1,3}\.jpg)$/.exec(u); if (m) {

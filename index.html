@@ -1324,7 +1324,7 @@ body[data-tri] #hud{left:33.3333vw;right:33.3333vw}
   </div>
 </div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="vendor/three.r128.min.js"></script>
 <script src="config.js"></script>
 <script>
 // ---------- the game on its own website: races, names and stage times through the game's server ----------
@@ -4663,6 +4663,14 @@ const lerp = (a, b, t) => a + (b - a) * t;
 const smooth = (e0, e1, x) => { const t = clamp((x - e0) / (e1 - e0), 0, 1); return t * t * (3 - 2 * t); };
 function wrapAngle(a) { while (a > Math.PI) a -= 2 * Math.PI; while (a < -Math.PI) a += 2 * Math.PI; return a; }
 function strHash(s) { s = String(s); let h = 2166136261 >>> 0; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+// PRNG state stays with the simulation object so render/audio calls cannot advance it.
+// Use an integer rather than a closure so a snapshot can copy it.
+function simRandom(owner) {
+  let t = owner.rng86 = ((owner.rng86 | 0) + 0x6D2B79F5) | 0;
+  t = Math.imul(t ^ (t >>> 15), 1 | t);
+  t ^= t + Math.imul(t ^ (t >>> 7), 61 | t);
+  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+}
 function mulberry32(a) { return function () { a |= 0; a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 function makeRng(seed) {
   const f = mulberry32(strHash('stage:' + seed));
@@ -4712,7 +4720,12 @@ function curveNote(s, r, ang, w) {
 }
 // distance calls, as a co-driver rounds them
 function distCall(m) { return m < 100 ? Math.round(m / 10) * 10 : m < 300 ? Math.round(m / 50) * 50 : Math.min(1000, Math.round(m / 100) * 100); }
-function jumpProf(t) { if (t < 0.6) return Math.pow(t / 0.6, 1.7); if (t < 0.64) return 1 - ((t - 0.6) / 0.04) * 1.25; return -0.25 * (1 - smooth(0.64, 1, t)); }
+// The road meets the jump at the existing elevation, slope and curvature at both ends.
+// Skew the crest slightly towards the landing. A whole downslope replaces the old 4% lip.
+function jumpProf(t) {
+  const u = t - 0.16 * t * (1 - t), arch = 4 * u * (1 - u);
+  return arch * arch * arch;
+}
 
 const FEATURE_LABEL = { xover: 'Crossover bridge (run over and under)', hairpins: 'Hairpin switchbacks', square: 'Square junctions', squares: 'Square bends', grid: 'Cattle grids', esses: 'Esses', chicane: 'Chicanes', crest: 'Blind crests', jump: 'Jumps', bridge: 'Bridges', ford: 'Water splashes', narrows: 'Narrow gates', roundabout: 'Roundabouts', tightens: 'Tightening bends', opens: 'Opening bends' };
 
@@ -6143,7 +6156,7 @@ function r71Emit(c, S, D, R) {
     delete R.ev[part]; const w = ev.w || 1, nl = Math.hypot(ev.n[0], ev.n[1], ev.n[2]) || 1, E = Math.max(0, ev.E), n0 = D.hits.length, pb = [ev.p[0] / w, ev.p[1] / w, ev.p[2] / w], nb = [ev.n[0] / nl, ev.n[1] / nl, ev.n[2] / nl];
     dmgHit(c, ev.k, clamp(pb[0], -hw, hw), pb[1] + G.hc, pb[2], nb[0], nb[1], nb[2], Math.sqrt(2 * E / G.m), -1, false, E);
     const dd = (R.d[part] || 0) - ev.d0; if (D.hits.length > n0) { const q = D.hits[D.hits.length - 1]; q.p71 = part; q.d71 = dd; }
-    if (part === 'nose' && dd > 0 && (R.d.nose || 0) >= R71.nose.L - 1e-4 && !R.gone.nose && Math.random() < 0.5) r71Break(D, R, G, 'nose', pb, nb);
+    if (part === 'nose' && dd > 0 && (R.d.nose || 0) >= R71.nose.L - 1e-4 && !R.gone.nose && simRandom(D) < 0.5) r71Break(D, R, G, 'nose', pb, nb);
   }
 }
 // a part gone: its points and boxes meet nothing more, its fittings are torn off the drawn car (CarDmg: r71Reqs), and
@@ -6158,15 +6171,15 @@ function r71Break(D, R, G, key, pb, nb) {
 // knocked out of line), break past their strength - a bent link's sooner - and a wheel whose links break is torn off,
 // the more surely the harder past it (no tether in 1996, est.); its tyre and rim as before. True if it is torn off.
 function r71Corner(D, S, G, i, q) {
-  const W = D.w[i], rho = q.rho, Wg = G.K.W[i], side = Math.abs(q.nb[0]) > 0.5, sg = side ? -Math.sign(Wg.lx) * Math.sign((q.pb[2] - Wg.lz) || 1) : (Math.random() < 0.5 ? -1 : 1);
+  const W = D.w[i], rho = q.rho, Wg = G.K.W[i], side = Math.abs(q.nb[0]) > 0.5, sg = side ? -Math.sign(Wg.lx) * Math.sign((q.pb[2] - Wg.lz) || 1) : (simRandom(D) < 0.5 ? -1 : 1);
   const thr = 1 - (1 - R71.corner.bend) * (1 - Math.max(0, Math.min(1, W.arm))); let off = false;
   if (rho >= thr || (W.broke && rho >= 0.5)) {
     if (!W.broke) { W.broke = 1; W.arm = 0; W.toe += sg * 0.14; W.cam += 0.2; dmgNews(D, `${cap1(CORNER[i])} suspension broken`); }
-    if (Math.random() < (rho >= 1 ? clamp(0.2 + 2 * (rho - 1), 0.2, 1) : 0.8)) { W.off = 1; dmgNews(D, `${cap1(CORNER[i])} wheel torn off`); off = true; }
+    if (simRandom(D) < (rho >= 1 ? clamp(0.2 + 2 * (rho - 1), 0.2, 1) : 0.8)) { W.off = 1; dmgNews(D, `${cap1(CORNER[i])} wheel torn off`); off = true; }
   } else if (rho >= R71.corner.bend) { const e = (rho - R71.corner.bend) / (1 - R71.corner.bend);
     W.toe += sg * e * 0.03; W.cam += (side ? 1 : -1) * e * 0.02; W.arm = Math.max(0.05, W.arm - e * 0.6);
     if (Math.abs(W.toe) > 0.02 && !W.bentTold) { W.bentTold = 1; dmgNews(D, `${cap1(CORNER[i])} wheel knocked out of line`); } }
-  const v = q.vn; if (v > 3) { W.rim = Math.min(1, W.rim + (v - 3) / 18); if (!W.flat && Math.random() < (v - 6) / 12 * (D.punct ? D.punct[i] : 1)) { W.flat = 1; dmgNews(D, `Puncture, ${CORNER[i]}`); } }
+  const v = q.vn; if (v > 3) { W.rim = Math.min(1, W.rim + (v - 3) / 18); if (!W.flat && simRandom(D) < (v - 6) / 12 * (D.punct ? D.punct[i] : 1)) { W.flat = 1; dmgNews(D, `Puncture, ${CORNER[i]}`); } }
   dmgState(D, S); return off;
 }
 // A blow on the Ballista's body (applyHits, after a wheel's own): the part that takes it - or, crushed as far as it goes
@@ -6196,8 +6209,8 @@ function r71Hit(c, D, h, S, K, HU, real, e) {
     R[k] = Math.min(C.L, (R[k] || 0) + add);
     if (R[k] > 0.015 && !R[k + 't']) { R[k + 't'] = 1; dmgNews(D, k === 'cF' ? 'The survival cell is damaged at the front' : 'The survival cell is damaged at the side'); }
     if (real) {
-      if (k === 'cF' && add > 0.005) { D.steer.off += (Math.random() < 0.5 ? -1 : 1) * add * 0.08; D.steer.lock = Math.max(0.5, D.steer.lock - add * 3); dmgNews(D, 'Steering knocked out of true');
-        for (const i of [0, 1]) { const W = D.w[i]; if (W.off) continue; W.arm = Math.max(0, W.arm - add * 6); W.toe += (Math.random() - 0.5) * add * 0.4; if (W.arm <= 0 && !W.broke) { W.broke = 1; W.cam += 0.1; dmgNews(D, `${cap1(CORNER[i])} suspension broken`); } } }
+      if (k === 'cF' && add > 0.005) { D.steer.off += (simRandom(D) < 0.5 ? -1 : 1) * add * 0.08; D.steer.lock = Math.max(0.5, D.steer.lock - add * 3); dmgNews(D, 'Steering knocked out of true');
+        for (const i of [0, 1]) { const W = D.w[i]; if (W.off) continue; W.arm = Math.max(0, W.arm - add * 6); W.toe += (simRandom(D) - 0.5) * add * 0.4; if (W.arm <= 0 && !W.broke) { W.broke = 1; W.cam += 0.1; dmgNews(D, `${cap1(CORNER[i])} suspension broken`); } } }
       if ((R.cF || 0) >= R71.cellF.dead || (R.cS || 0) >= R71.cellS.dead) D.cell71 = 1; }
   }
   if (base === 'hoop' && h.d71 != null && (R.d.hoop || 0) > 0.03 && !R.hoopT) { R.hoopT = 1; dmgNews(D, 'Roll hoop crushed'); }
@@ -6208,13 +6221,13 @@ function r71Hit(c, D, h, S, K, HU, real, e) {
   if (base === 'pod' && !roll) { const u = G.Ui(h.z); if (u <= -1.1 && u >= -2.0 && depth > 0.04) { const was = D.rad; D.rad = Math.min(1, D.rad + (depth - 0.04) / 0.1); if (was < 0.05 && D.rad >= 0.05) dmgNews(D, 'Radiator holed: watch the temperature'); } }
   if ((S.boost === 'turbo' || S.boost === 'twin') && base === 'pod' && depth > 0.06) { const was = D.turbo; D.turbo = Math.max(0.55, D.turbo - (depth - 0.06) * 2); if (was === 1) dmgNews(D, 'Intercooler damaged: less boost'); }
   if (at === 'gbox' && !h.under) { const E = h.E != null ? h.E : 0.5 * G.m * h.dv * h.dv; if (E > 1500) { const was = D.box; D.box = Math.max(0, D.box - E / R71.gbox.E); if (was === 1) dmgNews(D, 'Gearbox casing damaged');
-    if (Math.random() < E / (2 * R71.gbox.E)) { const g = 2 + Math.floor(Math.random() * (S.gears.length - 1)); if (!D.lost.includes(g)) { D.lost.push(g); dmgNews(D, `Gearbox: ${ordinalG(g)} gear gone`); } } } }
+    if (simRandom(D) < E / (2 * R71.gbox.E)) { const g = 2 + Math.floor(simRandom(D) * (S.gears.length - 1)); if (!D.lost.includes(g)) { D.lost.push(g); dmgNews(D, `Gearbox: ${ordinalG(g)} gear gone`); } } } }
   if (h.under) {
     const sumpZ = S.epos === 'front' ? K.a - 0.2 : S.epos === 'mid' ? -0.55 : -K.b - 0.2, boxZ = S.epos === 'front' ? 0.1 : S.epos === 'mid' ? -K.b + 0.1 : -K.b + 0.35;
     if (Math.abs(h.z - sumpZ) < 0.55 && h.dv > U.sump) { const was = D.sump; D.sump = Math.min(1, D.sump + (h.dv - U.sump) / 7); if (was === 0) dmgNews(D, 'Sump holed: losing oil'); }
     if (Math.abs(h.z - boxZ) < 0.55 && h.dv > U.box) { D.box = Math.max(0, D.box - (h.dv - U.box) / 12);
-      if (Math.random() < (h.dv - U.box) / 8) { const g = 2 + Math.floor(Math.random() * (S.gears.length - 1)); if (!D.lost.includes(g)) { D.lost.push(g); dmgNews(D, `Gearbox: ${ordinalG(g)} gear gone`); } } }
-    if (h.dv > U.shaft && Math.random() < (h.dv - U.shaft) / 10) { const fr = h.z > 0 ? 'f' : 'r'; if ((fr === 'f' ? S.fs > 0 : S.fs < 1) && D.shaft[fr]) { D.shaft[fr] = 0; dmgNews(D, `${fr === 'f' ? 'Front' : 'Rear'} driveshaft broken`); } }
+      if (simRandom(D) < (h.dv - U.box) / 8) { const g = 2 + Math.floor(simRandom(D) * (S.gears.length - 1)); if (!D.lost.includes(g)) { D.lost.push(g); dmgNews(D, `Gearbox: ${ordinalG(g)} gear gone`); } } }
+    if (h.dv > U.shaft && simRandom(D) < (h.dv - U.shaft) / 10) { const fr = h.z > 0 ? 'f' : 'r'; if ((fr === 'f' ? S.fs > 0 : S.fs < 1) && D.shaft[fr]) { D.shaft[fr] = 0; dmgNews(D, `${fr === 'f' ? 'Front' : 'Rear'} driveshaft broken`); } }
   }
   return true;
 }
@@ -9712,7 +9725,7 @@ function layStage(seedStr, force) {
       onCommit(sp) { const [a, b] = sp(1); let side = R.chance(0.5) ? 1 : -1; for (const off of [6, 14, 22]) { const i = a + off, w = pts[i].w, gap = Math.min(R.range(3.0, 3.3), w - 2.1), r = ty ? 0.34 : 0.62, d = ty ? 0.7 : 1.1, n = Math.max(2, Math.floor((w - gap - 2 * r) / d) + 1);
         for (let j = 0; j < n; j++) colliders.push({ i, lat: side * (w / 2 - r - j * d), r, kind: 'bale', tyres: ty ? 1 : 0 }); side = -side; } feat('chicane', a, b, { tyres: ty }); crowd(a + 14, 1, 8, 4); } }; },
     crest: () => { const H = R.range(3, 5.5), L = R.range(80, 110), curved = R.chance(0.4), s = R.chance(0.5) ? 1 : -1, r = R.range(170, 240); const big = H > 4.4; const note = curved ? (big ? 'big crest, ' : 'over crest, ') + curveNote(s, r, L / r, W) : (big ? 'big crest' : 'flat over crest'); const main = curved ? { t: 'A', a: s * L / r, r, tag: 'crest', note } : { t: 'L', len: L, tag: 'crest', note }; return { ops: [{ t: 'L', len: 20 }, main, { t: 'L', len: 15 }], onCommit(sp) { const [a, b] = sp(1); feat('crest', a, b, { H }); } }; },
-    jump: () => { const H = R.range(1.3, 2.0); return { ops: [{ t: 'L', len: 30 }, { t: 'L', len: 44, tag: 'jump', note: (H > 1.8 ? 'big jump' : 'jump') + ', keep middle' }, { t: 'L', len: 40 }], onCommit(sp) { const [a, b] = sp(1); feat('jump', a, b, { H }); crowd(a + 14, 1, 14, 2); crowd(a + 14, -1, 14, 2); } }; },
+    jump: () => { const H = R.range(1.3, 2.0); return { ops: [{ t: 'L', len: 30 }, { t: 'L', len: 44, tag: 'jump', note: (H > 1.8 ? 'big jump' : 'jump') + ', keep middle' }, { t: 'L', len: 40 }], onCommit(sp) { const [a, b] = sp(1); feat('jump', a, b, { H, apron: 7 }); crowd(a + 14, 1, 14, 2); crowd(a + 14, -1, 14, 2); } }; },
     bridge: () => { const L = R.range(36, 50), bw = WIDE > 1 ? W - R.range(1.2, 2.4) : clamp(W - R.range(0.6, 1.2), 4.0, 5.6); return { ops: [{ t: 'L', len: 30 }, { t: 'L', len: L, tag: 'bridge', w: bw, surf: 'stone', note: 'over bridge, narrows' }, { t: 'L', len: 25 }], onCommit(sp) { const [a, b] = sp(1); feat('bridge', a, b, { flat: true }); for (let i = a; i <= b; i++) pts[i].wall = true; } }; },
     ford: () => ({ ops: [{ t: 'L', len: 30 }, { t: 'L', len: 52, tag: 'ford', note: surface === 'snow' ? 'caution, icy dip over frozen stream' : 'caution, water splash' }, { t: 'L', len: 25 }], onCommit(sp) { const [a, b] = sp(1); feat('ford', a, b, { flat: true }); crowd(Math.round((a + b) / 2), 1, 14, 6); crowd(Math.round((a + b) / 2), -1, 10, 6); } }),
     // an old stone bridge where a lane crosses a stream: one arch, the deck humped over it (fast, a car leaves the ground
@@ -10164,7 +10177,9 @@ function layStage(seedStr, force) {
   }
   for (let pass = 0; pass < (RWL ? 0 : 2); pass++) { const o = y.slice(); for (let i = 1; i < N - 1; i++) if (!fixed[i]) y[i] = (o[i - 1] + o[i] * 2 + o[i + 1]) / 4; }
   for (const f of feats) {
-    const a = f.s0, b = f.s1;
+    // Generated jumps have 30 m of straight approach and 40 m of runout. Use
+    // 14 m on each side for the vertical transitions. Arena ramps stay in their lane.
+    const apron = f.apron || 0, a = Math.max(0, f.s0 - apron), b = Math.min(N - 1, f.s1 + apron);
     for (let i = a; i <= b; i++) {
       const t = (i - a) / Math.max(1, b - a); const bump = (1 - Math.cos(2 * Math.PI * t)) / 2;
       if (f.type === 'crest') y[i] += f.H * bump; else if (f.type === 'jump') y[i] += f.H * jumpProf(t); else if (f.type === 'bridge') y[i] += (f.rw ? 0 : f.hump || 0.8) * bump; else if (f.type === 'ford') y[i] -= (f.pool ? 0.75 : 1.15) * bump;
@@ -10884,9 +10899,10 @@ function ringAt(T, x, z, i, pad) { if (T._ringsN !== T.feats.length) { T._rings 
 // set down on the course: on the course, not on a deck over it): see W86.surf; else as before. Round 87: on the
 // course's road or its junctions' lanes, a road of the network's joining it there no more than 0.35 m over it is the
 // course's - the two meet as one road, no kerb between them)
+function onShuto(T) { return !!T.real && typeof W86 !== 'undefined' && W86.on && W86.T === T; }
 function surfaceY(T, info, x, z, y, sc) {
   if (T.earth) return EARTH.surf(x, z, y); // (round 89: on the Earth, its surfaces)
-  if (W86.on && W86.T === T) { const r = W86.surf(x, z, y);
+  if (onShuto(T)) { const r = W86.surf(x, z, y);
     if (r) { const ry = r.y, hw = info.w / 2, X = T.pts[info.i] && T.pts[info.i].x85, foot = hw + (X ? X[info.lat >= 0 ? 0 : 1] || 0 : 0); if (Math.abs(info.lat) <= foot + 0.3) { const yc = roadSurfY(T, info.dist, clamp(info.lat, -hw, hw), info.w); if (y === undefined || (yc >= ry - 0.35 && yc <= y + 0.7)) { W86.hitW = 0; return surfaceY0(T, info, x, z, y, sc); } } W86.hitW = 1; return ry; }
     W86.hitW = 0; }
   return surfaceY0(T, info, x, z, y, sc);
@@ -12472,8 +12488,8 @@ function idleOf(S) {
 // revs rise), and never brakes it
 function idleTorque(c, S, thr, dt, fr) {
   if (thr >= 0.3) return 0;
-  const I = idleOf(S), h = c.idh || (c.idh = { ph: Math.random(), w: 0, wt: 0, tt: 0, f: 1 });
-  h.tt -= dt; if (h.tt <= 0) { h.tt = 0.25 + 0.6 * Math.random(); h.wt = Math.random() * 2 - 1; h.f = 0.75 + 0.5 * Math.random(); }
+  const I = idleOf(S), h = c.idh || (c.idh = { ph: simRandom(c), w: 0, wt: 0, tt: 0, f: 1 });
+  h.tt -= dt; if (h.tt <= 0) { h.tt = 0.25 + 0.6 * simRandom(c); h.wt = simRandom(c) * 2 - 1; h.f = 0.75 + 0.5 * simRandom(c); }
   h.w += (h.wt - h.w) * Math.min(1, dt / 0.6); h.ph = (h.ph + dt * I.hz * h.f) % 1;
   const tgt = I.rpm * (c.flare || 1) + I.amp * (0.7 * Math.sin(2 * Math.PI * h.ph) + 0.5 * h.w);
   // (just after it fires from the starter the engine has only the air its idle passage lets by: catchCap, N m net)
@@ -13670,6 +13686,7 @@ function settleCar(c, S, T) {
 function makeCar(spec, T, idx) {
   const p = T.pts[idx];
   const c = { x: p.x, z: p.z, y: p.y, psi: p.h, u: 0, v: 0, r: 0, vy: 0, grounded: true, rpm: 1000, gear: 1, boost: 0, steer: 0, spin: 0, ax: 0, ay: 0, aY: 0, lf: 1, shiftT: 0, limT: 0, revT: 0, hint: idx, info: null, inWater: 0, offroad: false, airT: 0, landV: 0, slideAmt: 0, lastThr: 0, ev: [], gPitch: 0, gRoll: 0 };
+  c.rng86 = strHash(T.seed + '/' + spec.id + '/' + idx);
   settleCar(c, spec, T); return c;
 }
 // ---- solid objects: what the car's body and wheels can strike, land on or clear ----
@@ -15408,7 +15425,7 @@ function stepCar(c, S, inp, dt, T, opts) {
   const Lx = M[0], Ly = M[1], Lz = M[2], Ex = M[3], Ey = M[4], Ez = M[5], Fx0 = M[6], Fy0 = M[7], Fz0 = M[8];
   const info = locate(T, c.x, c.z, c.hint); c.hint = info.ri; c.info = info;
   // surface under the car body (for sounds, water)
-  let on = Math.abs(info.lat) < info.w / 2 + 0.25; let sname = info.surf; if (!on && W86.on && W86.T === T && W86.surf(c.x, c.z, (c.yb || 0) + 0.6)) { on = true; sname = 'tarmac'; } // (round 86: on the Shuto network)
+  let on = Math.abs(info.lat) < info.w / 2 + 0.25; let sname = info.surf; if (!on && onShuto(T) && W86.surf(c.x, c.z, (c.yb || 0) + 0.6)) { on = true; sname = 'tarmac'; } // (round 86: on the Shuto network)
   if (T.earth) { const q = EARTH.under(c.x, c.z, (c.yb || 0) + 0.6); on = q.on; sname = q.sf; } // (round 89: on the Earth's roads, or off them)
   if (!on && T.spurs && T.spurs.length) { const sp = spurAt(T, c.x, c.z); if (sp) { on = true; sname = sp.surf; } } // (on a junction's side road)
   if (!on && laneHas(T)) { const j = jkAt(T, c.x, c.z, 0.25); if (j) { on = true; sname = j.surf; } } // (on a rallycross circuit's joker lane or start lane)
@@ -15516,7 +15533,7 @@ function stepCar(c, S, inp, dt, T, opts) {
     const wp = T.pts[clamp(Math.floor(wi.dist / STEP), 0, T.pts.length - 1)]; // (as the road is drawn: each 2 m its point's)
     const spw = !onR && !ring && T.spurs && T.spurs.length ? spurAt(T, q0x, q0z) : null; // (a junction's side road is road too)
     const jkw = !onR && !ring && !spw && laneHas(T) ? jkAt(T, q0x, q0z, 0.15) : null; // (and a rallycross circuit's joker lane and start lane)
-    wh.surf = T.earth ? EARTH.wsurf(q0x, q0z, Cy) : W86.on && W86.hitW ? 'tarmac' : onR ? wp.surf : ring ? 'tarmac' : spw ? spw.surf : jkw ? jkw.surf : wp.kerb && al <= wi.w / 2 + wp.sh + 0.2 ? 'tarmac' : (wp.dt === 1 || wp.dt === 2) && T.surface !== 'snow' && al <= wi.w / 2 + wp.sh + wp.dw + 0.05 ? (wp.dt === 1 ? 'concrete' : 'tarmac') : T.surface === 'snow' ? (verge && !info.wall ? 'snow' : 'snowbank') : T.real ? rwOffSurf(T, q0x, q0z, wp, verge && !info.wall) : verge && !info.wall ? 'gravel' : 'grass'; // (a village street's pavement)
+    wh.surf = T.earth ? EARTH.wsurf(q0x, q0z, Cy) : onShuto(T) && W86.hitW ? 'tarmac' : onR ? wp.surf : ring ? 'tarmac' : spw ? spw.surf : jkw ? jkw.surf : wp.kerb && al <= wi.w / 2 + wp.sh + 0.2 ? 'tarmac' : (wp.dt === 1 || wp.dt === 2) && T.surface !== 'snow' && al <= wi.w / 2 + wp.sh + wp.dw + 0.05 ? (wp.dt === 1 ? 'concrete' : 'tarmac') : T.surface === 'snow' ? (verge && !info.wall ? 'snow' : 'snowbank') : T.real ? rwOffSurf(T, q0x, q0z, wp, verge && !info.wall) : verge && !info.wall ? 'gravel' : 'grass'; // (a village street's pavement)
     if (T.iceN) { const it = iceAt(T, q0x, q0z); if (it !== null && ge < it + 0.03) wh.surf = 'ice'; } // on a frozen stream's ice, on the road or off it
     // (how far up a snowbank the wheel has gone over the road's edge: the deeper into the soft snow, the harder it drags)
     wh.bankH = wh.surf === 'snowbank' ? clamp(ge - roadSurfY(T, wi.dist, (wi.lat >= 0 ? 1 : -1) * wi.w / 2, wi.w), 0, 1.5) : 0;
@@ -15673,10 +15690,21 @@ function stepCar(c, S, inp, dt, T, opts) {
       // the patch's bend along and across it, following the slip a relaxation length behind (the transient slip)
       let ux = k ? wh.ux2 || 0 : wh.ux, uy = k ? wh.uy2 || 0 : wh.uy;
       ux = clamp((ux + dt * slipV) / (1 + dt * avx / sgx), -sgx * 6, sgx * 6); uy = clamp((uy + dt * vyp) / (1 + dt * avx / sgy), -sgy * 4, sgy * 4);
-      // (WH.ulim: near a standstill the tread's wind-up is the carcass's own deflection, a few centimetres at most before it
-      // slides, not the slip it carried at speed - so a wheel held by its brakes as the vehicle stops springs it back that
-      // far and no further)
-      if (WH.ulim && avx < 3) { const ul = WH.ulim + (sgx * 6 - WH.ulim) * avx / 3; ux = clamp(ux, -ul, ul); }
+      // At a standstill the stored deformation is limited by grip / carcass
+      // stiffness. Without this bound a locked wheel stores its whole sliding
+      // distance as spring travel and kicks the car backwards at the stop.
+      // Retain the existing bogie calibration and free-spinning response.
+      if (WH.ulim && avx < 3) {
+        const ul = WH.ulim + (sgx * 6 - WH.ulim) * avx / 3;
+        ux = clamp(ux, -ul, ul);
+      } else if (avx < 3 && Math.abs(wh.omega * R0) < 3) {
+        const kx = 4 * TP.kcy * TB.kxK / TB.kyK;
+        const elastic = (Fp * (TP.hw * TP.mu0 + TP.lw * TP.muL) + TP.Fst) / kx;
+        const limit = clamp(elastic, 0.001, 0.03);
+        const v = Math.max(avx, Math.abs(wh.omega * R0)) / 3;
+        const ul = limit + (sgx * 6 - limit) * v * v * v;
+        ux = clamp(ux, -ul, ul);
+      }
       if (k) { wh.ux2 = ux; wh.uy2 = uy; } else { wh.ux = ux; wh.uy = uy; }
       // the slips (theoretical: per unit of rolling speed), and the patch's forces
       const kap = Math.max(ux / sgx, -0.95), tna = uy / sgy;
@@ -16117,7 +16145,7 @@ function addDent(D, h, depth, rad) {
       d.d = Math.min(0.6, Math.hypot(d.d, depth) + depth * 0.25); d.r = Math.max(d.r, rad); return d;
     }
   }
-  const d = { x: h.x, y: h.y, z: h.z, nx: h.nx, ny: h.ny, nz: h.nz, d: depth, r: rad, s: Math.floor(Math.random() * 10000) / 10 }; // (s: its own crumple, to a tenth: sent as it is)
+  const d = { x: h.x, y: h.y, z: h.z, nx: h.nx, ny: h.ny, nz: h.nz, d: depth, r: rad, s: Math.floor(simRandom(D) * 10000) / 10 }; // (s: its own crumple, to a tenth: sent as it is)
   D.dents.push(d); if (D.dents.length > 48) D.dents.shift(); return d;
 }
 // what the dents already push in at a point (m)
@@ -16182,16 +16210,16 @@ function applyHits(c, S) {
     // steering rack: a hard blow to the front
     // (with the bonnet off, a blow at the nose reaches a front engine itself)
     if (front && U.open && S.epos === 'front' && h.dv > 6 && !h.under) { const was = D.eng; D.eng = Math.max(0, D.eng - (h.dv - 6) / 28); if (was > 0.9 && D.eng <= 0.9) dmgNews(D, 'The engine took the blow: no bonnet over it'); }
-    if (front && h.dv > 7 + U.steerF) { D.steer.off += (Math.random() < 0.5 ? -1 : 1) * (h.dv - 7) * 0.003; D.steer.lock = Math.max(0.6, D.steer.lock - (h.dv - 7) * 0.02); dmgNews(D, 'Steering knocked out of true'); }
+    if (front && h.dv > 7 + U.steerF) { D.steer.off += (simRandom(D) < 0.5 ? -1 : 1) * (h.dv - 7) * 0.003; D.steer.lock = Math.max(0.6, D.steer.lock - (h.dv - 7) * 0.02); dmgNews(D, 'Steering knocked out of true'); }
     // from below: sump, gearbox, driveshafts
     if (h.under) {
       const sumpZ = S.epos === 'front' ? K.a - 0.2 : S.epos === 'mid' ? -0.55 : -K.b - 0.2, boxZ = S.epos === 'front' ? 0.1 : S.epos === 'mid' ? -K.b + 0.1 : -K.b + 0.35;
       if (Math.abs(h.z - sumpZ) < 0.55 && h.dv > U.sump) { const was = D.sump; D.sump = Math.min(1, D.sump + (h.dv - U.sump) / 7); if (was === 0) dmgNews(D, 'Sump holed: losing oil'); }
       if (Math.abs(h.z - boxZ) < 0.55 && h.dv > U.box) {
         D.box = Math.max(0, D.box - (h.dv - U.box) / 12);
-        if (Math.random() < (h.dv - U.box) / 8) { const g = 2 + Math.floor(Math.random() * (S.gears.length - 1)); if (!D.lost.includes(g)) { D.lost.push(g); dmgNews(D, `Gearbox: ${ordinalG(g)} gear gone`); } }
+        if (simRandom(D) < (h.dv - U.box) / 8) { const g = 2 + Math.floor(simRandom(D) * (S.gears.length - 1)); if (!D.lost.includes(g)) { D.lost.push(g); dmgNews(D, `Gearbox: ${ordinalG(g)} gear gone`); } }
       }
-      if (h.dv > U.shaft && Math.random() < (h.dv - U.shaft) / 10) { const fr = h.z > 0 ? 'f' : 'r'; if ((fr === 'f' ? S.fs > 0 : S.fs < 1) && D.shaft[fr]) { D.shaft[fr] = 0; dmgNews(D, `${fr === 'f' ? 'Front' : 'Rear'} driveshaft broken`); } }
+      if (h.dv > U.shaft && simRandom(D) < (h.dv - U.shaft) / 10) { const fr = h.z > 0 ? 'f' : 'r'; if ((fr === 'f' ? S.fs > 0 : S.fs < 1) && D.shaft[fr]) { D.shaft[fr] = 0; dmgNews(D, `${fr === 'f' ? 'Front' : 'Rear'} driveshaft broken`); } }
     }
   }
   D.hits.length = 0; dmgState(D, S);
@@ -16201,21 +16229,21 @@ const ordinalG = g => g + (['th', 'st', 'nd', 'rd'][g] || 'th');
 function cornerBlow(D, i, G, dv, h) {
   const W = D.w[i]; if (dv < 3) return; const e = dv - 3, side = Math.abs(h.nx) > 0.5;
   // a blow from the outside ahead of the wheel's centre turns the wheel in, behind it turns it out
-  const sg = side ? -Math.sign(G.lx) * Math.sign((h.z - G.lz) || 1) : (Math.random() < 0.5 ? -1 : 1);
+  const sg = side ? -Math.sign(G.lx) * Math.sign((h.z - G.lz) || 1) : (simRandom(D) < 0.5 ? -1 : 1);
   W.toe += sg * e * 0.0045; W.cam += (side ? 1 : -1) * e * 0.003;
   W.arm = Math.max(0, W.arm - e / (FM64.ow ? 5 : 13)); W.rim = Math.min(1, W.rim + e / 18);
   if (W.arm <= 0 && !W.broke) { W.broke = 1; W.toe += sg * 0.14; W.cam += 0.2; dmgNews(D, `${cap1(CORNER[i])} suspension broken`); }
   else if (Math.abs(W.toe) > 0.02 && !W.bentTold) { W.bentTold = 1; dmgNews(D, `${cap1(CORNER[i])} wheel knocked out of line`); }
-  if (!W.flat && Math.random() < (dv - 6) / 12 * (D.punct ? D.punct[i] : 1)) { W.flat = 1; dmgNews(D, `Puncture, ${CORNER[i]}`); }
-  if (W.broke && !W.off && dv > (FM64.ow ? 8.5 : 15) && Math.random() < (FM64.ow ? 0.9 : 0.5)) { W.off = 1; dmgNews(D, `${cap1(CORNER[i])} wheel torn off`); }
+  if (!W.flat && simRandom(D) < (dv - 6) / 12 * (D.punct ? D.punct[i] : 1)) { W.flat = 1; dmgNews(D, `Puncture, ${CORNER[i]}`); }
+  if (W.broke && !W.off && dv > (FM64.ow ? 8.5 : 15) && simRandom(D) < (FM64.ow ? 0.9 : 0.5)) { W.off = 1; dmgNews(D, `${cap1(CORNER[i])} wheel torn off`); }
 }
 const cap1 = t => t.charAt(0).toUpperCase() + t.slice(1);
 // a tyre striking a rock (hit: how hard, from the wheel's sudden rise): cuts and bent rims
 function wheelStrike(D, i, hit) {
   const W = D.w[i]; if (hit < 6) return;
   W.rim = Math.min(1, W.rim + (hit - 6) / 40);
-  if (!W.flat && Math.random() < Math.min(0.45, (hit - 6) / 28) * (D.punct ? D.punct[i] : 1)) { W.flat = 1; dmgNews(D, `Puncture, ${CORNER[i]}`); }
-  if (hit > 14) { W.toe += (Math.random() < 0.5 ? -1 : 1) * (hit - 14) * 0.0015; W.arm = Math.max(0, W.arm - (hit - 14) / 40); }
+  if (!W.flat && simRandom(D) < Math.min(0.45, (hit - 6) / 28) * (D.punct ? D.punct[i] : 1)) { W.flat = 1; dmgNews(D, `Puncture, ${CORNER[i]}`); }
+  if (hit > 14) { W.toe += (simRandom(D) < 0.5 ? -1 : 1) * (hit - 14) * 0.0015; W.arm = Math.max(0, W.arm - (hit - 14) / 40); }
 }
 // the overall state: whether the car can go on, and how badly hurt it is (0-1) for the dashboard
 function dmgState(D, S) {
@@ -16238,7 +16266,7 @@ function engineStep(c, S, D, thr, dt) {
 // how much of its torque the engine still gives: a hot engine pulls back, a worn one misfires
 function engineFactor(D, dt) {
   const dr = D.tl ? D.tl.derate : 112; let k = (0.35 + 0.65 * D.eng) * (D.temp > dr ? Math.max(0.55, 1 - (D.temp - dr) / 45) : 1);
-  if (D.eng < 0.55) { D.misT -= dt; if (D.misT <= 0) D.misT = 0.05 + Math.random() * (0.25 + 1.2 * D.eng); if (D.misT < 0.06 * (1 - D.eng)) k *= 0.2; }
+  if (D.eng < 0.55) { D.misT -= dt; if (D.misT <= 0) D.misT = 0.05 + simRandom(D) * (0.25 + 1.2 * D.eng); if (D.misT < 0.06 * (1 - D.eng)) k *= 0.2; }
   return D.eng <= 0 ? 0 : k;
 }
 // ---- the engine's air, heat and water ----
@@ -16333,7 +16361,7 @@ function cool65Fume(D) {
 // none; an air-cooled engine's blue-grey oil smoke where its fan's air leaves it - out under the back of the engine,
 // as the air that came in through the grille over it goes down past the cylinders and out under the car (most of it),
 // and seeping up through the grille itself
-const OIL65C = new THREE.Color('#78808b');
+const OIL65C = typeof THREE === 'undefined' ? null : new THREE.Color('#78808b');
 function cool65Puff(S, M, vx, vz, P) {
   const E = engLayout(S); let x, y, z;
   if (E.cool === 'air') { const e = M.elements;
@@ -16555,12 +16583,12 @@ function engineSys(c, S, T, D, thr, dt) {
   if (evap > 0.008 && !es.told.st) { es.told.st = 1; c.ev.push('esys:steam:' + (evap * 1000).toFixed(0)); } else if (evap < 0.002) es.told.st = 0;
   // a cold soaking on very hot cast iron (turbine housing, manifold) can crack it; on an air-cooled engine's hot heads,
   // a cylinder head
-  if (real && E.iron && !D.crack && expHot > 0.2 && es.Tx > 620 && Math.random() < dt * 0.05 * smooth(620, 980, es.Tx) * clamp(expHot, 0, 2)) {
+  if (real && E.iron && !D.crack && expHot > 0.2 && es.Tx > 620 && simRandom(c) < dt * 0.05 * smooth(620, 980, es.Tx) * clamp(expHot, 0, 2)) {
     D.crack = 1; if (E.turbo) D.turbo = Math.max(0.55, D.turbo - 0.15); dmgNews(D, E.turbo ? 'The cold water cracked the hot turbine housing: it leaks, less boost' : 'The cold water cracked the hot exhaust manifold'); c.ev.push('esys:crack'); }
-  if (real && E.cool === 'air' && !D.crack && expHot > 0.4 && es.Tc > 105 && Math.random() < dt * 0.04 * smooth(105, 125, es.Tc) * clamp(expHot, 0, 2)) {
+  if (real && E.cool === 'air' && !D.crack && expHot > 0.4 && es.Tc > 105 && simRandom(c) < dt * 0.04 * smooth(105, 125, es.Tc) * clamp(expHot, 0, 2)) {
     D.crack = 1; D.eng = Math.min(D.eng, 0.6); dmgNews(D, 'The cold water cracked a hot cylinder head: it has lost compression'); c.ev.push('esys:crack'); }
   // a slug of water through a spinning compressor chips its wheel
-  if (real && E.turbo && slug > 0.4 && c.boost > 0.4 && !D.cwheel && Math.random() < dt * 4) { D.cwheel = 1; D.turbo = Math.max(0.55, D.turbo - 0.12); dmgNews(D, 'Water through the turbo has chipped its compressor wheel: less boost'); }
+  if (real && E.turbo && slug > 0.4 && c.boost > 0.4 && !D.cwheel && simRandom(c) < dt * 4) { D.cwheel = 1; D.turbo = Math.max(0.55, D.turbo - 0.12); dmgNews(D, 'Water through the turbo has chipped its compressor wheel: less boost'); }
   // the charge air
   es.wIC = clamp(es.wIC + dt * (2.5 * sprIC + 8 * subICF) - dt * es.wIC / (4 + 8 * (1 - smooth(60, 140, es.Tiat + 40))), 0, 1.2);
   es.Tiat += (chargeTemp(E, Ta, v, c.boost || 0, es.wIC, Tw) - es.Tiat) * Math.min(1, dt / (E.ic === 'w2a' ? 6 : 2.5));
@@ -16580,7 +16608,7 @@ function engineSys(c, S, T, D, thr, dt) {
   k *= es.wr < 0.25 ? 1 + (E.blown ? 0.04 : 0.01) * smooth(0, 0.15, es.wr) : 1 - 0.85 * smooth(0.25, 1.4, es.wr); // (water in the charge)
   if (slug / strokes > 0.3 * E.vc) k *= 0.35; // (liquid in the cylinders: each stroke chokes on it)
   const pm = Math.max(0.85 * smooth(0.4, 1.2, es.wIgn), smooth(0.35, 1.6, es.wr)); es.mis = es.run === 'run' ? pm : 0;
-  if (pm > 0.01) k *= clamp(1 - pm * (0.5 + Math.random()), 0, 1);
+  if (pm > 0.01) k *= clamp(1 - pm * (0.5 + simRandom(c)), 0, 1);
   if (pm > 0.15 && !es.told.mis) { es.told.mis = 1; c.ev.push('esys:mis:' + (es.wIgn > 0.3 ? 'ign' : 'water')); } else if (pm < 0.03) es.told.mis = 0;
   if (es.wFil > 0.6 && !es.told.fil) { es.told.fil = 1; c.ev.push('esys:filter'); } else if (es.wFil < 0.2) es.told.fil = 0;
   es.kPow = es.run === 'run' ? k : 0;
@@ -16591,7 +16619,7 @@ function engineSys(c, S, T, D, thr, dt) {
 // with the clutch in, the driven wheels are snatched for a moment
 function hydroLock(c, S, D, es, rpm) {
   es.run = 'lock'; es.jolt = rpm > 600 ? 0.12 : 0; es.crank = 0; es.wr = 0;
-  let sev = 0; if (rpm > 700 && Math.random() < smooth(700, 2200, rpm)) { sev = 1; if (Math.random() < 0.7 * smooth(4000, 7000, rpm)) sev = 2; }
+  let sev = 0; if (rpm > 700 && simRandom(c) < smooth(700, 2200, rpm)) { sev = 1; if (simRandom(c) < 0.7 * smooth(4000, 7000, rpm)) sev = 2; }
   es.sev = sev; c.ev.push('esys:lock:' + sev + ':' + Math.round(rpm));
   if (D && D.mode === 'real' && sev) { D.eng = 0; D.drowned = 1; dmgNews(D, sev === 2 ? 'Hydrolocked at speed: a connecting rod has broken out through the block' : 'Hydrolocked: the water in a cylinder has bent a connecting rod'); dmgState(D, S); }
 }
@@ -16728,7 +16756,7 @@ function slabOnTop(h, top, yb) { if (!h || !h.past) return h; const d = top - yb
 // (its top where the point is: a rail's end turned down into the ground, or a wall following the lie of the land, slopes
 // from one end to the other)
 function slabTop(o, x, z) { const S = o.sl; if (!S || o.t0 == null || o.t0 === o.t1) return o.top; const f = clamp(((x - S.mx) * S.ux + (z - S.mz) * S.uz) / (2 * S.hl) + 0.5, 0, 1); return o.t0 + (o.t1 - o.t0) * f; }
-function barrierAt(T, info, x, z, y, rad, cx, cz) { if (T.earth) return EARTH.wall(x, z, y, rad, cx, cz); /* (round 89: the Earth's buildings, parapets, tunnels' walls, piers, trees) */ const a = barrierAt0(T, info, x, z, y, rad, cx, cz); if (!W86.on || W86.T !== T) return a; const b = W86.wall(x, z, y, rad, cx, cz); return !b ? a : !a || b.pen > a.pen ? b : a; } // (round 86: and the Shuto network's parapets: see W86.wall)
+function barrierAt(T, info, x, z, y, rad, cx, cz) { if (T.earth) return EARTH.wall(x, z, y, rad, cx, cz); /* (round 89: the Earth's buildings, parapets, tunnels' walls, piers, trees) */ const a = barrierAt0(T, info, x, z, y, rad, cx, cz); if (!onShuto(T)) return a; const b = W86.wall(x, z, y, rad, cx, cz); return !b ? a : !a || b.pen > a.pen ? b : a; } // (round 86: and the Shuto network's parapets: see W86.wall)
 function barrierAt0(T, info, x, z, y, rad, cx, cz) {
   // a wall, parapet or rail strip the point is in (a tyre: within its radius of), between the strip's foot and top: out
   // the shallowest way - from the side the car's middle is on (cx, cz), for a thin one (see slabHit)
@@ -16748,7 +16776,7 @@ function barrierAt0(T, info, x, z, y, rad, cx, cz) {
 // turning, tipping or denting it (see bodyContacts).
 function edgeAt(T, info, x, z, hwc) {
   if (T.earth) return null; // (round 89: the Earth has no edge)
-  if (W86.on && W86.T === T && Math.abs(info.lat) > info.w / 2 + 0.5 && (Math.abs(info.lat) > info.w / 2 + 40 || W86.near(x, z, 2.5))) return null; // (round 86: out on the Shuto network: its parapets hold the car)
+  if (onShuto(T) && Math.abs(info.lat) > info.w / 2 + 0.5 && (Math.abs(info.lat) > info.w / 2 + 40 || W86.near(x, z, 2.5))) return null; // (round 86: out on the Shuto network: its parapets hold the car)
   if (T.sss && laneHas(T) && Math.abs(info.lat) > info.w / 2 + 4 && jkAt(T, x, z, 8)) return null; // (out on a rallycross circuit's joker lane or start lane: their own walls and tyres hold the car)
   if (T.pitL && Math.abs(info.lat) > info.w / 2 + 1.5) { const pj = jkAt(T, x, z, 0.4); if (pj && pj.ln.pit) return null; }
   if (T.hwL && Math.abs(info.lat) > info.w / 2 + 1.5) { const pj = jkAt(T, x, z, 0.4); if (pj && pj.ln.hw85) return null; } // (round 85: out on an interchange's lane: its edge's parapet or rail holds the car) // (round 57: out on a pit lane: the pit wall's back and the garages hold the car)
@@ -17010,10 +17038,10 @@ function bodyContacts(c, S, T, info, M, D, dt) {
   for (const h of hits) if (h.mob && h.mob._svs) {
     const s = h.mob, k = s._svs, nn = s._kn; s._svs = null; s._kn = null;
     if (s.fly) { const f = s.fly, dv = Math.hypot(k[0] - f.v[0], k[1] - f.v[1], k[2] - f.v[2]); f.v[0] = k[0]; f.v[1] = k[1]; f.v[2] = k[2];
-      if (dv > 0.3) { f.rest = 0; const wr = dv / Math.max(0.1, propReach(s, f.q)) * 0.3; for (let j = 0; j < 3; j++) f.w[j] += (Math.random() - 0.5) * wr; } continue; }
+      if (dv > 0.3) { f.rest = 0; const wr = dv / Math.max(0.1, propReach(s, f.q)) * 0.3; for (let j = 0; j < 3; j++) f.w[j] += (simRandom(T) - 0.5) * wr; } continue; }
     let sp = Math.hypot(k[0], k[2]);
     if (sp < 0.4 && nn && Math.abs(nn[1]) < 0.95 && !s.bed) { const l = Math.hypot(nn[0], nn[2]); k[0] -= nn[0] / l * 0.6; k[2] -= nn[2] / l * 0.6; sp = Math.hypot(k[0], k[2]); }
-    if (sp > (s.bed ? 0.6 : 0.05)) { const wr = sp / Math.max(0.04, s.shp ? s.hh : s.H) * (s.shp ? 0.25 : 0.4), sw = () => (Math.random() - 0.5) * wr; k[1] = Math.max(k[1], 0) + 0.15 * sp * Math.random();
+    if (sp > (s.bed ? 0.6 : 0.05)) { const wr = sp / Math.max(0.04, s.shp ? s.hh : s.H) * (s.shp ? 0.25 : 0.4), sw = () => (simRandom(T) - 0.5) * wr; k[1] = Math.max(k[1], 0) + 0.15 * sp * simRandom(T);
       stoneKick(T, s, k, [sw(), sw(), sw()]); if (sp > 1 && !s.shp) c.ev.push('stone:' + Math.min(14, sp * Math.sqrt(clamp(s.m / 12, 0.05, 1))).toFixed(1) + ':-1'); }
   }
   for (const h of hits) if (h.mob && h.mob.fly) h.pen = 0;
@@ -17486,7 +17514,7 @@ function stoneKick(T, s, v, w) {
   const mv = T.stoneMoved || (T.stoneMoved = []); if (!mv.includes(s)) mv.push(s);
   T.stoneVer = (T.stoneVer || 0) + 1;
   // (a steel crowd barrier drags the ones hooked to it each side, less and less along the line)
-  if (s.link) for (const o of s.link) if (o && o.mob && !o.fly && !o.gone) { const k = 0.4 + 0.15 * Math.random(); if (Math.hypot(v[0], v[2]) * k > 1) stoneKick(T, o, [v[0] * k, Math.max(0.3, v[1] * k), v[2] * k], [w[0] * k, w[1] * k, w[2] * k]); }
+  if (s.link) for (const o of s.link) if (o && o.mob && !o.fly && !o.gone) { const k = 0.4 + 0.15 * simRandom(T); if (Math.hypot(v[0], v[2]) * k > 1) stoneKick(T, o, [v[0] * k, Math.max(0.3, v[1] * k), v[2] * k], [w[0] * k, w[1] * k, w[2] * k]); }
 }
 // A tyre meeting a stone that gives (sol: what solidUnder found under it: the stone, its dome o, how far the dome's
 // middle is from the wheel's centre d, and the stone's top as the tyre's round meets it before it gives, t0; yb: the
@@ -17505,14 +17533,14 @@ function stoneFromTyre(T, c, i, wh, sol, yb, vwx, vwz, hx, hz, D, Rw) {
   // shoved on by the leading edge, or squeezed out from under the tread at the top
   const kf = light ? 1.3 * sh * s2 * v : 0.15 * sh * v;
   // the tread's slip over the ground: back from a spinning wheel, aside from one sliding sideways; and the scatter
-  const kb = -0.5 * sh * (wh.omega * R - vf), ks = 0.5 * sh * vl, sc = (Math.random() - 0.5) * 0.8 * kf;
-  const vx = ux * kf + hx * kb + lx * (ks + sc), vz = uz * kf + hz * kb + lz * (ks + sc), sp = Math.hypot(vx, vz), vy = (0.12 + 0.3 * Math.random()) * sp + (light ? 0.5 : 0.2);
-  const wr = sp / Math.max(0.04, s.H) * 0.5, sw = () => (Math.random() - 0.5) * wr;
+  const kb = -0.5 * sh * (wh.omega * R - vf), ks = 0.5 * sh * vl, sc = (simRandom(T) - 0.5) * 0.8 * kf;
+  const vx = ux * kf + hx * kb + lx * (ks + sc), vz = uz * kf + hz * kb + lz * (ks + sc), sp = Math.hypot(vx, vz), vy = (0.12 + 0.3 * simRandom(T)) * sp + (light ? 0.5 : 0.2);
+  const wr = sp / Math.max(0.04, s.H) * 0.5, sw = () => (simRandom(T) - 0.5) * wr;
   stoneKick(T, s, [vx, vy, vz], [sw(), sw(), sw()]);
   const hit = v * Math.sqrt(s2); c.ev.push('stone:' + Math.min(14, hit * Math.sqrt(clamp(s.m / 12, 0.05, 1))).toFixed(1) + ':' + i);
   if (D && D.mode === 'real' && !D.w[i].flat) {
     const p = 0.012 * clamp((hit - 5) / 15, 0, 1) * (s.fam === 1 ? 1 : 0.4) * clamp(h / 0.1, 0.3, 1.5) * (D.punct ? D.punct[i] : 1);
-    if (Math.random() < p) { D.w[i].flat = 1; dmgNews(D, `Puncture, ${CORNER[i]}`); }
+    if (simRandom(D) < p) { D.w[i].flat = 1; dmgNews(D, `Puncture, ${CORNER[i]}`); }
   }
   return true;
 }
@@ -17595,7 +17623,7 @@ function propHits(T, s, f) {
       }
     }
   }
-  for (const [col, v, sp] of kick) { const wr = sp / Math.max(0.1, col.shp ? col.hh : col.H) * 0.3, sw = () => (Math.random() - 0.5) * wr; stoneKick(T, col, v, [sw(), sw(), sw()]); }
+  for (const [col, v, sp] of kick) { const wr = sp / Math.max(0.1, col.shp ? col.hh : col.H) * 0.3, sw = () => (simRandom(T) - 0.5) * wr; stoneKick(T, col, v, [sw(), sw(), sw()]); }
 }
 // A prop broken by what it has taken (PROP_MAT: brk): a straw bale bursts - its twine gone, the straw thrown about (the
 // page scatters it: a burst: event) and nothing left standing; a steel post is bent flat the way it was pushed (it lies
@@ -17610,9 +17638,9 @@ function propBreak(T, s, c, n) {
   // (what it held goes too: a sign's face torn off its bent post and thrown on with the car - pushed over slowly, the face
   // stays on the post and goes down with it - a snapped post's top, a fence's rails; and a snapped post takes the wire or
   // rails each side of it down with it)
-  if (s.rel) { const v = c ? c.V : [0, 0, 0], sp = Math.hypot(v[0], v[2]), rn = () => Math.random() - 0.5;
+  if (s.rel) { const v = c ? c.V : [0, 0, 0], sp = Math.hypot(v[0], v[2]), rn = () => simRandom(T) - 0.5;
     for (const r of s.rel) { if (!r || r.fly || r.gone || !r.att) continue; if (s.bend && sp < 4) continue;
-      r.att = false; const k = 0.45 + 0.4 * Math.random(); stoneKick(T, r, [v[0] * k + rn() * 2.5, 1.2 + sp * 0.12 + Math.random() * 1.6, v[2] * k + rn() * 2.5], [rn() * 9, rn() * 9, rn() * 9]); } }
+      r.att = false; const k = 0.45 + 0.4 * simRandom(T); stoneKick(T, r, [v[0] * k + rn() * 2.5, 1.2 + sp * 0.12 + simRandom(T) * 1.6, v[2] * k + rn() * 2.5], [rn() * 9, rn() * 9, rn() * 9]); } }
   if (s.bay) for (const b of s.bay) if (b && !b.gone) propBreak(T, b, c, null);
   T.stoneVer = (T.stoneVer || 0) + 1;
   if (c) c.ev.push('burst:' + s.mat + ':' + x.toFixed(2) + ':' + y.toFixed(2) + ':' + z.toFixed(2));
@@ -17671,6 +17699,7 @@ function stoneLand(T, s) {
 }
 // every stone a car has shifted back where the stage began with it (a new run of the stage)
 function resetStones(T) {
+  T.rng86 = strHash('objects/' + T.seed);
   const L = T.stoneMoved; T.stonesLive = []; hedgesSet(T, null);
   if (!L || !L.length) return;
   for (const s of L) {
@@ -19202,7 +19231,7 @@ function cuStockBuild(S0) {
   // had their own choices: the silencer as the exhaust's choice and nothing else, so a code made before then reads back
   // the same engine)
   Object.assign(B, cuStockParts(S0, B));
-  if (S0.formula) Object.assign(B, FM63_DEF, FM63_STOCK0, { tyd: ty61Clean(FM62.tyd) });
+  if (S0.formula) Object.assign(B, FM63_DEF, FM63_STOCK0, { tyd: ty61Clean(FM62_TYRES) });
   // (its figures rounded as a build's are: see cuClean)
   for (const [k, R] of CU_KEYS) if (R && typeof R[0] === 'number' && typeof B[k] === 'number') B[k] = cuR3(clamp(Math.round(B[k] / R[2]) * R[2], R[0], R[1]));
   return B;
@@ -20189,6 +20218,7 @@ function runStageCrew(T, job) {
   const env = { surface: T.surface, air: T.air != null ? T.air : 15, wet: T.wet || 0, lay: T.lay ? T.lay.sum : null, safari: !!(T.bio && T.bio.fesh >= 0.12) };
   const S = setupSpec(S0, setupRec(S0, env), env);
   resetStones(T);
+  r75SweepReset(T); // A previous crew in this worker must not clear the road for the next.
   const a = StageAI.make(T, S, job.D, job.dmg, R); a.ev = []; a.pace = job.D.pace;
   const c = a.c, dt = STAGE_AI.dt, prog = [], path = [], fi = T.finishIdx, s0 = T.startIdx, tMax = job.tMax || 1800, K = carSetup(S), hc = K.sp.hcg - (K.dcg || 0);
   let prI = s0, nextFrame = 0, thinkT = 0, spinA = 0, lastNews = 0, out = null;
@@ -20209,6 +20239,233 @@ function runStageCrew(T, job) {
   // (where it stopped, if it stopped: kept, for the car to stand there as the others come by)
   return { t: out ? null : Math.round((a.t + a.pen) * 100) / 100, out, prog, path: new Float32Array(path), ev: a.ev, pen: a.pen, s0, car: base.id };
 }
+// Shared open-wheel collision geometry and tyre definitions for workers and the page.
+// What a build's parts make of the car, for its builder (S.fm: see fm63Apply), and the car as first built where a spec
+// has none: its wings' kinds (fw, rw) and angles (fwa, rwa: steps from the middle setting), floor (step: the stepped
+// floor, plank and diffuser; flat: a flat floor and diffuser; plain: a flat floor alone), barge boards, sidepods, engine
+// cover (airbox, low, none), wheelbase and tracks (m), running gear (pushrod, outboard, beam), brakes (carbon, iron,
+// drum), dash (lcd, dials), gear lever (paddle, seq, H), each axle's tyre (D, W: its diameter and width; rw: its rim's
+// width; rimR: the bead seat's radius; whl: how the wheel is made), the engine for where it shows (layout, cyl, len, air:
+// air-cooled, tails: tailpipes) and its red line (for the dash's scale)
+const FM63_STOCK = { fw: 'gp', fwa: 0, fws: 1.40, rw: 'gp', rwa: 0, rws: 1.0, rwh: 0.845, name: 'BALLISTA', drive: 'RWD', floor: 'step', barge: 1, pods: 'full', cover: 'airbox', wb: 2.95, trF: 1.70, trR: 1.618, susp: 'pushrod', brk: 'carbon', dash: 'lcd', lever: 'paddle',
+  tyF: { D: 0.648, W: 0.292, rw: 0.2794, rimR: 0.1651, whl: 'forgedmg' }, tyR: { D: 0.660, W: 0.381, rw: 0.348, rimR: 0.1651, whl: 'forgedmg' }, eng: { layout: 'vee', cyl: 10, len: 0.62, air: false, tails: 2 }, red: 16000 };
+const fm63P = S => (S && S.fm) || FM63_STOCK;
+// The wheelbase: the car is drawn in the first car's own places (u: metres ahead of the front axle, the rear axle at
+// -2.95), and a place behind the tub's back (u -2.08: the engine, its cover, the sidepods' tails, the floor) is moved
+// for another wheelbase - between the tub and the rear axle in proportion, behind the axle (the gearbox, the diffuser,
+// the rear wing) with it
+const fm63M = wb => { const uB = -2.08, w0 = 2.95, k = (wb + uB) / (w0 + uB), d = w0 - wb; return u => u >= uB ? u : u >= -w0 ? uB + (u - uB) * k : u + d; };
+// the wings by kind: the front wing's main plane's and flap's chords, how far in the flap starts, its endplates'
+// height; the rear wing's main plane's and flap's chords and whether it has a beam wing under them. Their spans (fws,
+// rws) and the rear wing's height (rwh) are the build's own
+const FM63_FW = { gp: { c: 0.315, fc: 0.165, fin: 0.205, ep: 0.272 }, f3000: { c: 0.28, fc: 0.14, fin: 0.16, ep: 0.225 }, f3: { c: 0.24, fc: 0.11, fin: 0.14, ep: 0.19 } };
+const FM63_RW = { gp: { mc: 0.235, fc: 0.142, beam: true }, f3000: { mc: 0.215, fc: 0.125, beam: true }, f3: { mc: 0.19, fc: 0.105, beam: false } };
+const FM62_TYRES = '1|race,290,55,13,11,slick,3.5,slkM,forgedmg|race,380,43,13,13.75,slick,3.5,slkM,forgedmg'; // (widths in the designs' 5 mm steps: 649 by 290 mm, 657 by 380 mm)
+for (const S of CARS) if (S.formula) { const D = ty61Parse(FM62_TYRES); if (!D) continue; S.tyDesign = D; const k = ty61Reg(D), X = TYRE_C[k]; S.tyreSet = { all: k }; if (X && X.shs) S.tyRref = [X.shs[0].R0, X.shs[1].R0]; S.manT = 0.008; delete S._wh; }
+// the points it meets the ground and what it strikes with (shellOf, in the body's frame from the centre of gravity: y0
+// the road under it at rest): its plank down the middle, the floor's edges, the front wing's endplates and the diffuser's
+// sides (the underside: floor), the nose, the crash structure, the rear wing's top, the roll hoop, the helmet and the
+// cockpit's and sidepods' shoulders (a roll), the wings' endplates and the sidepods' flanks against walls (side)
+function fm62Shell(S, K, y0, pts) {
+  { const K8 = fm68Of(S); if (K8) return fm68Shell(S, K, y0, pts, K8); } /* (round 68: a class's own body) */
+  // (the body raised by the setup's ride heights: its centre of gravity by their mean, dcg, as the hull's floor is - the
+  // rake they give it, the rear higher than the front, is the body's own pitch as the car stands)
+  // (round 63: the points of the parts it has - no plank's under a flat floor, no diffuser's without one, no wings'
+  // without them, no sidepods' without them - each at its place for the car's wheelbase)
+  const Q = fm63P(S), M = fm63M(Q.wb), step = Q.floor === 'step', fy = step ? 0.095 : 0.045, pods = Q.pods === 'full', hw = pods ? 0.66 : 0.42, FW = FM63_FW[Q.fw], RW = FM63_RW[Q.rw] ? { hs: Q.rws / 2, top: Q.rwh } : null, fhs = FW ? Q.fws / 2 - 0.012 : 0;
+  const aF = S.wb * (1 - S.wf), dcg = (K.sp.rhF || 0) * S.wf + (K.sp.rhR || 0) * (1 - S.wf), P = (x, y, u, o) => pts.push(Object.assign({ v: [x, y0 + y + dcg, M(u) + aF] }, o || {}));
+  const py = step ? 0.035 : 0.045;
+  for (const u of [-0.55, -1.7, -2.9]) P(0, py, u, { floor: true }); for (const s of [1, -1]) P(s * 0.14, py, -1.2, { floor: true });
+  for (const s of [1, -1]) { P(s * hw, fy, -1.3, { floor: true }); P(s * Math.min(0.6, hw), fy, -2.45, { floor: true }); P(s * 0.4, fy, -0.45, { floor: true });
+    if (FW) { P(s * fhs, 0.042, 0.88, { floor: true }); P(s * fhs, 0.042, 0.52, { floor: true }); }
+    if (Q.floor !== 'plain') { P(s * 0.48, 0.05, -3.0, { floor: true }); P(s * 0.45, 0.11, -3.38, { floor: true }); } }
+  if (FW) P(0, 0.075, 0.75, { floor: true });
+  P(0, 0.29, 0.99); P(0, 0.31, -3.45); P(0, 0.995, -1.81); if (Q.cover === 'airbox') P(0, 0.98, -2.02); P(0, 0.83, -1.575); /* (round 72: the hoop, airbox and helmet as FM62 has them) */ if (Q.cover !== 'none') P(0, Q.cover === 'airbox' ? 0.65 : 0.52, -2.85);
+  for (const s of [1, -1]) { if (RW) { P(s * RW.hs, RW.top, -3.12); P(s * RW.hs, RW.top, -3.45); P(s * RW.hs, 0.6, -3.3, { side: true }); }
+    P(s * 0.39, 0.65, -1.3); P(s * 0.38, 0.76, -1.75);
+    if (pods) { P(s * 0.70, 0.55, -1.5); P(s * 0.6, 0.45, -2.4); P(s * 0.70, 0.3, -1.3, { side: true }); P(s * 0.69, 0.3, -2.0, { side: true }); } else { P(s * 0.39, 0.4, -1.4, { side: true }); P(s * 0.34, 0.4, -2.0, { side: true }); }
+    if (FW) { P(s * fhs, 0.15, 0.7, { side: true }); P(s * fhs, 0.042 + (FW.ep - 0.042) * 0.98, 0.88, { side: true }); }
+    P(s * 0.12, 0.33, 0.85, { side: true }); }
+}
+// ==== ROUND 68: THE CLASSES' OWN BODIES ====
+// Until now a Formula 3000, Formula 3, Formula Ford or Formula Vee build was the Grand Prix car's tub, nose and
+// cockpit with other parts hung on it. Each now has a body of its own (a build's fmShape), drawn to its class's real
+// cars: their sizes from published figures and the rules where there are any, their layout read off photographs of the
+// classes' cars (see the write-up; est. where neither says). None copies a maker's car: shapes, names and colours are
+// ours.
+//   f3000 - a 1990 Formula 3000 car: a low pointed nose with the front wing's planes on its sides, an open cockpit
+//           whose sides stop under the driver's shoulders, long sidepods from the front suspension back, the air intake
+//           over the driver's head, a two-tier rear wing well behind the axle.
+//   f3    - a late-1990s Formula 3 car: a slim tub with a lightly raised nose, the wing hung under it on two plates, a
+//           roll hoop faired into a low engine cover, the restrictor's air box on the cover's right flank, low sidepods.
+//   ff    - a 1990 Formula Ford 1600: a slab-sided body over a tube frame, a long flat chisel nose, no wings, short
+//           radiator pods beside the cockpit's back, a tube roll hoop with a low cover over the engine, the gearbox and
+//           rear suspension in the open, the exhaust's silencer high on the right.
+//   vee   - a Formula Vee: 2.12 m between the axles, a round nose over the saloon car's beam axle (its two tubes and
+//           trailing arms in the open), a tube roll hoop, the flat four and its fan housing in the open ahead of the
+//           swing axles, the gearbox behind them, one megaphone tailpipe.
+// Each shape's table (K) is laid out as the first car's (FM62): u metres ahead of the front axle, the rear axle at
+// -w0 (the shape's own wheelbase); what lies behind uB (the tub's back) moves with the build's wheelbase (fm68M).
+const FM68 = {
+  f3000: { id: 'f3000', w0: 2.63, uB: -1.76, pinU: 0.80, tip: 0.95, numU: 0.30,
+    tub: [
+      [0.950, 0.020, 0.012, 0.118, 0.150, 0.142, 0.012, null], [0.930, 0.042, 0.028, 0.108, 0.178, 0.162, 0.028, null], [0.880, 0.066, 0.046, 0.098, 0.212, 0.192, 0.042, null],
+      [0.780, 0.092, 0.066, 0.090, 0.262, 0.238, 0.058, null], [0.600, 0.122, 0.090, 0.080, 0.335, 0.306, 0.078, null], [0.400, 0.148, 0.112, 0.072, 0.400, 0.368, 0.096, null],
+      [0.150, 0.178, 0.138, 0.064, 0.470, 0.436, 0.116, null], [-0.100, 0.204, 0.158, 0.058, 0.525, 0.488, 0.134, null], [-0.350, 0.228, 0.176, 0.055, 0.568, 0.528, 0.158, null],
+      [-0.570, 0.250, 0.194, 0.055, 0.600, 0.560, 0.186, null],
+      [-0.575, 0.251, 0.195, 0.055, null, 0.561, 0.186, 0.070], [-0.700, 0.268, 0.205, 0.055, null, 0.566, 0.215, 0.070], [-0.900, 0.285, 0.215, 0.055, null, 0.572, 0.232, 0.070],
+      [-1.080, 0.295, 0.220, 0.055, null, 0.585, 0.240, 0.070], [-1.240, 0.300, 0.222, 0.055, null, 0.606, 0.236, 0.070], [-1.360, 0.298, 0.222, 0.055, null, 0.636, 0.216, 0.070],
+      [-1.405, 0.296, 0.222, 0.055, null, 0.648, 0.190, 0.070],
+      [-1.410, 0.296, 0.222, 0.055, 0.690, 0.648, 0.190, null], [-1.580, 0.290, 0.220, 0.055, 0.690, 0.650, 0.185, null], [-1.760, 0.275, 0.215, 0.055, 0.670, 0.630, 0.175, null]],
+    scr: { u: -0.585, y: 0.603, hw: 0.19 }, eye: [0, 0.775, -1.12], swheel: [0, 0.485, -0.775], seat: { floor: 0.075 }, feet: { pedX: [0.105, 0.025, -0.07], restX: 0.10, ankY: 0.24, zMax: 0.02, knee: 140 },
+    crew: { wheel: { r: 0.135, t: 0.014, dish: 0.03, style: 'dish' }, tilt: 0.3 }, lever: { b: [-0.215, 0.30, -0.69], t: [-0.215, 0.44, -0.72] }, dash: { u: -0.612, y: 0.538, hw: 0.19 },
+    pod: [[-0.620, 0.640, 0.300, 0.21], [-0.720, 0.698, 0.420, 0.21], [-0.950, 0.715, 0.455, 0.22], [-1.400, 0.715, 0.462, 0.22], [-1.800, 0.700, 0.440, 0.21], [-2.100, 0.650, 0.390, 0.19], [-2.300, 0.570, 0.340, 0.17], [-2.420, 0.480, 0.300, 0.15]],
+    podY0: 0.045, rad: { x: 0.40, y: 0.30, u: -1.95 },
+    cover: [[-1.410, 0.975, 0.085, 0.690, 0.150], [-1.440, 0.990, 0.092, 0.660, 0.185], [-1.580, 0.985, 0.100, 0.580, 0.240], [-1.760, 0.940, 0.108, 0.470, 0.285], [-2.000, 0.800, 0.112, 0.400, 0.290],
+      [-2.250, 0.640, 0.108, 0.330, 0.250], [-2.480, 0.520, 0.095, 0.290, 0.190], [-2.640, 0.440, 0.080, 0.270, 0.130]],
+    coverLow: [[-1.760, 0.670, 0.150, 0.470, 0.285], [-2.000, 0.640, 0.150, 0.400, 0.290], [-2.250, 0.570, 0.135, 0.330, 0.250], [-2.480, 0.490, 0.110, 0.290, 0.190], [-2.640, 0.430, 0.085, 0.270, 0.130]],
+    mouth: { y: 0.888, hw: 0.060, hh: 0.066 }, hoop: { u: -1.47, top: 0.985, hw: 0.20, yb: 0.66, su: -1.72, sy: 0.60 },
+    eng: { uF: -1.80, uB: -2.40 }, gbx: { u: -2.76, y: 0.26, h: [0.12, 0.125, 0.25] }, crash: { u: -3.07, y: 0.30, h: [0.07, 0.06, 0.07] }, lamp: { u: -3.145, y: 0.30 },
+    floor: { y: 0.045, bare: 0.32, out: [[-0.35, 0.30], [-0.55, 0.50], [-0.72, 0.70], [-0.95, 0.715], [-1.90, 0.715], [-2.20, 0.64], [-2.40, 0.56], [-2.63, 0.52]] }, dif: { u1: -3.03, y1: 0.28, hw: 0.48 },
+    fw: { u0: 0.93, y: 0.085, mount: 'nose', noseW: 0.075 }, rw: { d: 0.05, k: 1.3, beamY: 0.40, pilY: 0.37 }, bargeU: -0.42, bargeX: 0.40,
+    mir: { u: -0.70, y: 0.625, x0: 0.265, x1: 0.345, hw: 0.05, hh: 0.03 },
+    exh: { two: true, pipes: [[[0.22, 0.29, -2.40], [0.215, 0.30, -2.86], 0.036]] },
+    mech: { fU: [[0.172, 0.405, 0.17], [0.190, 0.425, -0.17]], fL: [[0.132, 0.092, 0.21], [0.152, 0.082, -0.22]], fP: [0.105, 0.452, -0.02], fC: [0.17, 0.45, 0.0], rack: [0.15, 0.36, 0.12],
+      rU: [[0.17, 0.40, 0.19], [0.155, 0.41, -0.12]], rL: [[0.18, 0.15, 0.21], [0.14, 0.16, -0.15]], rP: [0.105, 0.40, -0.03], rC: [0.17, 0.44, 0.02], toe: [0.16, 0.25, -0.17], ds: [0.13, 0.30, 0], swY: 0.30 },
+    cam: { hood: [1.04, -1.56], tail: [0.47, -3.16] }, spokes: 6, nut: 'centre', under: 'carbon', back: 0.52, cd0: 0.185, kg: -37, bal: 13 },
+  f3: { id: 'f3', w0: 2.61, uB: -1.62, pinU: 0.56, tip: 0.68, numU: 0.22,
+    tub: [
+      [0.680, 0.018, 0.012, 0.250, 0.285, 0.275, 0.012, null], [0.660, 0.040, 0.028, 0.236, 0.300, 0.285, 0.028, null], [0.600, 0.065, 0.045, 0.222, 0.325, 0.305, 0.042, null],
+      [0.480, 0.090, 0.065, 0.205, 0.368, 0.345, 0.058, null], [0.300, 0.118, 0.088, 0.185, 0.425, 0.398, 0.078, null], [0.100, 0.142, 0.108, 0.160, 0.485, 0.455, 0.095, null],
+      [-0.100, 0.162, 0.125, 0.125, 0.540, 0.508, 0.110, null], [-0.300, 0.182, 0.140, 0.090, 0.590, 0.555, 0.128, null], [-0.500, 0.205, 0.155, 0.062, 0.640, 0.602, 0.150, null],
+      [-0.680, 0.228, 0.168, 0.050, 0.690, 0.650, 0.175, null],
+      [-0.685, 0.229, 0.168, 0.050, null, 0.650, 0.175, 0.065], [-0.800, 0.245, 0.176, 0.050, null, 0.628, 0.205, 0.065], [-0.950, 0.258, 0.184, 0.050, null, 0.605, 0.222, 0.065],
+      [-1.100, 0.265, 0.188, 0.050, null, 0.602, 0.226, 0.065], [-1.230, 0.266, 0.190, 0.050, null, 0.625, 0.215, 0.065], [-1.325, 0.264, 0.190, 0.050, null, 0.660, 0.185, 0.065],
+      [-1.330, 0.264, 0.190, 0.050, 0.690, 0.660, 0.185, null], [-1.450, 0.258, 0.188, 0.050, 0.685, 0.655, 0.180, null], [-1.620, 0.245, 0.184, 0.050, 0.670, 0.640, 0.170, null]],
+    scr: { u: -0.695, y: 0.692, hw: 0.17 }, eye: [0, 0.75, -1.14], swheel: [0, 0.555, -0.80], seat: { floor: 0.07 }, feet: { pedX: [0.085, 0.015, -0.06], restX: 0.085, ankY: 0.29, zMax: 0.06, knee: 140 },
+    crew: { wheel: { r: 0.135, t: 0.014, dish: 0.03, style: 'dish' }, tilt: 0.3 }, lever: { b: [-0.185, 0.34, -0.74], t: [-0.185, 0.48, -0.77] }, dash: { u: -0.722, y: 0.620, hw: 0.165 },
+    pod: [[-0.670, 0.575, 0.250, 0.19], [-0.760, 0.625, 0.325, 0.19], [-1.000, 0.640, 0.348, 0.20], [-1.500, 0.640, 0.350, 0.20], [-1.850, 0.620, 0.340, 0.19], [-2.050, 0.560, 0.320, 0.17], [-2.230, 0.450, 0.290, 0.15]],
+    podY0: 0.045, rad: { x: 0.36, y: 0.28, u: -1.9 },
+    cover: [[-1.330, 0.940, 0.080, 0.690, 0.150], [-1.360, 0.952, 0.086, 0.660, 0.170], [-1.500, 0.945, 0.094, 0.560, 0.215], [-1.620, 0.900, 0.100, 0.350, 0.250], [-1.850, 0.780, 0.105, 0.340, 0.262],
+      [-2.100, 0.680, 0.105, 0.330, 0.258], [-2.350, 0.620, 0.100, 0.310, 0.230], [-2.550, 0.570, 0.090, 0.285, 0.180], [-2.780, 0.480, 0.070, 0.280, 0.105]],
+    coverLow: [[-1.620, 0.670, 0.150, 0.350, 0.250], [-1.800, 0.670, 0.150, 0.340, 0.262], [-2.050, 0.665, 0.145, 0.330, 0.262], [-2.300, 0.650, 0.135, 0.310, 0.240], [-2.500, 0.610, 0.120, 0.290, 0.200],
+      [-2.650, 0.570, 0.105, 0.280, 0.150], [-2.780, 0.500, 0.085, 0.280, 0.105]],
+    mouth: { y: 0.850, hw: 0.055, hh: 0.060 }, hoop: { u: -1.385, top: 0.93, hw: 0.185, yb: 0.66, su: -1.62, sy: 0.66, fair: true },
+    snorkel: { x: -0.225, y: 0.565, u0: -1.44, u1: -2.14, r: 0.07 },
+    eng: { uF: -1.66, uB: -2.26 }, gbx: { u: -2.70, y: 0.25, h: [0.105, 0.115, 0.21] }, crash: { u: -2.95, y: 0.27, h: [0.06, 0.055, 0.06] }, lamp: { u: -3.015, y: 0.27 },
+    floor: { y: 0.045, bare: 0.28, out: [[-0.40, 0.26], [-0.58, 0.46], [-0.76, 0.625], [-1.00, 0.64], [-1.85, 0.64], [-2.05, 0.57], [-2.25, 0.48], [-2.61, 0.44]] }, dif: { u1: -2.96, y1: 0.24, hw: 0.42 },
+    fw: { u0: 0.80, y: 0.085, mount: 'pylon', pylX: 0.05, pyl: [[0.62, 0.115], [0.63, 0.226], [0.50, 0.232], [0.48, 0.115]], epBack: 0.36 }, rw: { d: -0.17, k: 1.2, beamY: 0.50, pilY: 0.36 }, bargeU: -0.42, bargeX: 0.36,
+    mir: { u: -0.67, y: 0.632, x0: 0.215, x1: 0.31, hw: 0.045, hh: 0.028 },
+    exh: { two: false, pipes: [[[0.15, 0.30, -2.26], [0.06, 0.37, -2.62], 0.03], [[0.06, 0.37, -2.62], [0.0, 0.385, -2.94], 0.032]] },
+    mech: { fU: [[0.136, 0.445, 0.16], [0.152, 0.462, -0.17]], fL: [[0.106, 0.205, 0.20], [0.128, 0.138, -0.22]], fP: [0.06, 0.502, -0.02], fC: [0.13, 0.49, 0.0], rack: [0.12, 0.40, 0.12],
+      rU: [[0.15, 0.37, 0.18], [0.135, 0.38, -0.11]], rL: [[0.16, 0.14, 0.20], [0.125, 0.15, -0.14]], rP: [0.09, 0.37, -0.03], rC: [0.15, 0.40, 0.02], toe: [0.14, 0.23, -0.16], ds: [0.115, 0.27, 0], swY: 0.27 },
+    cam: { hood: [1.0, -1.45], tail: [0.44, -3.04] }, spokes: 5, nut: 'centre', under: 'carbon', back: 0.42, cd0: 0.165, kg: 0, bal: 12, rwBeam: true },
+  ff: { id: 'ff', w0: 2.50, uB: -1.56, pinU: 0.66, tip: 0.78, numU: 0.34,
+    tub: [
+      [0.780, 0.150, 0.150, 0.150, 0.190, 0.186, 0.145, null], [0.740, 0.160, 0.156, 0.135, 0.215, 0.208, 0.150, null], [0.600, 0.175, 0.165, 0.112, 0.270, 0.255, 0.150, null],
+      [0.400, 0.190, 0.175, 0.092, 0.340, 0.320, 0.150, null], [0.150, 0.205, 0.188, 0.078, 0.420, 0.395, 0.155, null], [-0.100, 0.222, 0.200, 0.070, 0.490, 0.462, 0.165, null],
+      [-0.350, 0.245, 0.215, 0.070, 0.555, 0.525, 0.185, null], [-0.560, 0.268, 0.228, 0.070, 0.600, 0.570, 0.210, null],
+      [-0.565, 0.269, 0.229, 0.070, null, 0.571, 0.212, 0.085], [-0.700, 0.282, 0.236, 0.070, null, 0.572, 0.235, 0.085], [-0.900, 0.295, 0.242, 0.070, null, 0.572, 0.252, 0.085],
+      [-1.100, 0.300, 0.245, 0.070, null, 0.575, 0.258, 0.085], [-1.300, 0.300, 0.245, 0.070, null, 0.590, 0.255, 0.085], [-1.415, 0.298, 0.245, 0.070, null, 0.605, 0.240, 0.085],
+      [-1.420, 0.298, 0.245, 0.070, 0.645, 0.605, 0.240, null], [-1.560, 0.290, 0.240, 0.070, 0.650, 0.610, 0.230, null]],
+    scr: { u: -0.575, y: 0.602, hw: 0.20 }, eye: [0, 0.82, -1.10], swheel: [0, 0.50, -0.755], seat: { floor: 0.09 }, feet: { pedX: [0.105, 0.025, -0.07], restX: 0.10, ankY: 0.24, zMax: 0.05, knee: 136 },
+    crew: { wheel: { r: 0.14, t: 0.014, dish: 0.035, style: 'dish' }, tilt: 0.34 }, lever: { b: [-0.225, 0.30, -0.70], t: [-0.225, 0.44, -0.73] }, dash: { u: -0.602, y: 0.538, hw: 0.20 },
+    pod: [[-0.980, 0.490, 0.250, 0.25], [-1.060, 0.540, 0.340, 0.25], [-1.300, 0.555, 0.365, 0.26], [-1.700, 0.555, 0.365, 0.26], [-1.920, 0.520, 0.350, 0.24], [-2.050, 0.430, 0.320, 0.22]],
+    podY0: 0.07, rad: { x: 0.36, y: 0.30, u: -1.75 },
+    cover: [[-1.420, 0.960, 0.085, 0.640, 0.180], [-1.450, 0.975, 0.090, 0.620, 0.200], [-1.560, 0.965, 0.098, 0.360, 0.250], [-1.750, 0.880, 0.105, 0.150, 0.262], [-2.000, 0.760, 0.105, 0.150, 0.258],
+      [-2.200, 0.670, 0.100, 0.160, 0.235], [-2.380, 0.590, 0.090, 0.180, 0.190]],
+    coverLow: [[-1.560, 0.650, 0.170, 0.360, 0.250], [-1.620, 0.655, 0.168, 0.150, 0.262], [-1.800, 0.660, 0.165, 0.150, 0.268], [-2.000, 0.655, 0.150, 0.150, 0.262], [-2.200, 0.630, 0.130, 0.160, 0.235], [-2.380, 0.580, 0.110, 0.180, 0.190]],
+    mouth: { y: 0.872, hw: 0.058, hh: 0.060 }, hoop: { u: -1.47, top: 1.02, hw: 0.215, yb: 0.60, su: -1.80, sy: 0.64 },
+    eng: { uF: -1.62, uB: -2.28 }, gbx: { u: -2.60, y: 0.29, h: [0.10, 0.11, 0.26] }, lamp: { u: -2.875, y: 0.36 },
+    floor: { y: 0.062, bare: 0.25, out: [[0.10, 0.18], [-0.30, 0.22], [-0.95, 0.25], [-1.06, 0.54], [-1.92, 0.54], [-2.05, 0.44], [-2.20, 0.24], [-2.38, 0.20]] }, dif: { u1: -2.80, y1: 0.22, hw: 0.36 },
+    fw: { u0: 0.80, y: 0.07, mount: 'nose', noseW: 0.16 }, rw: { d: -0.05, k: 1.1, beamY: 0.46, pilY: 0.40 }, bargeU: -0.42, bargeX: 0.34,
+    mir: { u: -0.62, y: 0.60, x0: 0.26, x1: 0.365, hw: 0.042, hh: 0.03, stalk: true },
+    exh: { two: false, pipes: [[[-0.16, 0.36, -1.72], [-0.215, 0.33, -2.25], 0.022], [[-0.215, 0.33, -2.25], [-0.235, 0.50, -2.52], 0.024], [[-0.235, 0.50, -2.52], [-0.24, 0.535, -2.84], 0.05]], tipR: 0.022 },
+    mech: { fU: [[0.200, 0.385, 0.17], [0.216, 0.410, -0.19]], fL: [[0.186, 0.110, 0.21], [0.202, 0.098, -0.24]], fP: [0.105, 0.372, -0.03], fC: [0.19, 0.44, 0.0], rack: [0.17, 0.33, 0.12],
+      rU: [[0.20, 0.40, 0.25], [0.13, 0.40, -0.10]], rL: [[0.22, 0.13, 0.30], [0.12, 0.15, -0.14]], rP: [0.10, 0.43, -0.02], rC: [0.16, 0.50, 0.03], toe: [0.13, 0.26, -0.16], ds: [0.11, 0.29, 0], swY: 0.29 },
+    frame: [[[0.16, 0.50, -2.47], [-0.16, 0.50, -2.47], 0.013], [[0.16, 0.50, -2.47], [0.16, 0.52, -1.60], 0.013], [[-0.16, 0.50, -2.47], [-0.16, 0.52, -1.60], 0.013], [[0.16, 0.50, -2.47], [0.10, 0.38, -2.56], 0.013], [[-0.16, 0.50, -2.47], [-0.10, 0.38, -2.56], 0.013]],
+    cam: { hood: [1.08, -1.55], tail: [0.50, -2.92] }, spokes: 0, nut: 4, under: 'body', back: 0.36, cd0: 0.16, kg: -25, bal: 12 },
+  vee: { id: 'vee', w0: 2.12, uB: -1.40, pinU: 0.48, tip: 0.62, numU: 0.26,
+    tub: [
+      [0.620, 0.030, 0.022, 0.265, 0.330, 0.315, 0.020, null], [0.590, 0.070, 0.052, 0.225, 0.375, 0.350, 0.048, null], [0.500, 0.110, 0.085, 0.180, 0.430, 0.398, 0.075, null],
+      [0.350, 0.150, 0.118, 0.140, 0.480, 0.445, 0.100, null], [0.150, 0.185, 0.150, 0.110, 0.520, 0.482, 0.125, null], [-0.100, 0.215, 0.178, 0.095, 0.555, 0.515, 0.150, null],
+      [-0.350, 0.240, 0.200, 0.090, 0.585, 0.545, 0.175, null], [-0.500, 0.252, 0.210, 0.090, 0.600, 0.560, 0.190, null],
+      [-0.505, 0.253, 0.211, 0.090, null, 0.561, 0.192, 0.100], [-0.650, 0.265, 0.218, 0.090, null, 0.565, 0.215, 0.100], [-0.850, 0.275, 0.224, 0.090, null, 0.565, 0.230, 0.100],
+      [-1.050, 0.278, 0.226, 0.090, null, 0.575, 0.235, 0.100], [-1.200, 0.276, 0.226, 0.090, null, 0.600, 0.228, 0.100], [-1.275, 0.274, 0.226, 0.090, null, 0.620, 0.210, 0.100],
+      [-1.280, 0.274, 0.226, 0.090, 0.660, 0.620, 0.210, null], [-1.400, 0.262, 0.220, 0.090, 0.650, 0.610, 0.200, null]],
+    scr: { u: -0.515, y: 0.60, hw: 0.18 }, eye: [0, 0.82, -1.00], swheel: [0, 0.50, -0.655], seat: { floor: 0.105 }, feet: { pedX: [0.105, 0.025, -0.07], restX: 0.10, ankY: 0.25, zMax: 0.0, knee: 130 },
+    crew: { wheel: { r: 0.145, t: 0.014, dish: 0.04, style: 'dish' }, tilt: 0.36 }, lever: { b: [-0.205, 0.30, -0.60], t: [-0.205, 0.44, -0.63] }, dash: { u: -0.542, y: 0.538, hw: 0.18 },
+    pod: [[-0.800, 0.440, 0.260, 0.23], [-0.880, 0.480, 0.330, 0.23], [-1.100, 0.490, 0.350, 0.24], [-1.450, 0.490, 0.350, 0.24], [-1.650, 0.450, 0.330, 0.22], [-1.760, 0.380, 0.300, 0.20]],
+    podY0: 0.09, rad: { x: 0.33, y: 0.32, u: -1.62 },
+    cover: [[-1.280, 0.960, 0.085, 0.660, 0.170], [-1.310, 0.975, 0.090, 0.630, 0.190], [-1.400, 0.965, 0.098, 0.300, 0.240], [-1.600, 0.860, 0.105, 0.180, 0.262], [-1.850, 0.700, 0.105, 0.180, 0.250], [-2.050, 0.580, 0.095, 0.200, 0.200]],
+    coverLow: [[-1.400, 0.650, 0.200, 0.430, 0.245], [-1.460, 0.648, 0.196, 0.425, 0.240], [-1.600, 0.640, 0.190, 0.425, 0.228], [-1.850, 0.615, 0.172, 0.440, 0.200], [-2.060, 0.570, 0.140, 0.460, 0.160]], engShow: true,
+    mouth: { y: 0.872, hw: 0.058, hh: 0.060 }, hoop: { u: -1.33, top: 1.02, hw: 0.20, yb: 0.62, su: -1.74, sy: 0.56 },
+    eng: { uF: -1.45, uB: -2.02 }, gbx: { u: -2.33, y: 0.275, h: [0.085, 0.095, 0.26], round: true }, lamp: { u: -2.60, y: 0.40 },
+    floor: { y: 0.082, bare: 0.23, out: [[0.05, 0.16], [-0.30, 0.20], [-0.80, 0.23], [-0.88, 0.48], [-1.65, 0.48], [-1.76, 0.38], [-1.90, 0.22], [-2.05, 0.18]] }, dif: { u1: -2.42, y1: 0.22, hw: 0.32 },
+    fw: { u0: 0.74, y: 0.09, mount: 'pylon', pylX: 0.05, pyl: [[0.56, 0.12], [0.57, 0.20], [0.44, 0.17], [0.42, 0.12]] }, rw: { d: 0.20, k: 1.0, beamY: 0.50, pilY: 0.38 }, bargeU: -0.36, bargeX: 0.32,
+    mir: { u: -0.56, y: 0.625, x0: 0.25, x1: 0.345, hw: 0.042, hh: 0.03, stalk: true },
+    exh: { two: false, pipes: [[[0.0, 0.215, -1.95], [0.0, 0.30, -2.42], 0.022], [[0.0, 0.30, -2.42], [0.0, 0.47, -2.82], 0.034]], tipR: 0.03 },
+    mech: { fU: [[0.185, 0.40, 0.17], [0.20, 0.42, -0.19]], fL: [[0.165, 0.14, 0.21], [0.18, 0.125, -0.24]], fP: [0.10, 0.50, -0.03], fC: [0.17, 0.47, 0.0], rack: [0.15, 0.36, 0.12], beamU: 0.16, damp: [0.13, 0.50, 0.10],
+      rU: [[0.18, 0.40, 0.25], [0.11, 0.40, -0.10]], rL: [[0.20, 0.14, 0.30], [0.10, 0.16, -0.14]], rP: [0.09, 0.42, -0.02], rC: [0.15, 0.50, 0.03], toe: [0.11, 0.25, -0.16], ds: [0.095, 0.275, 0], swY: 0.275,
+      arm: [0.235, 0.16, 0.70], swC: [0.19, 0.56, -0.05], swIn: 0.27 },
+    frame: [[[0.19, 0.56, -2.17], [-0.19, 0.56, -2.17], 0.013], [[0.19, 0.56, -2.17], [0.20, 0.64, -1.36], 0.013], [[-0.19, 0.56, -2.17], [-0.20, 0.64, -1.36], 0.013], [[0.19, 0.56, -2.17], [0.08, 0.36, -2.24], 0.013], [[-0.19, 0.56, -2.17], [-0.08, 0.36, -2.24], 0.013]],
+    cam: { hood: [1.08, -1.40], tail: [0.52, -2.66] }, spokes: 0, nut: 5, under: 'body', back: 0.70, cd0: 0.11, kg: -12, bal: 18 }
+};
+// the shape a spec is drawn as (none: the first car's, FM62's own builder)
+const fm68K = P => (P && P.shape && FM68[P.shape]) || null;
+const fm68Of = S => fm68K(fm63P(S));
+// a place u of a shape on a build's wheelbase (as fm63M: what lies behind the tub's back moves, in proportion as far as
+// the rear axle and with it behind)
+const fm68M = (wb, K) => { const uB = K.uB, w0 = K.w0, k = (wb + uB) / (w0 + uB), d = w0 - wb; return u => u >= uB ? u : u >= -w0 ? uB + (u - uB) * k : u + d; };
+// a shape's body drag and its frame's weight against the first car's (see fm63Aero, fm63Parts), and a build's overall
+// length: the nose's tip to the rear wing's back, or to the gearbox's or the tailpipe's where there is no wing
+const fm68Cd0 = B => (FM68[B.fmShape] || { cd0: 0.195 }).cd0;
+const fm68Kg = B => (FM68[B.fmShape] || { kg: 0 }).kg;
+// (a shape's cockpit, tank and engine sit further back along its shorter wheelbase than the parts' sum - made for the
+// first car - has them: so much of its weight moved from the front axle to the rear, est.)
+const fm68Bal = B => (FM68[B.fmShape] || { bal: 0 }).bal || 0;
+const fm68RwBack = K => K.rw.d + 0.50 * K.rw.k;
+const fm68Front = (K, B) => FM63_FW[B.fmFW] ? Math.max(K.tip, K.fw.u0 + 0.01) : K.tip;
+const fm68Len = B => { const K = FM68[B.fmShape]; if (!K) return null; return cuR3(fm68Front(K, B) + B.fmWb / 100 + (FM63_RW[B.fmRW] ? Math.max(K.back, fm68RwBack(K)) : K.back)); };
+// the top of a shape's tub or nose on the middle line at u
+function fm68TopY(K, u) { const T = K.tub; for (let i = 0; i < T.length - 1; i++) if (T[i][0] >= u && T[i + 1][0] <= u && T[i][4] != null && T[i + 1][4] != null) { const f = (T[i][0] - u) / (T[i][0] - T[i + 1][0] || 1); return T[i][4] + (T[i + 1][4] - T[i][4]) * f; } return 0.5; }
+// its tub's row at u (the eight figures, between the table's rows)
+function fm68Row(K, u) { const T = K.tub; if (u >= T[0][0]) return T[0]; for (let i = 0; i < T.length - 1; i++) if (T[i][0] >= u && T[i + 1][0] <= u) { const A = T[i], B = T[i + 1], f = (A[0] - u) / (A[0] - B[0] || 1); return A.map((v, j) => v == null || B[j] == null ? (f < 0.5 ? v : B[j]) : v + (B[j] - v) * f); } return T[T.length - 1]; }
+// a shape's points for the ground and for what it strikes (as fm62Shell: floor - its underside; side - against walls),
+// from its own tables: the tray's corners and middle, the nose, the tail, the roll hoop, the helmet, the cockpit's and
+// the sidepods' shoulders, each wing it has
+function fm68Shell(S, Kc, y0, pts, K) {
+  const Q = fm63P(S), M = fm68M(Q.wb, K), w0 = K.w0, pods = Q.pods === 'full' && K.pod, FW = FM63_FW[Q.fw], RW = FM63_RW[Q.rw] ? { hs: Q.rws / 2, top: Q.rwh } : null, fhs = FW ? Q.fws / 2 - 0.012 : 0, fl = K.floor;
+  const aF = S.wb * (1 - S.wf), dcg = (Kc.sp.rhF || 0) * S.wf + (Kc.sp.rhR || 0) * (1 - S.wf), P = (x, y, u, o) => pts.push(Object.assign({ v: [x, y0 + y + dcg, M(u) + aF] }, o || {}));
+  const fy = fl.y - (Q.floor === 'step' ? 0.01 : 0), O = fl.out, hw = pods ? O[3][1] : fl.bare, nose = K.tub[0];
+  for (const u of [O[0][0] - 0.1, (O[0][0] - w0) / 2, -w0 + 0.05]) P(0, fy, u, { floor: true });
+  for (const s of [1, -1]) { P(s * hw, fl.y, O[3][0] - 0.1, { floor: true }); P(s * Math.min(hw, O[O.length - 2][1]), fl.y, O[O.length - 2][0], { floor: true }); P(s * Math.min(hw, O[1][1]), fl.y, O[1][0], { floor: true });
+    if (FW) { P(s * fhs, 0.042, K.fw.u0, { floor: true }); P(s * fhs, 0.042, K.fw.u0 - 0.36, { floor: true }); }
+    if (Q.floor !== 'plain') { P(s * K.dif.hw, fl.y + 0.005, -w0 - 0.05, { floor: true }); P(s * (K.dif.hw - 0.03), K.dif.y1 * 0.4, K.dif.u1 + 0.02, { floor: true }); } }
+  if (FW) P(0, 0.075, K.fw.u0 - 0.13, { floor: true });
+  P(0, (nose[3] + nose[4]) / 2, K.tip); P(0, K.gbx.y, -w0 - K.back); P(0, K.hoop.top, K.hoop.u); P(0, K.eye[1] + 0.155, K.eye[2] - 0.07);
+  if (Q.cover === 'airbox') P(0, K.cover[1][1], K.cover[2][0]); if (Q.cover !== 'none') { const c = Q.cover === 'low' ? K.coverLow : K.cover, q = c[c.length - 2]; P(0, q[1], q[0]); }
+  for (const s of [1, -1]) { if (RW) { const ru = r => -w0 - K.rw.d - r * K.rw.k; P(s * RW.hs, RW.top, ru(0.17)); P(s * RW.hs, RW.top, ru(0.5)); P(s * RW.hs, RW.top - 0.25, ru(0.35), { side: true }); }
+    const a = fm68Row(K, K.scr.u - 0.3), b = fm68Row(K, K.hoop.u + 0.12); P(s * a[1], a[5], K.scr.u - 0.3); P(s * b[1], b[5], K.hoop.u + 0.12);
+    if (pods) { const p2 = K.pod[2], p4 = K.pod[K.pod.length - 2]; P(s * p2[1], p2[2], p2[0]); P(s * p4[1], p4[2], p4[0]); P(s * p2[1], 0.25, p2[0], { side: true }); P(s * p4[1], 0.25, p4[0], { side: true }); }
+    else { P(s * a[1], 0.35, K.scr.u - 0.3, { side: true }); P(s * b[1], 0.35, K.hoop.u, { side: true }); }
+    if (FW) { P(s * fhs, 0.15, K.fw.u0 - 0.2, { side: true }); P(s * fhs, 0.042 + (FW.ep - 0.042) * 0.98, K.fw.u0, { side: true }); }
+    const n2 = fm68Row(K, K.tip - 0.12); P(s * n2[1], (n2[3] + n2[5]) / 2, K.tip - 0.12, { side: true }); }
+}
+// and its boxes for walls (as fm64Boxes: the body between the wheels, the cover and hoop, the nose, the engine and
+// gearbox, each wing it has, and each wheel a box of its own)
+function fm68Boxes(S, Kc, y0, boxes, K) {
+  const Q = fm63P(S), M = fm68M(Q.wb, K), w0 = K.w0, aF = S.wb * (1 - S.wf), dcg = (Kc.sp.rhF || 0) * S.wf + (Kc.sp.rhR || 0) * (1 - S.wf), Y = y => y0 + y + dcg, Zu = u => M(u) + aF, pods = Q.pods === 'full' && K.pod;
+  const bx = (hw, ya, yb, ua, ub) => [-hw, Y(ya), Math.min(Zu(ua), Zu(ub)), hw, Y(yb), Math.max(Zu(ua), Zu(ub))], mid = fm68Row(K, K.eye[2] + 0.2);
+  boxes.length = 0;
+  boxes.push(bx(pods ? K.pod[2][1] : mid[1], K.floor.y, pods ? Math.max(K.pod[2][2], mid[5]) : mid[5], pods ? K.pod[0][0] : K.scr.u, pods ? K.pod[K.pod.length - 1][0] : K.uB),
+    bx(mid[1], mid[5] - 0.1, Q.cover === 'airbox' ? K.cover[1][1] : K.hoop.top, K.scr.u - 0.1, Q.cover === 'none' ? K.uB : K.eng.uB), bx(fm68Row(K, 0)[1], fm68Row(K, 0.3)[3], fm68Row(K, 0)[5], K.tip - 0.03, K.scr.u),
+    bx(0.3, K.floor.y, 0.5, K.uB, -w0 - K.back));
+  if (FM63_FW[Q.fw]) boxes.push(bx(Q.fws / 2, 0.04, 0.3, K.fw.u0 + 0.015, K.fw.u0 - 0.4));
+  if (FM63_RW[Q.rw]) boxes.push(bx(Q.rws / 2, Math.max(0.3, Q.rwh - 0.35), Q.rwh, -w0 - K.rw.d - 0.15 * K.rw.k, -w0 - fm68RwBack(K) - 0.02));
+  Kc.W.forEach((G, i) => { const T = G.lz > 0 ? Q.tyF : Q.tyR, R = T.D / 2, hw = T.W / 2, b = [G.lx - hw, y0, G.lz - R, G.lx + hw, y0 + 2 * R, G.lz + R]; b.cw = i; boxes.push(b); });
+}
+
 // (in a worker of its own: the stage made from what the page sends - its plan, conditions and hour - and each crew run
 // in turn, its result posted as soon as it is done)
 if (typeof window === 'undefined' && typeof self !== 'undefined' && typeof importScripts === 'function') {
@@ -20216,7 +20473,7 @@ if (typeof window === 'undefined' && typeof self !== 'undefined' && typeof impor
     const m = e.data; if (!m || m.k !== 'stage') return;
     try {
       const g = m.g, T = dressRoad(generateStage(g.seed, { type: m.ev, pass: g.pass, len: g.len, sss: g.sss }), m.cond, REGIONS[m.ev] || REGIONS.fast, m.hour);
-      for (const job of m.jobs) { const t0 = Date.now(), res = runStageCrew(T, job); res.ms = Date.now() - t0; self.postMessage({ k: 'crew', id: m.id, i: job.i, res }); }
+      for (const job of m.jobs) { const t0 = Date.now(), res = runStageCrew(T, job); res.ms = Date.now() - t0; self.postMessage({ k: 'crew', id: m.id, i: job.i, res }, [res.path.buffer]); }
       self.postMessage({ k: 'done', id: m.id });
     } catch (err) { self.postMessage({ k: 'err', id: m.id, msg: String(err && err.stack || err) }); }
   };
@@ -20225,6 +20482,18 @@ if (typeof window === 'undefined' && typeof self !== 'undefined' && typeof impor
 </script>
 <script>
 "use strict";
+function graphicsFailure(message) {
+  const panel = document.getElementById('boot'), say = document.getElementById('bootSay');
+  if (!panel || !say) return;
+  panel.classList.remove('gone');
+  panel.querySelector('.bootBar').hidden = true;
+  say.textContent = message;
+  const retry = document.createElement('button');
+  retry.textContent = 'Reload game';
+  retry.onclick = () => location.reload();
+  say.after(retry);
+}
+if (typeof THREE === 'undefined') graphicsFailure('The 3D engine could not load. Check your connection and retry.');
 // ---------- colour: every colour named in the game turned into linear light as it is set ----------
 // (see Light, by the renderer). A colour named as '#rrggbb', 0xrrggbb or by a CSS name is one as a screen shows it
 // (sRGB); light is worked in linear terms, so each is turned into linear light as it is set (as three.js itself does from
@@ -20781,7 +21050,7 @@ function langButtons() {
     sel.value = I18N.lang; }
 }
 langButtons();
-const SR86_BUILD = '9FA2';
+const SR86_BUILD = '105B';
 // ---------- the co-driver's voice: the recorded phrases ----------
 // Every phrase the pace notes use, read by one voice: made with the open Kokoro-82M speech model (Apache 2.0) from an
 // even blend of two of its male voices, read at the model's own pace and then sped up by half with the pitch kept, as
@@ -21013,25 +21282,27 @@ const Gfx = {
     if (iv && now - this.lastF < iv - 4) return true;
     this.lastF = now; return false;
   },
-  // on a stage: the frame time, smoothed; on auto, the resolution follows it (down quickly, up slowly), then the setting,
+  // Auto and Very Low adapt resolution. Auto can also step down a preset.
   // and on the lowest (on auto or chosen) the frame rate: a steady 30 when even the lowest can't hold 60, tried again at
   // 60 after half a minute, a minute, two... at a time, and only when a frame's own work leaves room for 60 (11 ms of
   // the 16). Each step down is kept for the next visit (auto); a minute fast at the top of a setting lets the next visit
   // start one setting up
   tick(raw, running) {
-    this.t += raw; if (!running || raw > 0.25) return; const iv = this.fps30 ? 1 / 30 : 1 / 60; this.ema += (raw - this.ema) * 0.05;
+    this.t += raw; if (!running || raw > 1 || !(raw > 0)) return;
+    raw = Math.min(raw, 0.25);
+    const iv = this.fps30 ? 1 / 30 : 1 / 60; this.ema += (raw - this.ema) * 0.05;
     const auto = this.pref === 'auto'; if (!auto && this.level !== 'vlow') return;
     const [lo, hi] = this.range();
     if (this.ema > iv * 1.23) { this.slowT += raw; this.fastT = 0; } else if (this.ema < iv * 1.03) { this.fastT += raw; this.slowT = 0; } else { this.slowT = 0; this.fastT = 0; }
-    if (this.slowT > 2.5) { this.slowT = 0; this.lastDown = this.t; this.upT = 0;
-      if (auto && this.scale > lo + 1e-3) this.scale = Math.max(lo, Math.round((this.scale - 0.1) * 100) / 100);
+    if (this.slowT > (this.ema > iv * 2 ? 0.65 : 2.5)) { this.slowT = 0; this.lastDown = this.t; this.upT = 0;
+      if (this.scale > lo + 1e-3) this.scale = Math.max(lo, Math.round((this.scale - 0.1) * 100) / 100);
       else if (auto && this.level !== 'vlow') { this.level = GFX_ORDER[GFX_ORDER.indexOf(this.level) + 1]; this.scale = Math.min(this.scale, this.range()[1]); }
       else if (this.level === 'vlow' && !this.fps30) { this.fps30 = true; this.ema = 1 / 30; }
       else return;
       this.apply(false, true); this.remember(); return; }
     if (this.fastT > 10 && this.t - this.lastDown > (this.fps30 ? this.wait60 : 30)) { this.fastT = 0;
       if (this.fps30) { if (this.busy > 11) return; this.fps30 = false; this.ema = 1 / 60; this.lastDown = this.t; this.wait60 = Math.min(240, this.wait60 * 2); this.remember(); }
-      else if (auto && this.scale < hi - 1e-3) { this.scale = Math.min(hi, Math.round((this.scale + 0.1) * 100) / 100); this.apply(false, true); } }
+      else if (this.scale < hi - 1e-3) { this.scale = Math.min(hi, Math.round((this.scale + 0.1) * 100) / 100); this.apply(false, true); } }
     if (auto && !this.fps30 && this.scale >= hi - 1e-3 && this.ema < iv * 1.03) { this.upT += raw;
       if (this.upT > 60) { this.upT = 0; const i = GFX_ORDER.indexOf(this.level), up = GFX_ORDER[Math.max(GFX_ORDER.indexOf(this.tier), i - 1)]; if (up !== this.level) lsSet('sr86.gfxAuto', { gpu: this.gpu, lv: up, f30: false }); } }
   },
@@ -21146,7 +21417,11 @@ function glQuiet(gl) {
   try { gl.canvas.addEventListener('webglcontextlost', () => reset()); gl.canvas.addEventListener('webglcontextrestored', () => reset()); } catch (e) { }
 }
 const canvas = $('#gl');
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: Gfx.aa(), powerPreference: 'high-performance' }); Gfx.aaOn = Gfx.aa(); glQuiet(renderer.getContext());
+function makeRenderer() {
+  try { return new THREE.WebGLRenderer({ canvas, antialias: Gfx.aa(), powerPreference: 'high-performance' }); }
+  catch (err) { graphicsFailure('WebGL could not start. Enable hardware acceleration or try a browser with WebGL support.'); throw err; }
+}
+const renderer = makeRenderer(); Gfx.aaOn = Gfx.aa(); glQuiet(renderer.getContext());
 // (the chip's name as the game's own drawing surface gives it: kept for the next visit if it differs from the one kept)
 try { const gl = renderer.getContext(), e = gl.getExtension('WEBGL_debug_renderer_info'), r = String(e ? gl.getParameter(e.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER)); if (r && r !== Gfx.gpu) lsSet('sr86.gpu', { ua: navigator.userAgent || '', r }); } catch (e) { }
 // (where the browser offers it, shader programs may be compiled on its own threads, several at once: see Gfx.warmBg)
@@ -21979,7 +22254,9 @@ const Perf = {
   frameEnd(ms) { const S = this.S, f = this.cur || { calls: 0, tris: 0, wc: 0, wt: 0 }; this.cur = null;
     if (!f.calls && ms < 0.5) { this.skip++; S[0] = S[1] = S[2] = 0; return; } // (a frame the game left out: the lowest setting's steady 30)
     const now = this.fnow || performance.now(), iv = this.pnow ? now - this.pnow : null; this.pnow = now;
-    const m = renderer.info.memory, rec = { t: performance.now(), ms, iv, calls: f.calls, tris: f.tris, wc: f.wc, wt: f.wt, gpu: null, gpuSh: null, prog: renderer.info.programs ? renderer.info.programs.length : 0, tex: m.textures, geo: m.geometries, s: S.slice(0, this.L.length * 3) };
+    const m = renderer.info.memory, rec = { t: performance.now(), ms, iv,
+      clock: { id: DriveClock.serial, ticks: DriveClock.ticks, active: DriveClock.active,
+        lost: DriveClock.lost, pending: DriveClock.pending, metres: DriveClock.metres, tyres: G.ftOn ? 'Ring' : 'Classic' }, calls: f.calls, tris: f.tris, wc: f.wc, wt: f.wt, gpu: null, gpuSh: null, prog: renderer.info.programs ? renderer.info.programs.length : 0, tex: m.textures, geo: m.geometries, s: S.slice(0, this.L.length * 3) };
     S.fill(0); if (this.fq) { this.gq.push({ rec, qs: this.fq }); this.fq = null; } this.gpuRead();
     this.F.push(rec); if (this.F.length > this.fN) this.F.shift(); if (this.rec) this.rec.F.push(rec);
     if (this.hudEl && rec.t - this.hudT > 250) { this.hudT = rec.t; try { this.hudDraw(); } catch (e) { } } },
@@ -22023,9 +22300,16 @@ const Perf = {
     parts.sort((a, b) => b.self - a.self); for (const k in cats) cats[k] = r2(cats[k]);
     const gp = F.map(f => f.gpu).filter(v => v != null), med = q(ms, 0.5), worst = F.map((f, j) => [f.ms, j]).sort((a, b) => b[0] - a[0]).slice(0, 8).map(([v, j]) => { const f = F[j], top = []; for (let i = 1; i < Math.min(NL, f.s.length / 3); i++) if (f.s[i * 3] > 0.05) top.push([this.L[i], r2(f.s[i * 3])]); top.sort((a, b) => b[1] - a[1]); return { ms: r2(v), calls: f.calls, tris: f.tris, compiles: j > 0 && f.prog > F[j - 1].prog ? f.prog - F[j - 1].prog : 0, top: top.slice(0, 5) }; });
     let cN = 0, cMs = 0, uN = 0; for (let j = 1; j < n; j++) { if (F[j].prog > F[j - 1].prog) { cN += F[j].prog - F[j - 1].prog; cMs += F[j].ms; } if (F[j].tex > F[j - 1].tex || F[j].geo > F[j - 1].geo) uN++; }
-    return Object.assign({ frames: n, secs: r2(span), fps: span > 0 ? r2((n - 1) / span) : null, skipped: this.skip,
+    const a = F[0].clock, b = F[n - 1].clock;
+    const sim = a && b && b.id === a.id && b.active > a.active ? {
+      ticks: b.ticks - a.ticks, seconds: r2((b.ticks - a.ticks) * PH), activeSeconds: r2(b.active - a.active),
+      ratePct: r2(100 * (b.ticks - a.ticks) * PH / (b.active - a.active)),
+      lostMs: r2(1000 * (b.lost - a.lost)), pendingMs: r2(b.pending * PH * 1000),
+      courseMetres: r2(b.metres - a.metres), tyres: b.tyres
+    } : null;
+    return Object.assign({ sim, frames: n, secs: r2(span), fps: span > 0 ? r2((n - 1) / span) : null, skipped: this.skip,
       cpu: { mean: r2(ms.reduce((s, v) => s + v, 0) / n), p50: r2(med), p90: r2(q(ms, 0.9)), p99: r2(q(ms, 0.99)), max: r2(Math.max(...ms)), over2x: F.filter(f => f.ms > 2 * med).length },
-      interval: ivs.length ? { p50: r2(q(ivs, 0.5)), p90: r2(q(ivs, 0.9)), p99: r2(q(ivs, 0.99)), max: r2(Math.max(...ivs)), over50: ivs.filter(v => v > 50).length } : null,
+      interval: ivs.length ? { p50: r2(q(ivs, 0.5)), p95: r2(q(ivs, 0.95)), p90: r2(q(ivs, 0.9)), p99: r2(q(ivs, 0.99)), max: r2(Math.max(...ivs)), over50: ivs.filter(v => v > 50).length } : null,
       gpu: gp.length ? { p50: r2(q(gp, 0.5)), p90: r2(q(gp, 0.9)), max: r2(Math.max(...gp)), frames: gp.length, shadows: (() => { const v = F.map(f => f.gpuSh).filter(x => x != null); return v.length ? r2(q(v, 0.5)) : null; })() } : null,
       draw: { calls: Math.round(q(F.map(f => f.calls), 0.5)), tris: Math.round(q(F.map(f => f.tris), 0.5)), worldCalls: Math.round(q(F.map(f => f.wc), 0.5)), worldTris: Math.round(q(F.map(f => f.wt), 0.5)), maxCalls: Math.max(...F.map(f => f.calls)), maxTris: Math.max(...F.map(f => f.tris)) },
       compiles: { programs: cN, frameMs: r2(cMs) }, uploads: uN, cats, parts, worst }, extra || {}); },
@@ -22131,7 +22415,9 @@ const Perf = {
   text(r) { const L = [], e = r.env || this.env(), pad = (s, n) => String(s).padStart(n); L.push('Seed Rally 86 performance report · build ' + e.build + ' · ' + new Date().toISOString());
     L.push(`${e.mode}${e.stage ? ' (' + e.stage + ')' : ''} · setting ${e.level} (${e.pref}${e.fps30 ? ', 30 fps' : ''}) · drawing ${e.px.join('x')} at dpr ${e.dpr} · fog ${e.fog} m · shadows ${e.shadows || 'off'} · WebGL${e.webgl2 ? 2 : 1} · ${e.gpu} · ${e.cores} cores · ${e.memGB || '?'} GB`);
     if (!r.frames) return L.join('\n') + '\nno frames';
-    L.push(`${r.frames} frames in ${r.secs} s: ${r.fps} fps. Own work a frame: median ${r.cpu.p50} ms, p90 ${r.cpu.p90}, p99 ${r.cpu.p99}, max ${r.cpu.max} (${r.cpu.over2x} frames over twice the median).` + (r.interval ? ` Between frames: median ${r.interval.p50} ms, p99 ${r.interval.p99}, ${r.interval.over50} gaps over 50 ms.` : '') + (r.gpu ? ` Graphics card: median ${r.gpu.p50} ms, p90 ${r.gpu.p90}.` : ' (no graphics card timing here)'));
+    if (r.sim) { const s = r.sim;
+      L.push(`${s.tyres} tyres · ${s.ticks} ticks · ${s.seconds} s simulated in ${s.activeSeconds} s active (${s.ratePct}%) · ${s.lostMs} ms dropped · ${s.pendingMs} ms pending · ${s.courseMetres} m on course`); }
+    L.push(`${r.frames} frames in ${r.secs} s: ${r.fps} fps. Own work a frame: median ${r.cpu.p50} ms, p90 ${r.cpu.p90}, p99 ${r.cpu.p99}, max ${r.cpu.max} (${r.cpu.over2x} frames over twice the median).` + (r.interval ? ` Between frames: median ${r.interval.p50} ms, p95 ${r.interval.p95}, p99 ${r.interval.p99}, ${r.interval.over50} gaps over 50 ms.` : '') + (r.gpu ? ` Graphics card: median ${r.gpu.p50} ms, p90 ${r.gpu.p90}.` : ' (no graphics card timing here)'));
     L.push(`Drawn a frame (median): ${r.draw.calls} draw calls, ${r.draw.tris} triangles; the world ${r.draw.worldCalls} calls, ${r.draw.worldTris} triangles (most ${r.draw.maxCalls} calls, ${r.draw.maxTris} triangles).` + (r.compiles && r.compiles.programs ? ` Shaders compiled while running: ${r.compiles.programs}.` : '') + (r.drove ? ` Driven ${r.drove.km} km at ${r.drove.kph} km/h${r.drove.err ? ' (' + r.drove.err + ')' : ''}.` : ''));
     if (r.longTasks) L.push(`Long tasks (over 50 ms) on the page's thread: ${r.longTasks.n}, ${r.longTasks.ms} ms in all, the longest ${r.longTasks.max} ms.`);
     if (r.earthBuilt) L.push(`The Earth's pieces built meanwhile: ${r.earthBuilt.pieces}, ${r.earthBuilt.workerMs} ms of the workers' time; ${r.earthBuilt.queued} waiting at the end.`);
@@ -23078,15 +23364,14 @@ varying vec4 vGK; uniform sampler2D uGDet; uniform vec4 uGrd; uniform vec4 uGrd2
 float gH = 0.5, gBump = 1.0;
 #endif
 vec3 landDetail(inout vec3 col) {
+#if GAMMA_FACTOR == 4
+  // One world-space sample, with a little height mixed in for cliffs.
+  return vec3(0.86 + 0.28 * texture2D(uLandTex, vLP.xz * 0.19 + vLP.y * vec2(0.07, -0.13)).g);
+#else
   vec3 n = cross(dFdx(vLP), dFdy(vLP)); float nl = length(n); n = nl > 1e-6 ? n / nl : vec3(0.0, 1.0, 0.0);
   vec3 a = abs(n); float steep = 1.0 - a.y;
   vec2 uw = a.x > a.z ? vLP.zy : vLP.xy;
   float rock = texture2D(uLandTex, uw * vec2(0.09, 0.11)).r * 0.62 + texture2D(uLandTex, uw * 0.33 + 0.31).r * 0.38;
-#if GAMMA_FACTOR == 4
-  float g = texture2D(uLandTex, vLP.xz * 0.19).g;
-  float k = mix(0.86 + 0.28 * g, 0.5 + 1.0 * rock, smoothstep(0.32, 0.58, steep));
-  return vec3(k);
-#else
   float rk = smoothstep(0.32, 0.58, steep), snow = smoothstep(0.4, 0.62, min(col.r, min(col.g, col.b)));
   // (each kind of ground's share here: grass, a forest's floor, bare earth, gravel)
   vec4 W = vec4(max(0.0, 1.0 - vGK.x - vGK.y - vGK.z), vGK.xyz);
@@ -24022,10 +24307,13 @@ function cullChunks() {
   for (const k of stageChunks) { _cullS.copy(k.s); _cullS.radius += 30; const d = k.s.center.distanceTo(cp) - k.s.radius; k.m.visible = d < far && _cullF.intersectsSphere(_cullS); }
   // a piece of ground in view (that casts no shadow) is drawn only from the first of its blocks in view to the last: the
   // blocks before and after lie wholly outside the view and would come to nothing on the screen (see addChunk)
-  { const V = _ipV;
+  { const V = _ipV, view = camera.matrixWorldInverse.elements;
     for (const k of stageChunks) { const Bk = k.blk; if (!Bk || !k.m.visible) continue; const geo = k.m.geometry; let any = false; if (Bk.multi) geo.groups.length = 0;
       for (const q of Bk.list) { const S = q.S, nb = q.nb; let b0 = -1, b1 = -1;
-        for (let b = 0; b < nb; b++) { const o = b * 4, x = S[o], y = S[o + 1], z = S[o + 2], r = S[o + 3] + 0.5; let inV = true; for (let p = 0; p < 24; p += 4) if (V[p] * x + V[p + 1] * y + V[p + 2] * z + V[p + 3] < -r) { inV = false; break; } if (inV) { if (b0 < 0) b0 = b; b1 = b; } }
+        for (let b = 0; b < nb; b++) { const o = b * 4, x = S[o], y = S[o + 1], z = S[o + 2], r = S[o + 3] + 0.5;
+          // Match linear fog's view-space depth even at the corners of a wide screen.
+          if (-(view[2] * x + view[6] * y + view[10] * z + view[14]) > far + r) continue;
+          let inV = true; for (let p = 0; p < 24; p += 4) if (V[p] * x + V[p + 1] * y + V[p + 2] * z + V[p + 3] < -r) { inV = false; break; } if (inV) { if (b0 < 0) b0 = b; b1 = b; } }
         if (b0 < 0) { q.live.count = 0; continue; } any = true;
         const a = b0 * BLK_I, e = Math.min(q.count, (b1 + 1) * BLK_I); q.live.start = q.start + a; q.live.count = e - a;
         if (Bk.multi) geo.groups.push(q.live); else geo.setDrawRange(q.live.start, q.live.count); }
@@ -24809,16 +25097,24 @@ function buildStage(T) {
   // narrow for two cars to pass has no centre line, and the narrowest none at all
   const LN = E.lines, Wl = stageWinter(T);
   if ((LN || T.real) && (!Wl || (T.real && !T.rwSnow)) && T.surface !== 'snow' && !(T.sss && T.sss.kind !== 'street')) { // (an arena's lanes are not painted; a real road's as its class and lanes have them, in winter too unless it lies under snow: see rwPaint)
-    const pos = [], idx = [], add = (lat0, w, dash, minW) => { let run = -1;
+    // Group all markings by their metre along the road, so the edge lines and
+    // centre dashes share the same visibility test and vertex buffers.
+    const pos = [], paint = [], add = (lat0, w, dash, minW) => { let run = -1;
       for (let k = 0; k < rows.length; k++) { const r = rows[k], p = P[r.i0], ok = !r.hid && r.surf === 'tarmac' && (!r.wall || T.real) && p.tag !== 'ring' && p.tag !== 'rbt' && p.tag !== 'square' && p.tag !== 'chicane' && (p.wz || r.w) >= minW && (!dash || (r.s % 12) < 3) && Math.abs(r.i0 - T.startIdx) > 2 && Math.abs(r.i0 - T.finishIdx) > 2;
         if (!ok) { run = -1; continue; } const lat = typeof lat0 === 'number' ? lat0 : lat0(r); if (lat == null) { run = -1; continue; } const o = pos.length / 3;
         for (const dl of [-w / 2, w / 2]) { const l = lat + dl; pos.push(r.x + r.lx * l, roadSurfY(T, r.s, l, r.w) + 0.016, r.z + r.lz * l); }
-        if (run >= 0) idx.push(run, o, run + 1, run + 1, o, o + 1); run = o; } };
+        if (run >= 0) {
+          const i = Math.floor((k - 1) / 480);
+          (paint[i] || (paint[i] = [])).push(run, o, run + 1, run + 1, o, o + 1);
+        }
+        run = o; } };
     if (T.real) { rwPaint(T, P, LN, add, rows, G); if (T.rwKb) rwKerbMesh(T, P, rows, G); } else {
     if (LN.edge) for (const sd of [-1, 1]) add(r => sd * (r.w / 2 - 0.3), 0.12, false, 4.4);
     if (LN.centre) add(0, 0.12, LN.centre === 'dash', 5.0); }
-    if (idx.length) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(pos.map((v, k) => k % 3 === 1 ? 1 : 0), 3)); g.setIndex(idx); g.computeBoundingSphere();
-      const lm = new THREE.MeshPhongMaterial({ color: 0xe8e8e2, specular: 0x000000, shininess: 8, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 }); lm.onBeforeCompile = roadLampShader; const m = new THREE.Mesh(g, lm); m.receiveShadow = true; G.add(m); }
+    if (paint.length) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(pos.map((v, k) => k % 3 === 1 ? 1 : 0), 3));
+      const lm = new THREE.MeshPhongMaterial({ color: 0xe8e8e2, specular: 0x000000, shininess: 8, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 }); lm.onBeforeCompile = roadLampShader;
+      for (const indices of paint) if (indices) addChunk(g, [indices], lm);
+    }
   }
   // a village street's ironwork and paint: manhole covers in the road, drain gratings along the kerbs, a zebra crossing,
   // each laid on the road's surface as the wheels find it (slippery when wet: see surfMix)
@@ -33008,26 +33304,6 @@ function fm62Blob(s, c, r, nu, nv, col, kind) {
 
 // the car's rig, as the car kit's (see RallyCarKit.buildRig's end: the same parts, by the same names)
 // ==== ROUND 63: the car built from parts ====
-// What a build's parts make of the car, for its builder (S.fm: see fm63Apply), and the car as first built where a spec
-// has none: its wings' kinds (fw, rw) and angles (fwa, rwa: steps from the middle setting), floor (step: the stepped
-// floor, plank and diffuser; flat: a flat floor and diffuser; plain: a flat floor alone), barge boards, sidepods, engine
-// cover (airbox, low, none), wheelbase and tracks (m), running gear (pushrod, outboard, beam), brakes (carbon, iron,
-// drum), dash (lcd, dials), gear lever (paddle, seq, H), each axle's tyre (D, W: its diameter and width; rw: its rim's
-// width; rimR: the bead seat's radius; whl: how the wheel is made), the engine for where it shows (layout, cyl, len, air:
-// air-cooled, tails: tailpipes) and its red line (for the dash's scale)
-const FM63_STOCK = { fw: 'gp', fwa: 0, fws: 1.40, rw: 'gp', rwa: 0, rws: 1.0, rwh: 0.845, name: 'BALLISTA', drive: 'RWD', floor: 'step', barge: 1, pods: 'full', cover: 'airbox', wb: 2.95, trF: 1.70, trR: 1.618, susp: 'pushrod', brk: 'carbon', dash: 'lcd', lever: 'paddle',
-  tyF: { D: 0.648, W: 0.292, rw: 0.2794, rimR: 0.1651, whl: 'forgedmg' }, tyR: { D: 0.660, W: 0.381, rw: 0.348, rimR: 0.1651, whl: 'forgedmg' }, eng: { layout: 'vee', cyl: 10, len: 0.62, air: false, tails: 2 }, red: 16000 };
-const fm63P = S => (S && S.fm) || FM63_STOCK;
-// The wheelbase: the car is drawn in the first car's own places (u: metres ahead of the front axle, the rear axle at
-// -2.95), and a place behind the tub's back (u -2.08: the engine, its cover, the sidepods' tails, the floor) is moved
-// for another wheelbase - between the tub and the rear axle in proportion, behind the axle (the gearbox, the diffuser,
-// the rear wing) with it
-const fm63M = wb => { const uB = -2.08, w0 = 2.95, k = (wb + uB) / (w0 + uB), d = w0 - wb; return u => u >= uB ? u : u >= -w0 ? uB + (u - uB) * k : u + d; };
-// the wings by kind: the front wing's main plane's and flap's chords, how far in the flap starts, its endplates'
-// height; the rear wing's main plane's and flap's chords and whether it has a beam wing under them. Their spans (fws,
-// rws) and the rear wing's height (rwh) are the build's own
-const FM63_FW = { gp: { c: 0.315, fc: 0.165, fin: 0.205, ep: 0.272 }, f3000: { c: 0.28, fc: 0.14, fin: 0.16, ep: 0.225 }, f3: { c: 0.24, fc: 0.11, fin: 0.14, ep: 0.19 } };
-const FM63_RW = { gp: { mc: 0.235, fc: 0.142, beam: true }, f3000: { mc: 0.215, fc: 0.125, beam: true }, f3: { mc: 0.19, fc: 0.105, beam: false } };
 // ---- the dash ----
 // The display on the front bulkhead, drawn on a canvas as the car's readings change (rig.sync's screen: see dashScreen).
 // The canvas's top strip is the shift lights (shown on the bulkhead's top edge, over the wheel's rim from the driver's
@@ -33467,177 +33743,6 @@ function fm62Mech(rig, S, Z, P) {
 // its tyres: the year's slicks set up as round 61's designs, each axle its own size and the suspension built round them
 // (racing radial construction, slick, 3.5 mm of tread rubber, medium compound, forged magnesium wheels: 25.5 x 11.5-13
 // on 11-inch rims at the front, 26.0 x 15.0-13 on 13.75-inch rims at the rear); a throttle per cylinder (manT)
-FM62.tyd = '1|race,290,55,13,11,slick,3.5,slkM,forgedmg|race,380,43,13,13.75,slick,3.5,slkM,forgedmg'; // (widths in the designs' 5 mm steps: 649 by 290 mm, 657 by 380 mm)
-for (const S of CARS) if (S.formula) { const D = ty61Parse(FM62.tyd); if (!D) continue; S.tyDesign = D; const k = ty61Reg(D), X = TYRE_C[k]; S.tyreSet = { all: k }; if (X && X.shs) S.tyRref = [X.shs[0].R0, X.shs[1].R0]; S.manT = 0.008; delete S._wh; }
-// the points it meets the ground and what it strikes with (shellOf, in the body's frame from the centre of gravity: y0
-// the road under it at rest): its plank down the middle, the floor's edges, the front wing's endplates and the diffuser's
-// sides (the underside: floor), the nose, the crash structure, the rear wing's top, the roll hoop, the helmet and the
-// cockpit's and sidepods' shoulders (a roll), the wings' endplates and the sidepods' flanks against walls (side)
-function fm62Shell(S, K, y0, pts) {
-  { const K8 = fm68Of(S); if (K8) return fm68Shell(S, K, y0, pts, K8); } /* (round 68: a class's own body) */
-  // (the body raised by the setup's ride heights: its centre of gravity by their mean, dcg, as the hull's floor is - the
-  // rake they give it, the rear higher than the front, is the body's own pitch as the car stands)
-  // (round 63: the points of the parts it has - no plank's under a flat floor, no diffuser's without one, no wings'
-  // without them, no sidepods' without them - each at its place for the car's wheelbase)
-  const Q = fm63P(S), M = fm63M(Q.wb), step = Q.floor === 'step', fy = step ? 0.095 : 0.045, pods = Q.pods === 'full', hw = pods ? 0.66 : 0.42, FW = FM63_FW[Q.fw], RW = FM63_RW[Q.rw] ? { hs: Q.rws / 2, top: Q.rwh } : null, fhs = FW ? Q.fws / 2 - 0.012 : 0;
-  const aF = S.wb * (1 - S.wf), dcg = (K.sp.rhF || 0) * S.wf + (K.sp.rhR || 0) * (1 - S.wf), P = (x, y, u, o) => pts.push(Object.assign({ v: [x, y0 + y + dcg, M(u) + aF] }, o || {}));
-  const py = step ? 0.035 : 0.045;
-  for (const u of [-0.55, -1.7, -2.9]) P(0, py, u, { floor: true }); for (const s of [1, -1]) P(s * 0.14, py, -1.2, { floor: true });
-  for (const s of [1, -1]) { P(s * hw, fy, -1.3, { floor: true }); P(s * Math.min(0.6, hw), fy, -2.45, { floor: true }); P(s * 0.4, fy, -0.45, { floor: true });
-    if (FW) { P(s * fhs, 0.042, 0.88, { floor: true }); P(s * fhs, 0.042, 0.52, { floor: true }); }
-    if (Q.floor !== 'plain') { P(s * 0.48, 0.05, -3.0, { floor: true }); P(s * 0.45, 0.11, -3.38, { floor: true }); } }
-  if (FW) P(0, 0.075, 0.75, { floor: true });
-  P(0, 0.29, 0.99); P(0, 0.31, -3.45); P(0, 0.995, -1.81); if (Q.cover === 'airbox') P(0, 0.98, -2.02); P(0, 0.83, -1.575); /* (round 72: the hoop, airbox and helmet as FM62 has them) */ if (Q.cover !== 'none') P(0, Q.cover === 'airbox' ? 0.65 : 0.52, -2.85);
-  for (const s of [1, -1]) { if (RW) { P(s * RW.hs, RW.top, -3.12); P(s * RW.hs, RW.top, -3.45); P(s * RW.hs, 0.6, -3.3, { side: true }); }
-    P(s * 0.39, 0.65, -1.3); P(s * 0.38, 0.76, -1.75);
-    if (pods) { P(s * 0.70, 0.55, -1.5); P(s * 0.6, 0.45, -2.4); P(s * 0.70, 0.3, -1.3, { side: true }); P(s * 0.69, 0.3, -2.0, { side: true }); } else { P(s * 0.39, 0.4, -1.4, { side: true }); P(s * 0.34, 0.4, -2.0, { side: true }); }
-    if (FW) { P(s * fhs, 0.15, 0.7, { side: true }); P(s * fhs, 0.042 + (FW.ep - 0.042) * 0.98, 0.88, { side: true }); }
-    P(s * 0.12, 0.33, 0.85, { side: true }); }
-}
-// ==== ROUND 68: THE CLASSES' OWN BODIES ====
-// Until now a Formula 3000, Formula 3, Formula Ford or Formula Vee build was the Grand Prix car's tub, nose and
-// cockpit with other parts hung on it. Each now has a body of its own (a build's fmShape), drawn to its class's real
-// cars: their sizes from published figures and the rules where there are any, their layout read off photographs of the
-// classes' cars (see the write-up; est. where neither says). None copies a maker's car: shapes, names and colours are
-// ours.
-//   f3000 - a 1990 Formula 3000 car: a low pointed nose with the front wing's planes on its sides, an open cockpit
-//           whose sides stop under the driver's shoulders, long sidepods from the front suspension back, the air intake
-//           over the driver's head, a two-tier rear wing well behind the axle.
-//   f3    - a late-1990s Formula 3 car: a slim tub with a lightly raised nose, the wing hung under it on two plates, a
-//           roll hoop faired into a low engine cover, the restrictor's air box on the cover's right flank, low sidepods.
-//   ff    - a 1990 Formula Ford 1600: a slab-sided body over a tube frame, a long flat chisel nose, no wings, short
-//           radiator pods beside the cockpit's back, a tube roll hoop with a low cover over the engine, the gearbox and
-//           rear suspension in the open, the exhaust's silencer high on the right.
-//   vee   - a Formula Vee: 2.12 m between the axles, a round nose over the saloon car's beam axle (its two tubes and
-//           trailing arms in the open), a tube roll hoop, the flat four and its fan housing in the open ahead of the
-//           swing axles, the gearbox behind them, one megaphone tailpipe.
-// Each shape's table (K) is laid out as the first car's (FM62): u metres ahead of the front axle, the rear axle at
-// -w0 (the shape's own wheelbase); what lies behind uB (the tub's back) moves with the build's wheelbase (fm68M).
-const FM68 = {
-  f3000: { id: 'f3000', w0: 2.63, uB: -1.76, pinU: 0.80, tip: 0.95, numU: 0.30,
-    tub: [
-      [0.950, 0.020, 0.012, 0.118, 0.150, 0.142, 0.012, null], [0.930, 0.042, 0.028, 0.108, 0.178, 0.162, 0.028, null], [0.880, 0.066, 0.046, 0.098, 0.212, 0.192, 0.042, null],
-      [0.780, 0.092, 0.066, 0.090, 0.262, 0.238, 0.058, null], [0.600, 0.122, 0.090, 0.080, 0.335, 0.306, 0.078, null], [0.400, 0.148, 0.112, 0.072, 0.400, 0.368, 0.096, null],
-      [0.150, 0.178, 0.138, 0.064, 0.470, 0.436, 0.116, null], [-0.100, 0.204, 0.158, 0.058, 0.525, 0.488, 0.134, null], [-0.350, 0.228, 0.176, 0.055, 0.568, 0.528, 0.158, null],
-      [-0.570, 0.250, 0.194, 0.055, 0.600, 0.560, 0.186, null],
-      [-0.575, 0.251, 0.195, 0.055, null, 0.561, 0.186, 0.070], [-0.700, 0.268, 0.205, 0.055, null, 0.566, 0.215, 0.070], [-0.900, 0.285, 0.215, 0.055, null, 0.572, 0.232, 0.070],
-      [-1.080, 0.295, 0.220, 0.055, null, 0.585, 0.240, 0.070], [-1.240, 0.300, 0.222, 0.055, null, 0.606, 0.236, 0.070], [-1.360, 0.298, 0.222, 0.055, null, 0.636, 0.216, 0.070],
-      [-1.405, 0.296, 0.222, 0.055, null, 0.648, 0.190, 0.070],
-      [-1.410, 0.296, 0.222, 0.055, 0.690, 0.648, 0.190, null], [-1.580, 0.290, 0.220, 0.055, 0.690, 0.650, 0.185, null], [-1.760, 0.275, 0.215, 0.055, 0.670, 0.630, 0.175, null]],
-    scr: { u: -0.585, y: 0.603, hw: 0.19 }, eye: [0, 0.775, -1.12], swheel: [0, 0.485, -0.775], seat: { floor: 0.075 }, feet: { pedX: [0.105, 0.025, -0.07], restX: 0.10, ankY: 0.24, zMax: 0.02, knee: 140 },
-    crew: { wheel: { r: 0.135, t: 0.014, dish: 0.03, style: 'dish' }, tilt: 0.3 }, lever: { b: [-0.215, 0.30, -0.69], t: [-0.215, 0.44, -0.72] }, dash: { u: -0.612, y: 0.538, hw: 0.19 },
-    pod: [[-0.620, 0.640, 0.300, 0.21], [-0.720, 0.698, 0.420, 0.21], [-0.950, 0.715, 0.455, 0.22], [-1.400, 0.715, 0.462, 0.22], [-1.800, 0.700, 0.440, 0.21], [-2.100, 0.650, 0.390, 0.19], [-2.300, 0.570, 0.340, 0.17], [-2.420, 0.480, 0.300, 0.15]],
-    podY0: 0.045, rad: { x: 0.40, y: 0.30, u: -1.95 },
-    cover: [[-1.410, 0.975, 0.085, 0.690, 0.150], [-1.440, 0.990, 0.092, 0.660, 0.185], [-1.580, 0.985, 0.100, 0.580, 0.240], [-1.760, 0.940, 0.108, 0.470, 0.285], [-2.000, 0.800, 0.112, 0.400, 0.290],
-      [-2.250, 0.640, 0.108, 0.330, 0.250], [-2.480, 0.520, 0.095, 0.290, 0.190], [-2.640, 0.440, 0.080, 0.270, 0.130]],
-    coverLow: [[-1.760, 0.670, 0.150, 0.470, 0.285], [-2.000, 0.640, 0.150, 0.400, 0.290], [-2.250, 0.570, 0.135, 0.330, 0.250], [-2.480, 0.490, 0.110, 0.290, 0.190], [-2.640, 0.430, 0.085, 0.270, 0.130]],
-    mouth: { y: 0.888, hw: 0.060, hh: 0.066 }, hoop: { u: -1.47, top: 0.985, hw: 0.20, yb: 0.66, su: -1.72, sy: 0.60 },
-    eng: { uF: -1.80, uB: -2.40 }, gbx: { u: -2.76, y: 0.26, h: [0.12, 0.125, 0.25] }, crash: { u: -3.07, y: 0.30, h: [0.07, 0.06, 0.07] }, lamp: { u: -3.145, y: 0.30 },
-    floor: { y: 0.045, bare: 0.32, out: [[-0.35, 0.30], [-0.55, 0.50], [-0.72, 0.70], [-0.95, 0.715], [-1.90, 0.715], [-2.20, 0.64], [-2.40, 0.56], [-2.63, 0.52]] }, dif: { u1: -3.03, y1: 0.28, hw: 0.48 },
-    fw: { u0: 0.93, y: 0.085, mount: 'nose', noseW: 0.075 }, rw: { d: 0.05, k: 1.3, beamY: 0.40, pilY: 0.37 }, bargeU: -0.42, bargeX: 0.40,
-    mir: { u: -0.70, y: 0.625, x0: 0.265, x1: 0.345, hw: 0.05, hh: 0.03 },
-    exh: { two: true, pipes: [[[0.22, 0.29, -2.40], [0.215, 0.30, -2.86], 0.036]] },
-    mech: { fU: [[0.172, 0.405, 0.17], [0.190, 0.425, -0.17]], fL: [[0.132, 0.092, 0.21], [0.152, 0.082, -0.22]], fP: [0.105, 0.452, -0.02], fC: [0.17, 0.45, 0.0], rack: [0.15, 0.36, 0.12],
-      rU: [[0.17, 0.40, 0.19], [0.155, 0.41, -0.12]], rL: [[0.18, 0.15, 0.21], [0.14, 0.16, -0.15]], rP: [0.105, 0.40, -0.03], rC: [0.17, 0.44, 0.02], toe: [0.16, 0.25, -0.17], ds: [0.13, 0.30, 0], swY: 0.30 },
-    cam: { hood: [1.04, -1.56], tail: [0.47, -3.16] }, spokes: 6, nut: 'centre', under: 'carbon', back: 0.52, cd0: 0.185, kg: -37, bal: 13 },
-  f3: { id: 'f3', w0: 2.61, uB: -1.62, pinU: 0.56, tip: 0.68, numU: 0.22,
-    tub: [
-      [0.680, 0.018, 0.012, 0.250, 0.285, 0.275, 0.012, null], [0.660, 0.040, 0.028, 0.236, 0.300, 0.285, 0.028, null], [0.600, 0.065, 0.045, 0.222, 0.325, 0.305, 0.042, null],
-      [0.480, 0.090, 0.065, 0.205, 0.368, 0.345, 0.058, null], [0.300, 0.118, 0.088, 0.185, 0.425, 0.398, 0.078, null], [0.100, 0.142, 0.108, 0.160, 0.485, 0.455, 0.095, null],
-      [-0.100, 0.162, 0.125, 0.125, 0.540, 0.508, 0.110, null], [-0.300, 0.182, 0.140, 0.090, 0.590, 0.555, 0.128, null], [-0.500, 0.205, 0.155, 0.062, 0.640, 0.602, 0.150, null],
-      [-0.680, 0.228, 0.168, 0.050, 0.690, 0.650, 0.175, null],
-      [-0.685, 0.229, 0.168, 0.050, null, 0.650, 0.175, 0.065], [-0.800, 0.245, 0.176, 0.050, null, 0.628, 0.205, 0.065], [-0.950, 0.258, 0.184, 0.050, null, 0.605, 0.222, 0.065],
-      [-1.100, 0.265, 0.188, 0.050, null, 0.602, 0.226, 0.065], [-1.230, 0.266, 0.190, 0.050, null, 0.625, 0.215, 0.065], [-1.325, 0.264, 0.190, 0.050, null, 0.660, 0.185, 0.065],
-      [-1.330, 0.264, 0.190, 0.050, 0.690, 0.660, 0.185, null], [-1.450, 0.258, 0.188, 0.050, 0.685, 0.655, 0.180, null], [-1.620, 0.245, 0.184, 0.050, 0.670, 0.640, 0.170, null]],
-    scr: { u: -0.695, y: 0.692, hw: 0.17 }, eye: [0, 0.75, -1.14], swheel: [0, 0.555, -0.80], seat: { floor: 0.07 }, feet: { pedX: [0.085, 0.015, -0.06], restX: 0.085, ankY: 0.29, zMax: 0.06, knee: 140 },
-    crew: { wheel: { r: 0.135, t: 0.014, dish: 0.03, style: 'dish' }, tilt: 0.3 }, lever: { b: [-0.185, 0.34, -0.74], t: [-0.185, 0.48, -0.77] }, dash: { u: -0.722, y: 0.620, hw: 0.165 },
-    pod: [[-0.670, 0.575, 0.250, 0.19], [-0.760, 0.625, 0.325, 0.19], [-1.000, 0.640, 0.348, 0.20], [-1.500, 0.640, 0.350, 0.20], [-1.850, 0.620, 0.340, 0.19], [-2.050, 0.560, 0.320, 0.17], [-2.230, 0.450, 0.290, 0.15]],
-    podY0: 0.045, rad: { x: 0.36, y: 0.28, u: -1.9 },
-    cover: [[-1.330, 0.940, 0.080, 0.690, 0.150], [-1.360, 0.952, 0.086, 0.660, 0.170], [-1.500, 0.945, 0.094, 0.560, 0.215], [-1.620, 0.900, 0.100, 0.350, 0.250], [-1.850, 0.780, 0.105, 0.340, 0.262],
-      [-2.100, 0.680, 0.105, 0.330, 0.258], [-2.350, 0.620, 0.100, 0.310, 0.230], [-2.550, 0.570, 0.090, 0.285, 0.180], [-2.780, 0.480, 0.070, 0.280, 0.105]],
-    coverLow: [[-1.620, 0.670, 0.150, 0.350, 0.250], [-1.800, 0.670, 0.150, 0.340, 0.262], [-2.050, 0.665, 0.145, 0.330, 0.262], [-2.300, 0.650, 0.135, 0.310, 0.240], [-2.500, 0.610, 0.120, 0.290, 0.200],
-      [-2.650, 0.570, 0.105, 0.280, 0.150], [-2.780, 0.500, 0.085, 0.280, 0.105]],
-    mouth: { y: 0.850, hw: 0.055, hh: 0.060 }, hoop: { u: -1.385, top: 0.93, hw: 0.185, yb: 0.66, su: -1.62, sy: 0.66, fair: true },
-    snorkel: { x: -0.225, y: 0.565, u0: -1.44, u1: -2.14, r: 0.07 },
-    eng: { uF: -1.66, uB: -2.26 }, gbx: { u: -2.70, y: 0.25, h: [0.105, 0.115, 0.21] }, crash: { u: -2.95, y: 0.27, h: [0.06, 0.055, 0.06] }, lamp: { u: -3.015, y: 0.27 },
-    floor: { y: 0.045, bare: 0.28, out: [[-0.40, 0.26], [-0.58, 0.46], [-0.76, 0.625], [-1.00, 0.64], [-1.85, 0.64], [-2.05, 0.57], [-2.25, 0.48], [-2.61, 0.44]] }, dif: { u1: -2.96, y1: 0.24, hw: 0.42 },
-    fw: { u0: 0.80, y: 0.085, mount: 'pylon', pylX: 0.05, pyl: [[0.62, 0.115], [0.63, 0.226], [0.50, 0.232], [0.48, 0.115]], epBack: 0.36 }, rw: { d: -0.17, k: 1.2, beamY: 0.50, pilY: 0.36 }, bargeU: -0.42, bargeX: 0.36,
-    mir: { u: -0.67, y: 0.632, x0: 0.215, x1: 0.31, hw: 0.045, hh: 0.028 },
-    exh: { two: false, pipes: [[[0.15, 0.30, -2.26], [0.06, 0.37, -2.62], 0.03], [[0.06, 0.37, -2.62], [0.0, 0.385, -2.94], 0.032]] },
-    mech: { fU: [[0.136, 0.445, 0.16], [0.152, 0.462, -0.17]], fL: [[0.106, 0.205, 0.20], [0.128, 0.138, -0.22]], fP: [0.06, 0.502, -0.02], fC: [0.13, 0.49, 0.0], rack: [0.12, 0.40, 0.12],
-      rU: [[0.15, 0.37, 0.18], [0.135, 0.38, -0.11]], rL: [[0.16, 0.14, 0.20], [0.125, 0.15, -0.14]], rP: [0.09, 0.37, -0.03], rC: [0.15, 0.40, 0.02], toe: [0.14, 0.23, -0.16], ds: [0.115, 0.27, 0], swY: 0.27 },
-    cam: { hood: [1.0, -1.45], tail: [0.44, -3.04] }, spokes: 5, nut: 'centre', under: 'carbon', back: 0.42, cd0: 0.165, kg: 0, bal: 12, rwBeam: true },
-  ff: { id: 'ff', w0: 2.50, uB: -1.56, pinU: 0.66, tip: 0.78, numU: 0.34,
-    tub: [
-      [0.780, 0.150, 0.150, 0.150, 0.190, 0.186, 0.145, null], [0.740, 0.160, 0.156, 0.135, 0.215, 0.208, 0.150, null], [0.600, 0.175, 0.165, 0.112, 0.270, 0.255, 0.150, null],
-      [0.400, 0.190, 0.175, 0.092, 0.340, 0.320, 0.150, null], [0.150, 0.205, 0.188, 0.078, 0.420, 0.395, 0.155, null], [-0.100, 0.222, 0.200, 0.070, 0.490, 0.462, 0.165, null],
-      [-0.350, 0.245, 0.215, 0.070, 0.555, 0.525, 0.185, null], [-0.560, 0.268, 0.228, 0.070, 0.600, 0.570, 0.210, null],
-      [-0.565, 0.269, 0.229, 0.070, null, 0.571, 0.212, 0.085], [-0.700, 0.282, 0.236, 0.070, null, 0.572, 0.235, 0.085], [-0.900, 0.295, 0.242, 0.070, null, 0.572, 0.252, 0.085],
-      [-1.100, 0.300, 0.245, 0.070, null, 0.575, 0.258, 0.085], [-1.300, 0.300, 0.245, 0.070, null, 0.590, 0.255, 0.085], [-1.415, 0.298, 0.245, 0.070, null, 0.605, 0.240, 0.085],
-      [-1.420, 0.298, 0.245, 0.070, 0.645, 0.605, 0.240, null], [-1.560, 0.290, 0.240, 0.070, 0.650, 0.610, 0.230, null]],
-    scr: { u: -0.575, y: 0.602, hw: 0.20 }, eye: [0, 0.82, -1.10], swheel: [0, 0.50, -0.755], seat: { floor: 0.09 }, feet: { pedX: [0.105, 0.025, -0.07], restX: 0.10, ankY: 0.24, zMax: 0.05, knee: 136 },
-    crew: { wheel: { r: 0.14, t: 0.014, dish: 0.035, style: 'dish' }, tilt: 0.34 }, lever: { b: [-0.225, 0.30, -0.70], t: [-0.225, 0.44, -0.73] }, dash: { u: -0.602, y: 0.538, hw: 0.20 },
-    pod: [[-0.980, 0.490, 0.250, 0.25], [-1.060, 0.540, 0.340, 0.25], [-1.300, 0.555, 0.365, 0.26], [-1.700, 0.555, 0.365, 0.26], [-1.920, 0.520, 0.350, 0.24], [-2.050, 0.430, 0.320, 0.22]],
-    podY0: 0.07, rad: { x: 0.36, y: 0.30, u: -1.75 },
-    cover: [[-1.420, 0.960, 0.085, 0.640, 0.180], [-1.450, 0.975, 0.090, 0.620, 0.200], [-1.560, 0.965, 0.098, 0.360, 0.250], [-1.750, 0.880, 0.105, 0.150, 0.262], [-2.000, 0.760, 0.105, 0.150, 0.258],
-      [-2.200, 0.670, 0.100, 0.160, 0.235], [-2.380, 0.590, 0.090, 0.180, 0.190]],
-    coverLow: [[-1.560, 0.650, 0.170, 0.360, 0.250], [-1.620, 0.655, 0.168, 0.150, 0.262], [-1.800, 0.660, 0.165, 0.150, 0.268], [-2.000, 0.655, 0.150, 0.150, 0.262], [-2.200, 0.630, 0.130, 0.160, 0.235], [-2.380, 0.580, 0.110, 0.180, 0.190]],
-    mouth: { y: 0.872, hw: 0.058, hh: 0.060 }, hoop: { u: -1.47, top: 1.02, hw: 0.215, yb: 0.60, su: -1.80, sy: 0.64 },
-    eng: { uF: -1.62, uB: -2.28 }, gbx: { u: -2.60, y: 0.29, h: [0.10, 0.11, 0.26] }, lamp: { u: -2.875, y: 0.36 },
-    floor: { y: 0.062, bare: 0.25, out: [[0.10, 0.18], [-0.30, 0.22], [-0.95, 0.25], [-1.06, 0.54], [-1.92, 0.54], [-2.05, 0.44], [-2.20, 0.24], [-2.38, 0.20]] }, dif: { u1: -2.80, y1: 0.22, hw: 0.36 },
-    fw: { u0: 0.80, y: 0.07, mount: 'nose', noseW: 0.16 }, rw: { d: -0.05, k: 1.1, beamY: 0.46, pilY: 0.40 }, bargeU: -0.42, bargeX: 0.34,
-    mir: { u: -0.62, y: 0.60, x0: 0.26, x1: 0.365, hw: 0.042, hh: 0.03, stalk: true },
-    exh: { two: false, pipes: [[[-0.16, 0.36, -1.72], [-0.215, 0.33, -2.25], 0.022], [[-0.215, 0.33, -2.25], [-0.235, 0.50, -2.52], 0.024], [[-0.235, 0.50, -2.52], [-0.24, 0.535, -2.84], 0.05]], tipR: 0.022 },
-    mech: { fU: [[0.200, 0.385, 0.17], [0.216, 0.410, -0.19]], fL: [[0.186, 0.110, 0.21], [0.202, 0.098, -0.24]], fP: [0.105, 0.372, -0.03], fC: [0.19, 0.44, 0.0], rack: [0.17, 0.33, 0.12],
-      rU: [[0.20, 0.40, 0.25], [0.13, 0.40, -0.10]], rL: [[0.22, 0.13, 0.30], [0.12, 0.15, -0.14]], rP: [0.10, 0.43, -0.02], rC: [0.16, 0.50, 0.03], toe: [0.13, 0.26, -0.16], ds: [0.11, 0.29, 0], swY: 0.29 },
-    frame: [[[0.16, 0.50, -2.47], [-0.16, 0.50, -2.47], 0.013], [[0.16, 0.50, -2.47], [0.16, 0.52, -1.60], 0.013], [[-0.16, 0.50, -2.47], [-0.16, 0.52, -1.60], 0.013], [[0.16, 0.50, -2.47], [0.10, 0.38, -2.56], 0.013], [[-0.16, 0.50, -2.47], [-0.10, 0.38, -2.56], 0.013]],
-    cam: { hood: [1.08, -1.55], tail: [0.50, -2.92] }, spokes: 0, nut: 4, under: 'body', back: 0.36, cd0: 0.16, kg: -25, bal: 12 },
-  vee: { id: 'vee', w0: 2.12, uB: -1.40, pinU: 0.48, tip: 0.62, numU: 0.26,
-    tub: [
-      [0.620, 0.030, 0.022, 0.265, 0.330, 0.315, 0.020, null], [0.590, 0.070, 0.052, 0.225, 0.375, 0.350, 0.048, null], [0.500, 0.110, 0.085, 0.180, 0.430, 0.398, 0.075, null],
-      [0.350, 0.150, 0.118, 0.140, 0.480, 0.445, 0.100, null], [0.150, 0.185, 0.150, 0.110, 0.520, 0.482, 0.125, null], [-0.100, 0.215, 0.178, 0.095, 0.555, 0.515, 0.150, null],
-      [-0.350, 0.240, 0.200, 0.090, 0.585, 0.545, 0.175, null], [-0.500, 0.252, 0.210, 0.090, 0.600, 0.560, 0.190, null],
-      [-0.505, 0.253, 0.211, 0.090, null, 0.561, 0.192, 0.100], [-0.650, 0.265, 0.218, 0.090, null, 0.565, 0.215, 0.100], [-0.850, 0.275, 0.224, 0.090, null, 0.565, 0.230, 0.100],
-      [-1.050, 0.278, 0.226, 0.090, null, 0.575, 0.235, 0.100], [-1.200, 0.276, 0.226, 0.090, null, 0.600, 0.228, 0.100], [-1.275, 0.274, 0.226, 0.090, null, 0.620, 0.210, 0.100],
-      [-1.280, 0.274, 0.226, 0.090, 0.660, 0.620, 0.210, null], [-1.400, 0.262, 0.220, 0.090, 0.650, 0.610, 0.200, null]],
-    scr: { u: -0.515, y: 0.60, hw: 0.18 }, eye: [0, 0.82, -1.00], swheel: [0, 0.50, -0.655], seat: { floor: 0.105 }, feet: { pedX: [0.105, 0.025, -0.07], restX: 0.10, ankY: 0.25, zMax: 0.0, knee: 130 },
-    crew: { wheel: { r: 0.145, t: 0.014, dish: 0.04, style: 'dish' }, tilt: 0.36 }, lever: { b: [-0.205, 0.30, -0.60], t: [-0.205, 0.44, -0.63] }, dash: { u: -0.542, y: 0.538, hw: 0.18 },
-    pod: [[-0.800, 0.440, 0.260, 0.23], [-0.880, 0.480, 0.330, 0.23], [-1.100, 0.490, 0.350, 0.24], [-1.450, 0.490, 0.350, 0.24], [-1.650, 0.450, 0.330, 0.22], [-1.760, 0.380, 0.300, 0.20]],
-    podY0: 0.09, rad: { x: 0.33, y: 0.32, u: -1.62 },
-    cover: [[-1.280, 0.960, 0.085, 0.660, 0.170], [-1.310, 0.975, 0.090, 0.630, 0.190], [-1.400, 0.965, 0.098, 0.300, 0.240], [-1.600, 0.860, 0.105, 0.180, 0.262], [-1.850, 0.700, 0.105, 0.180, 0.250], [-2.050, 0.580, 0.095, 0.200, 0.200]],
-    coverLow: [[-1.400, 0.650, 0.200, 0.430, 0.245], [-1.460, 0.648, 0.196, 0.425, 0.240], [-1.600, 0.640, 0.190, 0.425, 0.228], [-1.850, 0.615, 0.172, 0.440, 0.200], [-2.060, 0.570, 0.140, 0.460, 0.160]], engShow: true,
-    mouth: { y: 0.872, hw: 0.058, hh: 0.060 }, hoop: { u: -1.33, top: 1.02, hw: 0.20, yb: 0.62, su: -1.74, sy: 0.56 },
-    eng: { uF: -1.45, uB: -2.02 }, gbx: { u: -2.33, y: 0.275, h: [0.085, 0.095, 0.26], round: true }, lamp: { u: -2.60, y: 0.40 },
-    floor: { y: 0.082, bare: 0.23, out: [[0.05, 0.16], [-0.30, 0.20], [-0.80, 0.23], [-0.88, 0.48], [-1.65, 0.48], [-1.76, 0.38], [-1.90, 0.22], [-2.05, 0.18]] }, dif: { u1: -2.42, y1: 0.22, hw: 0.32 },
-    fw: { u0: 0.74, y: 0.09, mount: 'pylon', pylX: 0.05, pyl: [[0.56, 0.12], [0.57, 0.20], [0.44, 0.17], [0.42, 0.12]] }, rw: { d: 0.20, k: 1.0, beamY: 0.50, pilY: 0.38 }, bargeU: -0.36, bargeX: 0.32,
-    mir: { u: -0.56, y: 0.625, x0: 0.25, x1: 0.345, hw: 0.042, hh: 0.03, stalk: true },
-    exh: { two: false, pipes: [[[0.0, 0.215, -1.95], [0.0, 0.30, -2.42], 0.022], [[0.0, 0.30, -2.42], [0.0, 0.47, -2.82], 0.034]], tipR: 0.03 },
-    mech: { fU: [[0.185, 0.40, 0.17], [0.20, 0.42, -0.19]], fL: [[0.165, 0.14, 0.21], [0.18, 0.125, -0.24]], fP: [0.10, 0.50, -0.03], fC: [0.17, 0.47, 0.0], rack: [0.15, 0.36, 0.12], beamU: 0.16, damp: [0.13, 0.50, 0.10],
-      rU: [[0.18, 0.40, 0.25], [0.11, 0.40, -0.10]], rL: [[0.20, 0.14, 0.30], [0.10, 0.16, -0.14]], rP: [0.09, 0.42, -0.02], rC: [0.15, 0.50, 0.03], toe: [0.11, 0.25, -0.16], ds: [0.095, 0.275, 0], swY: 0.275,
-      arm: [0.235, 0.16, 0.70], swC: [0.19, 0.56, -0.05], swIn: 0.27 },
-    frame: [[[0.19, 0.56, -2.17], [-0.19, 0.56, -2.17], 0.013], [[0.19, 0.56, -2.17], [0.20, 0.64, -1.36], 0.013], [[-0.19, 0.56, -2.17], [-0.20, 0.64, -1.36], 0.013], [[0.19, 0.56, -2.17], [0.08, 0.36, -2.24], 0.013], [[-0.19, 0.56, -2.17], [-0.08, 0.36, -2.24], 0.013]],
-    cam: { hood: [1.08, -1.40], tail: [0.52, -2.66] }, spokes: 0, nut: 5, under: 'body', back: 0.70, cd0: 0.11, kg: -12, bal: 18 }
-};
-// the shape a spec is drawn as (none: the first car's, FM62's own builder)
-const fm68K = P => (P && P.shape && FM68[P.shape]) || null;
-const fm68Of = S => fm68K(fm63P(S));
-// a place u of a shape on a build's wheelbase (as fm63M: what lies behind the tub's back moves, in proportion as far as
-// the rear axle and with it behind)
-const fm68M = (wb, K) => { const uB = K.uB, w0 = K.w0, k = (wb + uB) / (w0 + uB), d = w0 - wb; return u => u >= uB ? u : u >= -w0 ? uB + (u - uB) * k : u + d; };
-// a shape's body drag and its frame's weight against the first car's (see fm63Aero, fm63Parts), and a build's overall
-// length: the nose's tip to the rear wing's back, or to the gearbox's or the tailpipe's where there is no wing
-const fm68Cd0 = B => (FM68[B.fmShape] || { cd0: 0.195 }).cd0;
-const fm68Kg = B => (FM68[B.fmShape] || { kg: 0 }).kg;
-// (a shape's cockpit, tank and engine sit further back along its shorter wheelbase than the parts' sum - made for the
-// first car - has them: so much of its weight moved from the front axle to the rear, est.)
-const fm68Bal = B => (FM68[B.fmShape] || { bal: 0 }).bal || 0;
-const fm68RwBack = K => K.rw.d + 0.50 * K.rw.k;
-const fm68Front = (K, B) => FM63_FW[B.fmFW] ? Math.max(K.tip, K.fw.u0 + 0.01) : K.tip;
-const fm68Len = B => { const K = FM68[B.fmShape]; if (!K) return null; return cuR3(fm68Front(K, B) + B.fmWb / 100 + (FM63_RW[B.fmRW] ? Math.max(K.back, fm68RwBack(K)) : K.back)); };
-// the top of a shape's tub or nose on the middle line at u
-function fm68TopY(K, u) { const T = K.tub; for (let i = 0; i < T.length - 1; i++) if (T[i][0] >= u && T[i + 1][0] <= u && T[i][4] != null && T[i + 1][4] != null) { const f = (T[i][0] - u) / (T[i][0] - T[i + 1][0] || 1); return T[i][4] + (T[i + 1][4] - T[i][4]) * f; } return 0.5; }
-// its tub's row at u (the eight figures, between the table's rows)
-function fm68Row(K, u) { const T = K.tub; if (u >= T[0][0]) return T[0]; for (let i = 0; i < T.length - 1; i++) if (T[i][0] >= u && T[i + 1][0] <= u) { const A = T[i], B = T[i + 1], f = (A[0] - u) / (A[0] - B[0] || 1); return A.map((v, j) => v == null || B[j] == null ? (f < 0.5 ? v : B[j]) : v + (B[j] - v) * f); } return T[T.length - 1]; }
 // the roll hoop: a bent tube behind the driver's head with a stay each side running back and down; a Formula 3 car's is
 // faired in the body's colour (a plate behind it, to the engine cover)
 function fm68Hoop(s, Z, C, K) {
@@ -33941,40 +34046,6 @@ function fm68Mech(rig, S, Z, P, K) {
 }
 // the single-seater's builder by its build's shape
 function fm68Rig(kit, id, o) { const K = fm68Of(kit.specOf(id)); return K ? fm68BuildRig(kit, id, o || {}, K) : fm62BuildRig(kit, id, o); }
-// a shape's points for the ground and for what it strikes (as fm62Shell: floor - its underside; side - against walls),
-// from its own tables: the tray's corners and middle, the nose, the tail, the roll hoop, the helmet, the cockpit's and
-// the sidepods' shoulders, each wing it has
-function fm68Shell(S, Kc, y0, pts, K) {
-  const Q = fm63P(S), M = fm68M(Q.wb, K), w0 = K.w0, pods = Q.pods === 'full' && K.pod, FW = FM63_FW[Q.fw], RW = FM63_RW[Q.rw] ? { hs: Q.rws / 2, top: Q.rwh } : null, fhs = FW ? Q.fws / 2 - 0.012 : 0, fl = K.floor;
-  const aF = S.wb * (1 - S.wf), dcg = (Kc.sp.rhF || 0) * S.wf + (Kc.sp.rhR || 0) * (1 - S.wf), P = (x, y, u, o) => pts.push(Object.assign({ v: [x, y0 + y + dcg, M(u) + aF] }, o || {}));
-  const fy = fl.y - (Q.floor === 'step' ? 0.01 : 0), O = fl.out, hw = pods ? O[3][1] : fl.bare, nose = K.tub[0];
-  for (const u of [O[0][0] - 0.1, (O[0][0] - w0) / 2, -w0 + 0.05]) P(0, fy, u, { floor: true });
-  for (const s of [1, -1]) { P(s * hw, fl.y, O[3][0] - 0.1, { floor: true }); P(s * Math.min(hw, O[O.length - 2][1]), fl.y, O[O.length - 2][0], { floor: true }); P(s * Math.min(hw, O[1][1]), fl.y, O[1][0], { floor: true });
-    if (FW) { P(s * fhs, 0.042, K.fw.u0, { floor: true }); P(s * fhs, 0.042, K.fw.u0 - 0.36, { floor: true }); }
-    if (Q.floor !== 'plain') { P(s * K.dif.hw, fl.y + 0.005, -w0 - 0.05, { floor: true }); P(s * (K.dif.hw - 0.03), K.dif.y1 * 0.4, K.dif.u1 + 0.02, { floor: true }); } }
-  if (FW) P(0, 0.075, K.fw.u0 - 0.13, { floor: true });
-  P(0, (nose[3] + nose[4]) / 2, K.tip); P(0, K.gbx.y, -w0 - K.back); P(0, K.hoop.top, K.hoop.u); P(0, K.eye[1] + 0.155, K.eye[2] - 0.07);
-  if (Q.cover === 'airbox') P(0, K.cover[1][1], K.cover[2][0]); if (Q.cover !== 'none') { const c = Q.cover === 'low' ? K.coverLow : K.cover, q = c[c.length - 2]; P(0, q[1], q[0]); }
-  for (const s of [1, -1]) { if (RW) { const ru = r => -w0 - K.rw.d - r * K.rw.k; P(s * RW.hs, RW.top, ru(0.17)); P(s * RW.hs, RW.top, ru(0.5)); P(s * RW.hs, RW.top - 0.25, ru(0.35), { side: true }); }
-    const a = fm68Row(K, K.scr.u - 0.3), b = fm68Row(K, K.hoop.u + 0.12); P(s * a[1], a[5], K.scr.u - 0.3); P(s * b[1], b[5], K.hoop.u + 0.12);
-    if (pods) { const p2 = K.pod[2], p4 = K.pod[K.pod.length - 2]; P(s * p2[1], p2[2], p2[0]); P(s * p4[1], p4[2], p4[0]); P(s * p2[1], 0.25, p2[0], { side: true }); P(s * p4[1], 0.25, p4[0], { side: true }); }
-    else { P(s * a[1], 0.35, K.scr.u - 0.3, { side: true }); P(s * b[1], 0.35, K.hoop.u, { side: true }); }
-    if (FW) { P(s * fhs, 0.15, K.fw.u0 - 0.2, { side: true }); P(s * fhs, 0.042 + (FW.ep - 0.042) * 0.98, K.fw.u0, { side: true }); }
-    const n2 = fm68Row(K, K.tip - 0.12); P(s * n2[1], (n2[3] + n2[5]) / 2, K.tip - 0.12, { side: true }); }
-}
-// and its boxes for walls (as fm64Boxes: the body between the wheels, the cover and hoop, the nose, the engine and
-// gearbox, each wing it has, and each wheel a box of its own)
-function fm68Boxes(S, Kc, y0, boxes, K) {
-  const Q = fm63P(S), M = fm68M(Q.wb, K), w0 = K.w0, aF = S.wb * (1 - S.wf), dcg = (Kc.sp.rhF || 0) * S.wf + (Kc.sp.rhR || 0) * (1 - S.wf), Y = y => y0 + y + dcg, Zu = u => M(u) + aF, pods = Q.pods === 'full' && K.pod;
-  const bx = (hw, ya, yb, ua, ub) => [-hw, Y(ya), Math.min(Zu(ua), Zu(ub)), hw, Y(yb), Math.max(Zu(ua), Zu(ub))], mid = fm68Row(K, K.eye[2] + 0.2);
-  boxes.length = 0;
-  boxes.push(bx(pods ? K.pod[2][1] : mid[1], K.floor.y, pods ? Math.max(K.pod[2][2], mid[5]) : mid[5], pods ? K.pod[0][0] : K.scr.u, pods ? K.pod[K.pod.length - 1][0] : K.uB),
-    bx(mid[1], mid[5] - 0.1, Q.cover === 'airbox' ? K.cover[1][1] : K.hoop.top, K.scr.u - 0.1, Q.cover === 'none' ? K.uB : K.eng.uB), bx(fm68Row(K, 0)[1], fm68Row(K, 0.3)[3], fm68Row(K, 0)[5], K.tip - 0.03, K.scr.u),
-    bx(0.3, K.floor.y, 0.5, K.uB, -w0 - K.back));
-  if (FM63_FW[Q.fw]) boxes.push(bx(Q.fws / 2, 0.04, 0.3, K.fw.u0 + 0.015, K.fw.u0 - 0.4));
-  if (FM63_RW[Q.rw]) boxes.push(bx(Q.rws / 2, Math.max(0.3, Q.rwh - 0.35), Q.rwh, -w0 - K.rw.d - 0.15 * K.rw.k, -w0 - fm68RwBack(K) - 0.02));
-  Kc.W.forEach((G, i) => { const T = G.lz > 0 ? Q.tyF : Q.tyR, R = T.D / 2, hw = T.W / 2, b = [G.lx - hw, y0, G.lz - R, G.lx + hw, y0 + 2 * R, G.lz + R]; b.cw = i; boxes.push(b); });
-}
 // ==== ROUND 63: THE SINGLE-SEATER IN THE WORKSHOP ====
 // The Ballista as a body the Workshop builds on, with parts of its own (FM63_KEYS): what a build of it weighs and where
 // (fm63Parts), what its parts make of its aerodynamics (fm63Aero), tyres, suspension, brakes and size (fm63Apply), how it
@@ -33997,7 +34068,7 @@ function fm63Clean(B, D) {
 // the wheel by how it is made (TY61_WHL: a 15 by 7 inch wheel's weight) and its size
 const fm63Dim = d => ({ D: (d.rim * 25.4 + 2 * d.AR / 100 * d.W) / 1000, W: d.W / 1000, rw: d.rw * 0.0254, rimR: d.rim * 0.0127, whl: d.whl });
 const fm63WheelKg = d => 2 + 3.7e-5 * d.W * (d.rim * 25.4 + 2 * d.AR / 100 * d.W) + ((TY61_WHL[d.whl] || {}).c || 9) * (d.rim / 15) * Math.pow(d.rw / 7, 0.8);
-const fm63Tyd = B => ty61Parse(B.tyd) || ty61Parse(FM62.tyd);
+const fm63Tyd = B => ty61Parse(B.tyd) || ty61Parse(FM62_TYRES);
 // Its own parts' weights and places (kg; z from the front axle, y up from the road), for cuParts: the wings, the floor
 // (a stepped floor with its plank the heaviest), the barge boards, the sidepods with their ducts, the engine cover, the
 // frame (against the carbon tub: an aluminium one or a frame of steel tubes heavier; 13 kg for each metre of wheelbase
@@ -39981,8 +40052,9 @@ function pollInput(dt) {
   inp.req = dS !== 0 ? dS : useA ? aS : 0; inp.analog = useA; inp.more = more; inp.look = look; inp.whl = dev === 'wheel'; // (look: looking back, held; whl: a wheel, never steered for)
   // keys and touch buttons ramp the pedals in (the profile's ramp times); a pedal or trigger passes straight through
   const PR = dev === 'touch' ? Ctl.prof.touch : KB;
-  inp.kThr += clamp(dThr - inp.kThr, -dt * 10, dt / Math.max(0.01, PR.thr.ramp)); inp.kBrk += clamp(dBrk - inp.kBrk, -dt * 10, dt / Math.max(0.01, PR.brk.ramp));
-  inp.throttle = Math.max(inp.kThr, aT); inp.brake = Math.max(inp.kBrk, aB); inp.handbrake = hb;
+  inp.digitalT = dThr; inp.digitalB = dBrk; inp.analogT = aT; inp.analogB = aB;
+  inp.thrRate = 1 / Math.max(0.01, PR.thr.ramp); inp.brkRate = 1 / Math.max(0.01, PR.brk.ramp);
+  inp.handbrake = hb;
   // what the steering is set to answer with this frame (see steerFor); the assists are the stage's once it has started.
   // One part of it is an assist: easing a held steer key as a slide nears the most that can be caught goes with Slide
   // Control
@@ -40226,7 +40298,8 @@ function drawMap(cv, live) {
 // version 13: each country's land and roads as the real ones are - its land's sizes fitted to the real country's, valleys
 // cut into it, its roads laid along valley floors and benches, climbing as its real roads climb, bending as they bend,
 // through villages as seldom as real stages are - so the same seed is another road and boards start again
-const STAGE_VER = 13, recKey = seed => (STAGE_VER > 1 ? seed + '~' + STAGE_VER : String(seed)) + regTag() + rwTag() + condTag() + (typeof Tyres !== 'undefined' ? Tyres.tag() : ''); // (~fr: on the flexible-ring tyres, a board of their own)
+// Version both geometry and tyre dynamics. Leave old bests and ghosts in storage.
+const STAGE_VER = 14, recKey = seed => seed + '~' + STAGE_VER + regTag() + rwTag() + condTag() + (typeof Tyres !== 'undefined' ? Tyres.tag() : ''); // (~fr: on the flexible-ring tyres, a board of their own)
 // a stage's times are kept under the stage's own key; each time keeps the assists preset it was driven on (lv)
 const runKey = seed => recKey(seed);
 // (a stage laid out in a country other than its seed's own is a stage of its own, with a board of its own)
@@ -40463,7 +40536,8 @@ function startRun() {
   if (G.show) G.show.mesh.root.visible = false;
   // the car the physics drives: the chosen car with its setup for this stage (in a rally, the one fitted at service)
   { const env = stageEnv(G.T); G.phys = setupSpec(G.spec, G.rally ? Rally.setupNow(G.spec, env) : setupFor(G.spec, env), env); }
-  G.ftOn = Tyres.ring() && !G.phys.tandem; if (G.ftOn) { try { ftPrep(G.phys); } catch (e) { G.ftOn = false; } } // (the flexible-ring tyres, see Tyres)
+  // A room uses one solver even when the drivers' solo preferences or device speeds differ.
+  G.ftOn = MP.phase !== 'race' && Tyres.ring() && !G.phys.tandem; if (G.ftOn) { try { ftPrep(G.phys); } catch (e) { G.ftOn = false; } } // (the flexible-ring tyres, see Tyres)
   Snd.init(); Snd.mute(false); Snd.setCar(G.phys); Snd.stage(G.T); Snd.engineOn(true); G.demo = null; if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); G.state = 'countdown'; G.cd = 5.999; G.cdLast = 6; G.time = 0; G.penalty = 0; G.finished = false; G.finShown = false; G.finT = 0; G.crewMood = null; G.orbitAt = null; G.orbitOff = false; G.orbitWas = false; orbitOff();
   dropCarMesh(G.mesh); G.mesh = buildCarMesh(G.spec, false, nightKit(G.T), Looks.mine(G.spec)); tyreMeshFit(G.mesh, G.phys); if (G.phys.snorkel) fitSnorkel(G.mesh); scene.add(G.mesh.root);
   if (G.ghostMesh) { dropCarMesh(G.ghostMesh); G.ghostMesh = null; }
@@ -40495,7 +40569,7 @@ function startRun() {
   G.calledTo = G.noteK; G.callFrom = []; const first = noteCall(G.T, G.T.startIdx * STEP); CoDriver.lock(); Voice.say((G.rally ? Rally.callName() : MP.phase === 'race' ? 'Race stage ' + G.T.seed : G.T.loop && RX.cfg ? (RX.cfg.label || 'Rallycross') : 'Stage ' + G.T.seed) + '. ' + first);
   if (G.rally) Rally.onStart(); else { G.lead = null; $('#rallyTag').textContent = ''; }
   if (G.T.loop && RX.cfg) RX.begin(); else RX.end(true); // (a rallycross race: the rest of the field on the grid; see RX)
-  snapCamera(); Rec.start(); Flash.reset(); if (G.T && G.T.earth && EARTH.on) EARTH.atStart(); /* (round 89: on the Earth's road, untimed) */ // (recorded from the grid, with what damage it carries: see Rec; the flashbacks: see Flash)
+  snapCamera(); Rec.start(); Flash.reset(); DriveClock.reset(performance.now()); if (G.T && G.T.earth && EARTH.on) EARTH.atStart(); /* (round 89: on the Earth's road, untimed) */ // (recorded from the grid, with what damage it carries: see Rec; the flashbacks: see Flash)
 }
 // In a race against friends a reset is for a car in trouble: one stopped for a second (stuck, beached, or on its side or
 // roof), or off the road, or in the water. As often as once in five seconds, put back no further on than it had got, and
@@ -40715,7 +40789,7 @@ function togglePause() { if (G.state !== 'run' && G.state !== 'countdown') retur
   if (MP.phase === 'race' || MP.phase === 'done') { G.mpMenu = !G.mpMenu; $('#pause').hidden = !G.mpMenu; $('#pH').textContent = G.mpMenu ? 'Race menu' : 'Paused'; $('#pFlash').hidden = true; $('#pRestart').hidden = true; $('#pRetire').hidden = true; $('#pRallyNote').hidden = true; $('#pMenu').hidden = false; $('#pMenu').textContent = 'Leave the race';
     const sub = $('#pause .sub'); if (sub) sub.textContent = 'The race goes on: your car is braked while this is open.'; const pt = $('#pTyres'); if (pt) pt.textContent = ''; return; }
   { const sub = $('#pause .sub'); if (sub) sub.textContent = 'The clock is stopped.'; $('#pH').textContent = 'Paused'; $('#pMenu').textContent = RX.on ? 'Leave the race' : 'Main menu'; $('#pRestart').textContent = RX.on ? 'Restart race' : 'Restart stage'; $('#pRetire').textContent = RX.on ? 'Retire from this race' : 'Retire from this stage'; }
-  G.paused = !G.paused; $('#pause').hidden = !G.paused;
+  G.paused = !G.paused; DriveClock.stamp = performance.now(); $('#pause').hidden = !G.paused;
   const inR = !!G.rally || !!(RX.on && RX.cfg && RX.cfg.ev), pt = $('#pTyres'); if (pt) pt.textContent = G.paused ? [tyreReport(G.car, G.phys), engineReport(G.car, G.phys)].filter(Boolean).join(' ') : ''; $('#pRestart').hidden = inR; $('#pMenu').hidden = inR; $('#pRetire').hidden = !inR; $('#pRallyNote').hidden = !G.rally; Snd.mute(G.paused); if (G.paused) Voice.stop(); /* (a rallycross event's race, like a rally's stage, is run once: no restart, only retiring) */
   Flash.ui(); { const pf = $('#pFlash'); if (pf && (G.state !== 'run' || G.finished)) pf.hidden = true; } } // (a flashback from the pause menu: under way, not on the grid)
 const FLOOD_C = new THREE.Color('#fff2d8');
@@ -42772,8 +42846,40 @@ function ex44Net2(N, geo, B) {
 // each entered car's own pipe, measured from the car as drawn (harness/geo43.js)
 const EX43_STOCK = {"ardent_5t":{"d":102,"np":1,"el":[["p",3.304,9]],"len":3.304,"man":0.572,"br":null,"qw":null,"cp":[1,0]},"vespera_sc":{"d":76,"np":1,"el":[["p",1.037,4]],"len":1.037,"man":0.524,"br":null,"qw":null,"cp":[1,0]},"petrel_m4":{"d":89,"np":1,"el":[["p",0.96,5]],"len":0.96,"man":0.522,"br":null,"qw":null,"cp":[1,0]},"halberd_x4":{"d":89,"np":1,"el":[["p",0.929,5]],"len":0.929,"man":0.472,"br":null,"qw":null,"cp":[1,0]},"mamba_tc":{"d":102,"np":1,"el":[["p",1.029,4]],"len":1.029,"man":0.518,"br":null,"qw":null,"cp":[1,0]},"tasman_6r":{"d":70,"np":1,"el":[["p",0.939,4]],"len":0.939,"man":0.553,"br":null,"qw":null,"cp":[1,0]},"bantam_6x":{"d":89,"np":1,"el":[["p",0.974,4]],"len":0.974,"man":0.491,"br":null,"qw":null,"cp":[1,0]},"corbeau_maxi":{"d":89,"np":1,"el":[["p",0.959,5]],"len":0.959,"man":0.561,"br":null,"qw":null,"cp":[1,0]},"veloce_hr":{"d":76,"np":1,"el":[["p",3.286,8]],"len":3.286,"man":0.364,"br":null,"qw":null,"cp":[1,0]},"sentai_gt4":{"d":76,"np":1,"el":[["p",3.49,9]],"len":3.49,"man":0.356,"br":null,"qw":null,"cp":[1,0]},"acrobat_2t":{"d":76,"np":1,"el":[["p",3.69,9]],"len":3.69,"man":0.685,"br":null,"qw":null,"cp":[1,0]},"katana_evo":{"d":76,"np":1,"el":[["p",3.503,9]],"len":3.503,"man":0.34,"br":null,"qw":null,"cp":[1,0]},"bastion_rs":{"d":76,"np":1,"el":[["p",3.642,8]],"len":3.642,"man":0.546,"br":null,"qw":null,"cp":[1,0]},"kaiser_3r":{"d":76,"np":1,"el":[["p",3.664,8]],"len":3.664,"man":0.494,"br":null,"qw":null,"cp":[1,0]},"ronin_tx":{"d":76,"np":1,"el":[["p",3.307,9]],"len":3.307,"man":0.352,"br":null,"qw":null,"cp":[1,0]},"hiryu_18t":{"d":76,"np":1,"el":[["p",3.309,9]],"len":3.309,"man":0.341,"br":null,"qw":null,"cp":[1,0]},"esker_kr":{"d":76,"np":1,"el":[["p",3.232,6]],"len":3.232,"man":0.381,"br":null,"qw":null,"cp":[1,0]},"corvid_f2":{"d":70,"np":1,"el":[["p",3.111,6]],"len":3.111,"man":0.38,"br":null,"qw":null,"cp":[1,0]},"quintel_20":{"d":76,"np":1,"el":[["p",3.319,5]],"len":3.319,"man":0.391,"br":null,"qw":null,"cp":[1,0]},"sorrel_ve":{"d":70,"np":1,"el":[["p",3.059,6]],"len":3.059,"man":0.387,"br":null,"qw":null,"cp":[1,0]},"pavane_2s":{"d":70,"np":1,"el":[["p",3.463,5]],"len":3.463,"man":0.4,"br":null,"qw":null,"cp":[1,0]},"torvo_20":{"d":76,"np":1,"el":[["p",3.311,5]],"len":3.311,"man":0.388,"br":null,"qw":null,"cp":[1,0]},"linnet_20v":{"d":70,"np":1,"el":[["p",3.286,6]],"len":3.286,"man":0.393,"br":null,"qw":null,"cp":[1,0]},"rhodon_kx":{"d":70,"np":1,"el":[["p",3.281,5]],"len":3.281,"man":0.391,"br":null,"qw":null,"cp":[1,0]},"vireo_4t":{"d":76,"np":1,"el":[["p",0.906,3],["b","mid",0.14,0.11,0.32,0],["p",0.538,0],["b","sil",0.39,0.13,0.44,0],["p",1.011,1]],"len":3.215,"man":0.36,"br":null,"qw":null,"cp":[1.476,0.885]},"quintel_4t":{"d":76,"np":1,"el":[["p",0.989,3],["b","mid",0.14,0.11,0.32,0],["p",0.582,0],["b","sil",0.39,0.13,0.44,0],["p",1.102,2]],"len":3.433,"man":0.4,"br":null,"qw":null,"cp":[1.622,0.746]},"brenik_4t":{"d":76,"np":1,"el":[["p",1.018,3],["b","mid",0.14,0.11,0.32,0],["p",0.612,0],["b","sil",0.39,0.13,0.44,0],["p",1,1]],"len":3.39,"man":0.4,"br":null,"qw":null,"cp":[1.737,0.402]},"acrobat_4t":{"d":76,"np":1,"el":[["p",1.234,3],["b","mid",0.14,0.11,0.32,0],["p",0.55,0],["b","sil",0.39,0.13,0.44,0],["p",1.216,2]],"len":3.76,"man":0.677,"br":null,"qw":null,"cp":[1.477,0.811]},"katana_4t":{"d":76,"np":1,"el":[["p",0.986,3],["b","mid",0.14,0.11,0.32,0],["p",0.605,0],["b","sil",0.39,0.13,0.44,0],["p",1.289,2]],"len":3.64,"man":0.375,"br":null,"qw":null,"cp":[1.472,0.73]},"halvik_4t":{"d":76,"np":1,"el":[["p",1.06,3],["b","mid",0.14,0.11,0.32,0],["p",0.536,0],["b","sil",0.39,0.13,0.44,0],["p",1.022,1]],"len":3.378,"man":0.518,"br":null,"qw":null,"cp":[1.711,0.544]},"caspen_4t":{"d":76,"np":1,"el":[["p",1.111,3],["b","mid",0.14,0.11,0.32,0],["p",0.609,0],["b","sil",0.39,0.13,0.44,0],["p",1.094,2]],"len":3.573,"man":0.496,"br":null,"qw":null,"cp":[1.553,0.741]},"pellam_4t":{"d":76,"np":1,"el":[["p",0.894,3],["b","mid",0.14,0.11,0.32,0],["p",0.524,0],["b","sil",0.39,0.13,0.44,0],["p",1.208,2]],"len":3.386,"man":0.362,"br":null,"qw":null,"cp":[1.572,0.582]},"avocet_16t":{"d":76,"np":1,"el":[["p",0.971,2],["b","mid",0.14,0.11,0.32,0],["p",0.589,0],["b","sil",0.37,0.13,0.44,0],["p",1.08,2]],"len":3.399,"man":0.375,"br":null,"qw":null,"cp":[1.674,0.5]},"siskin_16t":{"d":76,"np":1,"el":[["p",1.049,3],["b","mid",0.14,0.11,0.32,0],["p",0.583,0],["b","sil",0.37,0.13,0.44,0],["p",0.984,1]],"len":3.376,"man":0.46,"br":null,"qw":null,"cp":[1.709,0.441]},"dunlin_16t":{"d":76,"np":1,"el":[["p",1.142,3],["b","mid",0.14,0.11,0.32,0],["p",0.588,0],["b","sil",0.37,0.13,0.44,0],["p",0.989,1]],"len":3.479,"man":0.547,"br":null,"qw":null,"cp":[1.694,0.592]},"jacana_16t":{"d":76,"np":1,"el":[["p",0.991,3],["b","mid",0.14,0.11,0.32,0],["p",0.585,0],["b","sil",0.37,0.13,0.44,0],["p",0.993,1]],"len":3.328,"man":0.4,"br":null,"qw":null,"cp":[1.627,0.714]},"pipit_16t":{"d":76,"np":1,"el":[["p",0.986,3],["b","mid",0.14,0.11,0.32,0],["p",0.579,0],["b","sil",0.37,0.13,0.44,0],["p",1.072,2]],"len":3.398,"man":0.4,"br":null,"qw":null,"cp":[1.689,0.454]},"ouzel_16t":{"d":76,"np":1,"el":[["p",1.044,3],["b","mid",0.14,0.11,0.32,0],["p",0.55,0],["b","sil",0.37,0.13,0.44,0],["p",1.091,2]],"len":3.445,"man":0.488,"br":null,"qw":null,"cp":[1.658,0.752]},"xebec_24v":{"d":76,"np":1,"el":[["p",1.078,5]],"len":1.078,"man":0.52,"br":null,"qw":null,"cp":[1,0]},"lugger_18":{"d":57,"np":1,"el":[["p",0.889,4]],"len":0.889,"man":0.486,"br":null,"qw":null,"cp":[1,0]},"tartane_16v":{"d":63,"np":1,"el":[["p",3.385,5]],"len":3.385,"man":0.515,"br":null,"qw":null,"cp":[1,0]},"pinnace_20":{"d":70,"np":1,"el":[["p",3.653,8]],"len":3.653,"man":0.486,"br":null,"qw":null,"cp":[1,0]},"shallop_22":{"d":70,"np":1,"el":[["p",3.592,8]],"len":3.592,"man":0.493,"br":null,"qw":null,"cp":[1,0]},"carrack_24":{"d":70,"np":1,"el":[["p",3.97,8]],"len":3.97,"man":0.497,"br":null,"qw":null,"cp":[1,0]},"felucca_14t":{"d":70,"np":1,"el":[["p",0.955,5]],"len":0.955,"man":0.561,"br":null,"qw":null,"cp":[1,0]},"barque_21t":{"d":76,"np":1,"el":[["p",3.399,5]],"len":3.399,"man":0.517,"br":null,"qw":null,"cp":[1,0]},"ketch_30":{"d":70,"np":1,"el":[["p",0.945,4]],"len":0.945,"man":0.554,"br":null,"qw":null,"cp":[1,0]},"galliot_v8":{"d":51,"np":1,"el":[["p",3.933,8]],"len":3.933,"man":0.516,"br":null,"qw":null,"xo":["none",0.516,0],"cp":[1,0]},"yawl_20t":{"d":76,"np":1,"el":[["p",3.437,5]],"len":3.437,"man":0.512,"br":null,"qw":null,"cp":[1,0]},"polacca_v4":{"d":57,"np":1,"el":[["p",3.204,5]],"len":3.204,"man":0.542,"br":null,"qw":null,"cp":[1,0]},"palanquin_25d":{"d":63,"np":1,"el":[["p",2.177,3],["b","mid",0.14,0.11,0.48,0],["p",1.691,3],["b","sil",0.47,0.13,0.46,0],["p",0.12,0]],"len":4.928,"man":0.833,"br":null,"qw":null,"cp":[10.836,4.537]}};
 // ---------- per-frame update ----------
-const PH = 1 / 240; let acc = 0;
+const PH = 1 / 240;
+// Keep the driving clock in fractional ticks. Render pacing, tab sleeps and finite catch-up
+// capacity are separate concerns. Retain a short backlog and expose any lost time to profiling.
+const DriveClock = {
+  stamp: null, pending: 0, lost: 0, ticks: 0, active: 0, left: 0, serial: 0, metres: 0,
+  maxTicks: 96, maxPending: 240,
+  reset(now) {
+    this.serial++; this.stamp = now;
+    this.pending = this.lost = this.ticks = this.active = this.left = this.metres = 0;
+  },
+  due(now) {
+    const elapsed = this.stamp === null ? 0 : Math.max(0, now - this.stamp) / 1000;
+    this.stamp = this.stamp === null ? now : Math.max(this.stamp, now);
+    this.active += elapsed;
+    this.pending += elapsed / PH;
+    const whole = Math.floor(this.pending + 1e-8);
+    const drop = Math.max(0, whole - this.maxPending);
+    this.lost += drop * PH;
+    this.left = Math.min(whole, this.maxTicks);
+    this.pending = Math.max(0, this.pending - drop - this.left);
+    return this.left;
+  },
+  // Wall time represented by the car after the current step, in milliseconds.
+  time() { return this.stamp - (this.pending + this.left) * PH * 1000; },
+  step() { this.left--; this.ticks++; physics(PH); }
+};
+function rampPedals(I, dt) {
+  I.kThr += clamp(I.digitalT - I.kThr, -dt * 10, dt * I.thrRate);
+  I.kBrk += clamp(I.digitalB - I.kBrk, -dt * 10, dt * I.brkRate);
+  I.throttle = Math.max(I.kThr, I.analogT);
+  I.brake = Math.max(I.kBrk, I.analogB);
+}
 function physics(dt) {
+  if (inp.sp && inp.thrRate != null) rampPedals(inp, dt);
   if (RX.on) RX.pre(dt); // (a rallycross race: the start, and the other cars as this one meets them; see RX)
   const c = G.car, T = G.T; const hold = G.state === 'countdown' || (RX.on && RX.held(inp)); // (on a rallycross grid under the red lights the car is held while its driver holds the brake or nothing: on the throttle alone it goes, and that is a jump start)
   let I = inp;
@@ -42789,6 +42895,7 @@ function physics(dt) {
   // (held on the brakes, at the finish or under the race menu, a car stops and stays stopped: the brake held at a
   // standstill doesn't select reverse as it does when the driver holds it)
   stepCar(c, G.phys, I, dt, T, { hold, noRev: G.finished || !!G.mpMenu || Fix.on(), ft: !!G.ftOn });
+  if (!hold) DriveClock.metres += Math.hypot(c.u, c.v) * dt;
   if (RaceEvents.on) RaceEvents.post(c);
   if (RX.on) { G.time = G.finished ? G.time + dt : RX.t; RX.post(dt); return; } // (a rallycross race keeps its own clock, laps and finish; past the finish the run's clock goes on, for the car pulling up)
   if (!hold) { G.time += dt; }
@@ -42809,14 +42916,21 @@ function updateRun(dt) {
   EARTH.tick(dt); // (round 89: the Earth built round the car)
   G.frameN = (G.frameN || 0) + 1;
   if (G.pace && Math.abs((T.wet || 0) - (G.paceW || 0)) > 0.1) G.pace = null; // (the assists' pace through the bends worked out again as the road wets or dries: see Atmos.evolve)
+  const before = DriveClock.lost, steps = DriveClock.due(performance.now());
+  if (DriveClock.lost > before && !before && !G.finished) flash('Simulation delayed by a long frame. See Performance for timing.');
+  let held = 0;
   if (G.state === 'countdown' && !RX.on) {
-    G.cd = MP.phase === 'race' && MP.goAt ? MP.countdown() : G.cd - dt; const n = Math.ceil(G.cd); // (a race against friends counts down by the clock)
+    const online = MP.phase === 'race' && MP.goAt;
+    G.cd = online ? MP.countdown(MP.stepTau() + steps * PH * 1000) : G.cd - steps * PH;
+    // Keep the car on its brakes through the start tick, including in a long frame.
+    held = Math.max(0, Math.min(steps, steps - Math.floor(-G.cd / PH + 1e-8)));
+    for (let i = 0; i < held; i++) DriveClock.step();
+    const n = Math.ceil(G.cd); // (a race against friends counts down by the clock)
     // (a start a while off, in a race against friends: the big count and its beeps only for the last five seconds; the
     // wait shows on its own, see MP.raceUI)
     if (n !== G.cdLast) { G.cdLast = n; if (n > 5) $('#count').textContent = ''; else if (n > 0) { $('#count').textContent = n; Snd.beep(660, 0.18); } else { $('#count').textContent = 'Go'; Snd.beep(1320, 0.45); G.state = 'run'; Rec.mark('go'); const goAt = G.cdLast; setTimeout(() => { if (G.cdLast === goAt && $('#count').__go) { $('#count').__go = false; $('#count').textContent = ''; } }, 900); $('#count').__go = true; } }
   }
-  const smax = MP.game && (MP.phase === 'race' || MP.phase === 'done') ? 60 : 16; // (a race against friends: a long frame made up, see frame)
-  acc += dt; let steps = 0; while (acc >= PH && steps < smax) { physics(PH); acc -= PH; steps++; } if (steps >= smax) acc = 0;
+  for (let i = held; i < steps; i++) DriveClock.step();
   // (the time the car has moved through this frame: whole physics steps, three, four or five of them to a frame at 60 a
   // second and one or two at 144, never quite the frame's own time. What reads the car's motion from where it is drawn
   // frame to frame - the crew feeling a blow, the driver's head, the replay's clock - goes by this, or a steady drive
@@ -42855,7 +42969,7 @@ function updateRun(dt) {
   // the centre at rest); each wheel where its strut holds it against the body, steered and leaning by its camber
   { const hc = carSetup(S).sp.hcg, Q = c.Q, off = qRot(Q, [0, hc - rideY, 0]);
     m.root.quaternion.set(Q[0], Q[1], Q[2], Q[3]); m.root.position.set(c.x - off[0], c.yb - off[1], c.z - off[2]); m.tilt.rotation.set(0, 0, 0);
-    for (let i = 0; i < 4; i++) { const w = m.wheels[i], wh = c.w[i]; w.piv.position.set(w.x0 + KW[i].lx, hc - rideY - wh.L, w.z0 + KW[i].lz); w.piv.rotation.set(0, wh.delta, -(wh.lb || 0)); kpShift(w, wh.delta); w.a = (w.a || 0) + wh.omega * dt; w.w.rotation.x = w.a; }
+    for (let i = 0; i < 4; i++) { const w = m.wheels[i], wh = c.w[i]; w.piv.position.set(w.x0 + KW[i].lx, hc - rideY - wh.L, w.z0 + KW[i].lz); w.piv.rotation.set(0, wh.delta, -(wh.lb || 0)); kpShift(w, wh.delta); w.a = (w.a || 0) + wh.omega * G.physDt; w.w.rotation.x = w.a; }
     ckBogies(m, c); fixPose(m, Fix.pose(), KW); }
   wvTick(m, c, S, G.spec, dt, false);
   m.sync(); CarDmg.update(m, c, S, dt); Damage.tick(dt); Debris.update(dt); Stones.update();
@@ -43490,11 +43604,12 @@ function render() {
 }
 function frame(now) {
   requestAnimationFrame(frame); if (Gfx.skip(now)) return; G.frameNow = now; const w0 = performance.now(); // (the moment this frame is for: see MP.frameT)
-  const raw = (now - last) / 1000, dt = Math.min(MP.racing() || MP.phase === 'done' ? 0.25 : 0.05, raw); last = now; Gfx.tick(raw, (G.state === 'run' || G.state === 'countdown') && !G.paused && !document.hidden);
+  const raw = Math.max(0, (now - last) / 1000), dt = Math.min(MP.racing() || MP.phase === 'done' ? 0.25 : 0.05, raw); last = now; Gfx.tick(raw, (G.state === 'run' || G.state === 'countdown') && !G.paused && !document.hidden);
   pollInput(dt); MP.tick(dt);
   if (G.state === 'menu' || G.state === 'rally') { updateFlyover(dt); if (G.demo) runDemo(dt); }
   else if (G.state === 'replay') Replay.update(dt);
   else if (!G.paused && G.car) updateRun(dt);
+  if (G.paused || G.state === 'menu' || G.state === 'rally' || G.state === 'replay') DriveClock.stamp = performance.now();
   Atmos.update(dt, (G.state === 'run' || G.state === 'countdown') && !G.paused);
   if (G.state === 'menu' || G.state === 'rally') { if (G.show) CarLights.update(dt, G.show.mesh, null, true); ScreenFx.hide(); }
   if (!G.paused) Precip.update(G.state === 'replay' ? Replay.dtR : dt); // (in a replay, as fast as it plays)
@@ -44166,6 +44281,10 @@ function init() {
   $('#pRestart').addEventListener('click', () => { G.paused = false; Snd.mute(false); startRun(); });
   $('#pMenu').addEventListener('click', () => toMenu());
   $('#pRetire').addEventListener('click', () => { G.paused = false; $('#pause').hidden = true; if (RX.on && RX.cfg && RX.cfg.ev) { RX.retire(); return; } Rally.retireStage(); });
+  canvas.addEventListener('webglcontextlost', () => {
+    if (!MP.game && !G.paused && (G.state === 'run' || G.state === 'countdown')) togglePause();
+    flash('Graphics interrupted. Waiting for WebGL to recover.');
+  });
   document.addEventListener('visibilitychange', () => { if (document.hidden && (G.state === 'run' || G.state === 'countdown') && !G.paused) togglePause(); });
   showScreen('menu');
   try { Perf.init(); } catch (e) { console.warn('perf', e); } /* (round 104: the performance analyser) */
@@ -49659,7 +49778,7 @@ function crewSafe(m, f) {
 // channel to whoever has this page open) carries it, through presence alone (which every admitted viewer may set):
 //   the lobby room: each host shows the race they hold open (its code, stage, conditions and drivers), so a friend
 //     joins with one tap, or with the race's four-letter code;
-//   a named room per race ('race-' + code): each driver's presence is their car and their state there (20 times a
+//   a named room per protocol and race code: each driver's presence is their car and their state there (20 times a
 //     second while racing: where the car is, how it is turned and moving and how it is gathering speed, each wheel's
 //     steer, lean and spin, its lamps, revs, any panel swinging loose; its place on the stage, its time; the blows it
 //     gave other cars; and its damage whenever that changes); the host's carries the race's settings (stage, time,
@@ -49692,7 +49811,7 @@ function crewSafe(m, f) {
 //   a new stage after each race, and conditions kept a surprise: the time of day and the weather drawn at the start.
 // Each driver's page also sends, as it races: its times at the splits, its horn (held), a quick reaction (one of
 // MP_REACT, by number: never free text) and, at the end, how its run went for the awards.
-const MP_V = 26, MP_MAX = 8, MP_HZ = 30, MP_HZ_P2P = 60, MP_CODE = 'abcdefghjkmnpqrstuvwxyz23456789', MP_WIDE = 1.8;
+const MP_V = 27, MP_MAX = 8, MP_HZ = 30, MP_HZ_P2P = 60, MP_CODE = 'abcdefghjkmnpqrstuvwxyz23456789', MP_WIDE = 1.8;
 // (round 52) the laps a race can be run for: a rallycross race's as before, a real circuit's from one lap (they started at
 // three); laps a course cannot have taken as the nearest it can, the same on every page (the host's own too)
 const MP_LAPS = { rx: [3, 4, 5, 6, 8], rw: [1, 2, 3, 4, 5, 6, 8, 10] };
@@ -49902,7 +50021,7 @@ const MP = {
   // the race held open, shown in the lobby room (or taken down)
   advertise() {
     if (!this.room) return; const c = this.cfg;
-    const race = this.game && this.host && c ? { code: this.code, sd: c.sd, ty: c.ty, tm: c.sc ? '' : c.tm, wx: c.sc ? '' : c.wx, wd: c.wd, n: Math.min(99, this.drivers().filter(p => this.fresh(p)).length), ph: c.ph, fm: c.fm, sr: c.sr, cr: c.cr } : null;
+    const race = this.game && this.host && c ? { v: MP_V, code: this.code, sd: c.sd, ty: c.ty, tm: c.sc ? '' : c.tm, wx: c.sc ? '' : c.wx, wd: c.wd, n: Math.min(99, this.drivers().filter(p => this.fresh(p)).length), ph: c.ph, fm: c.fm, sr: c.sr, cr: c.cr } : null;
     this.room.presence({ race }).catch(() => {});
   },
 
@@ -49924,7 +50043,7 @@ const MP = {
   async joinCode(code) { code = String(code || '').toLowerCase().replace(/[^a-z0-9]/g, ''); if (!/^[a-z0-9]{4}$/.test(code)) { this.note('A race code is four letters or numbers.'); return; } await this.enter(code, false); },
   async enter(code, asHost) {
     if (!this.room) return; await this.leave(true);
-    let g; try { g = await this.room.join('race-' + code); } catch (e) { this.note(e && e.code === 'limit_reached' ? 'That race is full.' : 'Could not reach that race.'); return; } // (a page is in one race room at a time: so a limit reached is the room's)
+    let g; try { g = await this.room.join('race-' + MP_V + '-' + code); } catch (e) { this.note(e && e.code === 'limit_reached' ? 'That race is full.' : 'Could not reach that race.'); return; } // (a page is in one race room at a time: so a limit reached is the room's)
     Object.assign(this, { game: g, code, round: 0, host: !!asHost, alone: false, endAt: 0, hostPeer: null, phase: 'lobby', jt: Date.now(), cfg: asHost ? this.defaultCfg() : null, lastCfg: null, cfgKey: '', goAt: 0, lgKey: '', lgT: 0, gr: [], slot: -1, stageKey: '', mine: {} });
     this.seen.clear(); this.carAt.clear(); this.ckSeen.clear(); g.onPeers(ch => this.onPeers(ch), () => { this.note('The race room closed.'); this.leave(); });
     this.lastCar = G.spec.id;
@@ -49983,8 +50102,8 @@ const MP = {
   // the moment the car's state shown this frame stands for (the frame's time, less what the physics had still to step),
   // and the moment one of its physics steps brings it to (while it is taken)
   frameT() { const f = G.frameNow, n = performance.now(); return performance.timeOrigin + (f != null && n - f < 250 && n >= f ? f : n); },
-  frameTau() { return this.frameT() - acc * 1000; },
-  stepTau() { return this.frameT() - (acc - PH) * 1000; },
+  frameTau() { return DriveClock.stamp == null ? this.frameT() : performance.timeOrigin + DriveClock.time(); },
+  stepTau() { return this.frameTau(); },
   // a message stamped: its number, its stamp kept (so an echo of it gives a round trip)
   stamp(t) { const n = this.seqN = (this.seqN + 1) & 65535; this.stamps.set(n, t); if (this.stamps.size > 1200) { let k = 0; for (const key of this.stamps.keys()) { this.stamps.delete(key); if (++k >= 200) break; } } return n; },
   // a stamped message heard from a page: its clock against this one (an echo of this page's own message in it gives a
@@ -50191,7 +50310,7 @@ const MP = {
   },
   // the seconds to the start (the countdown runs by the clock, not by the frames drawn: on a page that draws slowly
   // the start comes at the same moment as on the others)
-  countdown() { if (this.goPeer && (this.clk.has(this.goPeer) || this.nc.has(this.goPeer))) this.goAt = Math.max(this.goMin, this.goT + this.offset(this.goPeer)); return clamp((this.goAt - this.now()) / 1000, -1, 660); },
+  countdown(now = this.now()) { if (this.goPeer && (this.clk.has(this.goPeer) || this.nc.has(this.goPeer))) this.goAt = Math.max(this.goMin, this.goT + this.offset(this.goPeer)); return clamp((this.goAt - now) / 1000, -1, 660); },
   // the car on its place on the grid: rows of two, 8 m apart (more for a long vehicle), behind the start line, each car a
   // quarter of the road's width out from its middle; in a rally start every car on the line itself, in the middle (the
   // others are ghosts there, and not drawn until each is away)
@@ -51129,7 +51248,7 @@ const MP = {
     if (Rally.mode !== 'mp' || G.state !== 'menu') return;
     const out = $('#mpOut'), inn = $('#mpIn'); if (!out || !inn) return;
     out.hidden = !!this.game; inn.hidden = !this.game;
-    for (const id of ['#mpVer', '#mpVer2']) { const v = $(id); if (v) v.textContent = MP_BUILD ? `Game version ${MP_BUILD}. Friends racing together need the same version: if theirs differs, reload the page.` : ''; }
+    for (const id of ['#mpVer', '#mpVer2']) { const v = $(id); if (v) v.textContent = MP_BUILD ? `Game version ${MP_BUILD}. Race friends uses Classic tyres for everyone. All drivers need the same game version.` : ''; }
     const go = $('#go');
     if (!this.game) {
       $('#mpJoin').disabled = !this.avail; $('#mpCode').disabled = !this.avail; $('#mpLive').hidden = this.avail === false;
@@ -51229,7 +51348,7 @@ const MP = {
   },
   renderList() {
     const ul = $('#mpList'); if (!ul || Rally.mode !== 'mp' || this.game) return; ul.textContent = '';
-    const codes = new Set(), L = this.lobbyPeers.filter(p => !p.sameTab && p.presence && p.presence.race && mpStr(p.presence.race.code, /^[a-z0-9]{4}$/, 4))
+    const codes = new Set(), L = this.lobbyPeers.filter(p => !p.sameTab && p.presence && p.presence.race && p.presence.race.v === MP_V && mpStr(p.presence.race.code, /^[a-z0-9]{4}$/, 4))
       .filter(p => !codes.has(p.presence.race.code) && codes.add(p.presence.race.code)); // (one entry a race, though two pages hold it for a moment)
     for (const p of L) { const R = p.presence.race, sd = mpStr(R.sd, /^[0-9]{1,6}$/, 6) || '', n = mpNum(R.n, 0, 99) || 1, who = p.by && this.names[p.by];
       // (each part whole words of its own, between the dots)
@@ -53540,7 +53659,7 @@ const Tyres = {
     this.render();
   },
   locked() { return Rally.mode === 'rally' && !!Rally.st; },
-  setting() { return this.locked() && Rally.st.tyres ? Rally.st.tyres : this.mode; },
+  setting() { return this.locked() ? (Rally.st.tyres === 'ring' ? 'ring' : 'classic') : this.mode; },
   // (this device: quick enough for the ring? measured the first time it is asked, and kept)
   quick() {
     if (this.fast == null) { const kept = lsGet('sr86.tyresFast', null); if (kept && kept.v === FT_FITV) this.fast = !!kept.q;
@@ -53554,7 +53673,7 @@ const Tyres = {
   render() {
     const m = this.setting(), lk = this.locked();
     for (const k of Object.keys(TYRE_MODEL_NAMES)) { const b = $('#ty_' + k); if (b) { b.setAttribute('aria-pressed', m === k ? 'true' : 'false'); b.disabled = lk && m !== k; } }
-    const n = $('#tyNote'); if (n) n.textContent = TYRE_MODEL_NOTES[m] + (m === 'auto' ? (this.quick() ? ' On this device: the flexible ring.' : ' On this device: the classic tyre.') : '') + ' Times on each go on boards of their own.' + (lk ? ' Set for this rally.' : '');
+    const n = $('#tyNote'); if (n) n.textContent = TYRE_MODEL_NOTES[m] + (m === 'auto' ? (this.quick() ? ' On this device: the flexible ring.' : ' On this device: the classic tyre.') : '') + ' Times on each go on boards of their own. Auto uses Classic for full rallies. Race friends uses Classic for every driver.' + (lk ? ' Set for this rally.' : '');
   }
 };
 const DMG_NAMES = { off: 'Off', visual: 'Visual', real: 'Realistic' };
@@ -56805,38 +56924,70 @@ function rivalJobs(st, s, T) {
   return jobs;
 }
 const RivalSim = {
-  W: [], ok: null, n: 0, busy: new Map(), q: [],
-  // the workers, from the page's own core code (as many as the device has cores to spare: one at least, four at most)
+  W: [], ok: null, n: 0,
+  stop() {
+    for (const w of this.W) { w.onmessage = w.onerror = null; w.terminate(); }
+    this.W.length = 0; this.ok = null;
+  },
   init() {
     if (this.ok != null) return this.ok;
+    const tag = document.getElementById('sr86core');
+    if (!tag || typeof Worker === 'undefined' || typeof Blob === 'undefined' || !window.URL) return (this.ok = false);
+    let url;
     try {
-      const tag = document.getElementById('sr86core'); if (!tag || typeof Worker === 'undefined' || typeof Blob === 'undefined' || !window.URL) return (this.ok = false);
-      const url = URL.createObjectURL(new Blob([tag.textContent], { type: 'text/javascript' })), n = clamp((navigator.hardwareConcurrency || 2) - 1, 1, 4);
-      for (let k = 0; k < n; k++) { const w = new Worker(url); w.job = null; w.onmessage = e => this.msg(w, e.data); w.onerror = e => { e.preventDefault && e.preventDefault(); this.lost(w); }; this.W.push(w); }
+      url = URL.createObjectURL(new Blob([tag.textContent], { type: 'text/javascript' }));
+      const n = clamp((navigator.hardwareConcurrency || 2) - 1, 1, Gfx.weak ? 2 : 4);
+      for (let k = 0; k < n; k++) {
+        const w = new Worker(url); w.job = null; w.pending = new Set();
+        w.onmessage = e => this.msg(w, e.data);
+        w.onerror = e => { e.preventDefault(); this.lost(w); };
+        this.W.push(w);
+      }
       return (this.ok = this.W.length > 0);
-    } catch (e) { return (this.ok = false); }
+    } catch (e) { this.stop(); return (this.ok = false); }
+    finally { if (url) URL.revokeObjectURL(url); }
   },
-  // a stage's crews driven (sim: the stage's statistical runs, which each crew's own run replaces as it comes in);
-  // what is under way for another stage is let go
   stage(st, s, T, sim) {
+    if (this.W.some(w => w.job != null)) this.stop();
     if (!this.init()) return null;
-    for (const w of this.W) if (w.job) { try { w.terminate(); } catch (e) { } } this.W = []; this.ok = null; this.init(); // (anything still running for an old stage stopped)
     const jobs = rivalJobs(st, s, T), g = rallyPlan(st.cfg).stages[s], Rg = REGIONS[st.cfg.ev] || REGIONS.fast, id = ++this.n;
     const live = sim.live = { id, s, n: jobs.length, got: 0, res: new Array(16).fill(null), done: jobs.length === 0, cbs: [], prog: [], order: jobs.map(j => j.i), t0: Date.now() };
     const msg = { k: 'stage', id, g: { seed: g.seed, pass: g.pass, len: g.len, sss: g.sss }, ev: st.cfg.ev, cond: T.rallyCond || rallyCond(st.cfg, g), hour: g.clock - Rg.tz };
     // (handed out in turn, so the first to start are the first done)
     const per = this.W.map(() => []); jobs.forEach((j, k) => per[k % this.W.length].push(j));
-    this.W.forEach((w, k) => { if (!per[k].length) return; w.job = id; w.left = per[k].length; w.postMessage(Object.assign({}, msg, { jobs: per[k] })); });
     this.cur = { live, sim };
+    this.W.slice().forEach((w, k) => {
+      if (!per[k].length) return;
+      w.job = id; w.pending = new Set(per[k].map(j => j.i));
+      try { w.postMessage(Object.assign({}, msg, { jobs: per[k] })); }
+      catch (e) { this.lost(w); }
+    });
     return live;
   },
   msg(w, m) {
-    const cur = this.cur; if (!m || !cur || m.id !== cur.live.id) return; const live = cur.live;
-    if (m.k === 'crew') { live.res[m.i] = m.res; live.got++; for (const f of live.prog) try { f(m.i); } catch (e) { } if (live.got >= live.n) this.finish(live); }
-    else if (m.k === 'err') { console.warn('rival run failed', m.msg); this.lost(w); }
+    const cur = this.cur;
+    if (!m || !cur || cur.live.done || m.id !== cur.live.id || m.id !== w.job) return;
+    const live = cur.live;
+    if (m.k === 'crew' && w.pending.delete(m.i)) {
+      if (!w.pending.size) w.job = null;
+      live.res[m.i] = m.res; live.got++;
+      for (const f of live.prog) try { f(m.i); } catch (e) { }
+      if (live.got >= live.n) this.finish(live);
+    } else if (m.k === 'err' || (m.k === 'done' && w.pending.size)) {
+      console.warn('Rival crew simulation failed', m.msg || 'missing results');
+      this.lost(w);
+    }
   },
-  // a worker gone: the crews it had left keep their statistical runs
-  lost(w) { const cur = this.cur; w.job = null; if (!cur || cur.live.done) return; const live = cur.live; for (const i of live.order) if (!live.res[i]) live.res[i] = { stat: true }; live.got = live.n; this.finish(live); },
+  // Only this worker's outstanding entries need estimated times. Let the other cars finish.
+  lost(w) {
+    const i = this.W.indexOf(w); if (i < 0) return;
+    this.W.splice(i, 1); w.terminate(); if (!this.W.length) this.ok = null;
+    const live = this.cur && this.cur.live;
+    if (!live || live.done || live.id !== w.job) return;
+    for (const j of w.pending) { live.res[j] = { stat: true }; live.got++; }
+    w.pending.clear(); w.job = null;
+    if (live.got >= live.n) this.finish(live);
+  },
   finish(live) { if (live.done) return; live.done = true; live.ms = Date.now() - live.t0; const cbs = live.cbs.splice(0); for (const f of cbs) try { f(); } catch (e) { } },
   // once every crew is in (straight away if they are; a crew that has not come in by then keeps its statistical run)
   whenDone(live, f) { if (!live || live.done) f(); else live.cbs.push(f); },
@@ -56847,7 +56998,7 @@ const RivalSim = {
   // not waiting for the rest: the crews still out keep their statistical runs, and their workers are stopped
   giveUp(live) {
     if (!live || live.done) return; for (const i of live.order) if (!live.res[i]) live.res[i] = { stat: true };
-    for (const w of this.W) { try { w.terminate(); } catch (e) { } } this.W = []; this.ok = null; live.got = live.n; this.finish(live);
+    if (this.cur && this.cur.live === live) this.stop(); live.got = live.n; this.finish(live);
   }
 };
 // a crew's own run, if it has come in (and is not a statistical stand-in)
@@ -56918,6 +57069,11 @@ function finishStage(st, s, sim, myT, myStatus) {
   const fin = res.t.map((t, i) => [t, i]).filter(q => q[0] != null).sort((a, b) => a[0] - b[0]);
   const slow = fin.length ? fin[fin.length - 1][0] : 600; res.slow = slow;
   for (let i = 0; i < 16; i++) if (res.t[i] == null) res.t[i] = slow + MISS_PEN;
+  res.estimated = [];
+  for (let i = 1; i < 16; i++) {
+    if (st.crew[i] === 'run' && !liveRun(sim, i)) res.estimated.push(i);
+  }
+  if (res.estimated.length) res.news.push({ t: 'Estimated results for ' + res.estimated.map(i => surname(crewName(st, i))).join(', ') + '.' });
   // the news: who was fastest, then what went wrong for whom
   const before = standings(st, s - 1).filter(r => r.state === 'run');
   if (fin.length > 1) { const [a, b] = fin; res.news.push(a[1] === 0 ? { t: `Fastest time is yours, ${(b[0] - a[0]).toFixed(1)} s clear of ${surname(crewName(st, b[1]))}.` } : { t: `${surname(crewName(st, a[1]))} fastest, ${(b[0] - a[0]).toFixed(1)} s clear of ${b[1] === 0 ? 'you' : surname(crewName(st, b[1]))}.` }); }
@@ -57081,7 +57237,7 @@ const Rally = {
   // -- starting, continuing and leaving --
   create() {
     const c = Object.assign({}, this.cfg), car = G.spec.id;
-    return { v: RALLY_V, cfg: c, car, dmg: Damage.mode, tyres: Tyres.mode, hard: Hard.on, dyn: COND.dyn !== 'fixed', made: Date.now(), field: rallyField(c, car), at: 0, res: [], crew: new Array(16).fill('run'), why: new Array(16).fill(null), pen: new Array(16).fill(0), log: [] };
+    return { v: RALLY_V, cfg: c, car, dmg: Damage.mode, tyres: Tyres.mode === 'auto' ? 'classic' : Tyres.mode, hard: Hard.on, dyn: COND.dyn !== 'fixed', made: Date.now(), field: rallyField(c, car), at: 0, res: [], crew: new Array(16).fill('run'), why: new Array(16).fill(null), pen: new Array(16).fill(0), log: [] };
   },
   go() {
     if (!this.st) { this.st = this.create(); this.save(); }
@@ -57132,7 +57288,7 @@ const Rally = {
   stageTable(st, s, top) {
     const res = st.res[s], rows = []; for (let i = 0; i < 16; i++) if (res.how[i] !== 'miss' || i === 0) rows.push({ i, t: res.t[i], ok: res.how[i] === 'ok' });
     rows.sort((a, b) => (b.ok - a.ok) || a.t - b.t); const best = rows[0] && rows[0].ok ? rows[0].t : 0; let p = 0;
-    return this.table(rows.map(r => Object.assign({ pos: r.ok ? ++p : null, out: !r.ok }, r)), r => [el('td', { text: r.pos || '' }), this.nameCell(st, r.i, r.ok ? '' : res.how[r.i] === 'ret' ? 'retired on the stage' : 'did not start'), el('td', { class: 't', text: r.ok ? fmtR(r.t) : '' }), el('td', { class: 'g', text: r.ok && r.pos > 1 ? fmtGap(r.t - best) : '' })], top);
+    return this.table(rows.map(r => Object.assign({ pos: r.ok ? ++p : null, out: !r.ok }, r)), r => [el('td', { text: r.pos || '' }), this.nameCell(st, r.i, (res.estimated || []).includes(r.i) ? (r.ok ? 'estimated time' : 'estimated retirement') : r.ok ? '' : res.how[r.i] === 'ret' ? 'retired on the stage' : 'did not start'), el('td', { class: 't', text: r.ok ? fmtR(r.t) : '' }), el('td', { class: 'g', text: r.ok && r.pos > 1 ? fmtGap(r.t - best) : '' })], top);
   },
   // -- the screens --
   screenIntro() {
@@ -57837,10 +57993,10 @@ const RX = {
   // each physics step, before the player's car is stepped: the start, the proxies the cars meet each other through
   pre(dt) {
     if (!this.on) return; this.tPh += dt; const prevPh = this.phase;
-    if (this.cfg.mp) { const cd = MP.countdown(); G.cd = cd; const ph = cd > this.redFor ? 'grid' : cd > 0 ? 'red' : 'green';
+    if (this.cfg.mp) { const cd = MP.countdown(MP.stepTau()); G.cd = cd; const ph = cd > this.redFor ? 'grid' : cd > 0 ? 'red' : 'green';
       if (ph !== this.phase) { if (ph === 'red') { this.lights('red'); Snd.beep(660, 0.3); } if (ph === 'green') { this.lights('green'); Snd.beep(1320, 0.45); Rec.mark('go'); this.t = 0; $('#count').textContent = ''; } this.phase = ph; this.tPh = 0; }
       if (ph !== 'grid' && G.state === 'countdown') G.state = 'run'; /* (under way from the red lights on, even on a page that missed them: one that stalled through the last seconds goes straight to green) */
-      if (ph === 'green') { const t = MP.raceNow(); this.t = t != null ? Math.max(this.t, t) : this.t + dt; } }
+      if (ph === 'green') { this.t = Math.max(this.t, (MP.stepTau() - MP.goAt) / 1000); } }
     else if (this.phase === 'grid' && this.tPh > 2.5) { this.phase = 'red'; this.tPh = 0; this.lights('red'); G.state = 'run'; Snd.beep(660, 0.3); this.say('Red lights. Go on green.'); }
     else if (this.phase === 'abort') { // (a false start: the amber lights flashing, the field held, then put back on the grid; ready to race again)
       this.lights(Math.floor(this.tPh * 2.5) % 2 ? 'abort0' : 'abort'); if (Math.floor(this.tPh * 2.5) !== Math.floor((this.tPh - dt) * 2.5) && this.tPh < 2.4) Snd.beep(520, 0.18);
@@ -60359,22 +60515,55 @@ const EARTH = {
     // (the road to start on)
     prog && prog(0.05, 'Finding a road');
     const sp = await new Promise(res => this.send({ k: 'spot', mx: MX, my: MY, kB: this.A.k }, (r, err) => res(r || { ok: false, err }), 0));
+    if (!this.on || this.T !== T) throw new Error('cancelled');
     if (!sp || !sp.ok) { this.err = sp && sp.err ? 'net' : 'noroad'; throw new Error(this.err); }
     const [sx, sz] = this.m2w(sp.mx, sp.my); this.spot = { x: sx, z: sz, y: sp.h, h: Math.atan2(sp.dx, sp.dz), name: sp.name || '' };
     // (the land and roads round it, built before the start: the car's own squares, the land to the horizon in its first
     // coarse pieces)
     const t0 = performance.now(); this.wantAt = { x: sx, z: sz, y: sp.h + 2 }; this.ready = false;
-    while (performance.now() - t0 < 120000) { this.pump(this.wantAt, 1 / 30, true); const f = this.readiness(this.wantAt); prog && prog(0.1 + 0.88 * f, f < 0.5 ? 'Fetching the land and the roads' : 'Building the roads and buildings'); if (f >= 1) break; await new Promise(r => setTimeout(r, 30)); }
+    for (;;) {
+      if (!this.on || this.T !== T) throw new Error('cancelled');
+      this.pump(this.wantAt, 1 / 30, true);
+      const f = this.readiness(this.wantAt);
+      if (this.startFailed || performance.now() - t0 >= 120000) throw new Error('terrain');
+      prog && prog(0.1 + 0.88 * f, f < 0.5 ? 'Fetching the land and the roads' : 'Building the roads and buildings');
+      if (f >= 1) break;
+      await new Promise(r => setTimeout(r, 30));
+    }
+    if (!this.startRoad(this.spot)) throw new Error('terrain');
     this.ready = true; prog && prog(1, 'Ready');
     return this.spot;
   },
-  // (how far the start's surroundings are built: its square and its neighbours, the land under it finely, the coarse land)
+  // Check the start and nearby physics products independently of distant scenery.
+  startRoad(p) {
+    const forwardX = Math.sin(p.h), forwardZ = Math.cos(p.h);
+    // Test the actual surface selector, including overpasses, tunnel ceilings and graded land.
+    const deck = (x, z, y) => {
+      const t = this.tileAt(x, z);
+      if (!t || !t.ph.grid || !t.ph.tri || !t.ph.info) return NaN;
+      const h = this.surf(x, z, y);
+      return this.sk && Number.isFinite(h) ? h : NaN;
+    };
+    const h = deck(p.x, p.z, p.y + 1.3);
+    if (!Number.isFinite(h) || Math.abs(h - p.y) > 2) return false;
+    for (const w of carSetup(G.spec).W) {
+      const wy = deck(p.x + w.lz * forwardX + w.lx * forwardZ, p.z + w.lz * forwardZ - w.lx * forwardX, h);
+      if (!Number.isFinite(wy) || Math.abs(wy - h) > 0.7) return false;
+    }
+    p.y = h;
+    return true;
+  },
   readiness(p) {
+    this.startFailed = false;
+    const built = (o, data) => {
+      if (o && (o.st === 3 || (o.st === 2 && !data))) this.startFailed = true;
+      return o && o.st === 2 && data;
+    };
     const S = e89Tsz(E89.ZD), [MX, MY] = this.w2m(p.x, p.z), tx = Math.floor((MX + E89.HALF) / S), ty = Math.floor((E89.HALF - MY) / S); let need = 0, have = 0;
-    for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) { const ox = -E89.HALF + (tx + a) * S, oy = E89.HALF - (ty + b) * S, d = Math.hypot(Math.max(ox - MX, 0, MX - (ox + S)), Math.max(MY - oy, 0, (oy - S) - MY)) * this.A.k; if (d > 450) continue; const t = this.tiles.get(tx + a + ',' + (ty + b)); need++; if (t && t.st >= 2) have++; } // (the squares within 450 m)
+    for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) { const ox = -E89.HALF + (tx + a) * S, oy = E89.HALF - (ty + b) * S, d = Math.hypot(Math.max(ox - MX, 0, MX - (ox + S)), Math.max(MY - oy, 0, (oy - S) - MY)) * this.A.k; if (d > 450) continue; const t = this.tiles.get(tx + a + ',' + (ty + b)); need++; if (built(t, t && t.ph && t.ph.grid && t.ph.tri && t.ph.info)) have++; } // (the squares within 450 m)
     const z = E89.ZN, S2 = e89Tsz(z), nx = Math.floor((MX + E89.HALF) / S2), ny = Math.floor((E89.HALF - MY) / S2);
-    for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) { const n = this.nodes.get(e89NKey(z, nx + a, ny + b)); need++; if (n && n.st >= 2) have++; }
-    let roots = 0, rr = 0; for (const n of this.nodes.values()) if (n.z === this.Z0) { roots++; if (n.st >= 2) rr++; } need += 2; have += roots ? 2 * rr / roots : 0;
+    for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) { const n = this.nodes.get(e89NKey(z, nx + a, ny + b)); need++; if (built(n, n && n.hg && n.hg.length)) have++; }
+    // Distant terrain, buildings and imagery can finish streaming while the driver sets off.
     return have / need;
   },
   // the run begun: the car on the road found, facing along it; untimed
@@ -60384,7 +60573,7 @@ const EARTH = {
     // cruise untimed)
     if (MP.phase === 'race' && MP.slot >= 0 && G.T && G.T.route) { G.void86 = G.T.route.kind !== 'race'; this.lastRebase = { x: c.x, z: c.z }; this.odo = 0; this.lastOdo = null; return; }
     G.void86 = true;
-    Object.assign(c, { x: sp.x, z: sp.z, psi: sp.h, u: 0, v: 0, r: 0 }); try { settleCar(c, G.phys, G.T); } catch (e) { } G.camYaw = c.psi; try { snapCamera(); } catch (e) { }
+    Object.assign(c, { x: sp.x, z: sp.z, psi: sp.h, u: 0, v: 0, r: 0, _yHint: sp.y }); try { settleCar(c, G.phys, G.T); } catch (e) { } G.camYaw = c.psi; try { snapCamera(); } catch (e) { }
     G.state = 'run'; G.cd = 0; $('#count').textContent = ''; this.lastRebase = { x: c.x, z: c.z }; this.odo = 0; this.lastOdo = null;
     flash(sp.name ? `${sp.name}: drive anywhere. The Earth is built round you as you go.` : 'Drive anywhere: the Earth is built round you as you go.');
   },
@@ -60399,7 +60588,7 @@ const EARTH = {
   tick(dt) {
     if (!this.on || !G.T || G.T !== this.T) return; const c = G.car; if (!c) return;
     if (this.lastRebase && !this.noRebase && Math.hypot(c.x - this.lastRebase.x, c.z - this.lastRebase.z) > E89.rebase) { this.rebase(c); this.lastRebase = { x: c.x, z: c.z }; }
-    this.pump({ x: camera.position.x, y: camera.position.y, z: camera.position.z, cx: c.x, cz: c.z, vx: c.V ? c.V[0] : 0, vz: c.V ? c.V[2] : 0 }, dt, false); e103Step(this, 4); /* (round 103: the plants, a few ms a frame) */
+    this.pump({ x: camera.position.x, y: camera.position.y, z: camera.position.z, cx: c.x, cz: c.z, vx: c.V ? c.V[0] : 0, vz: c.V ? c.V[2] : 0 }, dt, false); e103Step(this, Gfx.lo() ? 1 : 4); /* (round 103: the plants, a few ms a frame) */
     this.night(); this.sig90(); if (this.packed()) this.edgeTick(dt); if (this.T.route && this.courseTick) this.courseTick(dt); // (round 90: a course's gates and line)
   },
   pump(p, dt, warm) {
@@ -60429,14 +60618,14 @@ const EARTH = {
       // whole before the finer, and never a node long beside one much coarser)
       if (n.st === 0 || (n.redo && n.st === 2 && !n.job2)) want.push([d / size, n]);
       if (split) { let all = true; const kids = [];
-        for (let q = 0; q < 4; q++) { const cxk = x * 2 + (q & 1), cyk = y * 2 + (q >> 1), ck = e89NKey(z + 1, cxk, cyk); let ch = this.nodes.get(ck); if (!ch) { ch = { z: z + 1, x: cxk, y: cyk, key: ck, st: 0, used: now }; this.nodes.set(ck, ch); } ch.used = now; kids.push(ch); if (ch.st < 2) { all = false; seen.add(ck); if (ch.st === 0) want.push([dist(ch) / (size / 2), ch]); } }
+        for (let q = 0; q < 4; q++) { const cxk = x * 2 + (q & 1), cyk = y * 2 + (q >> 1), ck = e89NKey(z + 1, cxk, cyk); let ch = this.nodes.get(ck); if (!ch) { ch = { z: z + 1, x: cxk, y: cyk, key: ck, st: 0, used: now }; this.nodes.set(ck, ch); } ch.used = now; kids.push(ch); if (ch.st !== 2) { all = false; seen.add(ck); if (ch.st === 0) want.push([dist(ch) / (size / 2), ch]); } }
         if (all) { this.show(n, false); for (const ch of kids) visit(ch.z, ch.x, ch.y); return; } }
       this.show(n, true); this.hideBelow(n);
     };
     for (let a = -r0; a <= r0; a++) for (let b = -r0; b <= r0; b++) { const x = ((X + a) % (1 << Z0) + (1 << Z0)) % (1 << Z0), y = Y + b; if (y < 0 || y >= (1 << Z0)) continue; const S = S0, x0 = -E89.HALF + (X + a) * S, y1 = E89.HALF - y * S, dx = Math.max(x0 - MX, 0, MX - (x0 + S)) * A.k, dy = Math.max(MY - y1, 0, (y1 - S) - MY) * A.k; if (Math.hypot(dx, dy) > far) continue; visit(Z0, x, y); }
     // (the finest nodes - the physics' land - round the car and where it will be in 3 s, asked for at once, whatever the
     // tree above them has built)
-    { const S17 = e89Tsz(E89.ZN), r17 = 260 / A.k; for (const [qx, qz] of [[cx, cz], [cx + (p.vx || 0) * 3, cz + (p.vz || 0) * 3]]) { const [qMX, qMY] = this.w2m(qx, qz);
+    { const S17 = e89Tsz(E89.ZN), r17 = Math.max(S17, 260 / A.k); for (const [qx, qz] of [[cx, cz], [cx + (p.vx || 0) * 3, cz + (p.vz || 0) * 3]]) { const [qMX, qMY] = this.w2m(qx, qz);
         for (let x = Math.floor((qMX - r17 + E89.HALF) / S17); x <= Math.floor((qMX + r17 + E89.HALF) / S17); x++) for (let y = Math.floor((E89.HALF - qMY - r17) / S17); y <= Math.floor((E89.HALF - qMY + r17) / S17); y++) { const key = e89NKey(E89.ZN, x, y); let n = this.nodes.get(key); if (!n) { n = { z: E89.ZN, x, y, key, st: 0, used: now }; this.nodes.set(key, n); } n.used = now; seen.add(key); if (n.st === 0) { const S = S17, ox = -E89.HALF + x * S, oy = E89.HALF - y * S, d = Math.hypot(Math.max(ox - qMX, 0, qMX - (ox + S)), Math.max(qMY - oy, 0, (oy - S) - qMY)) * A.k; want.push([d / (S * A.k) * 0.25, n]); } } } }
     // (the squares of roads and buildings: within reach of the car, and of where it will be in 3 s)
     const R = E89.near[lv] || 1500, S14 = e89Tsz(E89.ZD), tw = [], ahead = [cx + (p.vx || 0) * 3, cz + (p.vz || 0) * 3];
@@ -60445,11 +60634,16 @@ const EARTH = {
         if (!t) { t = { tx, ty, key: k, st: 0, used: now }; this.tiles.set(k, t); } t.used = now; if (t.st === 0) tw.push([d / (S14 * A.k) * 0.5, t]); } }
     // (the builds asked for, nearest first, a few at a time; those no longer wanted let go)
     const inflight = [...this.nodes.values()].filter(n => n.st === 1).length + [...this.tiles.values()].filter(t => t.st === 1).length, cap = 8;
-    const all = want.concat(tw).sort((a, b) => a[0] - b[0]); for (let q = 0; q < all.length && q < cap - inflight; q++) { const o = all[q][1]; if (o.tx != null) this.buildTile(o); else this.buildNode(o); }
+    const all = want.concat(tw).sort((a, b) => a[0] - b[0]);
+    const sent = new Set();
+    for (let q = 0; q < all.length && sent.size < cap - inflight; q++) {
+      const o = all[q][1]; if (sent.has(o)) continue;
+      sent.add(o); if (o.tx != null) this.buildTile(o); else this.buildNode(o);
+    }
     for (const [k, n] of this.nodes) { if (now - n.used > 1500 && n.st === 1) { this.cancel(n.job); const old = this.rebuild && this.rebuild.get(k); if (old) { this.rebuild.delete(k); Object.assign(n, { g: old.g, mesh: old.mesh, st: 2 }); } else n.st = 0; } if (now - n.used > 12000 && n.st !== 1) { this.dropNode(n); this.nodes.delete(k); } else if (!seen.has(k) && n.g) n.g.visible = false; }
     for (const [k, t] of this.tiles) { const ox = -E89.HALF + t.tx * S14, oy = E89.HALF - t.ty * S14, dx = Math.max(ox - CMX, 0, CMX - (ox + S14)) * A.k, dy = Math.max(CMY - oy, 0, (oy - S14) - CMY) * A.k; if (Math.hypot(dx, dy) > R + 1200) { if (t.st === 1) this.cancel(t.job); this.dropTile(t); this.tiles.delete(k); } }
     // (each square's chunks: its buildings shown within reach of the camera, its shadows cast near the car)
-    const tR = { high: 650, medium: 450, low: 250, vlow: 0 }[lv] || 450, pR90 = { high: 520, medium: 400, low: 260, vlow: 160 }[lv] || 400, bR = { high: 1500, medium: 1100, low: 750, vlow: 350 }[lv] || 1100, sR = { high: 420, medium: 300, low: 220, vlow: 0 }[lv] || 300, q4 = S14 / 4;
+    const tR = { high: 650, medium: 450, low: 250, vlow: 0 }[lv] ?? 450, pR90 = { high: 520, medium: 400, low: 260, vlow: 160 }[lv] || 400, bR = { high: 1500, medium: 1100, low: 750, vlow: 350 }[lv] || 1100, sR = { high: 420, medium: 300, low: 220, vlow: 0 }[lv] ?? 300, q4 = S14 / 4;
     for (const t of this.tiles.values()) { if (t.st !== 2 || !t.ch) continue; for (const C of t.ch) { const ci = C.ci % 4, cj = Math.floor(C.ci / 4), ox = -E89.HALF + t.tx * S14 + (ci + 0.5) * q4, oy = E89.HALF - t.ty * S14 - (cj + 0.5) * q4, dc = Math.max(0, Math.hypot((ox - MX) * A.k, (oy - MY) * A.k) - q4 * A.k * 0.7), dv = Math.max(0, Math.hypot((ox - CMX) * A.k, (oy - CMY) * A.k) - q4 * A.k * 0.7);
         const vb = dc < bR; for (const me of C.bld) me.visible = vb; const vp = dc < pR90, vw = dc < pR90 * 1.8; for (const me of C.all) if (me.userData.p90) me.visible = me.userData.p90 === 2 ? vw : vp; const cs = dv < sR; for (const me of C.cast) me.castShadow = cs; }
       if (t.tch) for (const C of t.tch) { const q2 = S14 / 2, ci = C.ci % 2, cj = Math.floor(C.ci / 2), ox = -E89.HALF + t.tx * S14 + (ci + 0.5) * q2, oy = E89.HALF - t.ty * S14 - (cj + 0.5) * q2, dc = Math.max(0, Math.hypot((ox - MX) * A.k, (oy - MY) * A.k) - q2 * A.k * 0.7), dv = Math.max(0, Math.hypot((ox - CMX) * A.k, (oy - CMY) * A.k) - q2 * A.k * 0.7); for (const im of C.m) { const f = dc < 220 ? 1 : dc < tR ? 1 - 0.8 * (dc - 220) / Math.max(1, tR - 220) : 0, nn = im.userData.n || im.count; im.count = Math.round(nn * f); im.visible = im.count > 0; im.castShadow = dv < sR * 0.6; } }
@@ -60579,7 +60773,7 @@ const EARTH = {
   },
   // ---- the physics: the surfaces under a point, the land's height, the walls, the water ----
   tileAt(x, z) {
-    const L = this.lastT; if (L && L.ph) { const lx = (x - L.px) * L.isc, lz = (z - L.pz) * L.isc; if (lx >= 0 && lz >= 0 && lx < L.W && lz < L.W) return L; }
+    const L = this.lastT; if (L && L.st === 2 && L.ph) { const lx = (x - L.px) * L.isc, lz = (z - L.pz) * L.isc; if (lx >= 0 && lz >= 0 && lx < L.W && lz < L.W) return L; }
     const [MX, MY] = this.w2m(x, z), S = e89Tsz(E89.ZD), t = this.tiles.get(Math.floor((MX + E89.HALF) / S) + ',' + Math.floor((E89.HALF - MY) / S));
     if (t && t.st === 2 && t.ph) { this.lastT = t; return t; } return null;
   },
@@ -60775,7 +60969,7 @@ const E89UI = {
     try { if (EARTH.packed()) { if (!P || !P.pack) throw new Error('nopack'); this.say('Opening the place…'); this.prog(0.02); await EARTH.packLoad(P.pack); }
       await EARTH.start(lat, lon, name, (f, t) => { this.prog(f); this.say(`${t}… ${Math.round(f * 100)}%`); });
       this.prog(null); this.close(); lsSet('sr86.earthLast', { lat, lon, name: name || '' }); startRun();
-    } catch (e) { this.prog(null); const m = e && e.message; this.say(m === 'noroad' ? 'No road to drive near there: pick a place nearer a road.' : m === 'nopack' ? 'That place is not packed with the game here.' : m === 'noworker' ? 'This browser cannot build the Earth (no web workers).' : 'The map’s servers could not be reached just now. Try again in a moment.'); EARTH.drop(); }
+    } catch (e) { this.prog(null); const m = e && e.message; this.say(m === 'noroad' ? 'No road to drive near there: pick a place nearer a road.' : m === 'terrain' ? 'The road or ground at the start failed to load. Retry or pick a nearby road.' : m === 'nopack' ? 'That place is not packed with the game here.' : m === 'noworker' ? 'This browser cannot build the Earth (no web workers).' : 'The map’s servers could not be reached just now. Try again in a moment.'); EARTH.drop(); }
     finally { this.busy = false; this.mark(); } }
 };
 

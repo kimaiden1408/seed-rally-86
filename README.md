@@ -3,6 +3,17 @@
 Anyone with the link can play every mode: single stages, full rallies, and races against friends. Nobody needs an
 account; each player types a name.
 
+## Build 105B
+
+For a quick local drive, run `npm ci` and `npm start`, then open
+[stage 202](http://localhost:8080/#202/midday/clear). The browser needs WebGL.
+Start with **Graphics → Auto**. On a slow device try **Very low** for adaptive resolution.
+Use **Settings → Performance analyser** or **Shift+F8** to compare frame intervals, simulation time,
+dropped time and tyre choice on your device.
+
+See [the test results and limitations](src/round105/notes/validation.md) for repeatable checks.
+This page describes the repository build. The public site can be on an earlier version.
+
 ## How it runs
 
 - **The game page** is on GitHub Pages: `https://kimaiden1408.github.io/seed-rally-86/`. It's always on and opens
@@ -27,6 +38,8 @@ account; each player types a name.
 
 - `index.html`: the game. `index.html.br` and `index.html.gz` are the same page compressed, which the server sends to
   save data.
+- `vendor/three.r128.min.js` is the local Three.js renderer. Keep it next to the game under `vendor/`
+  along with its [MIT licence](vendor/three.LICENSE.txt).
 - `voice/`: the co-drivers' voices. `ID-LANG.mp3` is one voice reading one language (62 files, about 370 KB each),
   fetched when a player chooses that voice under Co-driver in the menu; `LANG.mp3` are the first co-drivers of the
   other languages, read if a newer file can't be fetched. Each file holds every phrase of the pace notes, its index in
@@ -73,16 +86,20 @@ Prices and limits are Render's and GitHub's as of October 2026 and may change.
 
 ## Updating the game
 
-Replace `index.html` on GitHub with the new one, together with `index.html.br` and `index.html.gz` if you have new
-ones, and the files in `real/` and its folders when a new version changes them. GitHub Pages shows the new page within a minute or
-two, and Render restarts the server with it by itself. If the compressed copies don't match the page, the server
-ignores them and compresses the page itself.
+The playable code lives in the root `index.html`. The historical scripts in `src/round*/` document
+individual updates. Running them over the current build can overwrite newer changes.
 
-## Try it on your own computer
+1. Install Node.js 18 or newer. Run `npm ci` in the repository root.
+2. After editing the page, run `npm run verify`. This rebuilds and checks both compressed copies
+   and runs the simulation and server tests. Use `npm test` for an already built checkout.
+3. Run `npm start`. The page at [localhost](http://localhost:8080/) uses the local race server,
+   irrespective of `config.js`.
+4. For deployment, keep `index.html`, its `.br` and `.gz` copies, and the complete `vendor/` folder together.
+   Keep `real/`, `voice/` and `config.js` on the static host. Use the matching server and lockfile on the race host.
 
-1. Install Node.js (version 18 or newer) from [nodejs.org](https://nodejs.org).
-2. Open a terminal in this folder and run `npm install`, then `npm start`.
-3. Open `http://localhost:8080`. The page the server sends talks to that server, whatever `config.js` says.
+Stage version 14 separates new times and ghosts from earlier records. Existing records remain in storage.
+Drivers meeting online need the same race protocol (27). Friends races use Classic tyres for every driver.
+Auto also selects Classic for full rallies. Standalone Auto still benchmarks the flexible ring on eligible hardware.
 
 ## Server settings
 
@@ -99,8 +116,9 @@ All optional. On Render, add them under **Environment**.
 - Each browser makes a secret key the first time it opens the game and keeps it. The server knows the player by an id
   worked out from that key, so nobody can post times under someone else's name. There are no passwords.
 - Race codes are not secret: anyone who knows a code can join that race, as with the race list.
-- Each page sends its car's position about 15 times a second while racing, and the server passes it on to the others in
-  the same race. A page whose connection drops keeps its place for 20 seconds, so a short drop doesn't end the race.
+- A grid holds eight drivers. The relay allows 16 connected pages per room. The browser targets 30 state updates
+  per second on the relay and 60 on direct links. With all peers on direct links, the backup relay targets 10.
+  Actual rates depend on rendering and network conditions. A disconnected page keeps its place for 20 seconds.
 - A race room always has a host. If the host leaves, or their page goes quiet for 20 seconds (a phone locked, say), the
   player who has been in the room longest takes over. A host who comes back is the host again, and a race started
   meanwhile carries on. A race ends by itself a few seconds after the last car is in.
