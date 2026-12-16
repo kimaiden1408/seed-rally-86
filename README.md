@@ -3,6 +3,12 @@
 Anyone with the link can play every mode: single stages, full rallies, and races against friends. Nobody needs an
 account; each player types a name.
 
+## Build 109
+
+[Compare the eight Group B cockpits](src/round109/README.md) with the competition photographs.
+Each car has its own dashboard, wheel, instrument pack, controls and seat trim. The passenger
+trip meters use live stage readings. The review includes day and night views and geometry counts.
+
 ## Build 108
 
 [Inspect the eight Group B cars](src/round108/README.md) from six angles and compare the front and

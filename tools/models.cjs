@@ -1,5 +1,5 @@
 'use strict';
-// Browser regression and contact sheets. Usage in src/round106/models.md and src/round108/README.md
+// Browser regression and contact sheets. Usage in src/round106/models.md and src/round109/README.md
 const { chromium } = require('playwright');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -9,14 +9,15 @@ const origin = 'http://127.0.0.1:' + (process.env.PORT || '8080');
 const out = process.env.GALLERY_DIR;
 const level = process.env.LEVEL || 'high';
 const bodywork = process.argv.includes('--bodywork');
-const groupB = bodywork || process.argv.includes('--group-b');
+const cabin = process.argv.includes('--cabin');
+const groupB = cabin || bodywork || process.argv.includes('--group-b');
 const night = process.argv.includes('--night');
 const software = process.argv.includes('--software');
 const failures = [];
 const report = [];
 if (out) fs.mkdirSync(out,{recursive:true});
 
-function prepare({level,night,images,groupB,bodywork}) {
+function prepare({level,night,images,groupB,bodywork,cabin}) {
   // Measure the factory rigs without running a race behind the studio.
   frame = () => {};
   Gfx.level = level;
@@ -84,6 +85,23 @@ function prepare({level,night,images,groupB,bodywork}) {
         for(const l of heads.concat(tails))if(!l._gp?.length||!l._fv?.length)throw Error(id+' inactive light');
         const cab=r.root.getObjectByName('InteriorMesh'), mesh=cab.geometry;
         summary.interior=mesh.attributes.position.count/3;
+        const crewGeo=r.root.getObjectByName('CrewMesh').geometry;
+        const expected=GB107[id].gauges.length;
+        if(!r.trip109 || 2+r.I.g35.length!==expected)throw Error(id+' incomplete instrument set');
+        readTrip109(r.trip109,12340,480,25,0);
+        if(r.trip109.x!==12.34||r.trip109.y!==90||r.trip109.z!==480)throw Error(id+' trip readings');
+        const inks=new Set();
+        for(let i=0;i<mesh.attributes.aDial.count;i++) inks.add(mesh.attributes.aDial.getZ(i));
+        if(![13,15,16].every(d=>inks.has(d)))throw Error(id+' missing printed panel or trip display');
+        const wheel=crewGeo.attributes.skinIndex, wi=r.root.getObjectByName('CrewMesh').skeleton.bones.indexOf(r.I.wheel);
+        let wheelFaces=0;
+        for(let i=0;i<crewGeo.index.count;i+=3)if(wheel.getX(crewGeo.index.getX(i))===wi)wheelFaces++;
+        if(!wheelFaces)throw Error(id+' steering wheel disconnected');
+        summary.steering=wheelFaces;
+        summary.drawGroups=[mesh.groups.length||1,crewGeo.groups.length];
+        summary.crew=crewGeo.index.count/3;
+        summary.distantCrew=r.root.getObjectByName('CrewMeshLow').geometry.index.count/3;
+        for(const a of Object.values(crewGeo.attributes)) for(const x of a.array) if(!Number.isFinite(x)) summary.bad++;
         summary.eye=r.eye.position.toArray();
         summary.gauges=r.I.g35.map(g=>g.dial);
         summary.axles=W.map(p=>[p.x,p.z]);
@@ -107,9 +125,13 @@ function prepare({level,night,images,groupB,bodywork}) {
           return dials.map(d=>d.rotation.z);
         };
         const rest=read({u:0,rpm:0,boost:0,es:{Tc:50}});
-        const run=read({u:130/3.6,rpm:5000,lastThr:1,boost:0.7,es:{Tc:100}});
+        const run=read({u:150/3.6,rpm:5000,lastThr:1,boost:0.7,es:{Tc:100}});
         if(run.some((n,j)=>!Number.isFinite(n)||Math.abs(n-rest[j])<1e-6)) throw Error(id+' unresponsive dial');
+        const auxSpeed=r.I.g35.findIndex(g=>g.dial===14);
+        if(auxSpeed>=0 && Math.abs(run[auxSpeed+2]+Math.PI*0.375)>1e-5)throw Error(id+' supplementary speed indication');
         if(r.speedo && Math.abs(run[1])>1e-5) throw Error(id+' speed indication');
+        // Match the stills to the same 150 km/h input as the gauge regression.
+        readTrip109(r.trip109,12340,480,150/3.6,0);
         if(night && summary.lamps.filter(k=>k==='aux').length<4) throw Error(id+' night equipment');
         for(const a of Object.values(mesh.attributes)) for(const x of a.array) if(!Number.isFinite(x)) summary.bad++;
         for(const bone of mesh.attributes.skinIndex.array) if (bone>=cab.skeleton.bones.length) throw Error(id+' gauge skin index');
@@ -138,6 +160,48 @@ function prepare({level,night,images,groupB,bodywork}) {
         caption(String(s.num).padStart(2,'0')+'    '+s.name,22,35,'bold 22px sans-serif');
         ctx.fillStyle='#ffffff';ctx.fillText(ref,430,35);
         ctx.font='17px sans-serif';ctx.fillText(summary.exterior.toLocaleString('en-US')+' exterior triangles     /     '+summary.interior.toLocaleString('en-US')+' cabin',1050,35);
+        if(cabin){
+          const crew=r.root.getObjectByName('CrewMesh'), cg=crew.geometry, skin=cg.attributes.skinIndex;
+          const keep=crew.skeleton.bones.map(b=>b===r.I.wheel||/^Crew(Fix|Lever|HB|Pedal)/.test(b.name));
+          const indices=[], ranges=[];
+          for(const group of cg.groups.length?cg.groups:[{start:0,count:cg.index.count,materialIndex:0}]){
+            const start=indices.length;
+            for(let k=group.start;k<group.start+group.count;k+=3){
+              const a=cg.index.getX(k),b=cg.index.getX(k+1),c=cg.index.getX(k+2);
+              if(keep[skin.getX(a)]&&keep[skin.getX(b)]&&keep[skin.getX(c)])indices.push(a,b,c);
+            }
+            if(indices.length>start)ranges.push([start,indices.length-start,group.materialIndex]);
+          }
+          cg.clearGroups();cg.setIndex(indices);ranges.forEach(row=>cg.addGroup(...row));
+          if(!indices.length)throw Error(id+' missing cockpit hardware');
+          const e=r.eye.getWorldPosition(new T.Vector3()), t=r.I.tach.getWorldPosition(new T.Vector3());
+          const light=new T.PointLight(0xfff8f0,1.18,2.2,2);
+          light.position.set(0,e.y+0.03,e.z-0.095);
+          scene.add(light);
+          gl.toneMapping=T.CustomToneMapping;gl.toneMappingExposure=1.04;
+          scene.background=new T.Color(0xa4b3c1);
+          if(night){
+            key.intensity=0.038;fill.intensity=0.08;light.intensity=0.085;scene.children[0].intensity=0.065;
+            scene.background=new T.Color(0x172333);
+            r.sync({dash:{lit:true,level:1,main:true,side:true}});
+          }
+          const shot=(x,y,w,h,fov,from,to)=>{
+            const cam=new T.PerspectiveCamera(fov,w/h,0.015,35);
+            cam.position.set(...from);cam.lookAt(...to);
+            gl.setSize(w,h);gl.render(scene,cam);
+            ctx.drawImage(gl.domElement,x,y,w,h);
+          };
+          shot(0,54,1440,660,45,[0.048,e.y-0.018,e.z-0.207],[0.038,t.y-0.060,t.z]);
+          shot(0,719,718,470,51,e.toArray(),[e.x-0.058,t.y+0.034,t.z]);
+          // Remove the exterior only in the cutaway and show the seats from the open roof.
+          r.root.traverse(m=>{if(m.isMesh&&m.name!=='InteriorMesh'&&m!==crew)m.visible=false;});
+          light.position.set(-0.24,e.y+0.23,e.z+0.14);
+          shot(722,719,718,470,46,[-0.52,e.y+1.15,e.z+0.82],[0,e.y-0.39,e.z+0.01]);
+          scene.remove(light);
+          caption('DRIVER EYE    /    LOOKING DOWN AT INSTRUMENTS',18,1219);
+          caption('ROOF CUTAWAY    /    CREW HIDDEN',740,1219);
+          return {summary,image:board.toDataURL('image/jpeg',0.94).split(',')[1]};
+        }
         const faces=[[0,0,1,'FRONT'],[1,0,0,'LEFT'],[0,0,-1,'REAR'],[0.78,0.36,1,'FRONT QUARTER'],[0,1,0,'PLAN'],[-0.75,0.31,-1,'REAR QUARTER']];
         faces.forEach(([x,y,z,label],j)=>{
           const w=(x===0 && y===0)?3.45:Math.max(size.z*1.09,4.12), h=w*0.525;
@@ -209,11 +273,12 @@ function prepare({level,night,images,groupB,bodywork}) {
   try {
     const page=await browser.newPage({viewport:{width:800,height:450}});
     page.on('pageerror',e=>failures.push(e.message));
+    page.on('console',m=>{if(m.type()==='error'&&/WebGLProgram|shader error|INVALID_OPERATION/i.test(m.text())) failures.push(m.text().slice(0,480));});
     await page.route('**/*',route=>route.request().url().startsWith(origin+'/')?route.continue():route.abort());
     await page.addInitScript(()=>localStorage.setItem('sr86.gfx','"vlow"'));
     await page.goto(origin+'/#202/midday/clear',{waitUntil:'domcontentloaded',timeout:90000});
     await page.waitForFunction(()=>typeof G==='object' && G.T,null,{timeout:60000});
-    const ids=await page.evaluate(prepare,{level,night,images:!!out,groupB,bodywork});
+    const ids=await page.evaluate(prepare,{level,night,images:!!out,groupB,bodywork,cabin});
     assert.deepEqual(ids.sort(),ref.map(q=>q.id).sort());
     for (const cls of new Set(ref.map(c=>c.cls))) {
       if (groupB && cls!=='B') continue;

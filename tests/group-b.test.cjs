@@ -57,9 +57,9 @@ test('Each instrument pack has its own layout, readable dial spacing and crew wh
     layouts.add(JSON.stringify(gauges));
     assert.equal(gauges[0][0],1);
     assert.equal(gauges[1][0],speedo?12:s.boost==='na'?3:2,s.id);
-    if(speedo) assert.equal(speedo,260);
+    if(speedo) assert.equal(speedo,300);
     for(const [i,[dial,x,y,r]] of gauges.entries()){
-      if(i>1)assert.ok([3,9,10,11].includes(dial),s.id);
+      if(i>1)assert.ok([3,9,10,11].includes(dial) || (s.id==="ardent_5t" && dial===14),s.id);
       for(const [,u,v,t] of gauges.slice(i+1)) assert.ok(Math.hypot(x-u,y-v)>=r+t+2*bezel,s.id);
     }
   }
