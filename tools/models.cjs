@@ -1,5 +1,5 @@
 'use strict';
-// Browser regression and contact sheets. Usage in src/round106/models.md and src/round109/README.md
+// Browser regression and contact sheets. Usage in src/round106/models.md, src/round109/README.md and src/round110/README.md
 const { chromium } = require('playwright');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -10,14 +10,15 @@ const out = process.env.GALLERY_DIR;
 const level = process.env.LEVEL || 'high';
 const bodywork = process.argv.includes('--bodywork');
 const cabin = process.argv.includes('--cabin');
-const groupB = cabin || bodywork || process.argv.includes('--group-b');
+const drivetrain = process.argv.includes('--drivetrain');
+const groupB = drivetrain || cabin || bodywork || process.argv.includes('--group-b');
 const night = process.argv.includes('--night');
 const software = process.argv.includes('--software');
 const failures = [];
 const report = [];
 if (out) fs.mkdirSync(out,{recursive:true});
 
-function prepare({level,night,images,groupB,bodywork,cabin}) {
+function prepare({level,night,images,groupB,bodywork,cabin,drivetrain}) {
   // Measure the factory rigs without running a race behind the studio.
   frame = () => {};
   Gfx.level = level;
@@ -70,6 +71,49 @@ function prepare({level,night,images,groupB,bodywork,cabin}) {
         }
       });
       if(groupB) {
+        const R=r.crewRig.R,d=r.bay.works110;
+        if(!d||!R.works110||r.detail110)throw Error(id+' powertrain initialization');
+        const margin=R.pedals.map(p=>{
+          let clearance=1;
+          for(let j=0;j<=10;j++){
+            const q=p.angle*j/10;
+            const tip=cv3.madd(cv3.madd(p.pad,p.Y,p.h*.5),p.N,-.005);
+            const end=cv3.add(p.hinge,cv3.rot(cv3.sub(tip,p.hinge),[1,0,0],q));
+            clearance=Math.min(clearance,p.wall-.007-end[2]);
+          }
+          return Math.floor(clearance*1000);
+        });
+        if(Math.min(...margin)<1)throw Error(id+' pedal clearance '+margin);
+        if(d.E.z1<=r.faces.zr||d.E.z0>=r.faces.zf||d.E.top<=d.E.y0||
+           d.shafts.some(q=>cv3.len(cv3.sub(q.a,q.b))<.23))throw Error(id+' powertrain envelope');
+        detail110(r,true);
+        const more=r.detail110.geometry;
+        const pts=more.attributes.position.array;
+        for(const a of Object.values(more.attributes))for(const v of a.array)if(!Number.isFinite(v))summary.bad++;
+        for(let i=0;i<pts.length;i+=9){
+          const a=pts.slice(i,i+3),b=pts.slice(i+3,i+6),c=pts.slice(i+6,i+9);
+          if(cv3.len(cv3.cross(cv3.sub(b,a),cv3.sub(c,a)))<2e-9)summary.collapsed++;
+        }
+        const items=more.userData.parts;
+        const has=t=>items.some(k=>k.tag===t);
+        if(has('turbocharger')!==['turbo','twin'].includes(s.boost)||has('Volumex')!==['sc','twin'].includes(s.boost)||
+           has('front final drive')!==(s.fs>0)||!has('rear final drive')||!has('gearbox'))throw Error(id+' hardware');
+        const controlBones=r.crewRig.bones.filter(b=>/^Crew(Lever|HB|Pedal)/.test(b.name));
+        if(controlBones.length!==5)throw Error(id+' controls '+controlBones.map(b=>b.name));
+        for(const model of [r.crewRig.mesh,r.crewRig.low]){
+          const geo=model.geometry;
+          for(const bone of controlBones){
+            const index=model.skeleton.bones.indexOf(bone);
+            if(!geo.attributes.skinIndex.array.includes(index))throw Error(id+' unbound control');
+          }
+        }
+        const mm=a=>a.map(x=>Math.round(x*1000));
+        summary.works={clearanceMM:margin,shiftMM:R.works110.shift,brakeMM:R.works110.brake,
+          pedalsMM:R.pedals.map(p=>mm(cv3.sub(p.pad,[0,r.cab.floorY,r.cab.seatZ]))),gearbox:d.E.gb,
+          shafts:d.shafts,engine:d.name,detail:pts.length/9,coolers:d.coolers,detailGroups:[...new Set(items.map(q=>q.tag))]};
+        detail110(r,false);
+        if(r.detail110.visible)throw Error(id+' detail hidden');
+        if(drivetrain&&images)detail110(r,true);
         const heads=r.lamps.filter(l=>l.kind==='head'), tails=r.lamps.filter(l=>l.kind==='tail');
         const four=id==='vespera_sc'||id==='mamba_tc';
         if(heads.length!==(four?4:2)||tails.length!==2||tails.some(l=>!l.cells||l.n[2]>=0)||
@@ -137,6 +181,33 @@ function prepare({level,night,images,groupB,bodywork,cabin}) {
         for(const bone of mesh.attributes.skinIndex.array) if (bone>=cab.skeleton.bones.length) throw Error(id+' gauge skin index');
         if(!summary.gauges.length || !summary.interior) throw Error(id+' instrumentation');
       }
+      if(groupB){
+        // Exercise actual high / distant bones before capturing the neutral pose.
+        const anim=new CrewAnim(r,s), R=anim.R;
+        const state={...crewDrive(r,{u:12,gear:1,rpm:3950},s,false,false),mode:'run',auto:false};
+        const peak=[0,0,0];let pull=0,throwRad=0;
+        const frames=(count,values)=>{
+          Object.assign(state,values);
+          for(let j=0;j<count;j++){
+            anim.update(1/30,state);
+            for(let i=0;i<3;i++){
+              const a=anim.b('Pedal'+i).rotation.x;
+              if(Math.abs(a-anim.ped[i]*R.pedals[i].angle)>1e-6)throw Error(id+' pedal pose');
+              peak[i]=Math.max(peak[i],anim.ped[i]);
+            }
+            pull=Math.max(pull,-anim.b('HB').rotation.x);
+            throwRad=Math.max(throwRad,Math.abs(anim.b('Lever').rotation.x));
+          }
+        };
+        frames(14,{thr:1});
+        frames(36,{thr:0,gear:2});
+        frames(31,{hb:true,brk:1});
+        frames(25,{brk:0,hb:false,gear:0});
+        frames(32,{thr:0,brk:0,speed:0,gear:0});
+        if(pull<.2||throwRad<.09||Math.min(...peak)<.73)throw Error(id+' controls did not move '+[pull,throwRad,...peak]);
+        summary.works.strokes=peak.map(x=>+x.toFixed(3));
+        for(const b of r.crewRig.bones)if(![...b.position.toArray(),...b.quaternion.toArray()].every(Number.isFinite))throw Error(id+' invalid pose');
+      }
       const check=factoryFor(id).debugInspectCar(id,{car:r,quiet:true});
       summary.shell=check.shell;
       summary.issues=check.issues;
@@ -160,7 +231,7 @@ function prepare({level,night,images,groupB,bodywork,cabin}) {
         caption(String(s.num).padStart(2,'0')+'    '+s.name,22,35,'bold 22px sans-serif');
         ctx.fillStyle='#ffffff';ctx.fillText(ref,430,35);
         ctx.font='17px sans-serif';ctx.fillText(summary.exterior.toLocaleString('en-US')+' exterior triangles     /     '+summary.interior.toLocaleString('en-US')+' cabin',1050,35);
-        if(cabin){
+        if(cabin||drivetrain){
           const crew=r.root.getObjectByName('CrewMesh'), cg=crew.geometry, skin=cg.attributes.skinIndex;
           const keep=crew.skeleton.bones.map(b=>b===r.I.wheel||/^Crew(Fix|Lever|HB|Pedal)/.test(b.name));
           const indices=[], ranges=[];
@@ -191,6 +262,53 @@ function prepare({level,night,images,groupB,bodywork,cabin}) {
             gl.setSize(w,h);gl.render(scene,cam);
             ctx.drawImage(gl.domElement,x,y,w,h);
           };
+          if(drivetrain){
+            const d=r.bay.works110, C=r.cab, R=r.crewRig.R, E=d.E;
+            const {floorY:y,seatZ:z,xd}=C;
+            r.root.traverse(m=>{if(m.isMesh)m.visible=m.name==='InteriorMesh'||m===crew;});
+            crew.visible=true;
+            light.intensity=1.37;
+            light.position.set(xd-.09,y+.405,z+.14);
+            shot(0,680,717,510,50,[-.405,y+.61,z+.045],[.023,y+.272,z+.335]);
+            light.position.set(xd,y+.28,R.ankZ-.226);
+            shot(723,680,717,510,52,[xd-.019,y+.155,R.ankZ-.278],[xd+.019,y+.187,R.ankZ+.133]);
+            caption('TUNNEL     /     SHIFT AND HANDBRAKE',20,1219);
+            caption('DRIVER FOOTWELL     /     PEDALS AT REST',744,1219);
+            const body=r.root.getObjectByName('BodyMesh'),g=body.geometry, drive=r.mech.mesh;
+            const indices=(ranges)=>{
+              const ix=[];
+              for(const [a,b] of ranges)for(let i=a;i<b;i++)ix.push(i);
+              return ix;
+            };
+            g.setIndex(indices(g.userData.gb.parts.filter(p=>p.unit==='drive110').map(p=>[3*p.start,3*p.end])));
+            g.clearGroups();
+            drive.geometry.setIndex(indices(r.mech.P.filter(p=>p.halfshaft||p.prop110).map(p=>[p.o,p.o+p.nv])));
+            drive.geometry.clearGroups();
+            r.root.traverse(m=>{if(m.isMesh)m.visible=m===body||m===r.detail110;});
+            scene.background=new T.Color(0xbac5cb);
+            light.position.set(.47,1.08,d.zc+.4);
+            light.intensity=.77;
+            const ortho=(x,y,w,h,width,from,to)=>{
+              const v=width*h/w;
+              const cam=new T.OrthographicCamera(-width/2,width/2,v/2,-v/2,.01,40);
+              cam.position.set(...from);cam.lookAt(...to);
+              gl.setSize(w,h);gl.render(scene,cam);
+              ctx.drawImage(gl.domElement,x,y,w,h);
+            };
+            const py=(E.y0+E.top)*.5-.034;
+            const [dx,dy,dz]=({s1:[-1.2,1.33,1.1],'037':[1.6,1.1,1.32],rs200:[-1.3,1.15,-.86],s4:[1.4,1.3,-1.04],
+              t16:[.8,1.39,-1.65],'911':[-.92,.94,-1.7],'6r4':[1.31,1,-1.1],maxi:[-1.39,1.44,.94]})[d.name];
+            ortho(0,54,752,578,d.name==='s1'?1.29:1.21,[dx,py+dy,d.zc+dz],[0,py,d.zc]);
+            drive.visible=true;
+            const all=!!d.drive.f;
+            const a=all?d.F+.19:Math.max(E.z0,E.gb.z0)+.12,b=Math.min(E.z1,E.gb.z1,d.R)-.132;
+            const cz=(a+b)*.5;
+            ortho(758,54,682,578,all?3.45:2.05,[2.45,3.7,cz+.57],[0,.39,cz]);
+            caption('ENGINE     /     '+(d.name==='911'?'FLAT SIX':d.name==='6r4'?'V6':'INLINE '+d.cyl)+'     /     '+({turbo:'TURBO',twin:'TURBO + VOLUMEX',sc:'VOLUMEX',na:'NATURALLY ASPIRATED'})[s.boost],20,662);
+            caption('FRONT AT LEFT     /     '+s.gears.length+' SPEED     /     '+(all?'ALL WHEEL DRIVE':'REAR DRIVE'),777,662);
+            scene.remove(light);
+            return {summary,image:board.toDataURL('image/jpeg',.94).split(',')[1]};
+          }
           shot(0,54,1440,660,45,[0.048,e.y-0.018,e.z-0.207],[0.038,t.y-0.060,t.z]);
           shot(0,719,718,470,51,e.toArray(),[e.x-0.058,t.y+0.034,t.z]);
           // Remove the exterior only in the cutaway and show the seats from the open roof.
@@ -278,7 +396,7 @@ function prepare({level,night,images,groupB,bodywork,cabin}) {
     await page.addInitScript(()=>localStorage.setItem('sr86.gfx','"vlow"'));
     await page.goto(origin+'/#202/midday/clear',{waitUntil:'domcontentloaded',timeout:90000});
     await page.waitForFunction(()=>typeof G==='object' && G.T,null,{timeout:60000});
-    const ids=await page.evaluate(prepare,{level,night,images:!!out,groupB,bodywork,cabin});
+    const ids=await page.evaluate(prepare,{level,night,images:!!out,groupB,bodywork,cabin,drivetrain});
     assert.deepEqual(ids.sort(),ref.map(q=>q.id).sort());
     for (const cls of new Set(ref.map(c=>c.cls))) {
       if (groupB && cls!=='B') continue;

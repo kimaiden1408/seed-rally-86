@@ -6717,7 +6717,7 @@ function ck74Cabin(o) {
           if (yS - 0.135 > yB) { onFace(-0.08, yS - 0.125, 0.08, yS - 0.085, cd, CK74.dark); for (let i = 0; i < 6; i++) onFace(-0.07 + i * 0.025, yS - 0.118, -0.056 + i * 0.025, yS - 0.092, cd + 0.002, i % 2 ? CK74.red : CK74.amber); } } } } // the fuses
   }
   // ---- the steering column's shroud, and the stalks (to the 1990s) ----
-  if (o.xfS && o.colEnd - o.dish > 0.16) { const z0 = o.dish + 0.07, z1 = o.colEnd, xf = o.xfS;
+  if (o.xfS && o.colEnd - o.dish > 0.16) { const z0 = o.dish + 0.07, z1 = o.works ? Math.min(o.colEnd,0.255) : o.colEnd, xf = o.xfS;
     ckBox(cab, [0, -0.008, (z0 + z1) / 2], [0.08, 0.07, z1 - z0], dashK.map(v => v + 0.015), null, xf);
     if (!modern) for (const s of [1, -1]) { ckBox(cab, [s * 0.088, 0.006, z0 + 0.03], [0.1, 0.011, 0.011], CK74.dark, [0, 0, s * 0.18], xf); ckBox(cab, [s * 0.142, 0.016, z0 + 0.03], [0.022, 0.017, 0.017], CK74.grey, [0, 0, s * 0.18], xf); } }
   // ---- the doors: a pull or an armrest, a winder, the release - each on the door's card and going with the door ----
@@ -6742,7 +6742,7 @@ function ck74Cabin(o) {
       if (p1[1] > top + 0.02 && p1[0] > p0[0]) ckPrism(cab, [[p0[0], Math.max(top, p0[1])], [p1[0], p1[1]], [p1[0], top - 0.002], [p0[0], top - 0.002]], R.c[0] - R.w, R.c[0] + R.w, CK74.plate.map(v => v - 0.06), 'rest'); } }
   // ---- between the seats: the gear lever's tower, the intercom's box, the fire extinguisher ----
   if (o.lvB && (o.lever === 'H' || o.lever === 'seq') && !o.ownLever) { const b = o.lvB, y0 = floorY + 0.01, h = b[1] - y0 + 0.012; if (h > 0.04) ckBox(cab, [b[0], y0 + h / 2, b[2]], [0.105, h, o.lever === 'seq' ? 0.13 : 0.17], dashK.map(v => v + 0.02)); }
-  if (o.tunnel && o.cage && Math.abs(xd) >= 0.34) { const ty = floorY + 0.17;
+  if (!o.works && o.tunnel && o.cage && Math.abs(xd) >= 0.34) { const ty = floorY + 0.17;
     if (!classic) { const bx = -sx * 0.055, bz = seatZ + 0.19; ckBox(cab, [bx, ty + 0.02, bz], [0.095, 0.04, 0.13], [0.09, 0.1, 0.13]); for (const dz of [-0.03, 0.03]) ckBox(cab, [bx, ty + 0.046, bz + dz], [0.02, 0.012, 0.02], CK74.grey); }
     const ez0 = seatZ - 0.29, ez1 = seatZ - 0.05, ey = ty + 0.056;
     if (o.tunnelEnd < ez0 + 0.02) { ckCyl(cab, [0, ey, ez0], [0, ey, ez1], 0.05, CK74.red, 8, true); ckBox(cab, [0, ey + 0.012, ez1 + 0.022], [0.034, 0.05, 0.04], CK74.dark);
@@ -11726,59 +11726,61 @@ function railRun(T, key, i) { const P = T.pts, N = P.length, kb = !!P[i].kerb; l
 // lip spoilers trimming it; homologated road-car spoilers (Group A) make little either way (the best of them, the big
 // rear wing on the 34:66 four-wheel-drive car, a published 45 N at the front and 190 N at the rear at 180 km/h); wings
 // and splitters make about the downforce estimated for modern rally cars (50-70 kg at high speed for a Rally2 car).
+// Group B competition gearing. Final includes the selected transfer pair.
+// Sources, retained estimates and event choices are recorded in src/round110.
 const CARS = [
   // front-mounted five, 2.1 litres: 470 hp (350 kW) at 7,500 rpm and 480 Nm at 5,500, revving to 8,500; 1,090 kg, its
   // coolers moved to the back for a 52:48 weight split; a six-speed gearbox, its ratios and final drive est. for the
   // published top speed of about 220 km/h
   { id: 'ardent_5t', name: 'Ardent 5T', num: 1, drive: 'Four-wheel drive, 50:50', motor: '2.1-litre turbo five, front-mounted, about 470 hp', mass: 1090, wf: 0.52, fs: 0.5, wb: 2.224, track: [1.48, 1.5], yawK: 1.15, lock: 0.58, idle: 1000, redline: 8500, cyl: 5,
     tq: [[1000, 230], [3000, 380], [4500, 460], [5500, 490], [6000, 480], [6500, 470], [7500, 446], [8000, 418], [8500, 388]], na: 0.42, boost: 'turbo', spool: [3500, 5800], lag: 0.65, als: true,
-    gears: [3.08, 2.1, 1.66, 1.37, 1.15, 0.98], final: 4.6, len: 4.24, width: 1.86, tyres: [235, 235], aero: [0.95, 0.55, 0.4],
+    gears: [28/8, 25/11, 29/17, 29/22, 26/25, 24/27], reverse: 38/11, final: 37/8, len: 4.24, width: 1.86, tyres: [235, 235], aero: [0.95, 0.55, 0.4],
     susp: { fF: 1.95, fR: 1.75, arbF: 0.12, arbR: 0.06, rcF: 0.06, rcR: 0.1, camF: -1.2, camR: -0.8, gainF: -12, gainR: -10, hcg: 0.505, bias: 0.64, Ie: 0.22 },
-    diff: { f: { type: 'open', pre: 15 }, c: { type: 'locked', pre: 1e6 }, r: { type: 'plate', pre: 80, ramp: 0.5 } },
+    diff: { f: { type: 'plate', pre: 15, ramp: 0.2 }, c: { type: 'locked', pre: 1e6 }, r: { type: 'plate', pre: 80, ramp: 0.5 } },
     note: 'Inline five hung ahead of the front axle, its coolers moved to the tail to even out the weight, and a centre diff run locked. Turbo lag at low revs, softened by anti-lag that keeps the turbo spinning between corners. Six close gears. Rotate it early or it pushes wide.' },
-  { id: 'vespera_sc', name: 'Vespera SC', num: 2, drive: 'Rear-wheel drive, plate limited slip', motor: '2.1-litre supercharged four, mid-mounted, about 325 hp', mass: 960, wf: 0.40, fs: 0, wb: 2.44, track: [1.5, 1.49], yawK: 0.85, lock: 0.58, idle: 1050, redline: 8500, cyl: 4,
+  { id: 'vespera_sc', name: 'Vespera SC', num: 2, drive: 'Rear-wheel drive, plate limited slip', motor: '2.1-litre supercharged four, mid-mounted, about 325 hp', mass: 960, wf: 0.40, fs: 0, dogleg: true, wb: 2.44, track: [1.5, 1.49], yawK: 0.85, lock: 0.58, idle: 1050, redline: 8500, cyl: 4,
     tq: [[1000, 200], [2500, 270], [4000, 315], [5000, 333], [6500, 320], [8000, 285], [8500, 265]], na: 1, boost: 'sc',
-    gears: [2.92, 1.95, 1.48, 1.17, 0.97], final: 5.12, len: 3.89, width: 1.8, tyres: [205, 235], aero: [0.72, 0.12, 0.4],
+    gears: [29/12, 29/17, 26/19, 28/24, 1], reverse: 43/15, final: 45/8, len: 3.89, width: 1.8, tyres: [205, 235], aero: [0.72, 0.12, 0.4],
     susp: { fF: 1.85, fR: 1.75, arbF: 0.07, arbR: 0.02, rcF: 0.06, rcR: 0.12, gainF: -24, gainR: -22, hcg: 0.47, bias: 0.6, Ie: 0.14 },
     diff: { r: { type: 'plate', pre: 60, ramp: 0.55 } },
     note: 'Roots supercharger, so boost is there the instant you open the throttle. Lightest rear-drive chassis: power oversteer is yours to manage.' },
   { id: 'petrel_m4', name: 'Petrel M4', num: 3, drive: 'Four-wheel drive, about 33:67', motor: '1.8-litre turbo four, mid-mounted, about 450 hp', mass: 910, wf: 0.46, fs: 0.33, wb: 2.54, track: [1.44, 1.44], yawK: 0.82, lock: 0.6, idle: 1000, redline: 8500, cyl: 4,
     tq: [[1000, 200], [3000, 330], [4500, 450], [5500, 490], [6500, 470], [8000, 395], [8500, 370]], na: 0.42, boost: 'turbo', spool: [3800, 5800], lag: 0.55, als: true,
-    gears: [2.92, 1.95, 1.48, 1.17, 0.97], final: 5.12, len: 3.825, width: 1.77, tyres: [215, 215], aero: [0.86, 0.25, 0.35],
+    gears: [38/13, 35/18, 1.48, 1.17, 0.97], reverse: 3.154, final: 5.12, len: 3.825, width: 1.77, tyres: [215, 215], aero: [0.86, 0.25, 0.35],
     susp: { fF: 1.85, fR: 1.85, arbF: 0.085, arbR: 0.03, gainF: -22, gainR: -20, hcg: 0.505, bias: 0.62, Ie: 0.15 },
-    diff: { f: { type: 'open', pre: 20 }, c: { type: 'viscous', pre: 30, vc: 1750 }, r: { type: 'plate', pre: 60, ramp: 0.4 } },
+    diff: { f: { type: 'plate', pre: 20, ramp: 0.2 }, c: { type: 'viscous', pre: 30, vc: 1750 }, r: { type: 'plate', pre: 60, ramp: 0.4 } },
     note: 'Transverse mid-engine and a long wheelbase for a short car. Rear-biased drive through a viscous centre coupling, so it rotates willingly. Vanes ahead of the turbo keep it spinning between corners, without the bangs of anti-lag.' },
   // mid-mounted four, 1.8 litres: 444 hp (450 PS) at 8,000 rpm and 490 Nm at 5,500; 1,080 kg, 49:51; the published
   // five-speed ratios (3.23 ... 1.14) on a 4.375 final drive behind a 1.15 step in the transfer gears, and tyres rolling
   // at 0.325 m, which give the published 190 km/h at 8,900 rpm
   { id: 'halberd_x4', name: 'Halberd X4', num: 4, drive: 'Four-wheel drive, 37:63, viscous diffs', motor: '1.8-litre turbo four, mid-mounted, about 445 hp', mass: 1080, wf: 0.49, fs: 0.37, wb: 2.53, track: [1.5, 1.5], yawK: 0.95, lock: 0.58, idle: 1050, redline: 8900, cyl: 4,
     tq: [[1000, 200], [3000, 330], [4500, 455], [5500, 498], [6500, 478], [8000, 395], [8500, 368], [8900, 340]], na: 0.42, boost: 'turbo', spool: [3800, 5800], lag: 0.6, als: false,
-    gears: [3.23, 2.14, 1.68, 1.36, 1.14], final: 5.031, rollR: 0.325, len: 3.99, width: 1.75, tyres: [225, 225], aero: [0.82, 0.2, 0.4],
+    gears: [34/11, 30/14, 27/16, 26/19, 24/21], reverse: 37/12, final: (35/8)*(22/19), rollR: 0.325, len: 3.99, width: 1.75, tyres: [225, 225], aero: [0.82, 0.2, 0.4],
     susp: { fF: 1.7, fR: 1.8, arbF: 0.145, arbR: 0.07, travel: 0.15, droop: 0.13, gainF: -24, gainR: -22, hcg: 0.485, bias: 0.68, Ie: 0.16 },
     diff: { f: { type: 'viscous', pre: 15, vc: 80 }, c: { type: 'viscous', pre: 20, vc: 2000 }, r: { type: 'viscous', pre: 20, vc: 120 } },
     note: 'Mid engine with the gearbox up front for a near 50:50 balance, and viscous couplings front, centre and rear. Short gears and revs to 8,900: quick out of corners, slow at the top. Planted and predictable.' },
   { id: 'mamba_tc', name: 'Mamba TC', num: 5, drive: 'Four-wheel drive, 40:60', motor: '1.8-litre twin-charged four, mid-mounted, about 480 hp', mass: 890, wf: 0.42, fs: 0.4, wb: 2.44, track: [1.5, 1.52], yawK: 0.85, lock: 0.6, idle: 1050, redline: 8800, cyl: 4,
     tq: [[1000, 230], [2500, 360], [4000, 460], [5000, 490], [6500, 470], [8400, 401], [8800, 380]], na: 0.42, boost: 'twin', spool: [3500, 5500], lag: 0.45, als: false,
-    gears: [2.92, 1.95, 1.48, 1.17, 0.97], final: 5.05, len: 3.99, width: 1.88, tyres: [225, 235], aero: [0.88, 0.3, 0.4],
+    gears: [33/13, 29/17, 25/20, 1, 21/25], reverse: 35/14, final: (37/14)*(43/20), len: 3.99, width: 1.88, tyres: [225, 235], aero: [0.88, 0.3, 0.4],
     susp: { fF: 1.95, fR: 1.85, arbF: 0.045, arbR: 0.02, gainF: -24, gainR: -22, hcg: 0.49, bias: 0.6, Ie: 0.15 },
-    diff: { f: { type: 'open', pre: 20 }, c: { type: 'viscous', pre: 30, vc: 2000 }, r: { type: 'plate', pre: 70, ramp: 0.45 } },
+    diff: { f: { type: 'plate', pre: 20, ramp: 0.2 }, c: { type: 'viscous', pre: 30, vc: 2000 }, r: { type: 'plate', pre: 70, ramp: 0.45 } },
     note: 'A supercharger covers low revs and hands over to the turbo above about 5,000 rpm, so there is no lag gap. The most powerful and lightest four-wheel-drive car here.' },
   { id: 'tasman_6r', name: 'Tasman 6R', num: 6, drive: 'Rear-wheel drive, 40% limited slip', motor: '3.0-litre flat six, rear-mounted, about 255 hp', mass: 1057, wf: 0.39, fs: 0, wb: 2.272, track: [1.43, 1.47], yawK: 1.1, lock: 0.56, idle: 1100, redline: 7300, cyl: 6,
     tq: [[1000, 170], [3000, 215], [4500, 238], [5500, 248], [6500, 256], [7000, 256], [7300, 245]], na: 1, boost: 'na',
-    gears: [2.92, 1.95, 1.48, 1.17, 0.97], final: 4.19, len: 4.235, width: 1.78, tyres: [205, 235], aero: [0.82, -0.2, 0.75],
+    gears: [35/11, 35/16, 1.48, 1.17, 0.97], reverse: 3.3, final: 4.19, len: 4.235, width: 1.78, tyres: [205, 235], aero: [0.82, -0.2, 0.75],
     susp: { fF: 1.7, fR: 1.95, arbF: 0.24, arbR: 0.02, rcF: 0.05, rcR: 0.14, gainR: -18, toeR: 0.35, antiSquat: 0.3, gainF: -12, hcg: 0.515, bias: 0.57, Ie: 0.18 },
     diff: { r: { type: 'plate', pre: 50, ramp: 0.4 } },
     note: 'Naturally aspirated flat six behind the rear axle: huge traction and instant response, but lift mid-corner and the tail swings like a pendulum. The front lifts slightly at speed.' },
   { id: 'bantam_6x', name: 'Bantam 6X', num: 7, drive: 'Four-wheel drive, 35:65 epicyclic centre diff', motor: '3.0-litre high-rev V6, mid-mounted, about 410 hp', mass: 1030, wf: 0.44, fs: 0.35, wb: 2.4, track: [1.52, 1.55], yawK: 0.88, lock: 0.6, idle: 1350, redline: 9500, cyl: 6,
     tq: [[1000, 170], [3000, 250], [5000, 320], [6500, 360], [7500, 355], [9000, 324], [9500, 300]], na: 1, boost: 'na',
-    gears: [2.92, 1.95, 1.48, 1.17, 0.97], final: 5.6, len: 3.657, width: 1.86, tyres: [225, 235], aero: [0.98, 0.42, 0.42],
+    gears: [47/16, 43/19, 39/23, 39/30, 36/33], reverse: 3, final: (31/8)*(57/40), len: 3.657, width: 1.86, tyres: [225, 235], aero: [0.98, 0.42, 0.42],
     susp: { fF: 1.9, fR: 1.9, arbF: 0.08, arbR: 0.02, gainF: -12, gainR: -10, hcg: 0.505, bias: 0.63, Ie: 0.14 },
-    diff: { f: { type: 'plate', pre: 30, ramp: 0.2 }, c: { type: 'open', pre: 40 }, r: { type: 'plate', pre: 70, ramp: 0.45 } },
+    diff: { f: { type: 'plate', pre: 30, ramp: 0.2 }, c: { type: 'viscous', pre: 40, vc: 1750 }, r: { type: 'plate', pre: 70, ramp: 0.45 } },
     note: 'High-revving naturally aspirated V6 behind the crew: no lag at all, power arrives the instant you ask. Short wheelbase makes it twitchy, and the big aero costs top speed.' },
   // mid-mounted four, 1,527 cc: about 350 hp and 421 Nm; 905 kg; tracks 1.39 m front and 1.49 m rear
   { id: 'corbeau_maxi', name: 'Corbeau Maxi', num: 8, drive: 'Rear-wheel drive, plate limited slip', motor: '1.5-litre high-boost turbo four, mid-mounted, about 350 hp', mass: 905, wf: 0.38, fs: 0, wb: 2.43, track: [1.39, 1.49], yawK: 0.86, lock: 0.58, idle: 1000, redline: 7800, cyl: 4,
     tq: [[1000, 150], [3000, 255], [4500, 390], [5000, 418], [5500, 421], [6500, 383], [7500, 332], [7800, 318]], na: 0.42, boost: 'turbo', spool: [3500, 5500], lag: 0.68, als: true,
-    gears: [2.92, 1.95, 1.48, 1.17, 0.97], final: 5.0, len: 3.7, width: 1.77, tyres: [195, 235], aero: [0.8, 0.05, 0.4],
+    gears: [39/12, 38/17, 34/21, 29/23, 29/28], reverse: 35/11, final: 35/9, len: 3.7, width: 1.77, tyres: [195, 235], aero: [0.8, 0.05, 0.4],
     susp: { fF: 1.75, fR: 1.8, arbF: 0.15, arbR: 0.02, rcF: 0.05, rcR: 0.13, gainF: -22, gainR: -20, hcg: 0.515, bias: 0.56, Ie: 0.13 },
     diff: { r: { type: 'plate', pre: 70, ramp: 0.6 } },
     note: 'Small high-boost turbo with real lag below 3,500 rpm, then an explosive mid-range surge through the rear wheels; vanes ahead of the turbo keep it spinning between corners. 62% of the weight is at the back: trail-brake to keep the front tyres pinned.' }
@@ -15765,7 +15767,7 @@ function stepCar(c, S, inp, dt, T, opts) {
       { const aE = on ? rT75 : aT; tw.T += WH.tk ? dt * (Pin - hA * WH.tk[1] * K.NT[i] * (tw.T - aE)) / (TYRE_CAP * WH.tk[0] * K.NT[i]) : dt * (Pin - hA * (tw.T - aE)) / (TYRE_CAP * (TKX ? TKX[i < 2 ? 0 : 1][0] : 1)); } tw.P = 0; tw.p = hotP(S.pCold[i], tw.T, S.pSet); } }
   // engine
   // (a CVT left to itself runs at the ratio its control has set, c.cvtR: see the gearbox below; shifted by hand, at its steps)
-  const ratio = c.gear > 0 ? (DR && DR.lost.includes(c.gear) ? 0 : S.cvt && c.cvtR && inp.auto !== false ? c.cvtR : S.gears[c.gear - 1]) : c.gear < 0 ? (DR && DR.box <= 0 ? 0 : -3.3) : 0; const Gr = ratio * S.final * gearK(S);
+  const ratio = c.gear > 0 ? (DR && DR.lost.includes(c.gear) ? 0 : S.cvt && c.cvtR && inp.auto !== false ? c.cvtR : S.gears[c.gear - 1]) : c.gear < 0 ? (DR && DR.box <= 0 ? 0 : -(S.reverse || 3.3)) : 0; const Gr = ratio * S.final * gearK(S);
   let we = c.rpm * Math.PI / 30;
   if (c.rpm >= S.redline) limiterHit(c, S); // (the rev limiter: see LIMITER)
   c.limT -= dt; c.shiftT -= dt;
@@ -27177,9 +27179,11 @@ const MechParts = {
       if (!solid && arm) { const lv = lever(qb(A.xb - 0.02, A.yb, A.zb), (A.zeS ? A.zeS[sd > 0 ? 0 : 1] : A.ze) - A.zb, arm); tube(qb(A.xb, A.yb, A.zb), lv, 0.012, C.bar); tube(lv, arm, 0.01, C.bar); }
       // (the driveshaft, out from the diff's output - or the gearbox's - to the hub, its joints in their boots)
       if (driven && !solid) { const dd = drv[front ? 'f' : 'r']; const xI = dd ? dd.x : 0.2, yI = dd ? dd.y : R - 0.03, zI = dd ? dd.z : z;
+        const start110=parts.length;
         const I0 = qb(xI, yI, zI), I1 = qb(xI + 0.07, yI, zI), O1 = front ? (w.kp ? P(f, w.kp.o[0], 0, w.kp.o[2]) : P(f, -sd * (KP_X - et), 0, 0)) : P(s, -sd * (0.2 - et), 0, 0), O0 = P(s, -sd * ((front ? 0.07 : 0.135) - et), 0, 0);
         tube(I0, I1, 0.048, C.shaft, { n: 8, cap: true }); cone(I1, along(I1, O1, 0.1), 0.044, 0.017, C.boot); tube(along(I1, O1, 0.1), along(O1, I1, 0.09), 0.015, C.shaft, { spin: s });
-        cone(along(O1, I1, 0.09), O1, 0.017, 0.048, C.boot); tube(O1, O0, 0.052, C.shaft, { n: 8, spin: s, cap: true }); }
+        cone(along(O1, I1, 0.09), O1, 0.017, 0.048, C.boot); tube(O1, O0, 0.052, C.shaft, { n: 8, spin: s, cap: true });
+        if(bay.works110)for(let j=start110;j<parts.length;j++)parts[j].halfshaft=true; }
     }
     // each axle: the rack across behind (or ahead of) a steered one, an independent one's anti-roll bar; a solid axle's
     // tube, its links, its Panhard rod - and a live axle's diff in the middle
@@ -27211,11 +27215,14 @@ const MechParts = {
     }
     // the propshaft: from the gearbox's tail down the tunnel, on its centre bearing, into the diff's nose (bay.prop; to a
     // live axle's nose, which moves with the axle)
-    const pr = S.tandem ? null : bay.prop; let prop = tprop;
-    if (pr) { const ai = pr.r ? 1 : 0, end = M_nose[ai] || (pr.b ? P('b', ...pr.b) : null);
-      if (end) { const a = P('b', ...pr.a), m = P('b', 0, pr.ym, pr.zm); prop = ai;
-        tube(a, along(a, m, 0.06), 0.045, C.shaft, { n: 4, spin: 'prop' }); tube(along(a, m, 0.06), m, 0.033, C.shaft, { spin: 'prop' }); tube(along(m, end, -0.03), along(m, end, 0.03), 0.05, C.bush, { n: 8, cap: true });
-        tube(m, along(end, m, 0.07), 0.033, C.shaft, { spin: 'prop' }); tube(along(end, m, 0.07), end, 0.045, C.shaft, { n: 4, spin: 'prop' }); } }
+    let prop = tprop;
+    for (const pr of S.tandem ? [] : bay.shafts || (bay.prop ? [bay.prop] : [])) {
+      const ai = pr.r ? 1 : 0, end = (bay.shafts ? null : M_nose[ai]) || (pr.b ? P('b', ...pr.b) : null);
+      if (end) { const a = P('b', ...pr.a), m = P('b', pr.mx || 0, pr.ym, pr.zm); prop = ai;
+        const spin=pr.inputShaft?'input':'prop', start=parts.length;
+        tube(a, along(a, m, 0.06), 0.045, C.shaft, { n: 4, spin }); tube(along(a, m, 0.06), m, 0.033, C.shaft, { spin }); tube(along(m, end, -0.03), along(m, end, 0.03), 0.05, C.bush, { n: 8, cap: true });
+        tube(m, along(end, m, 0.07), 0.033, C.shaft, { spin }); tube(along(end, m, 0.07), end, 0.045, C.shaft, { n: 4, spin });
+        if(bay.works110)for(let j=start;j<parts.length;j++)parts[j].prop110=true; } }
     mech43Feet(rig, parts, C, at, tube, P); // (round 43: a seat or a bracket where a part fixed to the body would end short of it)
     // the mesh: each part's triangles, laid out once; their places set each time it is drawn
     let nv = 0; for (const p of parts) { p.o = nv; p.nv = this.count(p); nv += p.nv; }
@@ -27287,7 +27294,7 @@ const MechParts = {
       o = p.o * 3;
       if (p.hid) { pos.fill(0, o, o + p.nv * 3); continue; }
       if (p.t === 'tube' || p.t === 'cone') { const A = pt(p.a), B = pt(p.b);
-        let ang = 0, ref = up; if (p.spin === 'prop') ang = pa; else if (p.spin) { const m = M.Sp[+p.spin[1]].elements; U[0] = m[4]; U[1] = m[5]; U[2] = m[6]; ref = U; }
+        let ang = 0, ref = up; if (p.spin === 'input') ang = rig.input110 || 0; else if (p.spin === 'prop') ang = pa; else if (p.spin) { const m = M.Sp[+p.spin[1]].elements; U[0] = m[4]; U[1] = m[5]; U[2] = m[6]; ref = U; }
         const dy = p.dy || 0; tubeV(A[0], A[1] + dy, A[2], B[0], B[1] + dy, B[2], p.t === 'cone' ? p.r0 : p.r, p.t === 'cone' ? p.r1 : p.r, p.n || 6, ang, p.t === 'tube' && p.cap, ref); }
       else if (p.t === 'coil') { const A = pt(p.a), B = pt(p.b), dx = B[0] - A[0], dy = B[1] - A[1], dz = B[2] - A[2], L = Math.hypot(dx, dy, dz) || 1e-6, ux = dx / L, uy = dy / L, uz = dz / L;
         across(ux, uy, uz, [1, 0, 0], 0); const Y0 = X[0], Y1 = X[1], Y2 = X[2], Y3 = X[3], Y4 = X[4], Y5 = X[5], N = Math.ceil(p.turns * 6), ax = [ux, uy, uz];
@@ -27536,6 +27543,45 @@ const GB107 = {
   }
 };
 
+// Competition control hard points. Millimetres, +x driver's left from centre,
+// y above floor, z forward of seat datum. Pedal offsets relative to the driver.
+// The reported layouts are known, the fits to these particular shells are estimates.
+const WORKS110 = {
+  ardent_5t: {name:'s1', shift:[[34,215,492],[47,438,474]], brake:[[98,173,76],[98,237,308]],
+    tunnel:[122,143], feet:[82,-21,-120,185], pads:[62,78,49,124], travel:[-.29,-.17,-.24], gate:[.14,.195], pull:-.42},
+  vespera_sc: {name:'037', shift:[[15,158,498],[53,403,440]], brake:[[103,128,84],[103,210,321]],
+    tunnel:[117,104], feet:[73,-28,-122,175], pads:[61,84,53,106], travel:[-.31,-.16,-.23], gate:[.127,.18], pull:-.40},
+  petrel_m4: {name:'t16', shift:[[46,185,523],[96,469,426]], brake:[[10,180,83],[10,277,307]],
+    tunnel:[122,149], feet:[98,-9,-105,197], pads:[63,77,45,118], travel:[-.32,-.175,-.26], gate:[.102,.158], pull:-.39},
+  halberd_x4: {name:'rs200', shift:[[40,218,482],[52,421,469]], brake:[[96,222,48],[96,273,316]],
+    tunnel:[141,195], feet:[87,-17,-109,187], pads:[64,75,45,116], travel:[-.28,-.15,-.225], gate:[.154,.216], pull:-.36},
+  mamba_tc: {name:'s4', shift:[[52,263,463],[61,406,451]], brake:[[34,236,88],[34,378,268]],
+    tunnel:[134,208], feet:[93,-14,-110,196], pads:[61,85,44,136], travel:[-.30,-.16,-.24], gate:[.18,.242], pull:-.39},
+  tasman_6r: {name:'911', shift:[[4,109,533],[32,394,441]], brake:[[32,111,62],[32,183,314]],
+    tunnel:[91,81], feet:[46,-55,-142,148], pads:[58,69,46,169], travel:[.43,.24,.30], gate:[.115,.169], pull:-.41},
+  bantam_6x: {name:'6r4', shift:[[48,227,463],[48,461,453]], brake:[[-53,194,114],[-53,265,376]],
+    tunnel:[132,165], feet:[86,-22,-114,193], pads:[66,88,47,133], travel:[-.294,-.15,-.245], gate:[.138,.185], pull:-.38},
+  corbeau_maxi: {name:'maxi', shift:[[8,151,509],[51,451,428]], brake:[[85,143,86],[85,230,316]],
+    tunnel:[111,119], feet:[68,-33,-126,167], pads:[58,77,43,121], travel:[-.305,-.18,-.243], gate:[.105,.151], pull:-.43}
+};
+const mm110 = a => a.map(v=>v/1000);
+function feet110(profile,floorY,cabF,dashRear) {
+  const [clutch,brake,gas,rest]=mm110(profile.feet), wall=Math.max(dashRear+.012,cabF-.012);
+  // Clearance for a tilted pad at full travel, including its leading edge.
+  return {pedX:[clutch,brake,gas],restX:rest,wall,profile,
+    ankY:floorY+(profile.name==='911'?.108:.121),zMax:wall-(profile.name==='911'?.257:.225)};
+}
+function pedal110(f,i,pad,Y,N,ankY) {
+  const p=f.profile, floor=p.name==='911', gas=i===2;
+  const [w,h,wt,ht]=mm110(p.pads);
+  // Stagger the accelerator just beyond the brake for a heel-and-toe downshift.
+  pad[2]+=gas?.014:i===0?-.009:0;
+  pad[1]+=gas?(floor?-.017:-.008):0;
+  const hinge=floor?[pad[0],ankY-.071,pad[2]-(gas?(pad[1]-ankY+.071)*Y[2]/Y[1]:.053)]:
+    [pad[0],ankY+(gas?.228:.256),pad[2]+(gas?.039:.063)];
+  return {pad,hinge,Y,N,w:gas?wt:w,h:gas?ht:h,angle:p.travel[i],floor,wall:f.wall};
+}
+
 function groupB107(S,D) {
   const p = S.cls === 'B' && GB107[S.id];
   if (!p) return D;
@@ -27604,18 +27650,9 @@ function groupB107(S,D) {
   if(id==='corbeau_maxi') X.aero=aero.filter(([n])=>n!=='f2Splitter');
   if(id==='mamba_tc') X.aero=aero.map(([n,o])=>[n,n==='hatchWing'?{...o,y:1.366,z:-1.29}:o]);
   if(id==='petrel_m4'||id==='bantam_6x') X.aero=aero.map(([n,o])=>[n,n==='roofLip'?{...o,over:0.078,lift:id==='petrel_m4'?0.092:0.151}:o]);
-  // Locate the lever to suit each cockpit. The crew rig uses these anchors
-  // for the hand animation as well as the shaft and knob.
-  const [x,h,z] = {
-    ardent_5t:[0.105,0.48,0.432], vespera_sc:[0.103,0.425,0.455],
-    petrel_m4:[0.129,0.502,0.421], halberd_x4:[0.095,0.422,0.442],
-    mamba_tc:[0.112,0.452,0.424], tasman_6r:[0.069,0.399,0.437],
-    bantam_6x:[0.106,0.469,0.448], corbeau_maxi:[0.094,0.461,0.423]
-  }[id];
-  X.cockpit.leverAt=[[x,0.188,z+0.05],[x,h,z]];
-  // A low fore-aft handbrake alongside the tunnel. Crew IK and its lever share both anchors.
-  const brakeX=id==='tasman_6r'?0.088:id==='petrel_m4'?0.119:0.108;
-  X.cockpit.hbAt=[[brakeX,0.196,0.339],[brakeX,id==='mamba_tc'?0.349:0.283,0.134]];
+  const controls=WORKS110[id];
+  X.cockpit.leverAt=controls.shift.map(mm110);
+  X.cockpit.hbAt=controls.brake.map(mm110);
   X.aero.push(['worksBody107',{}]);
   return X;
 }
@@ -27933,7 +27970,6 @@ function instruments107(id, o) {
     ckBox(cab,[x,floorY+0.159,(tail+wallZ)/2],[0.012,0.30,wallZ-tail],floor.map(v=>v*0.63));
     ckBox(cab,[x,floorY+0.377,wallZ-0.075],[0.012,0.15,0.15],floor.map(v=>v*0.52));
   }
-  const [sx,sy,sz]=lvB;
   if(fine) {
     // Stitch line at the crash pad and two inset demister slots.
     for(const side of [-1,1]) {
@@ -27948,15 +27984,8 @@ function instruments107(id, o) {
       ckCyl(cab,[-0.232,yy,z-0.204],[-0.232,yy,z-0.224],0.014,red,8,true);
     }
   }
-  const tunnel=rs?black:ford?edge:mg||id==='mamba_tc'?alloy:floor;
-  ckPrism(cab,[[tail,floorY+0.169],[seatZ+0.02,floorY+0.172],
-    [wallZ,floorY+0.172],[wallZ,floorY+0.014],[tail,floorY+0.014]],-0.122,0.124,tunnel,'tunnel');
-  ckBox(cab,[sx,sy-0.014,sz],[0.134,0.026,0.152],rs||ford?black:silver);
+  tunnel110(cab,CR,tail,wallZ,floorY,rs?black:ford?edge:mg||id==='mamba_tc'?alloy:floor,fine);
   if(fine){
-    const step=rs?0.025:0.03;
-    for(let i=-1;i<=1;i++)ckBox(cab,[sx+i*step,sy,sz],[0.01,0.002,0.095],black);
-    for(const side of [-1,1])for(const t of [-1,1])
-      ckCyl(cab,[sx+side*0.053,sy-0.002,sz+t*0.062],[sx+side*0.053,sy+0.003,sz+t*0.062],0.0045,alloy,6,true);
     // Match the hole pattern to the crew rig's actual footplate. Its position
     // varies with the firewall and seat and is also used to plant the feet.
     const R=CR.rests[1];
@@ -28034,6 +28063,361 @@ function wheel109(g,W,wl,wd,w,L,low) {
     const a=i*Math.PI/3+Math.PI/6;
     boss(0.036*Math.cos(a),0.036*Math.sin(a),dish-0.013,0.0038,0.0026,L.shaft,6);
   }
+}
+
+// Fixed gearbox, differential and engine cases share the body batch. Close-up
+// hardware is built once on demand for the workshop. Nothing here runs per tick.
+function layout110(id,S,F,R,nose,tail,bulk,room,axleY) {
+  const name=WORKS110[id].name;
+  // Centre of crankcase, length along crank, gearbox input and far end along z.
+  // The short rear shells constrain the bellhousing length on the 037 and Maxi.
+  const [zc,length,input,end]={
+    s1:[F+.228,.496,F+.012,F-.539],
+    '037':[bulk-.204,.333,R-.018,tail+.086],
+    t16:[R+.089,.437,R+.091,R+.091],
+    rs200:[bulk-.322,.452,F-.278,Math.min(F+.331,nose-.125)],
+    s4:[bulk-.322,.458,bulk-.084,bulk+.432],
+    '911':[R-.376,.491,R-.141,R+.396],
+    '6r4':[R+.026,.387,R+.216,R+.663],
+    maxi:[bulk-.249,.412,R+.069,tail+.093]
+  }[name];
+  const cross=name==='t16', xc=cross?-.168:0, half=cross?.229:length/2, wide=name==='911'||name==='6r4';
+  const z0=zc+half,z1=zc-half,x0=cross?xc-length/2:wide?-.35:-.33,x1=cross?xc+length/2:wide?.35:.33;
+  const floor=axleY+(name==='911'?-.04:name==='037'?.061:.025);
+  const top=Math.min(room(x0,x1,z0,z1),floor+(wide?.488:.545));
+  const y= axleY + (name==='911'?.004:.033);
+  const gb=cross?{x0:x1-.005,x1:.393,z0:zc+.111,z1:zc-.111}:
+    {x0:-.122,x1:.122,z0:Math.max(input,end),z1:Math.min(input,end),along:true};
+  Object.assign(gb,{y0:y-.105,top:y+.12});
+  const E={x0,x1,z0,z1,y0:floor,top,gb,ex:[]};
+  const d={name,xc,zc,length,input,end,F,R,y,axleY,E,cross,cyl:S.cyl,charge:S.boost,gears:S.gears.length,
+    diff:S.diff,shafts:[],drive:{},coolers:[],tail};
+  const drive=(k,z,noseX,noseZ)=>{
+    d.drive[k]={x:.17,y:axleY,z,nose:noseZ==null?null:[noseX,axleY,noseZ]};
+  };
+  const shaft=(r,a,b,inputShaft=false)=>{
+    d.shafts.push({a,b,r,ym:(a[1]+b[1])/2,zm:(a[2]+b[2])/2,mx:(a[0]+b[0])/2,inputShaft});
+  };
+  if(S.fs>0)drive('f',F,0,name==='rs200'||name==='s1'?null:F-.174);
+  if(name==='rs200'){
+    drive('r',R,.066,R+.168);
+    shaft(0,[-.062,y,z0+.087],[-.062,y,input],true);
+    shaft(1,[.066,axleY,input],d.drive.r.nose);
+  }else if(name==='s1'){
+    drive('r',R,0,R+.174);
+    shaft(1,[0,y,end],d.drive.r.nose);
+  }else if(S.fs>0){
+    drive('r',R,.093,cross?null:R+.136);
+    shaft(0,[0,y,cross?zc+.155:end],d.drive.f.nose);
+    if(!cross)shaft(1,[.093,axleY,end-.077],d.drive.r.nose);
+  }else drive('r',R,0,null);
+  return d;
+}
+function cast110(s,d,fine) {
+  const {name,xc,zc,length:L,input,end,F,R,y,axleY:ay,E,cross,cyl,charge}=d;
+  const audi=name==='s1', ford=name==='rs200', delta=name==='s4', rally=name==='037', rs=name==='911', metro=name==='6r4', maxi=name==='maxi';
+  const iron=[.087,.097,.11], dark=[.033,.037,.044], black=[.01,.012,.015], cast=[.21,.228,.241],
+    alloy=[.42,.445,.46], bright=[.66,.687,.69], bronze=[.312,.172,.089], hot=[.226,.128,.082],
+    red=[.47,.026,.012],blue=[.024,.073,.204],gold=[.55,.326,.103];
+  const old=s.tag, unit=s.unit;
+  s.unit='drive110';
+  const box=(a,sz,k,rot)=>ckBox(s,a,sz,k,rot);
+  const rod=(a,b,r,k,n=8,caps=true)=>ckCyl(s,a,b,r,k,fine?n:6,caps);
+  const pipe=(pts,r,k,n=7)=>{
+    for(let i=1;i<pts.length;i++){
+      const a=pts[i-1],b=pts[i],v=cv3.norm(cv3.sub(b,a));
+      rod(cv3.madd(a,v,-r*.23),cv3.madd(b,v,r*.23),r,k,n,false);
+    }
+  };
+  // Lathed, stepped parts. Use a single connected strip with a shared profile
+  // at each step, so collars and conical transitions have no hidden end discs.
+  const turn=(a,axis,rows,n=10)=>{
+    const D=cv3.norm(axis), X=cv3.norm(cv3.cross(D,Math.abs(D[1])<.9?[0,1,0]:[1,0,0])),Y=cv3.cross(D,X);
+    const rings=rows.map(([t,r])=>Array.from({length:n},(_,j)=>{
+      const q=j*Math.PI*2/n;
+      return cv3.at(a,X,Y,D,Math.cos(q)*r,Math.sin(q)*r,t);
+    }));
+    s.begin('turned',null,true,true);
+    for(let i=1;i<rings.length;i++)for(let j=0;j<n;j++){
+      const next=(j+1)%n,A=rings[i-1],B=rings[i];
+      s.quad(A[j],A[next],B[next],B[j],rows[i][2]);
+    }
+    const head=rings[0],tail=rings[rings.length-1];
+    for(let j=1;j<n-1;j++){
+      s.tri(head[0],head[j+1],head[j],rows[0][2]);
+      s.tri(tail[0],tail[j],tail[j+1],rows[rows.length-1][2]);
+    }
+    s.end();
+  };
+  const X=[1,0,0],Y=[0,1,0],Z=[0,0,1],axis=cross?X:Z,sgn=delta||metro||rs||ford?-1:1;
+  const H=E.top-E.y0, h=L/2;
+  // u runs along the crank. v runs from exhaust to intake (transverse
+  // installation has the exhaust against the rear panel).
+  const side=delta?-1:1;
+  const at=(u,v,t)=>[xc+(cross?u:v*side),E.y0+H*t,zc+(cross?v:u)];
+  const local=(u,v,t,l,w,height,k,rot)=>box(at(u,v,t),[cross?l:w,H*height,cross?w:l],k,rot);
+  const outlet=q=>{if(!fine)E.ex.push(q);};
+  const cover=delta||rally||rs?red:ford?blue:audi||cross?cast:metro?dark:gold;
+  s.tag='crankcase';
+  if(!fine){
+    local(0,0,.131,L*.88,.194,.26,iron);
+    local(0,0,.385,L,.245,.36,cast);
+    if(rs||metro){
+      for(const sd of [-1,1]){
+        local(0,sd*(rs?.193:.139),rs?.37:.53,L*.91,rs?.26:.202,rs?.394:.48,iron,rs?null:[0,0,-sd*.77]);
+        local(0,sd*(rs?.305:.229),rs?.41:.714,L*.92,rs?.087:.155,rs?.403:.186,cover,rs?null:[0,0,-sd*.77]);
+        outlet(at(0,sd*.29,rs?.19:.37));
+      }
+    }else{
+      local(0,audi?-.046:0,.632,L,.253,.185,alloy,audi?[0,0,.48]:null);
+      for(const sd of maxi?[0]:[-1,1])local(0,(audi?-.079:0)+sd*.058,.774-(audi?-.057*sd:0),L*.969,maxi?.154:.098,.134,cover,audi?[0,0,.48]:null);
+      local(0,.202,.677,L*.78,.086,.15,cast);
+    }
+  }
+  if(fine){
+    // Sump rail, flange, timing cover, engine feet.
+    local(0,0,.226,L*.94,.236,.031,alloy);
+    local(sgn*h,0,.489,.028,.238,.597,dark);
+    for(const sd of [-1,1]){
+      local(.046,.144*sd,.249,.114,.117,.086,iron);
+      rod(at(.046,.183*sd,.192),at(.046,.183*sd,.274),.03,black);
+    }
+    if(metro||rs){
+      for(const sd of [-1,1])for(let j=-1;j<=1;j++){
+        const u=j*L*.264, v=sd*(rs?.218:.105), foot=at(u,v,rs?.48:.62);
+        s.tag='individual throttle';
+        const high=H*(rs?.46:.34);
+        turn(foot,Y,[[0,.036,cast],[high*.3,.042,cast],[high*.36,.045,gold],[high*.42,.043,bronze],
+          [high*.49,.034,alloy],[high*.82,.032,iron],[high*.95,.046,bright],[high,.046,alloy],
+          [high+.001,.038,bright],[high+.0015,.034,black]],12);
+        rod(at(u,v-.038*sd,rs?.51:.62),at(u,v-.052*sd,rs?.716:.781),.009,bronze,6);
+        s.tag='exhaust header';
+        pipe([at(u,sd*.25,rs?.32:.57),at(u,sd*.33,rs?.19:.39),at(0,sd*.29,rs?.19:.37)],.019,hot);
+      }
+      for(const sd of [-1,1]){
+        for(let j=-2;j<=2;j++)local(j*.073,sd*(rs?.309:.239),rs?.409:.729,.009,rs?.091:.16,rs?.395:.195,cast,rs?null:[0,0,-sd*.77]);
+        const v=sd*(rs?.159:.055);
+        rod(at(-h*.77,v,.731),at(h*.77,v,.731),.012,gold);
+      }
+      if(rs){
+        s.tag='axial fan';
+        for(const sd of [-1,1])for(let k=0;k<5;k++) {
+          local(0,sd*.351,.252+k*.073,L*.872,.014,.022,iron);
+        }
+        local(0,0,.559,L*.77,.279,.142,cast);
+        for(const sd of [-1,1])local(-h*.61,sd*.11,.61,.144,.121,.158,iron,[0,0,-sd*.46]);
+        const a=at(-h-.009,0,.615),r=Math.min(.127,H*.324),q=[0,0,-1];
+        turn(a,q,[[-.114,r*.9,iron],[-.025,r*1.08,cast],[0,r*1.08,alloy],[.002,r,bright],[.003,.018,black]],20);
+        for(let i=0;i<11;i++){
+          const ang=i*Math.PI*2/11;
+          box(cv3.add(a,[.57*r*Math.cos(ang),.57*r*Math.sin(ang),-.022]),[.8*r,.018,.036],alloy,[.39,0,ang+.186]);
+        }
+        turn(a,q,[[0,.045,cast],[.022,.045,alloy],[.027,.032,black],[.042,.034,alloy],[.05,.014,bronze]],12);
+        for(const sd of [-1,1])pipe([cv3.add(a,[sd*.032,0,-.037]),cv3.add(a,[sd*.044,-.125,-.037])],.009,dark);
+      }else{
+        s.tag='distributor';
+        rod(at(-h,0,.427),at(-h-.041,0,.427),.057,red,10);
+        for(const sd of [-1,1])for(let j=-1;j<=1;j++)pipe([at(-h-.044,sd*.019,.43),at(-h-.045,.149*sd,.831),at(j*.104,.21*sd,.837)],.0048,blue,5);
+      }
+    } else {
+      s.tag='valvetrain';
+      for(const sd of maxi?[0]:[-1,1]){
+        const v=sd*.058-(audi?.079:0),t=.842+(audi?.057*sd:0);
+        for(let i=-1;i<=1;i++)local(0,v+i*.016,t+(audi?i*.016:0),L*.822,.006,.014,bright);
+        for(const f of [-.83,.83])rod(at(f*h,v,t-.02),at(f*h,v,t+.026),.011,iron,6);
+      }
+      const oil=at(h*.62,audi?-.138:maxi?0:-.058,audi?.789:.84);
+      rod(oil,cv3.madd(oil,Y,.021),.032,dark,10);
+      for(let j=0;j<cyl;j++){
+        const u=(j-(cyl-1)*.5)*L*.86/cyl;
+        const centre=audi?-.079:0;
+        pipe([at(u,centre,.73),at(u,centre,.892),at(u,.111,.882),at(h*.81,.131,.641)],.005,ford?red:dark,5);
+        s.tag='intake runner';
+        pipe([at(u,.067,.622),at(u,.147,.589),at(u,.207,.665)],.022,alloy);
+        s.tag='exhaust header';
+        pipe([at(u,audi?-.133:-.091,.61),at(u,audi?-.234:-.184,.586),at(u*.51,-.218,.475),at(-.052,-.237,.483)],.019,hot);
+      }
+      rod(at(-h*.76,.15,.721),at(h*.76,.15,.721),.009,bronze);
+      s.tag='accessories';
+      const crank=at(sgn*(h+.023),0,.284);
+      turn(crank,axis,[[-.023,.063,dark],[.023,.063,black],[.024,.048,alloy],[.034,.021,cast]],11);
+      const alt=at(sgn*h*.85,-.149,.305);
+      rod(cv3.madd(alt,axis,-.047),cv3.madd(alt,axis,.057),.059,alloy,10);
+    }
+  }
+  if(charge==='turbo'||charge==='twin'){
+    s.tag='turbocharger';
+    const point=at(-.034,audi?-.312:-.269,.519);
+    const T=(u,v,t)=>cv3.add(point,[cross?u:v*side,t,cross?v:u]);
+    outlet(T(-.115,0,0));
+    if(!fine)rod(T(-.081,0,0),T(.076,0,0),.063,iron);
+    else {
+      turn(point,axis,[[-.118,.037,hot],[-.092,.044,bronze],[-.083,.08,hot],[-.029,.08,hot],[-.025,.069,bronze],
+        [-.024,.039,iron],[.026,.037,dark],[.028,.082,alloy],[.076,.089,cast],[.098,.074,alloy],
+        [.119,.044,alloy],[.153,.044,bright],[.154,.035,cast],[.155,.032,black]],14);
+      pipe([T(-.06,.042,-.046),at(-.052,-.237,.483)],.028,hot);
+      rod(T(-.069,-.079,-.047),T(.005,-.079,-.047),.028,bronze);
+      rod(T(-.085,-.079,-.047),T(.035,-.079,-.047),.006,alloy);
+      pipe([T(.029,.018,.029),T(.015,.058,.091),at(.04,-.117,.746)],.006,gold,5);
+    }
+    if(fine){
+      // Bell-mouth, intake sleeve, clamp bands and air cleaner.
+      s.tag='air cleaner';
+      const inlet=T(.149,0,0), elbow=T(.224,0,.016), filter=T(.234,.016,.092);
+      pipe([inlet,elbow,filter],.038,black,9);
+      rod(T(.157,0,.002),T(.17,0,.005),.041,alloy,9);
+      turn(filter,Y,[[-.013,.047,cast],[0,.068,black],[.063,.066,dark],[.077,.073,iron],[.087,.059,cast]],11);
+      for(let j=0;j<3;j++)rod(cv3.madd(filter,Y,.011+j*.017),cv3.madd(filter,Y,.015+j*.017),.067,iron,11,false);
+    }
+    const core=(u,v,t,l,w,b)=>{
+      s.tag='charge cooler';
+      if(!fine){local(u,v,t,l,w,b,iron);d.coolers.push(at(u,v,t));return;}
+      for(const sd of [-1,1])local(u,v+sd*w*.48,t,l+.006,.035,b+.025,alloy);
+      for(let i=-6;i<=6;i++)local(u+l*i*.071,v,t+b*.505,.006,w-.034,.012,cast);
+      for(const sd of [-1,1])local(u+sd*l*.49,v,t,.012,w,b+.025,cast);
+    };
+    const u=audi?.333:ford?0:cross?.215:delta?-.168:-.066,
+      v=audi?0:ford?.041:cross?-.206:delta?-.287:.286;
+    const t=ford?.948:cross?.807:delta?.838:audi?.501:.828;
+    const l=audi?.093:ford?.345:cross?.216:delta?.216:.305,w=audi?.566:ford?.402:cross?.224:.173;
+    core(u,v,t,l,w,ford?.086:.136);
+    const A=at(u,v-w*.435,t),B=at(u,v+w*.435,t);
+    if(fine){
+      s.tag='charge pipe';
+      const high=T(.054,-.058,.116);
+      pipe([T(.054,-.06,.04),high,cv3.add(A,[0,.04,0]),A],.031,alloy,9);
+      rod(high,cv3.madd(high,Y,-.036),.035,blue);
+      if(!delta){
+        const join=at(h*.38,.206,.695);
+        pipe([B,cv3.add(B,[0,.028,0]),at(h*.47,.216,.78),join],.032,alloy,9);
+        rod(join,cv3.madd(join,Y,.037),.036,blue);
+      }else{
+        pipe([B,at(-.265,-.17,.882),at(-.261,.281,.858),at(-.123,.263,.52)],.032,alloy);
+        pipe([at(-.261,.281,.858),at(-.156,.307,.849)],.026,dark);
+        rod(at(-.238,.286,.856),at(-.188,.299,.85),.038,bronze);
+      }
+    }
+    if(delta)core(-.092,.313,.844,.224,.165,.129);
+  }
+  if(charge==='sc'||charge==='twin'){
+    s.tag='Volumex';
+    if(rally)outlet(at(-.052,-.237,.483));
+    const t=delta?.455:.497;
+    if(!fine)local(0,.261,t,L*.704,.135,.301,cast);
+    else{
+      for(const q of [-1,1])rod(at(-h*.77,.259,t+q*.071),at(h*.77,.259,t+q*.071),.068,alloy,10);
+      for(let j=-3;j<=3;j++)local(j*L*.091,.26,t,.009,.148,.323,bright);
+      const blower=at(sgn*(h+.023),.26,t),sg=sgn;
+      rod(at(sg*h*.67,.26,t),blower,.033,iron);
+      turn(blower,axis,[[-.02,.056,dark],[.02,.056,black],[.022,.042,alloy],[.025,.021,bronze]],12);
+      for(const sd of [-1,1])pipe([at(sg*(h+.023),0,.284+sd*.06/H),at(sg*(h+.023),.261,t+sd*.052/H)],.011,black,5);
+      const out=at(.108,.264,t+.12);
+      pipe([out,at(.132,.3,.851),at(delta?-.032:.132,delta?.301:.195,delta?.817:.798)],.036,cast,9);
+      if(rally){
+        rod(at(-.139,.265,t),at(-.19,.265,t),.054,dark);
+        local(-.15,.258,t+.213,.136,.13,.148,iron);
+      } else pipe([at(-.047,.252,.84),at(.068,.202,.678)],.032,alloy);
+    }
+  }
+  s.tag='gearbox';
+  const base=cross?[E.gb.x0,y,zc]:[0,y,input], len=cross?E.gb.x1-E.gb.x0:Math.abs(end-input), run=cross?X:[0,0,Math.sign(end-input)];
+  const along=t=>cv3.madd(base,run,len*t);
+  if(!fine){
+    rod(base,along(1),.094,cast,7);
+    rod(base,along(.266),.122,iron,7);
+    if(!cross&&name!=='rs200'){
+      const pickup=at((audi||rally||maxi?-1:1)*h,0,.212);
+      rod(pickup,base,.098,iron);
+    }else if(cross)rod(at(h-.019,0,.224),base,.091,iron);
+    else rod(at(h-.012,0,.184),d.shafts[0].a,.111,cast);
+  }else{
+    turn(base,run,[[0,.147,cast],[.019,.146,alloy],[len*.256,.119,cast],[len*.319,.101,cast],
+      [len*.8,.102,alloy],[len*.961,.088,cast],[len,.078,alloy]],10);
+    for(let j=1;j<=5;j++){
+      const t=.245+j*.116;
+      rod(along(t),along(t+.026),.111,cast,10);
+    }
+    box(cv3.madd(along(.593),Y,.093),cross?[.147,.077,.108]:[.108,.077,.147],cast);
+    for(const sd of [-1,1])rod(cv3.add(along(.04),[0,sd*.125,0]),cv3.add(along(.76),[0,sd*.1,0]),.012,iron,6);
+  }
+  if(d.drive.f){
+    s.tag='centre differential';
+    const pos=cross?[.047,y,zc+.08]:ford?[0,y,input+.04]:[0,y,end-.038*Math.sign(end-input)];
+    if(!fine){
+      box(pos,[.218,.166,.143],iron);
+      if(metro||delta)rod(pos,d.shafts[1].a,.057,cast);
+    }
+    else{
+      rod(cv3.madd(pos,Z,-.073),cv3.madd(pos,Z,.073),.118,cast,10);
+      for(const sd of [-1,1])rod(cv3.madd(pos,Z,sd*.051),cv3.madd(pos,Z,sd*.062),.121,alloy,10);
+    }
+  }
+  for(const [key,diff] of Object.entries(d.drive)){
+    s.tag=key==='r'?'rear final drive':'front final drive';
+    const z=diff.z, a=[0,ay,z];
+    if(fine){
+      // Companion flange, cover fasteners and cast ribs. The half-shafts
+      // themselves belong to the running gear and follow suspension travel.
+      const nose=diff.nose;
+      if(nose){
+        const q=cv3.norm(cv3.sub(nose,a));
+        turn(nose,q,[[-.087,.06,iron],[-.031,.053,cast],[-.023,.059,alloy],[-.008,.059,cast],[0,.048,dark]],9);
+      }
+      if(d.diff[key]?.type==='plate'){
+        for(let j=-2;j<=2;j++)box([j*.021,ay,z+(key==='r'?-.103:.103)],[.008,.112,.018],cast);
+      }else if(d.diff[key]?.type==='viscous'){
+        for(const sd of [-1,1])rod([sd*.117,ay,z],[sd*.139,ay,z],.079,bronze,10);
+      }
+    }
+    if(!fine){
+      rod([-.17,ay,z],[.17,ay,z],.062,cast);
+      rod([-.087,ay,z],[.087,ay,z],.104,iron);
+      if(diff.nose)rod(a,diff.nose,.049,cast);
+    }else{
+      for(const sd of [-1,1]){
+        turn(a,[sd,0,0],[[0,.11,cast],[.053,.116,iron],[.065,.116,alloy],[.097,.077,cast],[.149,.064,iron],[.152,.072,alloy],[.17,.072,cast]],10);
+        for(let j=0;j<8;j++) {
+          const b=[sd*.065,ay+.096*Math.cos(j*Math.PI/4),z+.096*Math.sin(j*Math.PI/4)];
+          rod(b,cv3.madd(b,X,sd*.012),.008,bright,5);
+        }
+      }
+    }
+  }
+  s.tag=old;s.unit=unit;
+}
+function transmission110(out,d,prims) {
+  out.drive=d.drive;out.shafts=d.shafts;
+  if(d.shafts.length)out.prop=d.shafts[0];
+  const names=d.name==='s1'?out.front:out.rear;
+  (d.name==='rs200'?out.front:names).push('gearbox');
+  if(d.drive.f)(d.name==='rs200'?out.front:names).push('centre differential');
+  for(const [key,diff] of Object.entries(d.drive)){
+    (key==='r'?out.rear:out.front).push('differential');
+    prims.push({k:'diff',t:[[-.17,diff.y,diff.z],[.17,diff.y,diff.z]],r:.104});
+  }
+  for(const shaft of d.shafts){
+    names.push(shaft.inputShaft?'input shaft':'propshaft');
+    prims.push({k:'prop',t:[shaft.a,shaft.b],r:.036});
+  }
+}
+// The first opening builds one static mesh. Closing retains it for subsequent
+// inspections but removes its draw. The standard rig disposal frees its buffers.
+function detail110(m,show) {
+  const d=m.bay?.works110;
+  if(!d)return;
+  if(show&&!m.detail110){
+    const s=ckSink('Detail');
+    cast110(s,d,true);
+    const g=new THREE.BufferGeometry();
+    g.setAttribute('position',new THREE.Float32BufferAttribute(s.p,3));
+    g.setAttribute('color',new THREE.Float32BufferAttribute(s.c,3));
+    g.computeVertexNormals();
+    g.userData.parts=s.parts;
+    const mesh=new THREE.Mesh(g,new THREE.MeshStandardMaterial({vertexColors:true,roughness:.55,metalness:.28}));
+    mesh.name='PowertrainDetail';mesh.receiveShadow=true;
+    m.body.add(mesh);m.detail110=mesh;
+  }
+  if(m.detail110)m.detail110.visible=show;
 }
 
 // Local-coordinate construction. Flat panels cost two triangles. Only parts seen
@@ -30135,10 +30519,11 @@ class RallyCarKit {
       const HA = CP.hbAt, HB = HA && HA.dash ? { kind: 'knob', base: [xd + HA.dash[0], dTop + HA.dash[1], dashRear - 0.004], top: [xd + HA.dash[0], dTop + HA.dash[1], dashRear - 0.05] }
         : HA ? { kind: 'lever', base: [HA[0][0], floorY + HA[0][1], seatZ + HA[0][2]], top: [HA[1][0], floorY + HA[1][1], seatZ + HA[1][2]] }
         : S.cls === 'G4' || CP.road ? { kind: 'lever', base: [0.17, floorY + 0.23, seatZ + 0.36], top: [0.17, floorY + 0.37, seatZ + 0.09] } : { kind: 'hyd', base: [Math.min(0.2, xd - 0.185), floorY + 0.2, seatZ + 0.22], top: [Math.min(0.2, xd - 0.185), floorY + 0.52, seatZ + 0.27] };
-      const CR = crewBuild({ era: CE, drv: CDR, lever: LEV, xd, xc, eye: [xd, eyeY, seatZ + 0.09], floorY, cabF, zFA, roofY: (x, z) => topAtX(z, x) - 0.012, wheel: { pos: steerAt.pos, tilt: CE.tilt, R: CE.wheel.r, t: CE.wheel.t, dish: CE.wheel.dish, style: CE.wheel.style, flat: !!CE.wheel.flat,
+      const works110 = D.gb107 && WORKS110[D.gb107];
+      const CR = crewBuild({ works110, era: CE, drv: CDR, lever: LEV, xd, xc, eye: [xd, eyeY, seatZ + 0.09], floorY, cabF, zFA, roofY: (x, z) => topAtX(z, x) - 0.012, wheel: { pos: steerAt.pos, tilt: CE.tilt, R: CE.wheel.r, t: CE.wheel.t, dish: CE.wheel.dish, style: CE.wheel.style, flat: !!CE.wheel.flat,
           lean: !!D.gb107 && !X74, works: !D.lk || !D.lk.wheel || D.lk.wheel==='own' ? CE.wheel.works : null, mark: CE.wheel.mark },
-        leverBase: lvB, leverTop: lvT, hb: HB, feet: LEV === 'auto' ? { noClutch: true } : undefined, look: lkCrew(crewLook(S, D.crewLivery ? Object.assign({}, L, D.crewLivery) : L, CE), D.lk), kc: 0.95 + ((S.num || 0) % 7) * 0.012 });
-      crewR = Object.assign(CR, { era: CE, drv: CDR, lever: LEV, leverBase: lvB, leverTop: lvT, hb: HB, xd, xc, wheelR: CE.wheel.r, wheelT: CE.wheel.t });
+        leverBase: lvB, leverTop: lvT, hb: HB, feet: works110 ? feet110(works110,floorY,cabF,dashRear) : LEV === 'auto' ? { noClutch: true } : undefined, look: lkCrew(crewLook(S, D.crewLivery ? Object.assign({}, L, D.crewLivery) : L, CE), D.lk), kc: 0.95 + ((S.num || 0) % 7) * 0.012 });
+      crewR = Object.assign(CR, { works110, era: CE, drv: CDR, lever: LEV, leverBase: lvB, leverTop: lvT, hb: HB, xd, xc, wheelR: CE.wheel.r, wheelT: CE.wheel.t });
       // the seats: a bucket under each of them, the cushion from the seat's base on the floor, the back reclined along
       // theirs with wings for the shoulders and the helmet; clear of the door bars beside them and, where a seat reaches
       // back over a rear wheel arch, of the arch's liner: their outer sides come in where they would meet them (u: across
@@ -30182,7 +30567,14 @@ class RallyCarKit {
       // the steering column (the wheel itself, on bone 1, is the crew's)
       // (half a metre long, or as far as it takes to reach 3 cm into the dash where that is further: it never ends short of it)
       const xfS = v => { const r = ckRot(v, steerAt.rot); return [r[0] + xd, r[1] + wy, r[2] + wz]; };
-      ckCyl(cab, xfS([0, 0, CE.wheel.dish + 0.05]), xfS([0, 0, Math.max(0.5, (dashRear + 0.03 - wz) / Math.max(0.2, Math.cos(CE.tilt)))]), 0.022, IN.skin, 6, false);
+      const columnLength=Math.max(D.gb107?.255:.5,(dashRear+.03-wz)/Math.max(.2,Math.cos(CE.tilt)));
+      const endColumn=xfS([0,0,columnLength]);
+      ckCyl(cab, xfS([0, 0, CE.wheel.dish + 0.05]), endColumn, 0.022, IN.skin, 6, false);
+      if(D.gb107){
+        const joint=[xd+.018,Math.min(wy-.068,floorY+.376),cabF-.026];
+        ckCyl(cab,endColumn,joint,.012,IN.skin,7,true);
+        ckCyl(cab,joint,[joint[0],floorY+.316,cabF-.008],.015,IN.skin,7,true);
+      }
       // instruments: a rev counter and beside it a boost gauge (oil pressure where there is no turbo or blower), their
       // needles on bones 2 and 3, flush on the dash face and seen through the top of the wheel. The faces are printed on
       // the shared dial texture (scale, numerals, warning lamps; the red line from the car's own limit), and the needles
@@ -30315,6 +30707,12 @@ class RallyCarKit {
         // turbocharger or the blower; its gearbox across a transverse engine's end ('end') or behind a longitudinal one, no
         // further back than gz ('back'). Its extent, or null where it does not fit.
         const engine = (along, xc, zc, gear, gz, hMax) => {
+          if (D.gb107 && !D.bay36) {
+            const d=layout110(id,S,axles[0][0],axles[1][0],zf,zr,hoopZ-.1,room,R-.03);
+            out.works110=d;
+            cast110(body,d,false);
+            return d.E;
+          }
           const toW = (u, v, y) => along === 'x' ? [xc + u, y, zc - v] : [xc + v, y, zc + u];
           const ext = (u0, u1, v0, v1) => { const a = toW(u0, v0, 0), b = toW(u1, v1, 0); return [Math.min(a[0], b[0]), Math.max(a[0], b[0]), Math.max(a[2], b[2]), Math.min(a[2], b[2])]; }; // [x0, x1, front, rear]
           const E = ext(-L / 2, L / 2, vE, vI), lim = reach(E[2], E[3]); if (Math.max(-E[0], E[1]) > lim || E[2] > zf - 0.05 || E[3] < zr + 0.05) return null;
@@ -30426,7 +30824,7 @@ class RallyCarKit {
               : engine('z', 0, cl(ax + (eKind === 'flat' ? 0.3 : 0.15) - L / 2, zFW + 0.05 + L / 2, zFront - 0.04 - L / 2), null, 0, eKind === 'flat' ? 0.42 : 0.62);
             if (E) { out.front.push('engine'); out.engF = E; } towers(0, E, out.front);
             if (E && E.e36) bay36Extras({ body, E, Q: bay36Parts(D, S), e36: E.e36, BC, zFW, zFront, reach, room, bayFloor, strut: strutAt(0), S, rec: out.front, exSd: Math.sign(pipes.reduce((a, x) => a + x, 0) || exX) || -1, lhd: true });
-          } else { apron(zA0, zFW); towers(0, null, out.front, true); stow(zA0 - 0.02, zFW + 0.03, out.front); }
+          } else { apron(zA0, zFW); towers(0, null, out.front, true); if(D.gb107!=='halberd_x4') stow(zA0 - 0.02, zFW + 0.03, out.front); }
           bulkhead(zFW); out.front.push('bulkhead');
         }
         // behind it: the engine of a mid- or rear-engined car, or the boot (or the luggage space under a tailgate)
@@ -30490,6 +30888,9 @@ class RallyCarKit {
           // little under the hubs, so the shafts run out level to the wheels - where the floor runs lower the body is shaped
           // round it, as a real car's floor is - its output flanges either side and its nose toward the propshaft, hung from
           // the subframe or the floor where they stand above it. out.drive: where the shafts start, for the running gear)
+          const EF=out.engF, ER=out.engR;
+          if(out.works110)transmission110(out,out.works110,prims);
+          else {
           out.drive = {};
           const diff = (z, nose, rec, key) => { prims.push({ k: 'diff', t: [[-0.12, yD, z], [0.12, yD, z]], r: 0.11 }, { k: 'diff', t: [[-0.17, yD, z], [0.17, yD, z]], r: 0.07 }, { k: 'diff', t: [[0, yD - 0.01, z], [0, yD - 0.01, z + nose * 0.2]], r: 0.065 });
             tube([-0.12, yD, z], [0.12, yD, z], 0.11, BC.iron); for (const sd of [1, -1]) tube([sd * 0.12, yD, z], [sd * 0.17, yD, z], 0.07, BC.alu);
@@ -30503,12 +30904,14 @@ class RallyCarKit {
           // bearing just under the floor; out.prop: its ends and its bearing, and which axle it drives)
           // (the shaft runs in the tunnel, its centre bearing at the floor's line - no more than 3 cm of it under the floor,
           // and at least 14 cm off the road - and no lower than the diffs' inputs where the floor is that high)
-          const yp = z => Math.max(0.14, Math.min(yD, under(z) + 0.02)), EF = out.engF, ER = out.engR;
+          const yp = z => Math.max(0.14, Math.min(yD, under(z) + 0.02));
           if (rwd && epos === 'front' && EF) { const g = EF.gb, z0 = trans ? zA - 0.22 : g ? g.z1 + 0.02 : EF.z1 - 0.3, y0 = trans ? yD : Math.min(yp(z0), g ? Math.max(yD, g.y0 + 0.06) : yD + 0.05), z1 = zB + 0.2;
             if (z0 - z1 > 0.3) { const zm = (z0 + z1) / 2; out.prop = { r: 1, a: [0, y0, z0], b: live ? null : out.drive.r.nose, ym: yp(zm), zm }; out.front.push('propshaft'); } }
           if (fwd && epos !== 'front' && (ER || EF) && rwd && out.drive.f) { const E2 = ER || EF, z0 = E2.z0 + 0.02, nb = out.drive.f.nose || [0, yD, zA - 0.2];
             if (nb[2] - z0 > 0.3) { const zm = (z0 + nb[2]) / 2; out.prop = { r: 0, a: [0, yD, z0], b: nb, ym: Math.min(yp(zm), yD + 0.05), zm }; out.rear.push('propshaft'); } }
-          und39Join({ tube, bx, out, E: EF, ER, yD, trans, epos, fwd, zA, BC, steel, prims, under, body, tunAt, dark: C.dark, kick, R }); und39Open(body, tunAt, [EF, ER]);
+          und39Join({ tube, bx, out, E: EF, ER, yD, trans, epos, fwd, zA, BC, steel, prims, under, body, tunAt, dark: C.dark, kick, R });
+          }
+          und39Open(body, tunAt, [EF, ER]);
           // (the sump guard: a plate under the engine, front to back of it)
           const E = EF || ER; if (E) { const [z0, z1] = und39Guard(E, EF ? out.drive.f : out.drive.r, !!(EF && !trans)), hx = Math.min(0.42, reach(z0, z1) - 0.08), y = und39GuardY(Math.min(under(z0), under(z1)) - 0.012, EF && out.drive.f, z0, z1); if (hx > 0.2 && z0 - z1 > 0.2) { bx(-hx, hx, y - 0.012, y, z0, z1, guard); (EF ? out.front : out.rear).push('sump guard'); } }
           // (the exhaust: out of the engine's manifold - on its exhaust side, both sides of a vee or a flat engine, across the
@@ -36766,7 +37169,7 @@ function lkCrew(LK, L) {
   if (L.cover !== 'own' && LK_COVER[L.cover]) { const k = LK_COVER[L.cover], acc = k === 4 ? col(dark ? '#cfcfcb' : '#141416') : k === 5 ? LK.band : [0, 0, 0]; LK.seatCov = [k, acc[0], acc[1], acc[2]]; }
   if (L.belt !== 'own' && LK_COL[L.belt]) LK.belt = col(LK_COL[L.belt]);
   if (L.pad !== 'own' && LK_COL[L.pad]) LK.pad = col(LK_COL[L.pad]);
-  if (L.knob !== 'own' && LK_KNOB[L.knob]) { const [h, r] = LK_KNOB[L.knob]; LK.knob = col(h); LK.knobR = r; LK.knobS = L.knob; LK.grip = col(h); }
+  if (L.knob !== 'own' && LK_KNOB[L.knob]) { const [h, r] = LK_KNOB[L.knob]; LK.custom110=true; LK.knob = col(h); LK.knobR = r; LK.knobS = L.knob; LK.grip = col(h); }
   return LK;
 }
 // a gear lever's knob in the look's shape (crewControls; lt the lever's top, d up it, x and y across it): false for the
@@ -37197,6 +37600,7 @@ function ws36Cam(W, dt, camLook, r0) {
 // left whole. How far each stands is kept from one car to the next (ws36Panel.cur): a part changed with the bonnet up
 // leaves it up
 function ws36Panel(m, id, up, dt) {
+  if(id==='engine' && m.bay?.works110)detail110(m,!!up || (m._p36?.engine?.a||0)>.01);
   const A = m._p36 || (m._p36 = {}), cur = ws36Panel.cur || (ws36Panel.cur = {}); let H = A[id];
   if (!H) { if (!up && !(cur[id] > 0.01)) return; const S = G.spec; try { if (!m.dv) CarDmg.prep(m, S); } catch (e) { A[id] = { Q: null }; return; }
     const Q = (m.dv.panels || []).find(q => q.st === 'shut' && !q.g && (id === 'engine' ? q.P.engine : q.P.kind === 'door' && q.P.sd > 0)); H = A[id] = { Q: Q || null, a: 0 }; if (!Q) return;
@@ -37278,6 +37682,7 @@ function ws35LooksFoot(W) {
 }
 // ---- the camera: turned toward what a tab shows (eased), or inside the cabin ----
 function ws35Focus(W, tab) {
+  W.close110=null;
   if (ws36TabFocus(W, tab)) { W.inside = false; return; } // (round 36: a tab's own spot)
   W.inside = tab === 'cabin'; const f = WS35_FOCUS[tab]; if (W.inside || !f) { W.goal = null; return; }
   let y = f[0]; while (y - W.yaw > Math.PI) y -= 2 * Math.PI; while (W.yaw - y > Math.PI) y += 2 * Math.PI; W.goal = { yaw: y, pitch: f[1], zoom: f[2] }; W.idle = 0;
@@ -37293,6 +37698,12 @@ function ws35Inside(camPos, camLook) {
   const m = G.show && G.show.mesh, W = Workshop; if (!m || !m.eye || !m.body || !_ws35v) return false; m.root.updateMatrixWorld(true);
   const e = m.eye.position, C = m.cab || {}, z = e.z - 0.2, p = _ws35v[0].set(e.x * 0.1, e.y + 0.05, z), cy = Math.cos(W.ipitch);
   const t = _ws35v[1].set(p.x + Math.sin(W.iyaw) * cy, p.y + Math.sin(W.ipitch), p.z + Math.cos(W.iyaw) * cy); void C;
+  if(W.close110 && m.crewRig?.R.works110) {
+    const R=m.crewRig.R;
+    if(W.close110==='feet') p.set(C.xd-.023,C.floorY+.158,R.ankZ-.268);
+    else p.set(-.335,C.floorY+.562,C.seatZ+.021);
+    t.set(p.x+Math.sin(W.iyaw)*cy,p.y+Math.sin(W.ipitch),p.z+Math.cos(W.iyaw)*cy);
+  }
   m.body.localToWorld(p); m.body.localToWorld(t); camPos.copy(p); camLook.copy(t); return true;
 }
 function ws35Crew(m, out) {
@@ -37335,8 +37746,22 @@ function ws35LookRows(W, tab, add, L, B) {
     add(sec('Headlamps'), row('Shape', seg('hs', 'Headlamp shape'), note('hs', L.hs)), row('Lenses', seg('head', 'Headlamps'), note('head', L.head)),
       sec('Tail lamps'), row('Shape', seg('ts', 'Tail lamp shape'), note('ts', L.ts)), row('Lenses', seg('tail', 'Tail lamps')), sec('Fog lamps'), row('Shape', seg('fg', 'Fog lamp shape')));
   } else if (tab === 'cabin') {
-    add(el('div', { class: 'wsBtns' }, el('button', { type: 'button', class: 'ghostbtn', 'aria-pressed': W.inside ? 'true' : 'false', onclick: () => { W.inside = !W.inside; if (W.inside) { W.iyaw = 0; W.ipitch = -0.3; } W.body(); } }, W.inside ? 'Look at the car' : 'Look inside'),
+    add(el('div', { class: 'wsBtns' }, el('button', { type: 'button', class: 'ghostbtn', 'aria-pressed': W.inside ? 'true' : 'false', onclick: () => { W.close110=null; ws36Go(W,null); W.inside = !W.inside; if (W.inside) { W.iyaw = 0; W.ipitch = -0.3; } W.body(); } }, W.inside ? 'Look at the car' : 'Look inside'),
       el('span', { class: 'small', text: W.inside ? 'Drag to look round the cabin.' : '' })));
+    if(!B && W.mode==='looks' && WORKS110[W.lkId]){
+      const view=(name,label)=>el('button',{type:'button',class:'ghostbtn',
+        'aria-pressed':(name==='engine'?W.hood:W.inside&&W.close110===name)?'true':'false',
+        onclick:()=>{
+          W.close110=null;W.ig=null;
+          if(name==='engine')ws36Go(W,W.hood?null:'engine');
+          else {
+            ws36Go(W,null);W.goal=null;W.inside=true;W.close110=name;W.idle=0;
+            W.iyaw=name==='feet'?.085:.862;W.ipitch=name==='feet'?.082:-.509;
+          }
+          W.body();
+        }},label);
+      add(el('div',{class:'wsBtns'},view('shift','Shifter'),view('feet','Pedals'),view('engine','Engine bay')));
+    }
     add(sec('Seats'), row('Seats', seg('seat', 'Seats')), row('Colour', sw('seatC', 'Seat colour')), row('Covers', seg('cover', 'Seat covers')), row('Harness', sw('belt', 'Harness colour')));
     add(sec('Wheel and lever'), row('Steering wheel', seg('wheel', 'Steering wheel')), row('Gear knob', seg('knob', 'Gear knob')));
     add(sec('Floor'), row('Mats', seg('mats', 'Floor mats')), L.mats === 'carpet' ? row('Mat colour', sw('matC', 'Mat colour')) : null);
@@ -38209,6 +38634,7 @@ function dashScreen(m, c, S, dt, on) {
 // steering wheel, rev and boost needles ride on interior bones; the driver's head folds away in the cockpit view; a
 // digital display shows the car's readings
 function animateInterior(m, c, S, dt, hbOn, interior, d2) {
+  if(m.bay?.works110?.name==='rs200')m.input110=((m.input110||0)+(c.rpm||0)*dt*Math.PI/30)%(2*Math.PI);
   const I = m.I; if (!I || !I.wheel) return;
   // the crew (crew.js): in full from close by or the driver's seat, the light mesh further off (moved less often), not
   // at all from far away (d2: how far off the camera is, squared, if not its plain distance: a long lens brings it near)
@@ -43332,8 +43758,8 @@ function updateFlyover(dt) {
   }
   if (terrainFn && !(Workshop.on && Workshop.inside)) { const th = terrainFn(camPos.x, camPos.z).h + (Workshop.on && Workshop.fk > 0.3 ? 0.14 : 0.8); if (camPos.y < th) camPos.y = th; }
   if (!Workshop.on && G.show && G.show.mesh) { const m = G.show.mesh; ws36Panel(m, 'engine', false, dt); ws36Panel(m, 'door', false, dt); ws36Tilt(m, 0, dt); } // (the bonnet lowered and the car set down again once the workshop is left)
-  if (G.fly < 0.1) camera.position.copy(camPos); else camera.position.lerp(camPos, 1 - Math.exp(-dt * follow));
-  { const fv = Workshop.on && Workshop.inside ? 74 : 50; camera.up.set(0, 1, 0); camera.lookAt(camLook); if (camera.fov !== fv) { camera.fov = fv; camera.updateProjectionMatrix(); } }
+  if (G.fly < 0.1 || (Workshop.on && Workshop.inside && Workshop.close110)) camera.position.copy(camPos); else camera.position.lerp(camPos, 1 - Math.exp(-dt * follow));
+  { const fv = Workshop.on && Workshop.inside ? (Workshop.close110 && camera.view?.offsetY ? 101 : 74) : 50; camera.up.set(0, 1, 0); camera.lookAt(camLook); if (camera.fov !== fv) { camera.fov = fv; camera.updateProjectionMatrix(); } }
   Atmos.place(p.x, p.y, p.z);
   if (G.crowd) updateCrowd(dt, { x: p.x, z: p.z }, 0);
   const dc = G.demo ? G.demo.car : { rpm: 0, boost: 0, gear: 0, delta: 0, info: null };
@@ -45375,6 +45801,15 @@ function render() {
   cockCam.position.copy(camera.position); cockCam.quaternion.copy(camera.quaternion);
   if (cockCam.fov !== camera.fov || cockCam.aspect !== camera.aspect) { cockCam.fov = camera.fov; cockCam.aspect = camera.aspect; cockCam.updateProjectionMatrix(); }
   renderer.autoClear = false; renderer.clearDepth();
+  // The workshop panel masks part of the viewport. Match the world pass
+  // in the interior pass too, then clear the offset before returning to a stage.
+  const viewport110=wsIn&&camera.view;
+  if(viewport110?.enabled){
+    const {fullWidth:w,fullHeight:h,offsetX:x,offsetY:y,width,height}=viewport110;
+    const prev=cockCam.view;
+    if(!prev?.enabled||prev.fullWidth!==w||prev.fullHeight!==h||prev.offsetX!==x||prev.offsetY!==y)
+      cockCam.setViewOffset(w,h,x,y,width,height);
+  }else if(cockCam.view?.enabled)cockCam.clearViewOffset();
   if (wsIn) { const r0 = G.show.mesh.root; carScene.add(r0); renderer.render(carScene, cockCam); scene.add(r0); }
   else if (onHood) { carScene.add(G.mesh.root); renderer.render(carScene, cockCam); scene.add(G.mesh.root); } else renderer.render(carScene, cockCam);
   if (inCar) ScreenFx.draw(renderer, cockCam); renderer.autoClear = true;
@@ -50470,6 +50905,161 @@ function crewBook(g, c, X, Y, Z, bk, pg, L) {
 // the controls the driver works: the steering wheel (its era's: rim, spokes, hub, the yellow mark at the top; the
 // modern one flat-bottomed with buttons and dials), shift paddles, the gear lever, the handbrake, the pedals, a
 // footrest for each
+// Rotate the shoe's contact point and the pedal through the same arc, including
+// the opposite rotation on the 911 floor pivot. The ankle is behind the sole.
+function ankle110(pd,angle,x) {
+  const offset=cv3.sub(cv3.mul(pd.Y,.13),cv3.mul(pd.N,.052));
+  const a=cv3.add(pd.hinge,cv3.rot(cv3.sub(cv3.sub(pd.pad,pd.hinge),offset),[1,0,0],angle));
+  a[0]=x;
+  return a;
+}
+function tunnel110(cab,R,tail,wall,floor,k,fine) {
+  const p=R.works110, [half,h]=mm110(p.tunnel), y0=floor+h;
+  const [x,y,z]=R.leverBase, [bx,by,bz]=R.hb.base;
+  const metal=[.37,.391,.41], steel=[.155,.159,.175], rubber=[.017,.019,.022], dark=[.048,.051,.055];
+  const name=p.name, ford=name==='rs200', mg=name==='6r4', rs=name==='911', audi=name==='s1', pug=name==='t16', s4=name==='s4';
+  const box=(pos,size,c)=>ckBox(cab,pos,size,c);
+  const rod=(a,b,r,c,n=7)=>ckCyl(cab,a,b,r,c,n,true);
+  const old=cab.tag;
+  cab.tag='controls110';
+  ckPrism(cab,[[tail,floor+.012],[tail,y0],[wall,y0],[wall,floor+.012]],-half,half,k,'tunnel');
+  // Flanged foot of the pedestal and cast extension around the pivot.
+  const w=ford?.157:mg?.118:audi?.115:rs?.119:pug?.082:.101, d=ford?.17:rs?.145:.131;
+  box([x,y0+.005,z],[w+.015,.01,d+.012],rs?dark:steel);
+  box([x,(y+y0)/2,z],[w,y-y0,d],rs||pug?dark:mg||s4?metal:steel);
+  box([x,y-.0035,z],[w+.004,.008,d+.006],ford||rs?dark:metal);
+  if(!ford&&!rs) {
+    rod([x,y,z],[x,y+.012,z],mg?.047:.036,steel,10);
+    rod([x,y+.012,z],[x,y+.017,z],.027,rubber,10);
+  }
+  // A clevis around the handbrake ratchet and its through-pin. Grip points forward.
+  for(const side of [-1,1]) {
+    box([bx+side*.015,(by+y0)/2,bz+.012],[.006,by-y0+.027,.086],steel);
+    if(fine) for(const t of [-1,1]){
+      const xx=x+side*(w/2-.009),zz=z+t*(d/2-.01);
+      rod([xx,y+.0005,zz],[xx,y+.006,zz],.0055,steel,6);
+      if(audi||mg) rod([xx,y0,zz],[xx,y,zz],.006,dark,6);
+    }
+  }
+  rod([bx-.023,by,bz],[bx+.023,by,bz],.008,metal);
+  if(fine){
+    const dir=audi||ford?1:-1, end=dir>0?wall:tail;
+    const sy=y0+.018;
+    if(pug||mg||audi||name==='037'||s4) {
+      rod([x,sy,z],[x,sy,end],.009,pug?dark:steel);
+      for(const t of [.27,.83])box([x,y0+.016,z+(end-z)*t],[.038,.032,.011],metal);
+    }
+    if(pug)for(const side of [-1,1])
+      rod([x+side*.038,y,z],[x+side*.059,y0,z-.228],.007,dark);
+    if(s4||mg||audi) {
+      const u=-half+.017;
+      rod([u,y0+.006,tail],[u,y0+.006,wall],.006,s4?[.545,.022,.012]:rubber);
+      for(const t of [.27,.55,.77])box([u,y0+.008,tail+(wall-tail)*t],[.019,.015,.012],steel);
+    }
+    if(ford) {
+      // RS200 competition manual shows a second linkage for the transfer selector.
+      box([-.088,y0+.016,z+.011],[.058,.032,.128],dark);
+      rod([-.088,y0+.03,z],[-.088,y0+.133,z+.027],.007,metal);
+      rod([-.088,y0+.115,z+.022],[-.088,y0+.161,z+.034],.017,rubber,9);
+    }
+  }
+  // Tie the hanging pedal box into the toe board, or bolt a cross-shaft
+  // to the floor. Both the full rig and the low rig pivot about these pins.
+  for(const pd of R.pedals){
+    const [u,v,t]=pd.hinge;
+    if(rs)box([u,v-.005,t],[.057,.022,.079],steel);
+    else box([u,v,(t+wall)/2],[.038,.032,wall-t],dark);
+    rod([u-.025,v,t],[u+.025,v,t],.012,metal);
+  }
+  const rest=R.rests[0], [rx,ry,rz]=rest.c, base=R.ankY-.082;
+  ckPrism(cab,[[rz-.04,base],[rz-.04,ry-.071],[rz+.06,ry+.068],[rz+.06,base]],rx-.039,rx+.039,steel,'rest');
+  cab.tag=old;
+}
+function controls110(g,o,bi,L,lo) {
+  const p=o.works110, f=p.name, ford=f==='rs200', mg=f==='6r4', pug=f==='t16', rs=f==='911', s4=f==='s4', audi=f==='s1';
+  const fix=[[bi.Fix,1]], gear=[[bi.Lever,1]], hb=[[bi.HB,1]], X=[1,0,0];
+  const black=[.012,.013,.016], grip=[.025,.026,.03], metal=[.51,.54,.57], steel=[.19,.205,.22], wood=[.36,.135,.043];
+  const d=cv3.norm(cv3.sub(o.leverTop,o.leverBase)), b=o.leverBase, tip=o.leverTop;
+  const section=(origin,axis,rows,k,w,sq=0,cap=true,n=lo?6:12)=>{
+    const U=cv3.norm(cv3.cross(axis,[0,0,1])),V=cv3.cross(axis,U);
+    g.loft(rows.map(([z,r,c=k,bind=w])=>({c:cv3.madd(origin,axis,z*.001),X:U,Y:V,rx:r*.001,ry:r*.001,sq,w:bind,k:c,rh:c===metal?.23:.55})),n,false,cap);
+  };
+  const link=(a,b,r,k,w,ratio=1)=>{
+    const D=cv3.norm(cv3.sub(b,a)),U=cv3.norm(cv3.cross(D,X)),V=cv3.cross(D,U);
+    g.loft([a,b].map(c=>({c,X:U,Y:V,rx:r*ratio,ry:r,sq:ratio===1?0:.85,k,w,rh:.37})),lo?5:8,false,false);
+  };
+  if(ford||rs){
+    const r=ford?62:48;
+    section(b,[0,1,0],lo?[[0,r,grip,fix],[51,21]]:[[0,r,grip,fix],[9,r,black,fix],[16,r-14],[22,r-5],[30,r-19],[36,r-10],[44,24],[52,30],[62,14]],grip,gear,ford?.95:.6,true,lo?6:12);
+  } else section(b,d,[[9,16],[21,16],[27,11]],audi||mg?metal:steel,gear);
+  const bend=cv3.lerp(b,tip,.45);
+  if(rs||pug||f==='037'||f==='maxi'){
+    bend[0]=b[0];bend[2]=b[2]-(rs?.009:.016);
+  }
+  const shaft=mg||s4||audi?metal:ford?steel:grip;
+  const stemEnd=cv3.madd(tip,d,-.014);
+  g.loft([b,bend,stemEnd].map(c=>({c,X:X,Y:cv3.cross(d,X),rx:audi?.011:.008,ry:audi?.011:.008,k:shaft,w:gear,rh:.24})),lo?6:9,false,false);
+  const neck=cv3.norm(cv3.sub(tip,bend));
+  const shape=mg?[[-29,13],[-24,22],[-16,26],[14,26],[22,21]]:
+    ford?[[-45,12],[-24,18],[-7,25],[13,27],[22,20]]:
+    pug?[[-42,11],[-22,16],[1,26],[16,23],[24,12]]:
+    f==='maxi'?[[-54,13],[-34,17],[11,20],[25,17]]:
+    [[-27,9],[-19,19],[-8,25],[6,26],[18,20],[24,11]];
+  const U0=cv3.norm(cv3.cross(neck,[0,0,1]));
+  const custom=L.custom110&&crewKnob35(g,tip,neck,U0,cv3.cross(neck,U0),lo,L,gear);
+  if(!custom)section(tip,neck,lo?[shape[0],shape[Math.floor(shape.length/2)],shape.at(-1)]:shape,
+    L.custom110?L.knob:pug?wood:audi?metal:ford?[.09,.10,.11]:black,gear,ford?.42:0,true);
+  if(!L.custom110&&!lo&&(mg||ford||audi||rs)){
+    const t=shape.at(-1)[0], ink=mg?black:metal;
+    section(tip,neck,[[t,mg||ford?16:11],[t+1,mg||ford?16:11]],mg?metal:black,gear);
+    const V=cv3.norm(cv3.cross(neck,X)),U=cv3.cross(V,neck),C=cv3.madd(tip,neck,(t+1.4)*.001);
+    for(const j of [-1,0,1]) g.box(cv3.madd(C,U,j*.006),U,V,neck,[.0006,.006,.0003],ink,.4,gear);
+    g.box(C,U,V,neck,[.006,.0006,.00028],ink,.4,gear);
+  }
+  const A=o.hb.base, B=o.hb.top, axis=cv3.norm(cv3.sub(B,A));
+  link(A,cv3.madd(B,axis,-.058),.0085,mg||s4||audi?metal:grip,hb,1.65);
+  section(B,axis,[[-108,12],[-98,16],[-13,16],[-3,14],[0,10]],grip,hb,mg||ford?.8:.22);
+  if(!lo)section(B,axis,[[0,6],[11,6]],metal,hb,0,true,7);
+  // Bevel each plate in section. Recess marks are faces on the pedal's
+  // own bone, so their orientation never drifts from the brushed surface.
+  const plate=(pad,Y,N,w,h,bone,rest=false)=>{
+    const rubber=rs||ford, r=rubber?grip:metal, ht=h/2;
+    if(lo){g.box(pad,X,Y,N,[w/2,ht,.005],r,.41,bone);return;}
+    g.loft([[-ht,.72],[-ht+.009,1],[ht-.009,1],[ht,.72]].map(([v,a])=>({
+      c:cv3.madd(pad,Y,v),X,Y:N,rx:w*.5*a,ry:.005,sq:1.52,k:r,rh:.38,w:bone})),8,true,true);
+    if(rubber){
+      for(let i=-2;i<=2;i++)g.box(cv3.at(pad,X,Y,N,i*w*.157,0,.005),X,Y,N,[.0018,ht-.009,.0015],black,.6,bone);
+    }else{
+      const cols=w>.056?3:2, rows=Math.max(3,Math.round(h/.026));
+      for(let i=0;i<cols;i++)for(let j=0;j<rows;j++){
+        const u=(i-(cols-1)*.5)*w/cols,v=(j-(rows-1)*.5)*h/rows,rad=rest?.007:mg||s4?.0059:.005;
+        const ids=[];
+        for(let l=0;l<7;l++)ids.push(g.v(cv3.at(pad,X,Y,N,u+Math.cos(l*.897598)*rad,v-Math.sin(l*.897598)*rad,.0054),black,.6,bone));
+        for(let l=1;l<6;l++)g.tri(ids[0],ids[l],ids[l+1]);
+      }
+    }
+  };
+  o.pedals.forEach((pd,i)=>{
+    const bone=[[bi['Pedal'+i],1]], rear=cv3.madd(pd.pad,pd.N,-.012);
+    if(rs&&i===2){
+      // Organ pedal. The face continues down to the hinge at the heel.
+      const h=cv3.len(cv3.sub(pd.pad,pd.hinge))+pd.h*.5;
+      plate(cv3.madd(pd.hinge,pd.Y,h*.5),pd.Y,pd.N,pd.w,h,bone);
+      link(rear,cv3.madd(rear,pd.N,-.043),.008,steel,bone);
+      return;
+    }
+    const elbow=cv3.lerp(pd.hinge,rear,.56);
+    elbow[2]+=(rs&&i===2)?0:.032;
+    link(pd.hinge,elbow,.007,steel,bone,1.38);
+    link(elbow,rear,.007,steel,bone,1.38);
+    link(cv3.madd(pd.pad,pd.N,-.026),pd.pad,.012,steel,bone);
+    plate(pd.pad,pd.Y,pd.N,pd.w,pd.h,bone);
+  });
+  const [left,right]=o.rests;
+  plate(left.c,left.Y,left.N,.079,.158,fix,true);
+  if(right)g.box(right.c,X,right.Y,right.N,[right.w,.07,.005],L.pedal,.4,fix);
+}
+
 function crewControls(g, R0, o, bi, L) {
   const W = o.wheel, wl = (x, y, z) => cv3.add(W.pos, crewRx([x, y, z], W.tilt)), wd = v => crewRx(v, W.tilt), Wb = [[bi.Wheel, 1]], st = W.style;
   // the rim: a tube round the wheel (the modern one flat across its foot), its thickness and colour round it
@@ -50510,6 +51100,7 @@ function crewControls(g, R0, o, bi, L) {
   if (o.lever === 'paddle') for (const sd of [1, -1]) { const s = sd > 0 ? 'L' : 'R', pb = [[bi['Paddle' + s], 1]], c = wl(sd * 0.095, 0.072, W.t + 0.02);
     g.box(c, wd(cv3.norm([0.4, -0.9, 0])), wd(cv3.norm([0.9 * sd, 0.4 * sd, 0])), wd([0, 0, 1]), [0.034, 0.019, 0.0035], L.carbon, 0.35, pb); }
   // the column's end into the boss (the column itself is the cabin's)
+  if (o.works110) return controls110(g,o,bi,L,lo);
   // ---- the gear lever ----
   // (an automatic's selector drawn as a sequential's short lever in its gate box, left in drive)
   if (o.lever === 'H' || o.lever === 'seq' || o.lever === 'auto') { const lb = o.leverBase, lt = o.leverTop, gb = [[bi.Lever, 1]], d = cv3.norm(cv3.sub(lt, lb)), x = cv3.norm(cv3.cross(d, [0, 0, 1])), y = cv3.cross(d, x);
@@ -50680,7 +51271,7 @@ function crewBuild(o) {
   ankZ = Math.min(ankZ, zMax);
   const fa = 0.96, footZ = [0, Math.sin(fa), Math.cos(fa)], footY = [0, Math.cos(fa), -Math.sin(fa)];
   const padOf = x => cv3.add([x, ankY, ankZ], cv3.add(cv3.mul(footZ, 0.13), cv3.mul(footY, -0.052)));
-  const pedals = PX.map(d => o.xd + d).map(x => { const pad = padOf(x); return { pad, hinge: [x, o.floorY + 0.4, pad[2] + 0.1], Y: footZ, N: footY }; });
+  const pedals = PX.map(d => o.xd + d).map((x,i) => { const pad = padOf(x); if(FT.profile)return pedal110(FT,i,pad,footZ,footY,ankY); return { pad, hinge: [x, o.floorY + 0.4, pad[2] + 0.1], Y: footZ, N: footY }; });
   const rests = [{ c: cv3.add(padOf(o.xd + RX), [0, -0.02, 0.01]), Y: footZ, N: footY, w: 0.045 }, { c: cv3.add(padOf(o.xc), [0, -0.02, 0.01]), Y: footZ, N: footY, w: 0.17 }].slice(0, o.solo ? 1 : 2);
   for (const [id, x, k] of o.solo ? [['D', o.xd, 1]] : [['D', o.xd, 1], ['C', o.xc, o.kc || 1]]) {
     const J = crewJoints(x, seat.Hy, seat.Hz, seat.a, k); people[id] = J;
@@ -51063,15 +51654,15 @@ Object.assign(CrewAnim.prototype, {
   // the gear lever's turn: through its gate (across: its plane, 0 the driver's side; fore: forward 1, back -1), or a
   // sequential lever pulled back (-1) or pushed forward (1); the handbrake pulled (0-1)
   leverQ(out) { const L = this.lever;
-    if (L === 'H') { const g = this.lv; return out.setFromAxisAngle(_cv1.set(0, 0, 1), -(1 - g[0]) * 0.15).multiply(_cq1.setFromAxisAngle(_cv2.set(1, 0, 0), g[1] * 0.24)); }
+    if (L === 'H') { const g = this.lv; return out.setFromAxisAngle(_cv1.set(0, 0, 1), -(1 - g[0]) * (this.R.works110?.gate[0] || 0.15)).multiply(_cq1.setFromAxisAngle(_cv2.set(1, 0, 0), g[1] * (this.R.works110?.gate[1] || 0.24))); }
     return out.setFromAxisAngle(_cv1.set(1, 0, 0), this.seqK < 0 ? this.seqK * 0.22 : this.seqK * 0.18); },
-  hbQ(out) { if (this.R.hb.kind === 'knob' || this.R.hb.kind === 'none') return out.identity(); return out.setFromAxisAngle(_cv1.set(1, 0, 0), (this.R.hb.kind === 'hyd' ? -0.3 : 0.32) * this.hbK); },
+  hbQ(out) { if (this.R.hb.kind === 'knob' || this.R.hb.kind === 'none') return out.identity(); return out.setFromAxisAngle(_cv1.set(1, 0, 0), (this.R.works110?.pull || (this.R.hb.kind === 'hyd' ? -0.3 : 0.32)) * this.hbK); },
   // a point of a lever (from its pivot b to its top t, a share u along it, turned as it stands)
   onLever(b, t, q, u) { _cv3.set(t[0] - b[0], t[1] - b[1], t[2] - b[2]).multiplyScalar(u).applyQuaternion(q); return [b[0] + _cv3.x, b[1] + _cv3.y, b[2] + _cv3.z]; },
   // the right hand's hold on the lever: the palm over a gate lever's knob, fingers forward over it; a handshake round a
   // sequential lever's handle or the hydraulic handbrake's grip; the old handbrake gripped from above, the thumb on its button
   leverPose() { const R = this.R, q = this.leverQ(_cq2), lb = R.leverBase, lt = R.leverTop;
-    if (this.lever === 'H') { const k = this.onLever(lb, lt, q, 1.03), Z = cv3.norm([-0.1, -0.78, 0.62]), Y = cv3.norm(cv3.sub([-0.22, -0.18, 1], cv3.mul(Z, cv3.dot([-0.22, -0.18, 1], Z)))), X = cv3.cross(Y, Z);
+    if (this.lever === 'H') { const k = this.onLever(lb, lt, q, R.works110 ? 1 : 1.03), Z = cv3.norm([-0.1, -0.78, 0.62]), Y = cv3.norm(cv3.sub([-0.22, -0.18, 1], cv3.mul(Z, cv3.dot([-0.22, -0.18, 1], Z)))), X = cv3.cross(Y, Z);
       return { W: cv3.sub(cv3.sub(k, cv3.mul(Z, 0.042)), cv3.mul(Y, 0.052)), X, Y, Z }; }
     const top = this.onLever(lb, lt, q, 1), lo = this.onLever(lb, lt, q, 0.88), d = cv3.norm(cv3.sub(top, lo)), c = cv3.madd(top, d, -0.004);
     return this.handshake(c, d, 0.016); },
@@ -51079,7 +51670,7 @@ Object.assign(CrewAnim.prototype, {
     return { W: cv3.sub(cv3.sub(c, cv3.mul(Z, r + 0.017)), cv3.mul(Yf, 0.068)), X, Y: Yf, Z }; },
   hbPose() { const hb = this.R.hb, q = this.hbQ(_cq2);
     if (hb.kind === 'hyd') { const top = this.onLever(hb.base, hb.top, q, 1), lo = this.onLever(hb.base, hb.top, q, 0.8), d = cv3.norm(cv3.sub(top, lo)); return this.handshake(cv3.madd(top, d, -0.045), d, 0.0175); }
-    const end = this.onLever(hb.base, hb.top, q, 0.95), d = cv3.norm(cv3.sub(this.onLever(hb.base, hb.top, q, 1), this.onLever(hb.base, hb.top, q, 0.5)));
+    const end = this.onLever(hb.base, hb.top, q, this.R.works110 ? 0.81 : 0.95), d = cv3.norm(cv3.sub(this.onLever(hb.base, hb.top, q, 1), this.onLever(hb.base, hb.top, q, 0.5)));
     const Z = cv3.norm(cv3.sub([0.15, -1, 0], cv3.mul(d, cv3.dot([0.15, -1, 0], d)))), Y = cv3.norm(cv3.cross(d, Z)), Yf = Y[0] < 0 ? cv3.mul(Y, -1) : Y, X = cv3.cross(Yf, Z);
     return { W: cv3.sub(cv3.sub(end, cv3.mul(Z, 0.03)), cv3.mul(Yf, 0.065)), X, Y: Yf, Z }; },
   // the parking brake's knob (a truck's, low on the dash by the door): the handbrake wanted, the left hand leaves the
@@ -51322,9 +51913,10 @@ Object.assign(CrewAnim.prototype, {
         // (round 73: heel and toe - the ball of the right foot on the brake's right side, the foot rolled onto its outside
         // edge over the throttle beside it)
         const base = i >= 0 ? cv3.add(J.anR, [pads[i].pad[0] - pads[2].pad[0] + (ht ? (pads[2].pad[0] - pads[1].pad[0]) * 0.45 : 0), 0, 0]) : J['an' + k], F0 = J['foot' + k];
-        const want = cv3.madd(base, F0.Z, press * 0.05 - (i < 0 ? 0 : 0)), cur = ft[k], d = cv3.sub(want, cur), l = cv3.len(d), mv = Math.min(l, dt * 1.6);
+        const pd = i>=0 && R.works110 && pads[i], angle = press*(pd ? pd.angle : -0.28);
+        const want = pd ? ankle110(pd,angle,base[0]) : cv3.madd(base, F0.Z, press * 0.05), cur = ft[k], d = cv3.sub(want, cur), l = cv3.len(d), mv = Math.min(l, dt * 1.6);
         for (let j = 0; j < 3; j++) cur[j] += l > 1e-6 ? d[j] / l * mv : 0;
-        const an = cv3.add(cur, [0, Math.min(0.035, l * 0.6), 0]), tilt = -press * 0.28; let Fq = { X: F0.X, Y: cv3.rot(F0.Y, F0.X, tilt), Z: cv3.rot(F0.Z, F0.X, tilt) };
+        const an = cv3.add(cur, [0, Math.min(0.035, l * 0.6), 0]), tilt = angle; let Fq = { X: F0.X, Y: cv3.rot(F0.Y, F0.X, tilt), Z: cv3.rot(F0.Z, F0.X, tilt) };
         if (k === 'R') { this.roll73 += ((ht ? 0.3 : 0) - this.roll73) * Math.min(1, dt * 18); if (Math.abs(this.roll73) > 1e-3) Fq = { X: cv3.rot(Fq.X, Fq.Y, this.roll73), Y: Fq.Y, Z: cv3.rot(Fq.Z, Fq.Y, this.roll73) }; }
         this.leg('D', k, an, Fq, [sd * 0.18, 0.8, 0.3]); } }
     if (!this.solo) for (const k of ['L', 'R']) { const J = R.J.C, sd = k === 'L' ? 1 : -1; this.leg('C', k, J['an' + k], J['foot' + k], [sd * 0.18, 0.8, 0.3]); }
@@ -51333,7 +51925,7 @@ Object.assign(CrewAnim.prototype, {
     if (this.lever === 'H' || this.lever === 'seq') this.leverQ(b('Lever').quaternion);
     this.hbQ(b('HB').quaternion);
     if (R.hb.kind === 'knob') { const hb = R.hb, d = cv3.norm(cv3.sub(hb.top, hb.base)), k = 0.03 * this.hbK; b('HB').position.set(hb.base[0] + d[0] * k, hb.base[1] + d[1] * k, hb.base[2] + d[2] * k); }
-    for (let i = 0; i < 3; i++) b('Pedal' + i).rotation.x = -this.ped[i] * 0.28;
+    for (let i = 0; i < 3; i++) b('Pedal' + i).rotation.x = this.ped[i] * (R.pedals[i].angle || -0.28);
     if (this.lever === 'paddle') for (const k of ['L', 'R']) { const pb = b('Paddle' + k); if (pb) pb.rotation.x = -(this.paddle[k] > 0 ? Math.sin(Math.PI * this.paddle[k] / 0.17) : 0) * 0.3; }
     // ---- the driver's own view: the head left out ----
     const sc = s.cockpit ? 1e-3 : 1; b('DNeck').scale.set(sc, sc, sc);
@@ -56639,7 +57231,9 @@ const CarDmg = {
   // about its hinge point; what is mounted on it rides with it (its fittings, no longer torn off on their own; its lamps,
   // their wiring torn), and its window while that is whole
   panelLift(rig, Q) {
-    if (Q.g) return; const H = rig.dv, hp = Q.P.hinge.p, grp = new THREE.Group(); grp.name = 'Panel_' + Q.P.id; grp.position.set(hp[0], hp[1], hp[2]);
+    if (Q.g) return;
+    if (Q.P.engine && rig.bay?.works110 && ck74On()) detail110(rig,true);
+    const H = rig.dv, hp = Q.P.hinge.p, grp = new THREE.Group(); grp.name = 'Panel_' + Q.P.id; grp.position.set(hp[0], hp[1], hp[2]);
     for (const { mi, list } of Q.tri) { const mm = H.M[mi], a = mm.g.attributes.position.array, col = mm.g.attributes.color, Pp = [], Cc = [], kept = [];
       for (const t of list) { if (mm.gone[t]) continue; for (let j = 0; j < 9; j++) Pp.push(a[t * 9 + j] - hp[j % 3]); if (col) for (let j = 0; j < 9; j++) Cc.push(col.array[t * 9 + j]); mm.gone[t] = 1; kept.push(t); }
       mm.dirty = true; if (!Pp.length) continue;
@@ -56757,7 +57351,9 @@ const CarDmg = {
     Damage.say(PANEL_SAY[Q.P.kind] + ' torn off'); Snd.rip('metal', rig, Q.P.hinge.p);
   },
   // a panel already lost (put back as it was saved): its triangles gone, quietly
-  panelGone(rig, Q) { const H = rig.dv; for (const { mi, list } of Q.tri) { const mm = H.M[mi]; for (const t of list) mm.gone[t] = 1; mm.dirty = true; }
+  panelGone(rig, Q) {
+    if (Q.P.engine && rig.bay?.works110 && ck74On()) detail110(rig,true);
+    const H = rig.dv; for (const { mi, list } of Q.tri) { const mm = H.M[mi]; for (const t of list) mm.gone[t] = 1; mm.dirty = true; }
     const inQ = (mi, t) => Q.tri.some(q => q.mi === mi && q.list.includes(t)); for (const f of H.fits) if (!f.gone && f.items.every(it => inQ(it.mi, it.start))) f.gone = true;
     for (const l of Q.lamps) this.breakLamp(rig, l, true); Q.st = 'gone'; if (Q.pane) H.broken[Q.pane] = 1; H.ver = -1; },
   // a wheel come off rolls away on its own

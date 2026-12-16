@@ -3,6 +3,12 @@
 Anyone with the link can play every mode: single stages, full rallies, and races against friends. Nobody needs an
 account; each player types a name.
 
+## Build 110
+
+[Inspect the Group B drivetrains and controls](src/round110/README.md). In **Looks → Interior**, select
+**Shifter**, **Pedals** or **Engine bay**. Each factory entry has its own mount positions, lever travel
+and powertrain layout. Revised gear ratios and differential settings affect driving and stage times.
+
 ## Build 109
 
 [Compare the eight Group B cockpits](src/round109/README.md) with the competition photographs.

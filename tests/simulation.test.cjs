@@ -232,3 +232,24 @@ test('the flexible ring option develops load and propels the car on all three su
     assert.ok(c.w.every(w=>w.ft && w.ftOn) && c.u>0,type);
   }
 });
+
+test('all eight Group B drivetrains pull away, upshift under load and brake to a stop', () => {
+  const T=stage('202','cedar'), restore=sim.flat(T.pts[237].y);
+  try {
+    const cars=sim.CARS.filter(s=>s.cls==='B');
+    assert.equal(cars.length,8);
+    for(const car of cars) {
+      const {c,S}=driver(T,car,237);
+      const step=(throttle,brake,hold,handbrake)=>{
+        sim.stepCar(c,S,{auto:true,throttle,brake,steer:0,handbrake},1/240,T,{hold,noRev:true});
+        c.ev.length=0;
+        assert.ok(Number.isFinite(c.u+c.v+c.rpm+c.gear),S.id);
+      };
+      for(let i=0;i<160;i++)step(0,1,true,false);
+      for(let i=0;i<1560&&(c.gear<2||c.u<15);i++)step(Math.min(.87,.58+i/440),0,false,false);
+      assert.ok(c.gear>=2&&c.u>=15,S.id+' launch');
+      for(let i=0;i<1010;i++)step(0,.9,false,i>=45&&i<160);
+      assert.ok(Math.abs(c.u)<.15,S.id+' braking '+c.u);
+    }
+  } finally {restore();}
+});
