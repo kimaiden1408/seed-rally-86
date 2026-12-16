@@ -83,6 +83,19 @@ function prepare({level,night,images,render,groupB,groupA,bodywork,cabin,drivetr
         summary.meshes++;
         summary.exterior+=count;
         const gb=g.userData.gb;
+        // Wings span x, sit above the belt line and extend behind the
+        // rear axle. Part ranges index the original, unmerged triangles.
+        if(s.cls==='A'&&m.name==='BodyMesh'){
+          const wings=gb.parts.filter(p=>['deckSpoiler','archWing','roofLip','whaleTail'].includes(p.tag));
+          if(!wings.length)throw Error(id+' missing rear aero');
+          const bounds=new T.Box3(),v=new T.Vector3();
+          for(const part of wings)for(let j=part.start*9;j<part.end*9;j+=3)
+            bounds.expandByPoint(v.fromArray(P,j));
+          if(bounds.min.y<.76 || bounds.max.y>1.57 || bounds.max.z>-.65 ||
+             bounds.min.z<W[2].z-1.29 || bounds.max.x-bounds.min.x<1.13)
+            throw Error(id+' rear aero outside body '+JSON.stringify(bounds));
+          summary.wingMM=[bounds.min,bounds.max].map(p=>p.toArray().map(t=>Math.round(t*1000)));
+        }
         if (gb.pn.length!==count || (gb.cov && gb.cov.length!==count) ||
             gb.parts.some(p=>p.start<0 || p.end>count || p.start>=p.end)) throw Error(id+' panel range');
         for (let i=0;i<count*3;i+=3) {

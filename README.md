@@ -3,6 +3,10 @@
 Anyone with the link can play every mode: single stages, full rallies, and races against friends. Nobody needs an
 account; each player types a name.
 
+## Build 114
+
+[Review the eight Group A body revisions](src/round114/README.md) in front, side, rear and overhead views. The gallery includes close-ups of the lights, grilles and bumpers, plus reference links and browser geometry costs.
+
 ## Build 113
 
 [Inspect the eight Group A cars](src/round113/README.md). Each has its own bodywork, instruments, controls and competition gear set. Open **Looks → Interior** to inspect the shifter, pedals, engine bay, intake, exhaust and tailpipe. The review includes day and night galleries, reference links, and measured changes from Build 112.

@@ -109,3 +109,51 @@ for(const s of cars)test(s.id+' sections, lenses, drive layout and intake and ex
     if(j)assert.ok(v.len(v.sub(t,q.path[j-1]))>1e-6,q.tag);
   }
 });
+
+const {skin,contours,ends,apron,rake}=new Function(
+  section('const GA113 =','const GB107 =')+
+  'return {skin:GA114,contours:outline114,ends:ends114,apron:apron114,rake:rake114};'
+)();
+
+test('Group A lamp contours are convex before gasket offset and cell clipping',()=>{
+  for(const [id,lamps] of Object.entries(contours)){
+    assert.ok(skin[id]);
+    for(const [kind,path] of Object.entries(lamps)){
+      assert.ok(path.length>=6);
+      for(let i=0;i<path.length;i++){
+        const [x,y]=path[i],[u,v]=path[(i+1)%path.length],[a,b]=path[(i+2)%path.length];
+        assert.ok(Math.max(Math.abs(x),Math.abs(y))<=50);
+        assert.ok((u-x)*(b-v)-(v-y)*(a-u)>0,id+' '+kind+' corner '+i);
+      }
+    }
+  }
+});
+
+test('Group A lamps and end caps follow the same return without moving the centreline',()=>{
+  assert.deepEqual(Object.keys(skin),cars.map(s=>s.id));
+  for(const s of cars)for(const dir of [1,-1]){
+    const D={gb107:s.id},z=dir*2,c={D,zOff:0,zf:2,zr:-2};
+    const sink={p:[-.68,.55,z,0,.7,z,.68,.55,z,0,.55,0,.6,.55,z,.4,.55,z],
+      parts:[{kind:'shell',start:0,end:1},{kind:'wheel',start:1,end:2}]};
+    ends(sink,D,c.zf,c.zr);
+    const k=rake(c,z+.019*dir);
+    assert.ok(k>0&&k<.25);
+    assert.equal(sink.p[2],z-dir*.68*k);
+    assert.equal(sink.p[2],sink.p[8]);
+    assert.equal(sink.p[5],z);
+    assert.equal(sink.p[14],z);
+    assert.ok(rake(c,z+.09*dir)<k);
+    assert.equal(rake(c,z+.29*dir),0);
+  }
+});
+
+test('Competition aprons meet both arch lands and preserve the 90 mm bumper allowance',()=>{
+  for(const s of cars)for(const ai of [0,1]){
+    const dir=ai?-1:1,z=dir*2,stop=dir*1.63,pts=[];
+    const sink={begin(){},end(){},quad(a,b,c,d){pts.push(a,b,c,d);}};
+    apron(sink,{gb107:s.id},ai,z,stop,()=>({P:[null,null,null,[.799,.4]]}),[.9,.9,.9]);
+    assert.ok(pts.every(([x,y,t])=>Math.abs(x)<=s.width/2&&y>.15&&y<.65&&dir*(t-stop)>=0),s.id);
+    assert.equal(Math.max(...pts.map(a=>dir*a[2])),2.09);
+    for(const sd of [-1,1])assert.ok(pts.some(([x,,t])=>t===stop&&sd*x>0));
+  }
+});
