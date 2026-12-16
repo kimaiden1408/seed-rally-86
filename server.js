@@ -83,7 +83,8 @@ function storeTimes(uid, c) {
 // (sent compressed: kept ready as brotli and gzip, from the files made with it when they match it, or made here)
 const PAGE = path.join(__dirname, 'index.html');
 const page = (() => {
-  const raw = fs.readFileSync(PAGE), etag = '"' + crypto.createHash('sha1').update(raw).digest('hex').slice(0, 20) + '"';
+  const raw = require('./src/round110c/page.cjs')(fs.readFileSync(PAGE));
+  const etag = '"' + crypto.createHash('sha1').update(raw).digest('hex').slice(0, 20) + '"';
   const ready = (ext, unzip) => { try { const b = fs.readFileSync(PAGE + ext); if (unzip(b).equals(raw)) return b; } catch (e) { } return null; };
   const br = ready('.br', zlib.brotliDecompressSync) || zlib.brotliCompressSync(raw, { params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 9, [zlib.constants.BROTLI_PARAM_SIZE_HINT]: raw.length } });
   const gz = ready('.gz', zlib.gunzipSync) || zlib.gzipSync(raw, { level: 9 });

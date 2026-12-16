@@ -5,7 +5,9 @@ const fs = require('node:fs');
 const path = require('node:path');
 const zlib = require('node:zlib');
 const file = path.join(__dirname, '..', 'index.html');
-const raw = fs.readFileSync(file);
+const sourcePage = fs.readFileSync(file);
+const drivingPage = require('../src/round110c/page.cjs');
+const raw = drivingPage(sourcePage);
 const html = raw.toString();
 function section(start, end) {
   const i = html.indexOf(start), j = html.indexOf(end, i + start.length);
@@ -40,8 +42,8 @@ const katana = sim.CARS.find(s => s.id === 'katana_evo');
 
 test('browser, Earth and rally scripts parse and both page encodings match', () => {
   for (const [,script] of html.matchAll(/<script(?![^>]*src)[^>]*>([\s\S]*?)<\/script>/g)) new Function(script);
-  assert.ok(zlib.gunzipSync(fs.readFileSync(file+'.gz')).equals(raw));
-  assert.ok(zlib.brotliDecompressSync(fs.readFileSync(file+'.br')).equals(raw));
+  assert.ok(zlib.gunzipSync(fs.readFileSync(file+'.gz')).equals(sourcePage));
+  assert.ok(zlib.brotliDecompressSync(fs.readFileSync(file+'.br')).equals(sourcePage));
   assert.ok(html.includes('src="vendor/three.r128.min.js"'));
 });
 
@@ -252,4 +254,62 @@ test('all eight Group B drivetrains pull away, upshift under load and brake to a
       assert.ok(Math.abs(c.u)<.15,S.id+' braking '+c.u);
     }
   } finally {restore();}
+});
+
+test('delayed draws use one timer and never double-step, run hidden or advance pause', () => {
+  let now=0, timer=null, inputs=0, draws=0, updates=0;
+  const G={state:'run',paused:false,car:{}}, doc={hidden:false};
+  const MP={tick(){},racing(){return false;}};
+  const {clock:C}=drivingClock(()=>{});
+  const schedule=(fn,delay)=>{
+    assert.equal(timer,null,'parallel driving timer');
+    timer={fn,delay};
+    return 1;
+  };
+  const fire=()=>{
+    const cb=timer;
+    timer=null;
+    now+=cb.delay;
+    cb.fn();
+  };
+  const step=()=>{
+    let n=C.due(now);
+    while(n--) C.step();
+  };
+  const W=new Function('DriveClock','G','document','MP','Atmos','performance','setTimeout',
+    'updateRun','pollInput','render',section('const DriveWake = {','function frame(now)')+'return DriveWake;')(
+      C,G,doc,MP,{update(){updates++;}},{now:()=>now},schedule,step,()=>inputs++,()=>draws++);
+  C.reset(0); W.start(); W.start();
+  for(let i=0;i<30;i++) {
+    fire();
+    const n=C.ticks;
+    step();
+    assert.equal(C.ticks,n);
+  }
+  assert.equal(C.ticks,Math.floor(now*0.24));
+  assert.equal(C.lost,0);
+  assert.equal(W.count,30);
+  assert.equal(inputs,30);
+  assert.equal(updates,30);
+  assert.equal(draws,0);
+  const ticks=C.ticks;
+  G.paused=true; fire();
+  assert.equal(C.ticks,ticks);
+  assert.equal(timer,null);
+  G.paused=false; W.arm();
+  doc.hidden=true; fire();
+  assert.equal(C.ticks,ticks);
+  assert.equal(timer,null);
+  doc.hidden=false; W.arm();
+  G.state='menu'; fire();
+  assert.equal(C.ticks,ticks);
+  assert.equal(timer,null);
+});
+
+test('the Node and static builds share one timer, even on a repeat build', () => {
+  assert.equal(drivingPage(raw),raw);
+  assert.ok(html.includes("const SR86_BUILD = '110C';"));
+  assert.equal(html.split('const DriveWake = {').length,2);
+  assert.equal(html.split('DriveWake.start();').length,2);
+  assert.throws(()=>drivingPage(Buffer.from('<html></html>')),/Cannot apply/);
 });

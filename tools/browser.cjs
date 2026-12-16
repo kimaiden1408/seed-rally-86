@@ -65,6 +65,32 @@ async function drive(page) {
   });
   console.log(still);
   if (has('webgl1')) assert.equal(still.webgl2,false);
+  if (has('stall')) {
+    // Hold only the animation callbacks. The event loop, input and timers stay
+    // available, as when presentation waits on a slow renderer.
+    const result=await page.evaluate(async()=>{
+      const raf=window.requestAnimationFrame;
+      const held=[];
+      window.requestAnimationFrame=fn=>{ held.push(fn); return -held.length; };
+      try {
+        // Let the callback already in the browser's queue run once.
+        await new Promise(resolve=>raf.call(window,resolve));
+        const a=DriveClock.active, t=DriveClock.ticks, l=DriveClock.lost;
+        const f=renderer.info.render.frame,w=DriveWake.count;
+        await new Promise(resolve=>setTimeout(resolve,2000));
+        return {renders:renderer.info.render.frame-f, timerUpdates:DriveWake.count-w,
+          elapsed:DriveClock.active-a, simulated:(DriveClock.ticks-t)/240, lost:DriveClock.lost-l};
+      } finally {
+        window.requestAnimationFrame=raf;
+        for (const cb of held) raf.call(window,cb);
+      }
+    });
+    console.log('Delayed presentation',result);
+    assert.equal(result.renders,0);
+    assert.ok(result.timerUpdates>0 && result.simulated>1.5);
+    assert.equal(result.lost,0);
+    assert.ok(Math.abs(result.elapsed-result.simulated)<1/240);
+  }
   const session=mobile ? await page.context().newCDPSession(page) : null;
   async function press(...buttons) {
     const points=await Promise.all(buttons.map(async (button,id)=>{
@@ -77,7 +103,7 @@ async function drive(page) {
   if (mobile) await press('gas');
   else await page.keyboard.down('ArrowUp');
   const report=await page.evaluate(async()=>{
-    const t=performance.now(),s=G.time,l=DriveClock.lost,v=DriveClock.ticks,st=DriveClock.stamp;
+    const t=performance.now(),s=G.time,l=DriveClock.lost,v=DriveClock.ticks,st=DriveClock.stamp,w=DriveWake.count;
     let prev=t;
     const dt=[];
     while(performance.now()-t<8000){
@@ -88,7 +114,7 @@ async function drive(page) {
     }
     dt.sort((a,b)=>a-b);
     return {wallMs:prev-t,frames:dt.length,simSeconds:G.time-s,activeMs:DriveClock.stamp-st,
-      ticks:DriveClock.ticks-v,pendingTicks:DriveClock.pending,lostSeconds:DriveClock.lost-l,
+      ticks:DriveClock.ticks-v,timerUpdates:DriveWake.count-w,pendingTicks:DriveClock.pending,lostSeconds:DriveClock.lost-l,
       p50:dt[Math.floor(dt.length*.5)],p95:dt[Math.ceil(dt.length*.95)-1]};
   });
   assert.ok(report.ticks>0 && report.simSeconds>0);

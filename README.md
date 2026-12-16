@@ -3,6 +3,15 @@
 Anyone with the link can play every mode: single stages, full rallies, and races against friends. Nobody needs an
 account; each player types a name.
 
+## Build 110C
+
+The car and controls can now advance while the browser delays drawing. The timer shares the
+240 Hz simulation clock with the frame loop. See the [browser measurements and limits](src/round110c/README.md).
+
+Run `npm ci` and `npm start`, then open [stage 202](http://localhost:8080/#202/midday/clear).
+The Node server serves 110C directly. **For static hosting, run `npm run verify` first.**
+The checked-in HTML and compressed copies are the round 110 input to that build.
+
 ## Build 110
 
 [Inspect the Group B drivetrains and controls](src/round110/README.md). In **Looks → Interior**, select
@@ -115,12 +124,13 @@ Prices and limits are Render's and GitHub's as of October 2026 and may change.
 
 ## Updating the game
 
-The playable code lives in the root `index.html`. The historical scripts in `src/round*/` document
-individual updates. Running them over the current build can overwrite newer changes.
+The page builder uses the root `index.html` and `src/round110c/`. Edit the timer in
+`src/round110c/drive-wake.js`. Earlier round scripts are historical snapshots and can
+overwrite newer changes.
 
 1. Install Node.js 18 or newer. Run `npm ci` in the repository root.
 2. After editing the page, run `npm run verify`. This rebuilds and checks both compressed copies
-   and runs the simulation and server tests. Use `npm test` for an already built checkout.
+   and runs the simulation and server tests. Use `npm test` to check the candidate without writing files.
 3. Run `npm start`. The page at [localhost](http://localhost:8080/) uses the local race server,
    irrespective of `config.js`.
 4. For deployment, keep `index.html`, its `.br` and `.gz` copies, and the complete `vendor/` folder together.

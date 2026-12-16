@@ -37,6 +37,11 @@ test('local renderer, compressed courses and conditional requests', {timeout:300
   const get = (p,accept,extra={},method='GET')=>fetch(url+p,{headers:{'accept-encoding':accept,...extra},method});
   const bytes = async r=>Buffer.from(await r.arrayBuffer());
   const js='vendor/three.r128.min.js', course='real/turini.json';
+  const expected = require('../src/round110c/page.cjs')(fs.readFileSync(path.join(cwd,'index.html')));
+  assert.ok(expected.includes("const SR86_BUILD = '110C';"));
+  const response = await get('','gzip');
+  assert.equal(response.headers.get('content-encoding'),'gzip');
+  assert.ok((await bytes(response)).equals(expected));
   const renderer = await get(js,'gzip');
   assert.equal(renderer.headers.get('content-encoding'),'gzip');
   assert.ok((await bytes(renderer)).equals(fs.readFileSync(path.join(cwd,js))));
