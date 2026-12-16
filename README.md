@@ -3,6 +3,12 @@
 Anyone with the link can play every mode: single stages, full rallies, and races against friends. Nobody needs an
 account; each player types a name.
 
+## Build 108
+
+[Inspect the eight Group B cars](src/round108/README.md) from six angles and compare the front and
+rear details with photographic references. This revision reshapes the bodywork, glass, lamps, cooling
+openings, arches and bumpers. The original IDs, wheel centres and driving specifications are unchanged.
+
 ## Build 107
 
 [Explore all eight Group B exteriors and cockpits](src/round107/README.md). Each car has six exterior

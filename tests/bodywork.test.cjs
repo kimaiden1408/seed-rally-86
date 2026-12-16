@@ -1,0 +1,77 @@
+'use strict';
+const test=require('node:test');
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const path=require('node:path');
+const html=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8');
+const section=(a,b)=>{
+  const i=html.indexOf(a),j=html.indexOf(b,i+1);
+  assert.ok(i>=0&&j>i,a);
+  return html.slice(i,j);
+};
+const {profiles,fit,sample,cells,segments,kinds}=new Function(
+  section('const GB108 = {','// Group B competition cars.')+
+  section('const lens108 = {','function seams108(')+
+  section('const LAMP_KIND =','\n')+
+  section('function lampSegments(','// the part of convex polygon')+
+  section('function lamp37Faces(','const lamp37Big')+
+  'return {profiles:GB108,fit:groupB108,sample:section108,cells:lens108,segments:lampSegments,kinds:LAMP_KIND};')();
+const ids=require('../src/round106/reference.json').filter(v=>v.cls==='B').map(v=>v.id);
+test('each Group B shell has its own ordered sections with no overshoot',()=>{
+  assert.deepEqual(Object.keys(profiles).sort(),ids.slice().sort());
+  assert.deepEqual(Object.keys(cells).sort(),ids.slice().sort());
+  for(const id of ids){
+    for(const run of [profiles[id].nose,profiles[id].tail].filter(Boolean)){
+      for(let i=0;i<run.length;i++){
+        const [z,shoulder,deck]=run[i];
+        assert.ok(!i||run[i-1][0]>z,id);
+        const {b,dc}=sample(run,z/1000);
+        assert.equal(Math.round(1000*b),shoulder,id);
+        assert.equal(Math.round(1000*(b+0.055+dc)),deck,id);
+        if(!i)continue;
+        const a=run[i-1],mid=sample(run,(z+a[0])/2000);
+        assert.ok(Math.abs(mid.b+0.055+mid.dc-(deck+a[2])/2000)<1e-6,id);
+      }
+    }
+  }
+});
+test('profiling keeps the factory cache immutable and preserves the wheel geometry',()=>{
+  const untouched={};
+  assert.equal(fit(untouched),untouched);
+  for(const id of ids){
+    const s={gb107:id,track:[1.45,1.49],wheelArch:{r:0.38},windows:[{},{},{}],visorN:4,
+      ribs:[1.91,1.816,1.6,0.9,0,-0.65,-1.5,-1.89].map(z=>({z,f:0.24,s:0.32,b:0.8,wb:1.57,ws:1.56,...(Math.abs(z)<0.75?{r:1.25,wr:1.15}:{})})),
+      shape:{nose:{bumper:{}},tail:{bumper:{}}},aero:[['worksBody107',{}],['coachFace',{}]]};
+    const before=JSON.stringify(s), d=fit(s);
+    assert.deepEqual(fit(s),d);
+    assert.equal(JSON.stringify(s),before,id);
+    assert.equal(d.ribs[0].z,s.ribs[0].z);
+    assert.equal(d.ribs.at(-1).z,s.ribs.at(-1).z);
+    assert.equal(d.track,s.track);
+    assert.equal(d.wheelArch,s.wheelArch);
+    assert.equal(d.aero.filter(([name])=>name==='coachwork108').length,1);
+    assert.ok(!d.aero.some(([name])=>name==='coachFace'));
+  }
+});
+test('the two rear clusters mirror and cover each lens exactly once, with separate brake and reverse circuits',()=>{
+  for(const id of ids){
+    const lamps=[1,-1].map(sd=>({kind:'tail',p:[sd*0.57,0.67,-1.9],n:[0,0,-1],w:0.2,h:0.15,cells:cells[id]}));
+    const all=segments(lamps), halves=lamps.map(l=>all.filter(s=>s.l===l));
+    assert.equal(halves[0].length,cells[id].length);
+    assert.ok(halves[0].some(o=>o.g===kinds.tail));
+    assert.ok(halves[0].some(o=>o.cell==='tamb'&&o.g===kinds.none));
+    let area=0;
+    for(const [i,a] of halves[0].entries()){
+      const b=halves[1][i];
+      assert.equal(a.x0,-b.x0,id);assert.equal(a.x1,-b.x1,id);
+      assert.equal(a.y0,b.y0);assert.equal(a.y1,b.y1);
+      assert.ok(a.x1>a.x0&&a.y1>a.y0,id);
+      if(a.cell==='rev')assert.equal(a.g,kinds.rev);
+      area+=(a.x1-a.x0)*(a.y1-a.y0);
+      for(const q of halves[0].slice(0,i)){
+        assert.ok(a.x1<=q.x0||q.x1<=a.x0||a.y1<=q.y0||q.y1<=a.y0,id);
+      }
+    }
+    assert.ok(Math.abs(area-0.03)<1e-8,id);
+  }
+});

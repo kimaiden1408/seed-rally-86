@@ -1,5 +1,5 @@
 'use strict';
-// Browser regression and contact sheets. Usage in src/round106/models.md and src/round107/README.md
+// Browser regression and contact sheets. Usage in src/round106/models.md and src/round108/README.md
 const { chromium } = require('playwright');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -8,14 +8,15 @@ const ref = require('../src/round106/reference.json');
 const origin = 'http://127.0.0.1:' + (process.env.PORT || '8080');
 const out = process.env.GALLERY_DIR;
 const level = process.env.LEVEL || 'high';
-const groupB = process.argv.includes('--group-b');
+const bodywork = process.argv.includes('--bodywork');
+const groupB = bodywork || process.argv.includes('--group-b');
 const night = process.argv.includes('--night');
 const software = process.argv.includes('--software');
 const failures = [];
 const report = [];
 if (out) fs.mkdirSync(out,{recursive:true});
 
-function prepare({level,night,images,groupB}) {
+function prepare({level,night,images,groupB,bodywork}) {
   // Measure the factory rigs without running a race behind the studio.
   frame = () => {};
   Gfx.level = level;
@@ -27,11 +28,18 @@ function prepare({level,night,images,groupB}) {
   scene.background = new T.Color(0xc4cbd3);
   const gl = images && new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});
   if (gl) gl.setSize(800,420);
+  if (bodywork && gl) {
+    gl.toneMapping=T.CustomToneMapping;gl.toneMappingExposure=0.94;
+    key.intensity=0.69;fill.intensity=0.53;
+    scene.children[0].intensity=0.57;
+    scene.background=new T.Color(0xadbac8);
+  }
   const sheet = document.createElement('canvas'), pen = sheet.getContext('2d');
   const rowHeight = 246;
   window.captureCar = ({id,ref,num,total}) => {
     const s = carById(id), r = buildCarMesh(s,false,night);
-    const summary = {id, exterior:0, meshes:0, bad:0, collapsed:0, lamps:[], wheelbase:0};
+    const failures=[];
+    const summary = {id, failures, exterior:0, meshes:0, bad:0, collapsed:0, lamps:[], wheelbase:0};
     try {
       const W = r.wheels.map(w=>w.piv.position);
       if (W.length!==4 || W[0].x<=0 || W[2].x<=0 ||
@@ -61,6 +69,19 @@ function prepare({level,night,images,groupB}) {
         }
       });
       if(groupB) {
+        const heads=r.lamps.filter(l=>l.kind==='head'), tails=r.lamps.filter(l=>l.kind==='tail');
+        const four=id==='vespera_sc'||id==='mamba_tc';
+        if(heads.length!==(four?4:2)||tails.length!==2||tails.some(l=>!l.cells||l.n[2]>=0)||
+           heads.some(l=>l.n[2]<=0)||heads.concat(tails).some(l=>!heads.concat(tails).some(k=>
+             k.kind===l.kind&&Math.abs(k.p[0]+l.p[0])<0.003&&Math.abs(k.p[1]-l.p[1])<0.003)))
+          throw Error(id+' lamp count, orientation or pairing');
+        if(id==='corbeau_maxi'&&r.lamps.filter(l=>l.kind==='aux'||l.kind==='fog').length!==6)
+          throw Error('Maxi pod count');
+        CarLights.glowFor(r);
+        const faces=r._faces.geometry;
+        summary.lensTriangles=faces.index.count/3;
+        for(const a of Object.values(faces.attributes))for(const v of a.array)if(!Number.isFinite(v))summary.bad++;
+        for(const l of heads.concat(tails))if(!l._gp?.length||!l._fv?.length)throw Error(id+' inactive light');
         const cab=r.root.getObjectByName('InteriorMesh'), mesh=cab.geometry;
         summary.interior=mesh.attributes.position.count/3;
         summary.eye=r.eye.position.toArray();
@@ -109,7 +130,6 @@ function prepare({level,night,images,groupB}) {
       const camera=new T.OrthographicCamera(-width/2,width/2,0.2625*width,-0.2625*width,0.01,80);
       scene.add(r.root);
       if(groupB){
-        CarLights.glowFor(r);
         if(r._glow) r._glow.visible=false;
         const board=document.createElement('canvas'), ctx=board.getContext('2d');
         board.width=1440; board.height=1236;
@@ -128,6 +148,21 @@ function prepare({level,night,images,groupB}) {
           const col=480*(j%3), row=55+282*Math.floor(j/3);
           ctx.drawImage(gl.domElement,col,row,480,252);caption(label,col+15,row+20+252);
         });
+        if(bodywork) {
+          gl.setSize(1440,756);
+          for(const dir of [1,-1]) {
+            const len=dir===1?bounds.max.z:bounds.min.z;
+            const target=new T.Vector3(0,0.746,len-dir*0.79);
+            const cam=new T.PerspectiveCamera(24,1440/756,0.03,60);
+            cam.position.set(2.33*dir,1.51,len+dir*3.37);
+            cam.lookAt(target);
+            gl.render(scene,cam);
+            ctx.drawImage(gl.domElement,260,0,924,756,dir===1?0:722,619,718,588);
+          }
+          gl.setSize(800,420);
+          caption('FRONT DETAILS',17,1226); caption('REAR DETAILS',738,1226);
+          return {summary,image:board.toDataURL('image/jpeg',0.93).split(',')[1]};
+        }
         // Wide inspection view without crew, just behind the wheel.
         const crew=r.root.getObjectByName('CrewMesh'), cg=crew.geometry;
         const wh=crew.skeleton.bones.indexOf(r.I.wheel), skin=cg.attributes.skinIndex;
@@ -178,13 +213,14 @@ function prepare({level,night,images,groupB}) {
     await page.addInitScript(()=>localStorage.setItem('sr86.gfx','"vlow"'));
     await page.goto(origin+'/#202/midday/clear',{waitUntil:'domcontentloaded',timeout:90000});
     await page.waitForFunction(()=>typeof G==='object' && G.T,null,{timeout:60000});
-    const ids=await page.evaluate(prepare,{level,night,images:!!out,groupB});
+    const ids=await page.evaluate(prepare,{level,night,images:!!out,groupB,bodywork});
     assert.deepEqual(ids.sort(),ref.map(q=>q.id).sort());
     for (const cls of new Set(ref.map(c=>c.cls))) {
       if (groupB && cls!=='B') continue;
       const list=ref.filter(q=>q.cls===cls);
       for (const [num,item] of list.entries()) {
         const {summary:q,image}=await page.evaluate(data=>captureCar(data),{...item,num,total:list.length});
+        failures.push(...q.failures); delete q.failures;
         report.push(q);
         if (q.bad || q.collapsed || q.shell.nonManifoldEdges || q.shell.windingConflicts || q.meshes!==3 || !q.exterior || (!night && q.exterior>item.before))
           failures.push({id:q.id,bad:q.bad,collapsed:q.collapsed,meshes:q.meshes,triangles:q.exterior,shell:q.shell});
