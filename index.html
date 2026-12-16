@@ -16401,10 +16401,17 @@ const ENG_DEF = { B: { ign: 0.8, inlet: ['bay', 0.66] }, A: { ign: 0.5, inlet: [
   R2: { ign: 0.1, inlet: ['bay', 0.84], cr: 10, restr: true }, G4: { ign: 0.9, inlet: ['bay', 0.64], cr: 10.5 },
   // (the diesels have no ignition to drown; their compression is about 17:1)
   SP: { ign: 0, inlet: ['bay', 1.2], cr: 17 } };
+// Works exhaust bore per outlet (mm), tip forward of rear axle and
+// tip height (m). Bore is a packaging estimate, not a homologation figure.
+const GAS111 = {
+  ardent_5t:[76,-.93,.235],vespera_sc:[46,-.623,.26],petrel_m4:[72,-.6703,.217],
+  halberd_x4:[76,-.826,.262],mamba_tc:[76,-.906,.286],tasman_6r:[54,-1.0572,.248],
+  bantam_6x:[57,-.591,.248],corbeau_maxi:[70,.49,.17]
+};
 const ENG_LAY = {
-  ardent_5t: { exit: 'side', cr: 7 }, vespera_sc: { pos: 'mid', cr: 7.5, ic: 'none', inlet: ['quarter', 0.96] }, petrel_m4: { pos: 'mid', cr: 7, ic: 'side', inlet: ['roof', 1.12] },
-  halberd_x4: { pos: 'mid', cr: 7.6, ic: 'side', inlet: ['quarter', 0.96] }, mamba_tc: { pos: 'mid', cr: 7, ic: 'side', inlet: ['roof', 1.12] },
-  tasman_6r: { pos: 'rear', cool: 'air', cr: 10.3, inlet: ['deck', 0.84] }, bantam_6x: { pos: 'mid', cr: 11.8, inlet: ['quarter', 1.0] }, corbeau_maxi: { pos: 'mid', cr: 7, ic: 'side', inlet: ['quarter', 0.94] },
+  ardent_5t: { cr: 7, exhY: 0.235 }, vespera_sc: { pos: 'mid', cr: 7.5, ic: 'none', inlet: ['quarter', 0.96] }, petrel_m4: { pos: 'mid', cr: 7, ic: 'w2a', inlet: ['roof', 1.12] },
+  halberd_x4: { pos: 'mid', cr: 7.6, ic: 'top', inlet: ['quarter', 0.96] }, mamba_tc: { pos: 'mid', cr: 7, ic: 'side', inlet: ['roof', 1.12] },
+  tasman_6r: { pos: 'rear', cool: 'air', cr: 10.3, inlet: ['deck', 0.84] }, bantam_6x: { pos: 'mid', cr: 11.8, inlet: ['quarter', 1.0] }, corbeau_maxi: { pos: 'mid', cr: 7, ic: 'w2a', inlet: ['quarter', 0.94], exit: 'side', exhY: 0.17 },
   veloce_hr: { cr: 8 }, sentai_gt4: { cr: 8.5, ic: 'w2a' }, acrobat_2t: { cr: 8, ic: 'top' }, katana_evo: { cr: 8.8 }, bastion_rs: { cr: 8 }, kaiser_3r: { cr: 11 }, ronin_tx: { cr: 8.5 }, hiryu_18t: { cr: 8.5 },
   esker_kr: { cr: 13 }, corvid_f2: { cr: 12.5 }, quintel_20: { cr: 13.2 }, sorrel_ve: { cr: 12.8 }, pavane_2s: { cr: 13.5 }, torvo_20: { cr: 12.6 }, linnet_20v: { cr: 12.4 }, rhodon_kx: { cr: 12.8 },
   halvik_4t: { cr: 9.8 },
@@ -16437,7 +16444,15 @@ function engLayout(S) {
   // a snorkel: the engine's air taken from a pipe up the windscreen pillar, its mouth at the roof's front edge, facing
   // forward (a front engine's airbox is fed by it; a mid or rear engine's scoop is piped to it); little spray reaches it
   E.snk = !!S.snorkel; if (E.snk) { E.inlet = [a - 1.15, ((S.hull && S.hull.roof) || 1.32) + 0.1]; E.inK = 'roof'; E.shelter = 0.03; E.inSrc = [0.35, 0]; }
-  E.exh = L.exit === 'side' ? [-b + 0.35, 0.26] : [H.zr + 0.12, 0.3];
+  // Body-space openings for water exposure, independently of rendering.
+  // Axle-relative offsets come from the fitted factory sockets.
+  const socket=GAS111[S.id];
+  if(S.id==='petrel_m4')E.icP=[-b-.007,.578,.724];
+  if(S.id==='corbeau_maxi')E.icP=[-b+.039,.598,.736];
+  if(S.id==='mamba_tc')E.icP=[-b-.088,.742,.832];
+  if(S.id==='halberd_x4')E.icP=[-b+.22,.9,.99];
+  if(S.id==='ardent_5t'){E.rad=[-b-.372,.45,.8];E.icP=[a+.602,.385,.625];}
+  E.exh = socket&&!S.cu ? [socket[1]-b,socket[2]] : L.exit === 'side' ? [-b + 0.35, 0.26] : [H.zr + 0.12, 0.3];
   // (an engine set higher in a taller vehicle: its coolers, manifold and bay lifted with it; its exhaust's mouth where
   // the vehicle has it)
   if (L.lift) { for (const P of [E.rad, E.icP]) { P[1] += L.lift; P[2] += L.lift; } E.hot[1] += L.lift; E.bay[1] += L.lift; }
@@ -16523,7 +16538,7 @@ function engineSys(c, S, T, D, thr, dt) {
     const spray = (lz, h, kF, kR) => { const z = Math.max(0, at(lz, h) - lv); return (fF * kF + fR * kR) * Math.exp(-z / Hs); };
     const frac = P => clamp((lev(P[0]) - at(P[0], P[1])) / (P[2] - P[1]), 0, 1);
     subIn = lev(E.inlet[0]) - at(E.inlet[0], E.inlet[1]); sprIn = spray(E.inlet[0], E.inlet[1], E.inSrc[0], E.inSrc[1]) * E.shelter;
-    subRadF = frac(E.rad); const radFront = E.pos !== 'mid'; wetRad = clamp(subRadF + 0.55 * spray(E.rad[0], E.rad[1] + 0.1, radFront ? 1 : 0.15, radFront ? 0 : 0.5) * (1 - subRadF), 0, 1);
+    subRadF = frac(E.rad); const radFront = E.pos !== 'mid' && S.id!=='ardent_5t'; wetRad = clamp(subRadF + 0.55 * spray(E.rad[0], E.rad[1] + 0.1, radFront ? 1 : 0.15, radFront ? 0 : 0.5) * (1 - subRadF), 0, 1);
     if (E.ic !== 'none') { subICF = frac(E.icP); sprIC = spray(E.icP[0], E.icP[1], E.ic === 'top' ? 0.3 : E.pos === 'front' ? 1 : 0.15, E.pos === 'front' ? 0 : 0.5); }
     const subHot = lev(E.hot[0]) - at(E.hot[0], E.hot[1]); expHot = clamp(spray(E.hot[0], E.hot[1], E.src[0], E.src[1]) + (subHot > 0 ? 2 + 10 * subHot : 0), 0, 3);
     subBay = lev(E.bay[0]) - at(E.bay[0], E.bay[1]); sprBay = spray(E.bay[0], E.bay[1], E.src[0], E.src[1]);
@@ -28065,6 +28080,423 @@ function wheel109(g,W,wl,wd,w,L,low) {
   }
 }
 
+// Build 111. Fillet the centreline first. Adjacent spans share their end
+// rings, with a rotation-minimizing frame even as a bend goes vertical.
+// No hidden caps between spans. Only the terminal fitting needs a lip.
+function sweep111(s,path,r,k,n=9,steps=3){
+  const {sub,add,mul,len,norm,dot,cross}=cv3;
+  const points=[path[0]];
+  for(let i=1;i+1<path.length;i++){
+    const p=path[i], a=sub(path[i-1],p), b=sub(path[i+1],p);
+    const incoming=norm(mul(a,-1)),outgoing=norm(b),axis=norm(cross(incoming,outgoing));
+    const angle=Math.acos(Math.min(1,Math.max(-1,dot(incoming,outgoing))));
+    const slope=Math.tan(angle*.5);
+    const f=Math.min(len(a)*(i===1?.89:.47),len(b)*(i===path.length-2?.89:.47),r*2.65*slope);
+    // Tight welded joins use one bisector ring. Never roll the inner
+    // surface of an elbow over itself by bending tighter than its bore.
+    if(angle<.21||f<r*1.035*slope){points.push(p);continue;}
+    const A=add(p,mul(incoming,-f)),radial=mul(cross(incoming,axis),f/slope);
+    const centre=sub(A,radial);
+    const slices=angle<.75?2:steps;
+    for(let j=0;j<=slices;j++)points.push(add(centre,cv3.rot(radial,axis,angle*j/slices)));
+  }
+  points.push(path[path.length-1]);
+  let X,D,last;
+  s.begin('tube',null,false,true);
+  for(let i=0;i<points.length;i++){
+    const p=points[i], a=i?norm(sub(p,points[i-1])):null;
+    const b=i+1<points.length?norm(sub(points[i+1],p)):null;
+    const T=a&&b?norm(add(a,b)):a||b;
+    const bisect=a&&b?norm(sub(b,a)):null;
+    const stretch=bisect?Math.min(.37,1/dot(T,a)-1):0;
+    if(!D)X=norm(cross(T,Math.abs(T[1])<.9?[0,1,0]:[1,0,0]));
+    else X=norm(sub(X,mul(add(D,T),dot(X,T)/(1+dot(D,T)))));
+    const Y=cross(T,X),ring=[];
+    for(let j=0;j<n;j++){
+      const q=2*Math.PI*j/n;
+      const v=add(mul(X,r*Math.cos(q)),mul(Y,r*Math.sin(q)));
+      ring.push(add(p,stretch?cv3.madd(v,bisect,dot(bisect,v)*stretch):v));
+    }
+    if(last)for(let j=0;j<n;j++){
+      const h=(j+1)%n;
+      s.quad(last[j],last[h],ring[h],ring[j],k);
+    }
+    last=ring;D=T;
+  }
+  s.end();
+  return points;
+}
+// Crank coordinates in metres. On the Maxi the turbo sits outboard in the
+// right wing and discharges forwards. Keep both housings on the same shaft.
+function snail111(d,at){
+  const reverse=d.name==='maxi',side=d.name==='s4'?-1:1;
+  const p=at(reverse?-.025:-.034,reverse?-.436:d.name==='s1'?-.314:-.296,.519);
+  return (u,v,t)=>cv3.add(p,[d.cross?u:v*side,t,d.cross?v:reverse?-u:u]);
+}
+function flow111(s,d,fine,at,turn){
+  const {name,zc,length:L,E,cross,cyl}=d;
+  const audi=name==='s1',ford=name==='rs200',delta=name==='s4',rally=name==='037',
+    rs=name==='911',metro=name==='6r4',maxi=name==='maxi';
+  const T=snail111(d,at),h=L/2;
+  const {add,sub,madd,norm,len,lerp}=cv3, Y=[0,1,0],Z=[0,0,1];
+  const metal=[.47,.49,.49],white=[.78,.78,.74],iron=[.115,.125,.14],dark=[.026,.03,.036],
+    rubber=[.009,.011,.014],warm=[.365,.211,.133],gold=[.53,.3,.093],red=[.53,.044,.019],blue=[.017,.09,.31],
+    sleeve=audi||delta?red:ford||cross?blue:dark;
+  const start=s.unit;
+  const housing=(p,size,k)=>ckBox(s,p,size,k);
+  const cylPart=(a,b,r,k,n=10,closed=true)=>ckCyl(s,a,b,r,k,n,closed);
+  const port=at(0,.216,.713);
+  // Bank collectors and turbine flanges are also the exhaust route origins.
+  if(!fine){
+    if(rs||metro)for(const sd of [-1,1])E.ex.push(at(-h*.91,sd*(rs?.347:.364),rs?.098:.353));
+    else if(rally)E.ex.push(at(-.197,-.279,.402));
+    else E.ex.push(T(-.155,0,0));
+    if(!rs&&!metro){
+      s.tag='intake plenum';
+      housing(port,[cross?L*.89:.099,.094,cross?.099:L*.89],audi?metal:iron);
+    }
+  }
+  const core=(p,w,b,l,wet=false)=>{
+    s.tag=wet?'water charge cooler':'charge cooler';
+    if(!fine){d.coolers.push(p);housing(p,[w,b,l],wet?metal:iron);return;}
+    for(const sd of [-1,1]){
+      housing(add(p,[sd*(w*.5-.013),0,0]),[.039,b+.008,l+.006],metal);
+      housing(add(p,[0,0,sd*l*.49]),[w+.004,b+.008,.009],white);
+    }
+    if(wet){
+      for(const f of [-.28,.28])housing(add(p,[w*f,0,0]),[.014,b+.009,l+.009],iron);
+    }else for(let j=-7;j<=7;j++){
+      const x=j*(w-.067)/14;
+      housing(add(p,[x,b*.5,0]),[.005,.006,l-.005],metal);
+      if(b>l)housing(add(p,[x,0,l*.5]),[.005,b,.006],metal);
+    }
+  };
+  // Installed core centres. The Ford unit follows the trailing edge of
+  // the greenhouse. The two S4 matrices have independent end tanks.
+  if(audi)core([0,.505,zc+.374],.594,.239,.083);
+  if(ford)core([0,d.roofY,zc+.156],.646,.081,.225);
+  if(delta)for(const sd of [-1,1])core([sd*.363,.787,zc-.104],.193,.089,.303);
+  if(maxi)core([.336,.667,zc-.22],.24,.138,.187,true);
+  if(cross)core([.231,.651,zc-.096],.266,.146,.192,true);
+  if(!fine)return;
+  // Keep the inspected routes, including the component each end mates to.
+  // The base mesh need only retain the collectors and the cooler centres.
+  const flow=d.flow111=[];
+  const run=(tag,from,to,pts,r,k,n=9)=>{
+    s.tag=tag;
+    const path=sweep111(s,pts,r,k,n,r<.013?2:3);
+    flow.push({tag,from,to,path,r});
+    return path;
+  };
+  const clamp=(p,q,r,k=sleeve,span=.052)=>{
+    const u=norm(sub(q,p)),l=Math.min(span,len(sub(q,p))*.52);
+    const on=f=>madd(p,u,l*f);
+    cylPart(on(0),on(1),r+.003,k,11,false);
+    for(const t of [.14,.86])cylPart(on(t-.067),on(t+.067),r+.0047,white,11,false);
+  };
+  const hose=(a,b,P,r=.036,k=metal,tag='charge pipe')=>{
+    run(tag,a,b,P,r,k,11);
+    clamp(P[0],P[1],r);
+    const j=P.length-1;
+    clamp(P[j],P[j-1],r);
+  };
+  const filter=(p,sz,inlet,exit)=>{
+    s.tag='air cleaner';
+    housing(p,sz,dark);
+    const [w,b,l]=sz;
+    housing(add(p,[0,b*.38,0]),[w+.009,.011,l+.009],iron);
+    for(const side of [-1,1])housing(add(p,[side*w*.337,b*.5,0]),[.012,.007,l+.005],metal);
+    const [start,next]=inlet;
+    hose('ambient','filter',inlet,.046,rubber,'fresh air duct');
+    const u=norm(sub(next,start));
+    turn(start,u,[[0,.055,iron],[.004,.055,metal],[.006,.048,iron],[.009,.039,rubber]],12);
+    hose('filter',rally?'rotary valve':'compressor',exit,.042,dark,'inlet trunk');
+  };
+  const hot=(a,b,P,r=.021)=>run('exhaust header',a,b,P,r,warm,8);
+  const primary=(num,b,P)=>{
+    hot('ex'+num,b,P);
+    const u=norm(sub(P[1],P[0]));
+    cylPart(P[0],madd(P[0],u,.026),.027,iron,8);
+    cylPart(madd(P[0],u,.027),madd(P[0],u,.032),.0227,gold,8,false);
+  };
+  s.unit='induction111';
+  if(rs||metro){
+    // Six individual throttle bodies. The Metro has two rows of foam
+    // elements. The SC/RS airbox bridges both banks ahead of the fan.
+    if(rs){
+      s.tag='air cleaner';
+      const a=at(.078,0,.874);
+      turn(a,Z,[[-.105,.047,iron],[-.069,.075,dark],[.11,.107,iron],[.122,.109,metal],[.127,.094,rubber]],14);
+      for(let j=0;j<6;j++)cylPart(add(a,[0,0,j*.026-.05]),add(a,[0,0,j*.026-.045]),.081+j*.004,dark,12,false);
+    }
+    let i=0;
+    for(const sd of [-1,1]){
+      if(rs){
+        s.tag='air horn cover';
+        housing(at(0,.218*sd,.936),[.116,.066,L*.803],dark);
+        hose('filter','bank'+sd,[at(.086,.068*sd,.903),at(.086,.167*sd,.928)],.038,iron,'inlet trunk');
+      }
+      for(let j=-1;j<=1;j++,i++){
+        const u=j*L*.264,v=sd*(rs?.218:.105);
+        const tip=at(u,v,rs?.94:.96);
+        const foot=at(u,v,rs?.48:.62);
+        if(metro){
+          s.tag='foam filter';
+          turn(tip,Y,[[-.03,.043,iron],[-.026,.048,dark],[.046,.048,dark],[.05,.049,red],[.056,.045,dark]],11);
+        }
+        // Throttle castings themselves are lathed by cast110.
+        flow.push({tag:'individual throttle',from:rs?'bank'+sd:'filter'+i,to:'in'+i,path:[tip,foot],r:.032});
+        s.unit='header111';
+        const v0=rs?.253:.237;
+        const merge=E.ex[sd<0?0:1];
+        primary(i,'collector'+(sd<0?0:1),[at(u,sd*v0,rs?.249:.56),
+          at(u,sd*(rs?.265:.322),rs?.086:.502),
+          at(u-.042,sd*((rs?.358:.389)+j*.041),rs?.054:.368+j*.065),merge]);
+        s.unit='induction111';
+      }
+    }
+    s.unit=start;
+    return;
+  }
+  // Plenum seam, fasteners, injector rail and the individual port flanges.
+  s.tag='plenum casting';
+  for(const v of [.193,.237]){
+    cylPart(at(-h*.87,v,.795),at(h*.87,v,.795),.009,metal,8);
+    for(const f of [-.8,.8])cylPart(at(h*f,v,.786),at(h*f,v,.819),.008,iron,6);
+  }
+  for(const sd of [-1,1])cylPart(at(sd*h*.86,.216,.713),at(sd*h*.911,.216,.713),.046,metal,10);
+  const feed=maxi?at(-.045,-.331,.293):T(-.061,0,-.143);
+  const pairs=[at(-.089,-.266,.487),at(-.054,-.209,.398)];
+  for(let j=0;j<cyl;j++){
+    const u=(j-(cyl-1)*.5)*L*.86/cyl;
+    const row=[at(u,.178,.707),at(u,.142,.671),at(u,audi?.049:.109,.629)];
+    run('intake runner','plenum','in'+j,row,.024,metal);
+    clamp(row[0],row[1],.024,audi?red:dark,.022);
+    cylPart(at(u,.153,.687),at(u,.15,.72),.008,gold,6);
+    s.unit='header111';
+    const outer=!j||j===cyl-1;
+    const entry=rally?pairs[outer?0:1]:feed;
+    const offset=(j-(cyl-1)/2)*.042;
+    const v=audi?-.158:-.102;
+    const head=at(u,v,.611);
+    if(rally){
+      primary(j,'pair'+(outer?0:1),[head,at(u,-.174,.588),
+        at(u,-.243-offset,.542),at(u*.83,outer?-.293:-.191,outer?.502:.418),entry]);
+    }else{
+      // Fold below the scroll before turning in. Leave a free lane beside
+      // the first primary for the turbine flange and its downpipe.
+      const lane=maxi?-.247:audi?-.193:-.165;
+      primary(j,'collector',[head,at(u,lane,.572),at(u,lane-.01,.354),
+        at(u*.92,lane-.063,.244+.44*offset),at(u*.73,lane-.141,.196+.39*offset),entry]);
+    }
+    s.unit='induction111';
+  }
+  if(rally){
+    s.unit='header111';
+    pairs.forEach((p,i)=>hot('pair'+i,'collector0',[p,at(-.144,i?-.23:-.298,i?.369:.449),E.ex[0]],.026));
+    s.unit='induction111';
+    const valve=at(-.198,.259,.497);
+    filter([-.324,.745,zc-.069],[.248,.131,.221],
+      [[-.497,.918,zc+.056],[-.474,.789,zc-.041],[-.424,.754,zc-.049]],
+      [[-.298,.737,zc-.158],[-.266,.731,zc-.254],[.157,.715,zc-.254],[.26,.687,zc-.254],valve]);
+    s.tag='rotary valve';
+    cylPart(at(-.221,.259,.497),at(-.117,.259,.497),.054,iron,12);
+    run('rotary valve','rotary valve','blower',[valve,at(-.113,.259,.497)],.042,metal);
+    hose('blower','plenum',[at(.078,.287,.607),at(.078,.292,.718),at(.078,.25,.719)],.034);
+    s.unit=start;
+    return;
+  }
+  s.unit='header111';
+  hot('collector','turbine',maxi?[feed,T(-.061,0,-.128),T(-.061,0,-.057)]:[feed,T(-.061,0,-.057)],.033);
+  s.tag='turbine outlet';
+  cylPart(T(-.148,0,0),T(-.139,0,0),.046,metal,12,false);
+  run('turbine outlet','turbine','downpipe',[T(-.116,0,0),E.ex[0]],.04,warm,10);
+  const wg=T(-.137,-.091,-.091);
+  run('wastegate','collector','downpipe',[feed,T(-.075,-.086,-.111),wg,T(-.163,-.073,-.023),E.ex[0]],.017,warm,8);
+  cylPart(wg,add(wg,[0,.051,0]),.035,iron);
+  cylPart(add(wg,[0,.044,0]),add(wg,[0,.056,0]),.038,metal);
+  s.unit='service111';
+  // Centre bearing oil supply and gravity return to the crankcase.
+  run('oil feed','gallery','bearing',[at(.128,-.106,.553),at(.117,-.165,.79),T(.024,.048,.128),T(0,0,.023)],.006,gold,6);
+  const drain=maxi?[T(0,0,-.024),T(.023,0,-.157),at(.037,-.171,.171),at(.037,-.082,.13)]:
+    [T(0,0,-.024),T(.016,-.086,-.113),at(.138,-.387,.164),at(.15,-.17,.105),at(.104,-.084,.092)];
+  run('oil drain','bearing','sump',drain,.011,dark,7);
+  s.unit='induction111';
+  const mouth=T(.151,0,0),hotSide=T(.05,-.059,.039);
+  const throttle=(nodes,k=metal,from='cooler')=>{
+    const e=nodes.length-1, last=nodes[e],q=norm(sub(nodes[e-1],last));
+    hose(from,'plenum',nodes,.035,k);
+    s.tag='throttle flange';
+    cylPart(madd(last,q,.009),madd(last,q,.044),.044,iron,12);
+    cylPart(madd(last,q,.031),madd(last,q,.036),.047,metal,12,false);
+    cylPart(madd(last,q,.027),add(madd(last,q,.027),[0,.052,0]),.009,gold,7);
+  };
+  if(audi){
+    s.unit='service111';
+    // Rear water radiator, two longitudinal hard lines and the two fans.
+    const rz=d.R-.372;
+    s.tag='rear coolant circuit';
+    for(const sd of [-1,1]){
+      const x=sd*.237;
+      const line=[at(-.185,sd*.096,.44),[x,.47,zc-.289],[sd*.36,.443,d.F-.346],
+        [sd*.36,.282,d.F-.519],[sd*.36,.282,d.R+.281],[sd*.36,.434,d.R+.122],[sd*.36,.446,d.R-.123],
+        [sd*.344,.532,rz]];
+      run('coolant pipe',sd>0?'jacket':'radiator',sd>0?'radiator':'jacket',
+        sd>0?line:line.reverse(),.0165,dark,7);
+      const a=[sd*.181,.625,rz-.067];
+      cylPart(a,add(a,[0,0,-.019]),.153,iron,16);
+      for(let j=0;j<7;j++){
+        const t=j*2*Math.PI/7;
+        ckBox(s,add(a,[.085*Math.cos(t),.085*Math.sin(t),-.028]),[.116,.033,.014],dark,[.39,0,t+.31]);
+      }
+      cylPart(a,add(a,[0,0,-.048]),.044,metal);
+    }
+    s.unit='induction111';
+    filter(at(.131,-.457,.717),[.174,.111,.239],
+      [at(.386,-.448,.605),at(.299,-.472,.667),at(.228,-.462,.706)],
+      [at(.178,-.387,.699),at(.196,-.314,.676),at(.196,-.314,.519),mouth]);
+    hose('compressor','cooler',[hotSide,at(.07,-.393,.778),at(.277,-.39,.784),[-.375,.505,zc+.374],[-.284,.505,zc+.374]]);
+    throttle([[.284,.505,zc+.374],[.37,.505,zc+.374],at(.269,.37,.737),at(-.146,.36,.735),at(-.146,.251,.716)]);
+    // Recirculation takeoff to the hot side, crossing above the cam cover.
+    run('recirculation','plenum','collector',[at(.017,.192,.784),at(.017,.149,.964),
+      at(-.192,.124,.973),at(-.192,-.229,.973),at(-.178,-.228,.61),feed],.015,metal);
+    cylPart(at(-.19,.102,.973),at(-.19,.028,.973),.026,iron);
+  }else if(ford){
+    const top=d.roofY;
+    filter(at(.164,-.476,.544),[.17,.209,.204],
+      [at(.228,-.58,.827),at(.215,-.526,.821),at(.187,-.49,.713)],
+      [at(.184,-.417,.545),at(.213,-.296,.519),mouth]);
+    const riser=(sd)=>[sd*.397,top,zc+.167];
+    hose('compressor','cooler',[hotSide,at(.032,-.42,.732),[-.426,top-.142,zc+.074],riser(-1),[-.303,top,zc+.167]],.037,dark);
+    throttle([[.303,top,zc+.167],riser(1),[.414,top-.167,zc+.149],at(.143,.408,.713),at(.143,.242,.713)],dark);
+    for(const sd of [-1,1]){
+      const p=riser(sd), q=sd<0?[-.426,top-.142,zc+.074]:[.414,top-.167,zc+.149];
+      clamp(lerp(p,q,.42),q,.038,blue);
+    }
+  }else if(delta){
+    filter(at(.182,-.497,.646),[.181,.172,.161],
+      [at(.19,-.563,1.018),at(.173,-.54,.934),at(.17,-.498,.764)],
+      [at(.207,-.434,.597),at(.205,-.296,.519),mouth]);
+    hose('compressor','first core',[hotSide,at(.052,-.421,.67),[.428,.785,zc+.117],[.429,.787,zc+.035]]);
+    const splitter=at(-.33,.296,.628),joint=at(.072,.38,.614);
+    hose('first core','splitter',[[.305,.787,zc-.242],[.3,.79,zc-.33],at(-.33,.21,.88),splitter]);
+    hose('splitter','blower',[splitter,at(-.226,.257,.455),at(-.141,.26,.455)],.033);
+    hose('blower','junction',[at(.07,.311,.49),at(.071,.379,.504),joint],.034);
+    hose('splitter','junction',[splitter,at(-.303,.433,.59),at(.044,.445,.59),joint],.031);
+    s.tag='bypass valve';
+    cylPart(at(-.217,.436,.59),at(-.136,.439,.59),.043,iron);
+    cylPart(at(-.174,.442,.59),at(-.174,.502,.59),.027,gold);
+    hose('junction','second core',[joint,at(.125,.379,.669),[ -.402,.785,zc+.11],[-.402,.787,zc+.036]]);
+    throttle([[-.293,.787,zc-.244],at(-.261,.192,.858),at(-.26,.193,.711),at(-.179,.216,.713)],metal,'second core');
+  }else if(cross){
+    filter([.165,.619,zc-.336],[.21,.183,.172],
+      [[.362,.862,zc-.448],[.311,.715,zc-.423],[.249,.643,zc-.385]],
+      [[.086,.603,zc-.323],[.034,.588,zc-.268],mouth]);
+    hose('compressor','cooler',[hotSide,[-.116,.77,zc-.316],[.346,.775,zc-.286],[.344,.655,zc-.172]]);
+    throttle([[.157,.654,zc-.021],[.156,.683,zc+.207],[.013,.694,zc+.216]]);
+  }else if(maxi){
+    filter([-.428,.648,zc-.414],[.183,.166,.218],
+      [[-.52,.91,zc-.53],[-.525,.794,zc-.482],[-.464,.693,zc-.447]],
+      [[-.43,.63,zc-.32],[-.436,.588,zc-.241],mouth]);
+    hose('compressor','cooler',[hotSide,[-.528,.777,zc-.067],[-.287,.812,zc-.267],[.248,.8,zc-.266],[.25,.714,zc-.252]]);
+    throttle([[.431,.665,zc-.153],[.441,.694,zc+.063],[.25,.694,zc+.063]]);
+  }
+  if(maxi||cross){
+    // Low-temperature circuit separate from the charge air. Heat exchanger
+    // at the left quarter with a small in-line circulation pump.
+    s.tag='coolant radiator';
+    const p=[.486,.569,zc-.183];
+    housing(p,[.074,.217,.27],iron);
+    for(let j=-5;j<=5;j++)housing(add(p,[.037,0,j*.023]),[.008,.211,.008],metal);
+    for(const sd of [-1,1]){
+      const a=add(d.coolers[0],[maxi?-.03:.053,-.058,.047*sd]),b=add(p,[-.026,.08*sd,.064*sd]);
+      const via=[.39,.478+sd*.036,zc-.164+sd*.077];
+      const route=[a,[a[0],via[1],a[2]],via,b];
+      run('water line',sd>0?'radiator':'cooler',sd>0?'cooler':'radiator',sd>0?route.reverse():route,.012,dark,7);
+      if(sd<0)cylPart(lerp(via,b,.17),lerp(via,b,.78),.025,metal);
+    }
+  }
+  s.unit=start;
+}
+// Route the actual exhaust, including the part that stays visible with the
+// cover shut. Reuse the fitted outlet's socket, axis and flame attachment.
+function exhaust111(s,out,ex,S,zr){
+  const d=out.works110, {name,E,zc,R,F}=d, X=ex.X;
+  const {lerp,madd,norm}=cv3;
+  const ends=ex.side?[ex.side.inn]:ex.tips.map(([x,y,z])=>[x,y,z+Math.max(.14,zr+.08-z)]);
+  const runs=[],boxes=[],seq=[], old=s.tag,unit=s.unit;
+  const steel=[.37,.35,.309],tin=[.575,.562,.526],oxide=[.236,.141,.097],strap=[.076,.083,.09];
+  s.unit='flow111';
+  const tube=(P,r=X.r,man=false)=>{
+    s.tag=man?'downpipe':'tail pipe';
+    const line=sweep111(s,P,r,man?oxide:steel,7,3);
+    for(let j=1;j<line.length;j++){
+      const q=[line[j-1],line[j]];q.r=r;
+      runs.push(q);seq.push([man?2:0,...q]);
+    }
+  };
+  const can=(a,b,r)=>{
+    s.tag='silencer';
+    const across=a[0]!==b[0];
+    const q=[Math.min(a[0],b[0])-(across?0:r),Math.max(a[0],b[0])+(across?0:r),
+      a[1]-r,a[1]+r,Math.max(a[2],b[2])+(across?r:0),Math.min(a[2],b[2])-(across?r:0)];
+    boxes.push(q);seq.push([1,'sil',...q,0]);
+    // A round shell and its two straps share the same radial resolution.
+    ckCyl(s,a,b,r,tin,10,true);
+    for(const t of [.183,.817])ckCyl(s,lerp(a,b,t-.019),lerp(a,b,t+.019),r+.003,strap,10,false);
+  };
+  const a=E.ex[0],[end,end2]=ends;
+  if(name==='s1'){
+    const inlet=[-.224,.266,R-.368],exit=[-.224,.266,zr+.24];
+    tube([a,[-.314,.497,F-.207],[-.27,.44,F-.329],[-.223,.265,F-.459]],X.r,true);
+    tube([[-.223,.265,F-.459],[-.223,.265,R+.235],[-.224,.407,R+.088],[-.224,.407,R-.092],inlet]);
+    can(inlet,exit,.067);
+    tube([exit,[-.097,.256,zr+.157],[0,end[1],end[2]+.059],end]);
+  }else if(name==='6r4'){
+    // Crossed banks, with one transverse can above the other.
+    for(let i=0;i<2;i++){
+      const sd=i?1:-1,y=i?.493:.333,z=zc-.295,tip=i?end:end2;
+      const p=[sd*.247,y,z],q=[-sd*.247,y,z];
+      tube([E.ex[i],[sd*.365,y,z],p],X.r,true);
+      can(p,q,.07);
+      tube([q,[-sd*.405,y,z],[tip[0],tip[1]+.041,z-.023],tip]);
+    }
+  }else if(name==='911'){
+    const z=zc-.385;
+    for(const sd of [-1,1]){
+      const pt=sd<0?a:E.ex[1],tip=sd<0?end:end2;
+      tube([pt,[sd*.462,.281,zc-.266],[sd*.462,.31,z]],X.r,true);
+      tube([[tip[0],.293,z-.063],[tip[0],tip[1],z-.104],tip]);
+    }
+    can([-.476,.31,z],[.476,.31,z],.083);
+  }else if(name==='037'){
+    const p=[-.283,.482,zc-.242],q=[-.283,.482,zc-.345];
+    tube([a,p],X.r,true);can(p,q,.066);
+    const split=[-.271,.358,zc-.343];
+    tube([q,split]);
+    for(const tip of ends)tube([split,[tip[0],tip[1]+.048,tip[2]+.046],tip],X.rT);
+  }else if(name==='maxi'&&ex.side){
+    const p=[-.464,.346,zc+.141],q=[-.464,.346,zc+.267];
+    tube([a,[-.437,.592,zc+.159],[-.458,.451,zc+.139],p],X.r,true);
+    can(p,q,.061);
+    tube([q,[-.478,.181,q[2]+.074],madd(end,norm(ex.dir),-.091),end]);
+  }else if(name==='t16'){
+    const z=zr+.192,p=[-.364,.337,z],q=[-.114,.337,z];
+    tube([a,[-.438,.591,zc-.27],[-.451,.397,z],p],X.r,true);
+    can(p,q,.068);
+    tube([q,[-.019,.327,z],[0,.226,end[2]+.061],end]);
+  }else{
+    const z=zc-.302,p=[end[0],.398,z],q=[end[0],.398,zr+.238];
+    tube([a,[a[0],a[1],zc-.242],p],X.r,true);
+    can(p,q,.069);
+    tube([q,[end[0],end[1]+.017,end[2]+.068],end]);
+  }
+  s.tag=old;s.unit=unit;
+  const rt=out.exhaust={ends,tips:ex.tips,runs,seq,boxes};
+  out.rear.push('exhaust');
+  rt.geo=ex43Geo(rt,X);
+  if(rt.geo)EX43_GEO[S.id+':'+(S.cuV||0)]=rt.geo;
+}
 // Fixed gearbox, differential and engine cases share the body batch. Close-up
 // hardware is built once on demand for the workshop. Nothing here runs per tick.
 function layout110(id,S,F,R,nose,tail,bulk,room,axleY) {
@@ -28111,6 +28543,7 @@ function layout110(id,S,F,R,nose,tail,bulk,room,axleY) {
     shaft(0,[0,y,cross?zc+.155:end],d.drive.f.nose);
     if(!cross)shaft(1,[.093,axleY,end-.077],d.drive.r.nose);
   }else drive('r',R,0,null);
+  if(name==='rs200')d.roofY=Math.min(1.145,room(-.342,.342,zc+.283,zc+.035)-.049);
   return d;
 }
 function cast110(s,d,fine) {
@@ -28156,7 +28589,6 @@ function cast110(s,d,fine) {
   const side=delta?-1:1;
   const at=(u,v,t)=>[xc+(cross?u:v*side),E.y0+H*t,zc+(cross?v:u)];
   const local=(u,v,t,l,w,height,k,rot)=>box(at(u,v,t),[cross?l:w,H*height,cross?w:l],k,rot);
-  const outlet=q=>{if(!fine)E.ex.push(q);};
   const cover=delta||rally||rs?red:ford?blue:audi||cross?cast:metro?dark:gold;
   s.tag='crankcase';
   if(!fine){
@@ -28166,12 +28598,10 @@ function cast110(s,d,fine) {
       for(const sd of [-1,1]){
         local(0,sd*(rs?.193:.139),rs?.37:.53,L*.91,rs?.26:.202,rs?.394:.48,iron,rs?null:[0,0,-sd*.77]);
         local(0,sd*(rs?.305:.229),rs?.41:.714,L*.92,rs?.087:.155,rs?.403:.186,cover,rs?null:[0,0,-sd*.77]);
-        outlet(at(0,sd*.29,rs?.19:.37));
       }
     }else{
       local(0,audi?-.046:0,.632,L,.253,.185,alloy,audi?[0,0,.48]:null);
       for(const sd of maxi?[0]:[-1,1])local(0,(audi?-.079:0)+sd*.058,.774-(audi?-.057*sd:0),L*.969,maxi?.154:.098,.134,cover,audi?[0,0,.48]:null);
-      local(0,.202,.677,L*.78,.086,.15,cast);
     }
   }
   if(fine){
@@ -28191,10 +28621,9 @@ function cast110(s,d,fine) {
           [high*.49,.034,alloy],[high*.82,.032,iron],[high*.95,.046,bright],[high,.046,alloy],
           [high+.001,.038,bright],[high+.0015,.034,black]],12);
         rod(at(u,v-.038*sd,rs?.51:.62),at(u,v-.052*sd,rs?.716:.781),.009,bronze,6);
-        s.tag='exhaust header';
-        pipe([at(u,sd*.25,rs?.32:.57),at(u,sd*.33,rs?.19:.39),at(0,sd*.29,rs?.19:.37)],.019,hot);
       }
       for(const sd of [-1,1]){
+        s.tag='head fins';
         for(let j=-2;j<=2;j++)local(j*.073,sd*(rs?.309:.239),rs?.409:.729,.009,rs?.091:.16,rs?.395:.195,cast,rs?null:[0,0,-sd*.77]);
         const v=sd*(rs?.159:.055);
         rod(at(-h*.77,v,.731),at(h*.77,v,.731),.012,gold);
@@ -28232,10 +28661,6 @@ function cast110(s,d,fine) {
         const u=(j-(cyl-1)*.5)*L*.86/cyl;
         const centre=audi?-.079:0;
         pipe([at(u,centre,.73),at(u,centre,.892),at(u,.111,.882),at(h*.81,.131,.641)],.005,ford?red:dark,5);
-        s.tag='intake runner';
-        pipe([at(u,.067,.622),at(u,.147,.589),at(u,.207,.665)],.022,alloy);
-        s.tag='exhaust header';
-        pipe([at(u,audi?-.133:-.091,.61),at(u,audi?-.234:-.184,.586),at(u*.51,-.218,.475),at(-.052,-.237,.483)],.019,hot);
       }
       rod(at(-h*.76,.15,.721),at(h*.76,.15,.721),.009,bronze);
       s.tag='accessories';
@@ -28247,61 +28672,18 @@ function cast110(s,d,fine) {
   }
   if(charge==='turbo'||charge==='twin'){
     s.tag='turbocharger';
-    const point=at(-.034,audi?-.312:-.269,.519);
-    const T=(u,v,t)=>cv3.add(point,[cross?u:v*side,t,cross?v:u]);
-    outlet(T(-.115,0,0));
+    const T=snail111(d,at), point=T(0,0,0);
     if(!fine)rod(T(-.081,0,0),T(.076,0,0),.063,iron);
     else {
-      turn(point,axis,[[-.118,.037,hot],[-.092,.044,bronze],[-.083,.08,hot],[-.029,.08,hot],[-.025,.069,bronze],
+      turn(point,maxi?[0,0,-1]:axis,[[-.118,.037,hot],[-.092,.044,bronze],[-.083,.08,hot],[-.029,.08,hot],[-.025,.069,bronze],
         [-.024,.039,iron],[.026,.037,dark],[.028,.082,alloy],[.076,.089,cast],[.098,.074,alloy],
         [.119,.044,alloy],[.153,.044,bright],[.154,.035,cast],[.155,.032,black]],14);
-      pipe([T(-.06,.042,-.046),at(-.052,-.237,.483)],.028,hot);
       rod(T(-.069,-.079,-.047),T(.005,-.079,-.047),.028,bronze);
       rod(T(-.085,-.079,-.047),T(.035,-.079,-.047),.006,alloy);
-      pipe([T(.029,.018,.029),T(.015,.058,.091),at(.04,-.117,.746)],.006,gold,5);
     }
-    if(fine){
-      // Bell-mouth, intake sleeve, clamp bands and air cleaner.
-      s.tag='air cleaner';
-      const inlet=T(.149,0,0), elbow=T(.224,0,.016), filter=T(.234,.016,.092);
-      pipe([inlet,elbow,filter],.038,black,9);
-      rod(T(.157,0,.002),T(.17,0,.005),.041,alloy,9);
-      turn(filter,Y,[[-.013,.047,cast],[0,.068,black],[.063,.066,dark],[.077,.073,iron],[.087,.059,cast]],11);
-      for(let j=0;j<3;j++)rod(cv3.madd(filter,Y,.011+j*.017),cv3.madd(filter,Y,.015+j*.017),.067,iron,11,false);
-    }
-    const core=(u,v,t,l,w,b)=>{
-      s.tag='charge cooler';
-      if(!fine){local(u,v,t,l,w,b,iron);d.coolers.push(at(u,v,t));return;}
-      for(const sd of [-1,1])local(u,v+sd*w*.48,t,l+.006,.035,b+.025,alloy);
-      for(let i=-6;i<=6;i++)local(u+l*i*.071,v,t+b*.505,.006,w-.034,.012,cast);
-      for(const sd of [-1,1])local(u+sd*l*.49,v,t,.012,w,b+.025,cast);
-    };
-    const u=audi?.333:ford?0:cross?.215:delta?-.168:-.066,
-      v=audi?0:ford?.041:cross?-.206:delta?-.287:.286;
-    const t=ford?.948:cross?.807:delta?.838:audi?.501:.828;
-    const l=audi?.093:ford?.345:cross?.216:delta?.216:.305,w=audi?.566:ford?.402:cross?.224:.173;
-    core(u,v,t,l,w,ford?.086:.136);
-    const A=at(u,v-w*.435,t),B=at(u,v+w*.435,t);
-    if(fine){
-      s.tag='charge pipe';
-      const high=T(.054,-.058,.116);
-      pipe([T(.054,-.06,.04),high,cv3.add(A,[0,.04,0]),A],.031,alloy,9);
-      rod(high,cv3.madd(high,Y,-.036),.035,blue);
-      if(!delta){
-        const join=at(h*.38,.206,.695);
-        pipe([B,cv3.add(B,[0,.028,0]),at(h*.47,.216,.78),join],.032,alloy,9);
-        rod(join,cv3.madd(join,Y,.037),.036,blue);
-      }else{
-        pipe([B,at(-.265,-.17,.882),at(-.261,.281,.858),at(-.123,.263,.52)],.032,alloy);
-        pipe([at(-.261,.281,.858),at(-.156,.307,.849)],.026,dark);
-        rod(at(-.238,.286,.856),at(-.188,.299,.85),.038,bronze);
-      }
-    }
-    if(delta)core(-.092,.313,.844,.224,.165,.129);
   }
   if(charge==='sc'||charge==='twin'){
     s.tag='Volumex';
-    if(rally)outlet(at(-.052,-.237,.483));
     const t=delta?.455:.497;
     if(!fine)local(0,.261,t,L*.704,.135,.301,cast);
     else{
@@ -28310,15 +28692,11 @@ function cast110(s,d,fine) {
       const blower=at(sgn*(h+.023),.26,t),sg=sgn;
       rod(at(sg*h*.67,.26,t),blower,.033,iron);
       turn(blower,axis,[[-.02,.056,dark],[.02,.056,black],[.022,.042,alloy],[.025,.021,bronze]],12);
+      s.tag='blower belt';
       for(const sd of [-1,1])pipe([at(sg*(h+.023),0,.284+sd*.06/H),at(sg*(h+.023),.261,t+sd*.052/H)],.011,black,5);
-      const out=at(.108,.264,t+.12);
-      pipe([out,at(.132,.3,.851),at(delta?-.032:.132,delta?.301:.195,delta?.817:.798)],.036,cast,9);
-      if(rally){
-        rod(at(-.139,.265,t),at(-.19,.265,t),.054,dark);
-        local(-.15,.258,t+.213,.136,.13,.148,iron);
-      } else pipe([at(-.047,.252,.84),at(.068,.202,.678)],.032,alloy);
     }
   }
+  flow111(s,d,fine,at,turn);
   s.tag='gearbox';
   const base=cross?[E.gb.x0,y,zc]:[0,y,input], len=cross?E.gb.x1-E.gb.x0:Math.abs(end-input), run=cross?X:[0,0,Math.sign(end-input)];
   const along=t=>cv3.madd(base,run,len*t);
@@ -28989,7 +29367,7 @@ CK_PARTS.coachwork108 = c=>{
 // Round 106. Hand-built exterior profiles. Measurements in metres, car origin midway between axles.
 // Never edit a cached fitted design. The workshop's lamps, wheels and paint are applied afterwards.
 function baySides106(s, r, n) {
-  if (s.group !== 'bay') return n;
+  if (s.group !== 'bay'||s.unit==='flow111') return n;
   return Math.min(n, r <= 0.024 ? 4 : r <= 0.05 ? 5 : r <= 0.1 ? 6 : 9);
 }
 function coach106(id, D) {
@@ -30805,7 +31183,7 @@ class RallyCarKit {
           const zFW = hoodP.z0 - 0.005, zA0 = zf - 0.06; let zFront = zA0; out.cabF = zFW; // (where the cabin begins, for the running gear)
           if (epos === 'front') {
             { const z0 = zf - 0.08, z1 = zf - 0.13, xr = Math.min(reach(z0, z1) - 0.04, 0.36), yb = bayFloor(xr, z0, z1) + 0.1, yt = Math.min(room(-xr, xr, z0, z1), yb + 0.46);
-              if (xr > 0.15 && yt - yb > 0.15) {
+              if ((D.gb107!=='ardent_5t'||D.bay36) && xr > 0.15 && yt - yb > 0.15) {
                 // (in its support: a frame of pressed steel round it - a tie bar over and under it, a post each side - the
                 // core behind the air conditioning's condenser, whose fins show as fine ribs across it, the fan behind; a
                 // horn each side of the frame, low down behind the beam)
@@ -30838,7 +31216,21 @@ class RallyCarKit {
               : epos === 'rear' ? engine('z', 0, Math.max(ax - 0.1 - L / 2, zEnd + 0.04 + L / 2), null, 0, eKind === 'flat' ? 0.42 : 0.62)
               : engine('z', 0, zBH - 0.06 - L / 2, 'back', zEnd + 0.06, eKind === 'flat' ? 0.42 : 0.62);
             if (E) { out.rear.push('engine'); out.engR = E; } towers(1, E, out.rear);
-          } else { towers(1, null, out.rear, true); stow(rearP.hatch ? hoopZ - 0.1 : zBH - 0.02, zEnd, out.rear); }
+          }
+          else {
+            towers(1, null, out.rear, true);
+            if(out.works110?.name==='s1'){
+              const z=out.works110.R-.372,old=body.unit;
+              body.unit='drive110';body.tag='rear radiator';
+              bx(-.367,.367,.45,.8,z+.044,z-.044,BC.core);
+              for(const sd of [-1,1]){
+                bx(sd*.352-.019,sd*.352+.019,.444,.807,z+.046,z-.046,BC.alu);
+                ckCyl(body,[sd*.181,.625,z-.041],[sd*.181,.625,z-.07],.155,BC.black,10,true);
+              }
+              body.tag='';body.unit=old;
+              out.rear.push('radiator');
+            }else stow(rearP.hatch ? hoopZ - 0.1 : zBH - 0.02, zEnd, out.rear);
+          }
           if (zBH != null) { bulkhead(zBH, shelfed ? yS : null); out.rear.push('bulkhead'); out.cabR = zBH; }
         }
         // what holds the car together and drives it, under the floor and behind its ends: a crash beam behind each bumper
@@ -30921,7 +31313,8 @@ class RallyCarKit {
           // axle (up into the floor where it must). One pipe from the engine out through the tailpipes, so what comes out of
           // them - its smoke, a backfire's flame - comes out of it. out.exhaust: where it ends in each tailpipe, and its runs
           // and boxes, for the checks that it does and that it meets nothing)
-          if (E && !exAt) {
+          if(E && !exAt && out.works110 && !D.ex36)exhaust111(body,out,ex36,S,zr);
+          else if (E && !exAt) {
             const nHead = E.ex ? E.ex.length : E.x1 - E.x0 >= 0.5 ? 2 : 1, dual = !!ex36.X.xo && nHead > 1 && !(trans && epos === 'front'), xs0 = pipes.reduce((a, x) => a + x, 0) / pipes.length, sx = Math.sign(xs0 || exX) || -1, pp = dual ? [pipes.find(x => Math.sign(x) === sx) != null ? pipes.find(x => Math.sign(x) === sx) : sx * Math.max(0.08, Math.abs(pipes[0]))] : pipes, /* (round 44: a pipe a bank: the lane's own tailpipe; its mirror is laid with it) */ xs = pp.reduce((a, x) => a + x, 0) / pp.length, mir = ex44Mir, xr = sx * (live ? 0.25 : 0.22), zT = zr + 0.08, yF = z => under(z) + 0.005, P = (x, z, dy) => [x, yF(z) + (dy || 0), z];
             let rSeg = 0, canX = null; const runs = [], boxes = [], seq = [], seg0 = (a, b) => { if (Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]) < 0.005) return; const q = [a, b]; q.r = rSeg || ex36.X.r; ex36Pipe(body, a, b, q.r, null, ex40K(pipe, ex36.X, runs.length), 7, true, true); runs.push(q); seq.push([0, a, b]); }, box0 = (x0, x1, y0, y1, z0, z1, kind, mr) => { const on = ex36Can(body, Object.assign({}, ex36.X, mr ? { ends: pp.map(x => -x), catIn: ex36.X.catIn != null ? -ex36.X.catIn : undefined } : { ends: pp }, canX != null ? { canX } : null), kind || 'sil', x0, x1, y0, y1, z0, z1, ex36.X.r); if (on) { boxes.push([x0, x1, y0, y1, z0, z1]); seq.push([1, kind || 'sil', x0, x1, y0, y1, z0, z1, (kind || 'sil') === 'sil' && ex36.X.catIn != null ? 1 : 0]); } return on; };
             // (round 44: with a pipe a bank every run and box is laid twice, the second the first's mirror - a box across the
@@ -37501,6 +37894,62 @@ function ws36Geo(m) {
   let wF = w(0), wR = w(2); for (let i = 0; i < 4; i++) { const q = w(i); if (q[0] > 0 && q[2] > 0) wF = q; if (q[0] > 0 && q[2] < 0) wR = q; }
   return m._g36 = { zf: bb.max.z, zr: bb.min.z, hw: bb.max.x, top: bb.max.y, wF, wR };
 }
+// A removable clamshell or floor can still hide the pipes from a narrow
+// viewport. Present the selected triangles separately in the workshop only.
+// The normal body, its damage state and the renderer context stay intact.
+function flowPart111(p,intake){
+  if(p.tag==='turbocharger')return true;
+  return intake?p.unit==='induction111'||['intake plenum','charge cooler','water charge cooler','Volumex','individual throttle'].includes(p.tag):
+    p.unit==='header111'||p.unit==='flow111'||p.tag==='exhaust';
+}
+function bench111(m,intake){
+  const body=m.root.getObjectByName('BodyMesh').geometry,extra=m.detail110.geometry;
+  const model=new THREE.BufferGeometry(),ranges=[];
+  let total=0;
+  for(const g of [body,extra]){
+    for(const p of g.userData.gb?.parts||g.userData.parts){
+      if(!flowPart111(p,intake))continue;
+      ranges.push([g,p.start*9,p.end*9]);
+      total+=(p.end-p.start)*9;
+    }
+  }
+  for(const key of ['position','color']){
+    const a=new Float32Array(total);
+    let j=0;
+    for(const [g,i,end] of ranges){
+      a.set(g.attributes[key].array.subarray(i,end),j);
+      j+=end-i;
+    }
+    model.setAttribute(key,new THREE.BufferAttribute(a,3));
+  }
+  model.center();model.computeVertexNormals();model.computeBoundingSphere();
+  const view=new THREE.Scene(),cam=new THREE.OrthographicCamera(-1,1,1,-1,.01,20);
+  const lamp=new THREE.DirectionalLight(0xfff3df,1.12),fill=new THREE.DirectionalLight(0xd9ebff,.62);
+  lamp.position.set(3,5,4);fill.position.set(-4,1,-4);
+  const mesh=new THREE.Mesh(model,new THREE.MeshStandardMaterial({vertexColors:true,roughness:.54,metalness:.22}));
+  view.background=new THREE.Color(0x899ca8);
+  view.add(mesh,lamp,fill,new THREE.HemisphereLight(0xf4f9ff,0xb4ac9a,.9));
+  return {view,cam,r:model.boundingSphere.radius};
+}
+function showFlow111(m,W){
+  const intake=W.spot==='inlet111';
+  if((!intake&&W.spot!=='pipe111')||!m?.bay?.works110)return false;
+  if(!m.detail110)detail110(m,true);
+  const cache=m.bench111||(m.bench111={});
+  const {view,cam,r}=cache[W.spot]||(cache[W.spot]=bench111(m,intake));
+  const w=innerWidth,h=innerHeight,ox=camera.view?.offsetX||0,oy=camera.view?.offsetY||0;
+  const scale=2.23*r*W.zoom/Math.max(1,Math.min(w-2*ox,h-2*oy));
+  cam.left=(-w/2+ox)*scale;cam.right=(w/2+ox)*scale;
+  cam.top=(h/2-oy)*scale;cam.bottom=(-h/2-oy)*scale;
+  cam.updateProjectionMatrix();
+  const a=W.yaw,b=W.pitch;
+  cam.position.set(5*Math.sin(a)*Math.cos(b),5*Math.sin(b),5*Math.cos(a)*Math.cos(b));
+  cam.lookAt(0,0,0);
+  const exposure=renderer.toneMappingExposure;
+  renderer.toneMappingExposure=1.04;
+  try{renderer.render(view,cam);}finally{renderer.toneMappingExposure=exposure;}
+  return true;
+}
 function ws36Spot(name, m, W) {
   const g = ws36Geo(m); if (!g) return null; const PI = Math.PI, { zf, zr, hw, top, wF, wR } = g, E = m.bay && (m.bay.engF || m.bay.engR), tip = m.exhaust && m.exhaust.tip;
   switch (name) {
@@ -37523,6 +37972,15 @@ function ws36Spot(name, m, W) {
     case 'tip': if (tip) { const sd = tip[0] < -0.05 ? -1 : 1, sideX = Math.abs(tip[0]) > hw - 0.1 && tip[2] > zr + 0.5; return sideX ? { at: tip, yaw: sd * (PI / 2 + 0.55), pitch: 0.04, r: 1.7 } : { at: tip, yaw: PI - sd * 0.5, pitch: 0.06, r: 1.6 }; } return { at: [0, 0.3, zr], yaw: PI - 0.4, pitch: 0.05, r: 2.2 };
     case 'under': return { at: [0, 0.25, (wF[2] + wR[2]) / 2 - 0.15], yaw: PI / 2, pitch: 0.2, r: 3.9, tilt: true };
     case 'underR': return { at: [0, 0.3, wR[2] - 0.2], yaw: PI / 2 + 0.45, pitch: 0.18, r: 3.0, tilt: true };
+    case 'inlet111': case 'pipe111': {
+      const d=m.bay?.works110;
+      if(!d)return null;
+      const front=d.name==='s1', intake=name==='inlet111';
+      if(!intake)return {at:[d.name==='maxi'?-.36:0,.301,front?-.27:d.zc-.22],
+        yaw:PI/2+(front?.06:.44),pitch:.136,r:front?4.02:2.26};
+      const y=d.roofY||d.E.top-.113;
+      return {at:[d.xc,y,d.zc+(front?.08:0)],yaw:front?-.84:d.name==='t16'?2.7:-2.52,pitch:.87,r:1.54};
+    }
     case 'engine': if (E) { const rear = !m.bay.engF, c = [(E.x0 + E.x1) / 2, Math.min(E.top, E.y0 + 0.4), (E.z0 + E.z1) / 2]; const Pn = (m.panels || []).find(q => q.engine), fwd = !rear && Pn && Pn.hinge && Pn.hinge.p[2] > c[2]; /* (a bonnet hinged at the nose: looked into from behind its open edge) */ return { at: c, yaw: rear ? PI - 0.5 : fwd ? PI / 2 + 0.5 : 0.5, pitch: 0.6, r: 2.25, hood: true }; } return { at: [0, 0.8, zf - 0.9], yaw: 0.4, pitch: 0.5, r: 3 };
     case 'lampsF': return { at: [0, 0.6, zf - 0.05], yaw: 0.3, pitch: 0.08, r: 2.7 };
     case 'lampsR': return { at: [0, 0.75, zr], yaw: PI - 0.3, pitch: 0.08, r: 2.7 };
@@ -37600,7 +38058,10 @@ function ws36Cam(W, dt, camLook, r0) {
 // left whole. How far each stands is kept from one car to the next (ws36Panel.cur): a part changed with the bonnet up
 // leaves it up
 function ws36Panel(m, id, up, dt) {
-  if(id==='engine' && m.bay?.works110)detail110(m,!!up || (m._p36?.engine?.a||0)>.01);
+  if(id==='engine' && m.bay?.works110){
+    const under=Workshop.on && (Workshop.spot==='pipe111'||Workshop.spot==='inlet111');
+    detail110(m,!!up || under || (m._p36?.engine?.a||0)>.01);
+  }
   const A = m._p36 || (m._p36 = {}), cur = ws36Panel.cur || (ws36Panel.cur = {}); let H = A[id];
   if (!H) { if (!up && !(cur[id] > 0.01)) return; const S = G.spec; try { if (!m.dv) CarDmg.prep(m, S); } catch (e) { A[id] = { Q: null }; return; }
     const Q = (m.dv.panels || []).find(q => q.st === 'shut' && !q.g && (id === 'engine' ? q.P.engine : q.P.kind === 'door' && q.P.sd > 0)); H = A[id] = { Q: Q || null, a: 0 }; if (!Q) return;
@@ -37750,10 +38211,11 @@ function ws35LookRows(W, tab, add, L, B) {
       el('span', { class: 'small', text: W.inside ? 'Drag to look round the cabin.' : '' })));
     if(!B && W.mode==='looks' && WORKS110[W.lkId]){
       const view=(name,label)=>el('button',{type:'button',class:'ghostbtn',
-        'aria-pressed':(name==='engine'?W.hood:W.inside&&W.close110===name)?'true':'false',
+        'aria-pressed':(W.spot===name||W.inside&&W.close110===name)?'true':'false',
         onclick:()=>{
           W.close110=null;W.ig=null;
-          if(name==='engine')ws36Go(W,W.hood?null:'engine');
+          if(name==='inlet111'||name==='pipe111')W.zoom=.95;
+          if(name!=='shift'&&name!=='feet')ws36Go(W,W.spot===name?null:name);
           else {
             ws36Go(W,null);W.goal=null;W.inside=true;W.close110=name;W.idle=0;
             W.iyaw=name==='feet'?.085:.862;W.ipitch=name==='feet'?.082:-.509;
@@ -37761,6 +38223,8 @@ function ws35LookRows(W, tab, add, L, B) {
           W.body();
         }},label);
       add(el('div',{class:'wsBtns'},view('shift','Shifter'),view('feet','Pedals'),view('engine','Engine bay')));
+      add(el('div',{class:'wsBtns'},view('inlet111','Intake'),view('pipe111','Exhaust'),view('tip','Tailpipe')));
+      if(W.spot==='inlet111'||W.spot==='pipe111')add(el('div',{class:'small',text:'Drag to rotate. Pinch or scroll to zoom.'}));
     }
     add(sec('Seats'), row('Seats', seg('seat', 'Seats')), row('Colour', sw('seatC', 'Seat colour')), row('Covers', seg('cover', 'Seat covers')), row('Harness', sw('belt', 'Harness colour')));
     add(sec('Wheel and lever'), row('Steering wheel', seg('wheel', 'Steering wheel')), row('Gear knob', seg('knob', 'Gear knob')));
@@ -38104,6 +38568,14 @@ function ex36Tips(o) {
   // (round 44: two tailpipes from one pipe - an in-line engine's, a Y-pipe's, an engine set across the car whatever joins
   // its banks: the one pipe carries all the gas, so it is as wide as the two tailpipes together (X.r), and each tailpipe
   // (X.rT) is the bore the build names; ending ahead of a rear wheel it stays one pipe of that width)
+  if(D.gb107 && !D.bay36 && !D.ex36){
+    const key=WORKS110[D.gb107].name;
+    // Estimated inner diameters in mm, per tail on the twin-outlet cars.
+    const bore=GAS111[D.gb107][0];
+    X.d=bore;X.r=bore*.0005+.002;X.t2=0;X.xo=null;
+    if(key==='037'){X.rT=X.r;X.r=.035;}
+    if(key==='maxi')X.exit='side';
+  }
   const each = !!(X.xo && o.one), two = !!(X.t2 || each); if (two) X = Object.assign({}, X, { xo: null, two: 1, r: X.rM, rT: X.r });
   const r = X.rT && X.exit !== 'side' ? X.rT : X.r, out = { X, pipes, side: null, dir: [0, 0, -1], fl: [] };
   // (round 45: every open end, where it is and the way it points, and whose tailpipe it is: a twin end's two, a turned-down end's below)
@@ -38609,7 +39081,12 @@ const wheelSc = w => { const c = w.sc0; if (c) w.w.scale.set(c[0], c[1], c[2]); 
 const NIGHT_TIMES = ['dusk', 'evening', 'night', 'midnight', 'dawn'], nightKit = T => !!T && NIGHT_TIMES.includes(stageCond(T).time);
 // throw a car model away: out of whichever scene holds it (the driven car sits in the cockpit scene while you look from
 // the driver's seat, so taking it out of the world scene alone would leave it there), then free its buffers
-function dropCarMesh(m) { if (!m || !m.root) return; if (m.root.parent) m.root.parent.remove(m.root); disposeGroup(m.root); }
+function dropCarMesh(m) {
+  if (!m || !m.root) return;
+  if(m.bench111)for(const b of Object.values(m.bench111))disposeGroup(b.view);
+  if(m.root.parent)m.root.parent.remove(m.root);
+  disposeGroup(m.root);
+}
 const LEGACY_ID = { quadra: 'ardent_5t', leone: 'vespera_sc', lion: 'petrel_m4', comet: 'halberd_x4', serpent: 'mamba_tc', tasman: 'tasman_6r' };
 function carById(id) { return CARS.find(c => c.id === (LEGACY_ID[id] || id)); }
 // The digital display's readings (the WRC and Rally2 cars, see CK_SCR), as their data loggers show them, from the
@@ -45770,6 +46247,7 @@ function renderTrio(T3, close, inCar, onHood) {
   trioView(camera, T3.views[1], near, far); ROAD_LAY.uCamW.value.copy(camera.matrixWorld);
 }
 function render() {
+  if(G.state==='menu' && Workshop.on && showFlow111(G.show?.mesh,Workshop))return;
   // the view's far plane at the haze's end (and a little more): nothing past it could be seen, and three.js leaves out
   // whatever lies beyond (the sky is drawn at the far plane itself, see SKY_VS)
   { const f = clamp((scene.fog ? scene.fog.far : 1400) * 1.06 + 40, 260, G.T && G.T.earth && EARTH.on ? 45000 : 1400); if (Math.abs(camera.far - f) > 4) { camera.far = f; camera.updateProjectionMatrix(); } }

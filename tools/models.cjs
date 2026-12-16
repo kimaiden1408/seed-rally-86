@@ -1,5 +1,5 @@
 'use strict';
-// Browser regression and contact sheets. Usage in src/round106/models.md, src/round109/README.md and src/round110/README.md
+// Browser regression and contact sheets. Usage in src/round106/models.md, src/round109/README.md and src/round111/README.md
 const { chromium } = require('playwright');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -10,7 +10,8 @@ const out = process.env.GALLERY_DIR;
 const level = process.env.LEVEL || 'high';
 const bodywork = process.argv.includes('--bodywork');
 const cabin = process.argv.includes('--cabin');
-const drivetrain = process.argv.includes('--drivetrain');
+const plumbing = process.argv.includes('--plumbing');
+const drivetrain = plumbing || process.argv.includes('--drivetrain');
 const groupB = drivetrain || cabin || bodywork || process.argv.includes('--group-b');
 const night = process.argv.includes('--night');
 const software = process.argv.includes('--software');
@@ -18,7 +19,7 @@ const failures = [];
 const report = [];
 if (out) fs.mkdirSync(out,{recursive:true});
 
-function prepare({level,night,images,groupB,bodywork,cabin,drivetrain}) {
+function prepare({level,night,images,groupB,bodywork,cabin,drivetrain,plumbing}) {
   // Measure the factory rigs without running a race behind the studio.
   frame = () => {};
   Gfx.level = level;
@@ -111,6 +112,23 @@ function prepare({level,night,images,groupB,bodywork,cabin,drivetrain}) {
         summary.works={clearanceMM:margin,shiftMM:R.works110.shift,brakeMM:R.works110.brake,
           pedalsMM:R.pedals.map(p=>mm(cv3.sub(p.pad,[0,r.cab.floorY,r.cab.seatZ]))),gearbox:d.E.gb,
           shafts:d.shafts,engine:d.name,detail:pts.length/9,coolers:d.coolers,detailGroups:[...new Set(items.map(q=>q.tag))]};
+        const rt=r.bay.exhaust, routes=d.flow111;
+        const el=engLayout(s);
+        if(rt.tips.some((p,i)=>Math.abs(p[1]-el.exh[1])>.001||Math.abs(p[2]-el.exh[0])>.001||
+            cv3.len(cv3.sub(p,r.exhaust.tips[i]))>.001))throw Error(id+' water probe at wrong outlet');
+        const count=prefix=>routes.filter(q=>q[prefix==='ex'?'from':'to'].match(new RegExp('^'+prefix+'[0-9]+$'))).length;
+        if(count('in')!==s.cyl || count('ex')!==s.cyl || !rt.geo || rt.geo.len<=0 ||
+          rt.ends.length!==r.exhaust.tips.length || rt.ends.some(t=>!rt.runs.some(q=>cv3.len(cv3.sub(t,q[1]))<1e-6)) ||
+          d.E.ex.some(t=>!rt.runs.some(q=>cv3.len(cv3.sub(t,q[0]))<1e-6)))throw Error(id+' disconnected exhaust or intake');
+        summary.works.plumbing={inlets:count('in'),primaries:count('ex'),intercoolers:d.coolers.length,
+          silencers:rt.boxes.length,outletsMM:r.exhaust.tips.map(mm),routes:routes.length};
+        for(const intake of [true,false]){
+          const b=bench111(r,intake);
+          const n=b.view.children[0].geometry.attributes.position.count;
+          if(!Number.isFinite(b.r)||b.r<.12||!n||n%3)throw Error(id+' empty cutaway');
+          summary.works.plumbing[intake?'inductionTriangles':'exhaustTriangles']=n/3;
+          disposeGroup(b.view);
+        }
         detail110(r,false);
         if(r.detail110.visible)throw Error(id+' detail hidden');
         if(drivetrain&&images)detail110(r,true);
@@ -298,6 +316,43 @@ function prepare({level,night,images,groupB,bodywork,cabin,drivetrain}) {
             const py=(E.y0+E.top)*.5-.034;
             const [dx,dy,dz]=({s1:[-1.2,1.33,1.1],'037':[1.6,1.1,1.32],rs200:[-1.3,1.15,-.86],s4:[1.4,1.3,-1.04],
               t16:[.8,1.39,-1.65],'911':[-.92,.94,-1.7],'6r4':[1.31,1,-1.1],maxi:[-1.39,1.44,.94]})[d.name];
+            if(plumbing){
+              const detail=r.detail110.geometry;
+              const isolate=(fixed,more)=>{
+                const select=(mesh,parts,fn)=>mesh.setIndex(indices(parts.filter(fn).map(p=>[p.start*3,p.end*3])));
+                select(g,g.userData.gb.parts,fixed);
+                select(detail,detail.userData.parts,more);
+              };
+              const allParts=p=>p.tag!=='rear radiator'&&(p.unit==='drive110'||p.unit==='flow111'||p.tag==='exhaust');
+              const heat=p=>['turbocharger','wastegate','exhaust header'].includes(p.tag);
+              const boost=p=>flowPart111(p,true),exhaust=p=>flowPart111(p,false);
+              const front=d.name==='s1', w=d.name==='6r4'?1.82:1.59;
+              const z0=d.zc+(front?.08:d.name==='maxi'?-.088:-.063),yy=py+.116;
+              const z1=d.zc+(front?-1.386:d.name==='rs200'||d.name==='s4'?-.37:-.236);
+              ctx.fillStyle='#142235';ctx.fillRect(0,54,1440,1182);
+              light.position.set(-.54,1.24,z0-.24);
+              light.intensity=.35;
+              isolate(allParts,p=>!front||p.tag!=='rear coolant circuit'&&p.tag!=='coolant pipe');
+              const look=front?1.65:-1.65;
+              ortho(0,54,717,554,w,[-1.22,1.93,z0+look],[0,yy-.049,z0]);
+              isolate(boost,boost);
+              ortho(723,54,717,554,1.55,[.56,2.43,z0+look],[0,yy+.062,z0]);
+              isolate(heat,p=>p.unit==='header111'||heat(p));
+              const sign=d.name==='s4'?1:-1;
+              const wide=d.cyl===6;
+              const [cx,cz]=d.name==='t16'?[-.19,-.21]:[wide?0:sign*(d.name==='maxi'?.31:.244),-.026];
+              const vec=wide?[.29,-1.48,-1.7]:d.name==='t16'?[.434,-.83,-1.66]:[sign*1.58,-.724,.859];
+              ortho(0,660,717,525,wide?1.17:.792,[vec[0],py+vec[1],d.zc+vec[2]],[cx,py-.035,d.zc+cz]);
+              isolate(exhaust,exhaust);
+              ortho(723,660,717,525,front?4.09:d.name==='maxi'?1.68:1.76,
+                [front?2.6:1.26,2.74,z1-(front?.088:1.71)],[d.name==='maxi'?-.361:0,.4,z1]);
+              caption('01    INSTALLED ASSEMBLY',20,638);
+              caption('02    INDUCTION    /    '+({turbo:'TURBO',twin:'TURBO + VOLUMEX',sc:'VOLUMEX',na:'INDIVIDUAL THROTTLES'})[s.boost],743,638);
+              caption('03    '+d.cyl+' EXHAUST PORTS    /    '+(d.E.ex.length===2?'TWIN COLLECTORS':d.name==='037'?'4 INTO 2 INTO 1':'TURBINE AND WASTEGATE'),20,1216);
+              caption('04    EXHAUST    /    '+(d.name==='maxi'?'RIGHT SIDE EXIT':d.name==='6r4'?'CROSSED SILENCERS':r.exhaust.tips.length===2?'TWIN OUTLETS':'SINGLE OUTLET'),743,1216);
+              scene.remove(light);
+              return {summary,image:board.toDataURL('image/jpeg',.935).split(',')[1]};
+            }
             ortho(0,54,752,578,d.name==='s1'?1.29:1.21,[dx,py+dy,d.zc+dz],[0,py,d.zc]);
             drive.visible=true;
             const all=!!d.drive.f;
@@ -396,7 +451,7 @@ function prepare({level,night,images,groupB,bodywork,cabin,drivetrain}) {
     await page.addInitScript(()=>localStorage.setItem('sr86.gfx','"vlow"'));
     await page.goto(origin+'/#202/midday/clear',{waitUntil:'domcontentloaded',timeout:90000});
     await page.waitForFunction(()=>typeof G==='object' && G.T,null,{timeout:60000});
-    const ids=await page.evaluate(prepare,{level,night,images:!!out,groupB,bodywork,cabin,drivetrain});
+    const ids=await page.evaluate(prepare,{level,night,images:!!out,groupB,bodywork,cabin,drivetrain,plumbing});
     assert.deepEqual(ids.sort(),ref.map(q=>q.id).sort());
     for (const cls of new Set(ref.map(c=>c.cls))) {
       if (groupB && cls!=='B') continue;

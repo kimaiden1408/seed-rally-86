@@ -3,6 +3,10 @@
 Anyone with the link can play every mode: single stages, full rallies, and races against friends. Nobody needs an
 account; each player types a name.
 
+## Build 111
+
+[Inspect the eight Group B intake and exhaust systems](src/round111/README.md). Under **Looks → Interior**, rotate the **Intake** and **Exhaust** cutaways, open the **Engine bay** or check the **Tailpipe** on the car. The factory models now use individual charge and exhaust routes, revised cooling locations and water exposure at each outlet.
+
 ## Build 110
 
 [Inspect the Group B drivetrains and controls](src/round110/README.md). In **Looks → Interior**, select
