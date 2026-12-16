@@ -3,6 +3,10 @@
 Anyone with the link can play every mode: single stages, full rallies, and races against friends. Nobody needs an
 account; each player types a name.
 
+## Build 113
+
+[Inspect the eight Group A cars](src/round113/README.md). Each has its own bodywork, instruments, controls and competition gear set. Open **Looks → Interior** to inspect the shifter, pedals, engine bay, intake, exhaust and tailpipe. The review includes day and night galleries, reference links, and measured changes from Build 112.
+
 ## Build 112
 
 [Review all 54 stock models](src/round112/README.md) or [start the eight-car Group A pass](src/round112/group-a.md).

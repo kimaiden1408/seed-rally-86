@@ -1,0 +1,111 @@
+'use strict';
+const assert=require('node:assert/strict');
+const test=require('node:test');
+const path=require('node:path');
+const html=require('node:fs').readFileSync(path.join(__dirname,'../index.html'),'utf8');
+function section(start,end){
+  const i=html.indexOf(start),j=html.indexOf(end,i+start.length);
+  assert.ok(i!==-1&&j>i,start);
+  return html.slice(i,j);
+}
+const cars=new Function(section('<script id="sr86core">','</script>').slice('<script id="sr86core">'.length)
+  +'\nreturn CARS;')().filter(s=>s.cls==='A');
+const {profile,fit,control,lens,v,layout,cast,gate,pack}=new Function([
+  section('const GA113 =','const GB107 ='),
+  section('const WORKS110 =','function groupB107('),
+  section('function section108(','function groupB108('),
+  section('const lens113 =','const lens108 ='),
+  section('const cv3 = {','// two-bone reach:'),
+  section('function sweep111(','function transmission110('),
+  'function ckBox(){} function ckCyl(){}',
+  section('const CREW_GATE =','\n'),
+  'class Attribute {constructor(array,itemSize,normalized){Object.assign(this,{array,itemSize,normalized});}}',
+  'const THREE={BufferAttribute:Attribute};',
+  'return {profile:GA113,fit:groupA113,control:GAControls113,lens:lens113,v:cv3,layout:layout110,cast:cast110,gate:CREW_GATE,pack:packCabin113};'
+].join('\n'))();
+
+test('Group A keeps stable IDs, unique transmissions and a gate for every manual ratio',()=>{
+  const ids=cars.map(s=>s.id);
+  assert.equal(ids.length,8);
+  for(const map of [profile,control,lens])assert.deepEqual(Object.keys(map),ids);
+  assert.deepEqual(cars.map(s=>s.gears.length),[6,6,6,6,7,5,6,6]);
+  assert.equal(new Set(cars.map(s=>s.gears.join('/'))).size,8);
+  for(const s of cars){
+    assert.ok(s.reverse>0&&s.final>0);
+    for(const [i,g] of s.gears.entries())assert.ok(g>0&&(!i||s.gears[i-1]>g));
+    if(s.lever==='H'){
+      const pattern=s.dogleg?gate.dogleg:gate.plain;
+      const gears=[-1,...s.gears.map((_,i)=>i+1)];
+      const positions=gears.map(g=>pattern[g].join(','));
+      assert.equal(new Set(positions).size,gears.length);
+    }else assert.equal(s.id,'katana_evo');
+  }
+  assert.deepEqual(gate.dogleg[1],[0,-1]);
+});
+
+test('Group A cabin packing preserves colour range, signed normals and original dial data',()=>{
+  const attr=a=>({array:new Float32Array(a),itemSize:a.length});
+  const attributes={normal:attr([-1,.4,.5]),color:attr([.01,.08,1]),aRough:attr([.52]),aDial:attr([0,.3,13,1])};
+  const original=attributes.aDial;
+  pack({attributes,setAttribute(k,v){attributes[k]=v;}});
+  assert.equal(attributes.aDial,original);
+  assert.equal(attributes.normal.array[0],-32767);
+  assert.ok(Math.abs(attributes.color.array[0]/65535-.01)<1e-5);
+  assert.ok(attributes.aRough.normalized);
+  const hdr=attr([1.1,.2,0]);
+  attributes.color=hdr;
+  pack({attributes,setAttribute(k,v){attributes[k]=v;}});
+  assert.equal(attributes.color,hdr);
+});
+
+for(const s of cars)test(s.id+' sections, lenses, drive layout and intake and exhaust continuity',()=>{
+  const id=s.id,p=profile[id],c=control[id];
+  const front=p.nose[0][0]/1000,rear=p.tail.at(-1)[0]/1000;
+  const D={track:[...s.track],ribs:[{z:front},{z:0,r:1.32},{z:rear}],aero:[['bumperMaw',{}]]};
+  const save=JSON.stringify(D);
+  const shaped=fit(s,D);
+  assert.equal(JSON.stringify(D),save);
+  assert.equal(fit({...s,cls:'B'},D),D);
+  assert.equal(shaped.ribs[1].r,1.32);
+  assert.deepEqual(shaped.cockpit.leverAt[1],c.shift[1].map(x=>x/1000));
+  assert.ok(c.feet[0]>c.feet[1]&&c.feet[1]>c.feet[2]);
+  assert.ok(c.brake[1][2]<c.shift[1][2]);
+  assert.ok(shaped.tyreHalf.every((w,i)=>w*2+D.track[i]<=s.width+1e-5));
+  assert.equal(p.gauges[0][0],1);
+  assert.equal(p.legends.split(' ').length,p.panel[2]);
+  for(const coords of [p.nose,p.tail])for(let j=1;j<coords.length;j++)assert.ok(coords[j][0]<coords[j-1][0]);
+  const cells=lens[id];
+  for(const type of ['tail','rev'])assert.ok(cells.some(a=>a[1]===type));
+  const area=cells.reduce((n,[,,a,b,c,d])=>n+(b-a)*(d-c),0);
+  assert.ok(Math.abs(1-area)<1e-6);
+  for(const [i,[,,a,b,c,d]] of cells.entries())for(const [,,u,w,y,z] of cells.slice(i+1))
+    assert.ok(Math.min(w,b)<=Math.max(a,u)||Math.min(z,d)<=Math.max(c,y));
+  const F=(1-s.wf)*s.wb,R=F-s.wb,offset=F-s.wb*.5;
+  const d=layout(id,s,F,R,front+offset,rear+offset,0,()=>.795,.283);
+  assert.equal(d.flat,!!s.flat);
+  assert.equal(d.cross,s.engine.includes('transverse'));
+  assert.equal(!!d.drive.f,s.fs>0);
+  assert.equal(d.shafts.length,id==='bastion_rs'?2:1);
+  assert.equal(d.shafts[0].b,d.drive.r.nose);
+  const sink={tag:'before',unit:'before',begin(){},end(){},tri(){},quad(){}};
+  cast(sink,d,false);
+  assert.equal(d.flow111,undefined);
+  const sockets=JSON.stringify([d.E.ex,d.coolers]);
+  cast(sink,d,true);
+  assert.equal(sink.tag,'before');
+  assert.equal(sink.unit,'before');
+  assert.equal(JSON.stringify([d.E.ex,d.coolers]),sockets);
+  const turbo=s.boost==='turbo';
+  assert.equal(d.coolers.length,+turbo);
+  const seen=new Set(['ambient']);
+  for(const node of seen)for(const route of d.flow111)if(route.from===node)seen.add(route.to);
+  for(let j=0;j<4;j++){
+    assert.ok(seen.has('in'+j));
+    assert.ok(d.flow111.some(q=>q.from==='ex'+j&&q.to===(turbo?'turbine':'collector')));
+  }
+  assert.ok(d.flow111.some(q=>v.len(v.sub(q.path.at(-1),d.E.ex[0]))<1e-6));
+  for(const q of d.flow111)for(const [j,t] of q.path.entries()){
+    assert.ok(t.every(Number.isFinite));
+    if(j)assert.ok(v.len(v.sub(t,q.path[j-1]))>1e-6,q.tag);
+  }
+});
