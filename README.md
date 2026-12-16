@@ -3,7 +3,12 @@
 Anyone with the link can play every mode: single stages, full rallies, and races against friends. Nobody needs an
 account; each player types a name.
 
-## Build 105B
+## Build 106
+
+The [car review and gallery](src/round106/models.md) covers the 54 production vehicles. Each entry links
+to its historical reference and compares the exterior triangle count against build 105B. Workshop paint,
+wheels and lamp options are still applied after the stock model. The driving specifications are unchanged.
+
 
 For a quick local drive, run `npm ci` and `npm start`, then open
 [stage 202](http://localhost:8080/#202/midday/clear). The browser needs WebGL.
@@ -11,7 +16,7 @@ Start with **Graphics → Auto**. On a slow device try **Very low** for adaptive
 Use **Settings → Performance analyser** or **Shift+F8** to compare frame intervals, simulation time,
 dropped time and tyre choice on your device.
 
-See [the test results and limitations](src/round105/notes/validation.md) for repeatable checks.
+See [the earlier 105B simulation and browser performance results](src/round105/notes/validation.md) for repeatable checks.
 This page describes the repository build. The public site can be on an earlier version.
 
 ## How it runs
