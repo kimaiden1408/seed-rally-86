@@ -3,6 +3,10 @@
 Anyone with the link can play every mode: single stages, full rallies, and races against friends. Nobody needs an
 account; each player types a name.
 
+## Build 116
+
+[Inspect the Group A bodies and cockpits](src/round116/README.md) from eleven angles per car. The gallery pairs the browser models with drawings, competition photographs and dimensions. It includes the revised Hiryu 18T body and Bastion RS wheelbase.
+
 ## Build 115
 
 [Watch the Sentai GT4 headlights and inspect the eight Group A wings](src/round115/README.md). The Lamps button operates the retractors during a stage. Wipers now follow the glass on all 53 enclosed vehicles. The review includes front and rear blade measurements and a repeatable browser test.

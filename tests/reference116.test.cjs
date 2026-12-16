@@ -1,0 +1,88 @@
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const sources = require('../src/round116/sources.json');
+const html = fs.readFileSync(path.join(__dirname, '../index.html'), 'utf8');
+function part(a,b) {
+  const start=html.indexOf(a), end=html.indexOf(b,start+a.length);
+  assert.ok(start>=0 && end>start,a);
+  return html.slice(start,end);
+}
+const {cars,designs,fit,A116,cockpit116,lens113,outline114}=new Function([
+  part('<script id="sr86core">','</script>').slice('<script id="sr86core">'.length),
+  part('const ckLerp =','\n'),
+  part('const mm110 =','\n'),
+  part('const gaRib =','const GA_BUDGET ='),
+  part('function ckFitDesign(', '// ---------- the running gear'),
+  part('const GA113 =','const GB107 ='),
+  part('function section108(','function groupB108('),
+  part('const lens113 =','const lens108 ='),
+  part('const cockpit116=','function instruments107('),
+  'return {cars:CARS_A,designs:GA_CARS,fit:s=>groupA113(s,ckFitDesign(GA_CARS[s.id],s)),A116,cockpit116,lens113,outline114};'
+].join('\n'))();
+
+test('Each Group A fit uses its own body, glass, lamps, instruments and reference set',()=>{
+  assert.equal(cars.length,8);
+  const ids=cars.map(s=>s.id);
+  assert.deepEqual(sources.map(s=>s.id),ids);
+  for(const table of [designs,A116,cockpit116,lens113,outline114])
+    assert.deepEqual(Object.keys(table).sort(),[...ids].sort());
+  for(const table of [A116,cockpit116,outline114])
+    assert.equal(new Set(ids.map(id=>JSON.stringify(table[id]))).size,ids.length);
+  for(const s of sources) {
+    for(const k of ['drawing','front','rear','interior','additionalView']) {
+      const v=s.views[k];
+      for(const url of [v.page,v.image])assert.match(new URL(url).protocol,/^https?:$/);
+    }
+    assert.ok(s.specifications.length && s.limitations.length);
+  }
+});
+
+function side(a,b,c) {
+  return (b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);
+}
+function checkLoop(points,id) {
+  const n=points.length;
+  assert.ok(n>=3);
+  for(let i=0;i<n;i++) {
+    const a=points[i],b=points[(i+1)%n];
+    assert.ok(a.every(Number.isFinite) && Math.hypot(b[0]-a[0],b[1]-a[1])>.004,id);
+    for(let j=i+2;j<n;j++) {
+      if(i===0 && j===n-1)continue;
+      const c=points[j],d=points[(j+1)%n];
+      assert.ok(side(a,b,c)*side(a,b,d)>=0 || side(c,d,a)*side(c,d,b)>=0,id+' window crosses itself');
+    }
+  }
+}
+
+for(const s of cars)test(s.name+' fits its own reference envelope and keeps the lamp and window cuts separate',()=>{
+  const id=s.id, ref=sources.find(x=>x.id===id).targetMM, mm=x=>Math.round(1000*x);
+  const d=fit(s), roof=d.ribs.filter(r=>r.r!=null);
+  const heights=roof.map(r=>r.r+(r.rc||0)+.02);
+  assert.equal(mm(s.wb),ref.wheelbase);
+  assert.equal(mm(s.len),ref.length);
+  assert.equal(mm(s.width),ref.width);
+  assert.equal(mm(d.ribs[0].z-d.ribs.at(-1).z+.18),ref.length);
+  assert.equal(mm(2*Math.max(...d.flareHW)),ref.width);
+  assert.equal(mm(Math.max(...heights)),ref.height);
+  assert.equal(d.windows[0].kind,'black');
+  const panes=d.windows.slice(1);
+  assert.ok(panes.length>=2);
+  for(const w of d.windows)checkLoop(w.pts,id);
+  for(const w of panes){
+    assert.equal(w.kind,'glass');
+    assert.ok(w.pts.every(([z,y])=>y>.75 && mm(y)<ref.height && Math.abs(z)<s.len/2));
+  }
+  const cells=lens113[id].filter(c=>c[3]===1).sort((a,b)=>a[4]-b[4]);
+  assert.equal(cells[0][4],0);
+  assert.equal(cells.at(-1)[5],1);
+  assert.equal(cells.at(-1)[0],'tamb');
+  for(let i=1;i<cells.length;i++)assert.equal(cells[i][4],cells[i-1][5]);
+  const {lip,depth,shelf,fuse}=cockpit116[id];
+  assert.equal(lip[0][0],0);
+  assert.equal(lip.at(-1)[0],1);
+  assert.ok(lip.every(([x,y],i)=>Number.isFinite(y) && (!i || x>lip[i-1][0])));
+  assert.ok(depth>0 && shelf[0]<0 && fuse[2]>0);
+});
