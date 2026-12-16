@@ -6686,34 +6686,36 @@ function ck74Cabin(o) {
     face([xd, dTop, zc + 1], () => { for (let i = 0; i < N; i++) cab.quad([ax(i), dTop - 0.002, zc - 0.001], [ax(i + 1), dTop - 0.002, zc - 0.001], [ax(i + 1), ay(i + 1), zc - 0.001], [ax(i), ay(i), zc - 0.001], IN.face); }); // the wall under it, over the dials
     face([xd, dTop + 1, zc - 0.03], () => { for (let i = 0; i < N; i++) cab.quad([ax(i), ay(i) - 0.013, zl], [ax(i + 1), ay(i + 1) - 0.013, zl], [ax(i + 1), ay(i + 1) - 0.013, zc], [ax(i), ay(i) - 0.013, zc], IN.face); }); // its underside
   }
-  // ---- the dash: a crash pad along its top edge beside the instruments; vents, a glovebox, the demister's slots ----
-  const padX1 = xd - 0.215; // (the pad stops at the instruments)
-  if (padX1 > -hw + 0.2) ckPrism(cab, [[zc + 0.04, dTop - 0.004], [zc + 0.022, dTop + 0.011], [zc - 0.016, dTop + 0.008], [zc - 0.026, dTop - 0.012], [zc - 0.014, dTop - 0.032], [zc + 0.004, dTop - 0.034]], -hw, padX1, lite, 'pad');
-  const tall = dTop - db;
-  if (!modern) { // eyeball vents: one before the co-driver, one each side of the middle
-    const vent = (vx, vy) => face([vx, vy, zc + 1], () => { const N = 8, r = 0.03, p = (i, rr, d) => [vx + Math.cos((i + 0.5) / N * 2 * Math.PI) * rr, vy + Math.sin((i + 0.5) / N * 2 * Math.PI) * rr, zc - d];
-      for (let i = 0; i < N; i++) { cab.tri([vx, vy, zc - 0.003], p(i, r, 0.003), p(i + 1, r, 0.003), CK74.dark); cab.quad(p(i, r, 0.006), p(i, r + 0.008, 0.002), p(i + 1, r + 0.008, 0.002), p(i + 1, r, 0.006), bright); }
-      cab.quad([vx - r * 0.8, vy - 0.004, zc - 0.005], [vx + r * 0.8, vy - 0.004, zc - 0.005], [vx + r * 0.8, vy + 0.004, zc - 0.005], [vx - r * 0.8, vy + 0.004, zc - 0.005], CK74.grey); });
-    const vy = dTop - 0.078; if (tall > 0.125 && hw > 0.42) { vent(-sx * (hw - 0.065), vy); vent(-sx * 0.06, vy); if (Math.abs(xd) - 0.165 > 0.105) vent(sx * 0.06, vy); } }
-  if ((classic || era === 'eighties' || o.road) && tall > 0.17) { // the glovebox's door: its outline and its catch
-    const gx0 = Math.max(-hw + 0.015, xc + sx * 0.02 - 0.16), gx1 = Math.min(hw - 0.015, xc + sx * 0.02 + 0.16), gy0 = Math.max(db + 0.012, dTop - 0.2), gy1 = dTop - 0.125, t = 0.004, k = CK74.dark;
-    onFace(gx0, gy0, gx1, gy0 + t, 0.002, k); onFace(gx0, gy1 - t, gx1, gy1, 0.002, k); onFace(gx0, gy0, gx0 + t, gy1, 0.002, k); onFace(gx1 - t, gy0, gx1, gy1, 0.002, k);
-    onFace((gx0 + gx1) / 2 - 0.012, gy1 - 0.026, (gx0 + gx1) / 2 + 0.012, gy1 - 0.012, 0.004, bright); }
-  if (dashF - zc > 0.25 && hw > 0.44) for (const s of [1, -1]) face([s * 0.27, dTop - 1, dashF - 0.07], () => cab.quad([s * 0.27 - 0.15, dTop + 0.002, dashF - 0.085], [s * 0.27 + 0.15, dTop + 0.002, dashF - 0.085], [s * 0.27 + 0.15, dTop + 0.002, dashF - 0.06], [s * 0.27 - 0.15, dTop + 0.002, dashF - 0.06], CK74.dark));
-  // ---- the middle: a 1970s car's switch panel hung under the dash; later a console down to the tunnel ----
-  const swY = (y0, n, k, lamp) => { for (let i = 0; i < n; i++) { const x = (i - (n - 1) / 2) * 0.038; ckBox(cab, [x, y0, zc - (classic ? 0.036 : 0.066)], [0.008, 0.022, 0.014], k, [0.5, 0, 0]); } };
-  if (classic) { const y = db - 0.04; ckBox(cab, [0, y, zc - 0.014], [0.27, 0.085, 0.03], CK74.grey); swY(y + 0.012, 5, bright);
-    onFace(-0.105, y - 0.03, -0.085, y - 0.014, 0.031, CK74.red); onFace(-0.06, y - 0.03, -0.04, y - 0.014, 0.031, [0.1, 0.5, 0.16]); onFace(-0.015, y - 0.03, 0.005, y - 0.014, 0.031, CK74.amber);
-    ckBox(cab, [0.09, y - 0.022, zc - 0.036], [0.022, 0.022, 0.02], bright); }
-  else if (!o.road) { const yT = db, yB = floorY + (o.tunnel ? 0.165 : 0.01), cw = 0.21, cd = 0.06, kc = modern ? CK74.carbon : dashK.map(v => v + 0.02);
-    if (yT - yB > 0.1) { ckBox(cab, [0, (yT + yB) / 2, zc - cd / 2 + 0.002], [cw, yT - yB, cd], kc);
-      const yS = Math.min(yT - 0.03, yB + 0.3);
-      if (modern) { const K = [CK74.red, [0.1, 0.55, 0.2], [0.12, 0.28, 0.75], [0.85, 0.7, 0.1], [0.82, 0.82, 0.82], [0.9, 0.45, 0.08]];
-        for (let r = 0; r < 3; r++) for (let q = 0; q < 4; q++) { const x = (q - 1.5) * 0.04, y = yS - r * 0.04; onFace(x - 0.012, y - 0.012, x + 0.012, y + 0.012, cd, K[(r * 4 + q) % 6]); }
-        if (yS - 0.155 > yB) { for (const x of [-0.05, 0.05]) ckBox(cab, [x, yS - 0.135, zc - cd - 0.008], [0.026, 0.026, 0.018], CK74.grey); // the maps' rotary switches
-          ckBox(cab, [0, yS - 0.135, zc - cd - 0.01], [0.022, 0.03, 0.022], CK74.red); } } // the master switch
-      else { swY(yS, 4, [0.3, 0.3, 0.32]); if (yS - 0.07 > yB) for (const x of [-0.06, 0, 0.06]) ckBox(cab, [x, yS - 0.05, zc - cd - 0.006], [0.028, 0.028, 0.014], CK74.grey); // the heater's knobs
-        if (yS - 0.135 > yB) { onFace(-0.08, yS - 0.125, 0.08, yS - 0.085, cd, CK74.dark); for (let i = 0; i < 6; i++) onFace(-0.07 + i * 0.025, yS - 0.118, -0.056 + i * 0.025, yS - 0.092, cd + 0.002, i % 2 ? CK74.red : CK74.amber); } } } } // the fuses
+  if (!o.works) {
+    // ---- the dash: a crash pad along its top edge beside the instruments; vents, a glovebox, the demister's slots ----
+    const padX1 = xd - 0.215; // (the pad stops at the instruments)
+    if (padX1 > -hw + 0.2) ckPrism(cab, [[zc + 0.04, dTop - 0.004], [zc + 0.022, dTop + 0.011], [zc - 0.016, dTop + 0.008], [zc - 0.026, dTop - 0.012], [zc - 0.014, dTop - 0.032], [zc + 0.004, dTop - 0.034]], -hw, padX1, lite, 'pad');
+    const tall = dTop - db;
+    if (!modern) { // eyeball vents: one before the co-driver, one each side of the middle
+      const vent = (vx, vy) => face([vx, vy, zc + 1], () => { const N = 8, r = 0.03, p = (i, rr, d) => [vx + Math.cos((i + 0.5) / N * 2 * Math.PI) * rr, vy + Math.sin((i + 0.5) / N * 2 * Math.PI) * rr, zc - d];
+        for (let i = 0; i < N; i++) { cab.tri([vx, vy, zc - 0.003], p(i, r, 0.003), p(i + 1, r, 0.003), CK74.dark); cab.quad(p(i, r, 0.006), p(i, r + 0.008, 0.002), p(i + 1, r + 0.008, 0.002), p(i + 1, r, 0.006), bright); }
+        cab.quad([vx - r * 0.8, vy - 0.004, zc - 0.005], [vx + r * 0.8, vy - 0.004, zc - 0.005], [vx + r * 0.8, vy + 0.004, zc - 0.005], [vx - r * 0.8, vy + 0.004, zc - 0.005], CK74.grey); });
+      const vy = dTop - 0.078; if (tall > 0.125 && hw > 0.42) { vent(-sx * (hw - 0.065), vy); vent(-sx * 0.06, vy); if (Math.abs(xd) - 0.165 > 0.105) vent(sx * 0.06, vy); } }
+    if ((classic || era === 'eighties' || o.road) && tall > 0.17) { // the glovebox's door: its outline and its catch
+      const gx0 = Math.max(-hw + 0.015, xc + sx * 0.02 - 0.16), gx1 = Math.min(hw - 0.015, xc + sx * 0.02 + 0.16), gy0 = Math.max(db + 0.012, dTop - 0.2), gy1 = dTop - 0.125, t = 0.004, k = CK74.dark;
+      onFace(gx0, gy0, gx1, gy0 + t, 0.002, k); onFace(gx0, gy1 - t, gx1, gy1, 0.002, k); onFace(gx0, gy0, gx0 + t, gy1, 0.002, k); onFace(gx1 - t, gy0, gx1, gy1, 0.002, k);
+      onFace((gx0 + gx1) / 2 - 0.012, gy1 - 0.026, (gx0 + gx1) / 2 + 0.012, gy1 - 0.012, 0.004, bright); }
+    if (dashF - zc > 0.25 && hw > 0.44) for (const s of [1, -1]) face([s * 0.27, dTop - 1, dashF - 0.07], () => cab.quad([s * 0.27 - 0.15, dTop + 0.002, dashF - 0.085], [s * 0.27 + 0.15, dTop + 0.002, dashF - 0.085], [s * 0.27 + 0.15, dTop + 0.002, dashF - 0.06], [s * 0.27 - 0.15, dTop + 0.002, dashF - 0.06], CK74.dark));
+    // ---- the middle: a 1970s car's switch panel hung under the dash; later a console down to the tunnel ----
+    const swY = (y0, n, k, lamp) => { for (let i = 0; i < n; i++) { const x = (i - (n - 1) / 2) * 0.038; ckBox(cab, [x, y0, zc - (classic ? 0.036 : 0.066)], [0.008, 0.022, 0.014], k, [0.5, 0, 0]); } };
+    if (classic) { const y = db - 0.04; ckBox(cab, [0, y, zc - 0.014], [0.27, 0.085, 0.03], CK74.grey); swY(y + 0.012, 5, bright);
+      onFace(-0.105, y - 0.03, -0.085, y - 0.014, 0.031, CK74.red); onFace(-0.06, y - 0.03, -0.04, y - 0.014, 0.031, [0.1, 0.5, 0.16]); onFace(-0.015, y - 0.03, 0.005, y - 0.014, 0.031, CK74.amber);
+      ckBox(cab, [0.09, y - 0.022, zc - 0.036], [0.022, 0.022, 0.02], bright); }
+    else if (!o.road) { const yT = db, yB = floorY + (o.tunnel ? 0.165 : 0.01), cw = 0.21, cd = 0.06, kc = modern ? CK74.carbon : dashK.map(v => v + 0.02);
+      if (yT - yB > 0.1) { ckBox(cab, [0, (yT + yB) / 2, zc - cd / 2 + 0.002], [cw, yT - yB, cd], kc);
+        const yS = Math.min(yT - 0.03, yB + 0.3);
+        if (modern) { const K = [CK74.red, [0.1, 0.55, 0.2], [0.12, 0.28, 0.75], [0.85, 0.7, 0.1], [0.82, 0.82, 0.82], [0.9, 0.45, 0.08]];
+          for (let r = 0; r < 3; r++) for (let q = 0; q < 4; q++) { const x = (q - 1.5) * 0.04, y = yS - r * 0.04; onFace(x - 0.012, y - 0.012, x + 0.012, y + 0.012, cd, K[(r * 4 + q) % 6]); }
+          if (yS - 0.155 > yB) { for (const x of [-0.05, 0.05]) ckBox(cab, [x, yS - 0.135, zc - cd - 0.008], [0.026, 0.026, 0.018], CK74.grey); // the maps' rotary switches
+            ckBox(cab, [0, yS - 0.135, zc - cd - 0.01], [0.022, 0.03, 0.022], CK74.red); } } // the master switch
+        else { swY(yS, 4, [0.3, 0.3, 0.32]); if (yS - 0.07 > yB) for (const x of [-0.06, 0, 0.06]) ckBox(cab, [x, yS - 0.05, zc - cd - 0.006], [0.028, 0.028, 0.014], CK74.grey); // the heater's knobs
+          if (yS - 0.135 > yB) { onFace(-0.08, yS - 0.125, 0.08, yS - 0.085, cd, CK74.dark); for (let i = 0; i < 6; i++) onFace(-0.07 + i * 0.025, yS - 0.118, -0.056 + i * 0.025, yS - 0.092, cd + 0.002, i % 2 ? CK74.red : CK74.amber); } } } } // the fuses
+  }
   // ---- the steering column's shroud, and the stalks (to the 1990s) ----
   if (o.xfS && o.colEnd - o.dish > 0.16) { const z0 = o.dish + 0.07, z1 = o.colEnd, xf = o.xfS;
     ckBox(cab, [0, -0.008, (z0 + z1) / 2], [0.08, 0.07, z1 - z0], dashK.map(v => v + 0.015), null, xf);
@@ -27296,6 +27298,433 @@ const MechParts = {
   }
 };
 
+// Group B competition cars. Dimensions in mm for the instrument drawings, metres on the car.
+// Photos, drawing variants and choice of trim are documented in src/round107.
+// Each instrument is [dial, x from column (+left), y down from pad, radius].
+// The first two are the live tachometer and pressure or speed. Extra oil, coolant
+// and charging needles share the Workshop instrument controller.
+const GB107 = {
+  ardent_5t: {
+    gauges: [[1,42,62,51],[2,-61,67,39],[3,-193,45,28],[10,-261,45,28],[9,-329,45,28]],
+    brow:[-125,148,28], panel:[-10,117,7,1], trim:['343435','dddcdc','272728','e2382f'],
+    wheel:[174,81,'29282a','aaa9a6'], arch:['squared',0.382,0.346,0.094],
+    tailX:0.545, bumper:0.311, openings:[0.88,0.133,4]
+  },
+  vespera_sc: {
+    gauges: [[1,0,59,51],[2,-100,67,32],[3,100,67,32],[10,-202,61,29],[9,-273,61,29]],
+    brow:[-151,151,22], panel:[-49,77,4,2], trim:['26262a','b0ac9d','202029','fa4536'],
+    wheel:[176,54,'252429','272527'], arch:['round',0.378,0.339,0.074],
+    tailX:0.586, bumper:0.284, openings:[0.701,0.107,2]
+  },
+  petrel_m4: {
+    gauges: [[1,46,61,52],[2,-65,66,42],[9,-190,45,26],[10,-255,45,26],[3,-320,45,26],[11,-385,45,26]],
+    brow:[-137,144,35], panel:[-6,111,6,1], trim:['2e3034','f1f0e7','174289','ff802e'],
+    wheel:[171,66,'24232a','222228'], arch:['round',0.382,0.337,0.092],
+    tailX:0.622, bumper:0.314, openings:[0.718,0.133,3]
+  },
+  halberd_x4: {
+    gauges: [[1,14,62,52],[2,-99,70,34],[3,115,70,29],[9,-293,51,31],[10,-373,51,31]],
+    brow:[-154,163,40], panel:[-19,115,5,2], trim:['414149','e9e7de','b62c29','ff6c32'],
+    wheel:[175,58,'a22b2a','262629'], arch:['round',0.376,0.334,0.103],
+    tailX:0.534, bumper:0.295, openings:[0.604,0.122,3]
+  },
+  mamba_tc: {
+    gauges: [[1,0,63,53],[2,-108,63,38],[3,106,67,32],[10,-214,53,30],[9,-287,53,30],[11,-360,53,30]],
+    brow:[-173,151,19], panel:[-36,123,6,2], trim:['353538','b6b4b0','16407c','fa5324'],
+    wheel:[172,71,'1f2021','2b2b2c'], arch:['squared',0.376,0.326,0.096],
+    tailX:0.669, bumper:0.299, openings:[0.821,0.111,4]
+  },
+  tasman_6r: {
+    gauges: [[1,0,57,49],[12,-99,66,42],[3,99,66,42],[10,182,79,33],[11,-182,79,33]],
+    brow:[-229,229,46], panel:[-48,76,4,1], trim:['221f21','eee9e2','17191c','ff532d'],
+    wheel:[180,48,'1f1e21','1a1c20'], arch:['round',0.371,0.335,0.083], speedo:260, bezel:3.5
+  },
+  bantam_6x: {
+    gauges: [[1,18,65,55],[3,-95,68,32],[9,-275,46,27],[10,-344,46,27],[11,-413,46,27]],
+    brow:[-144,126,26], panel:[0,115,7,2], trim:['282a31','ecedeb','18396d','ff7729'],
+    wheel:[177,77,'212328','32363d'], arch:['round',0.374,0.346,0.108],
+    tailX:0.626, bumper:0.316, openings:[0.698,0.128,3]
+  },
+  corbeau_maxi: {
+    gauges: [[1,37,61,52],[2,-76,67,40],[3,-225,57,32],[9,-305,57,32],[10,-385,57,32]],
+    brow:[-137,149,32], panel:[-43,125,5,2], trim:['333439','bcbab0','153767','fb9e31'],
+    wheel:[170,72,'28272a','404044'], arch:['round',0.369,0.332,0.101]
+  }
+};
+
+function groupB107(S,D) {
+  const p = S.cls === 'B' && GB107[S.id];
+  if (!p) return D;
+  const [flare,r,cy,d] = p.arch;
+  const id=S.id, aero=D.aero.filter(([name])=>!['sideVents','quarterScoops','nacaDucts','hoodVents','hoodPods','valance','chinLip','tray','deckGrille','lightPod'].includes(name));
+  const X={...D, numZ:id==='bantam_6x'?0.238:D.numZ, aero, flare, visorN:D.visorN||4, archSteps:D.landmarks?6:8, flareD:d, gb107:id,
+    wheelArch:{r,cy,open:D.wheelArch ? D.wheelArch.open : 0.278},
+    // Keep the widest arch at the vehicle specification width.
+    flareHW: D.flareHW || D.track.map(t=> (S.width - Math.max(...D.track) + t)/2),
+    mudflaps:{w:0.23,y0:0.083,y1:0.354,gap:0.037,color:id==='halberd_x4'?'band':null},
+    cockpit:{...D.cockpit,screen:'dials',speedo:p.speedo||0,
+      gauges:p.gauges.slice(0,2).map(([dial,x,y,r],i)=>({dial,x:x/1000,y:-y/1000,r:r/1000,z:0.015,bone:i+2})),
+      inner:{dash:'#'+p.trim[0],cage:'#'+p.trim[1],seat:'#'+p.trim[2],needle:'#'+p.trim[3]}}
+  };
+  if (p.bumper) {
+    X.bumper='body';
+    X.bumperY=[p.bumper,0.328];
+    // Keep the bumper's top edge below the lamps and the arches clear of the tyre.
+    X.lamps={...D.lamps,rear:D.lamps.rear.concat(p.tailX)};
+  }
+  // Separate the central bonnet from the fender shoulders. Crown the greenhouse
+  // without raising the roof peak. Keep the fitted axle and glass stations.
+  const shape={
+    ardent_5t:[0.032,0.009,0.013,0.010], vespera_sc:[0.068,0.043,0.036,0.022],
+    petrel_m4:[0.055,0.021,0.033,0.016], halberd_x4:[0.107,0.052,0.051,0.035],
+    mamba_tc:[0.039,0.017,0.018,0.009], tasman_6r:[0.076,0.074,0.050,0.038],
+    bantam_6x:[0.048,0.016,0.023,0.013], corbeau_maxi:[0.043,0.013,0.024,0.015]
+  }[id];
+  const [taper,fall,crown,bow]=shape, zF=D.ribs[0].z,zR=D.ribs[D.ribs.length-1].z;
+  X.ribs=D.ribs.map(q=>{
+    const f=Math.max(0,1-(zF-q.z)/0.61), t=Math.max(0,1-(q.z-zR)/0.47);
+    const u={...q,ws:q.ws-taper*(f*f+0.44*t*t),wb:q.wb-taper*(f*f+0.68*t*t)};
+    if(q.r!=null) {
+      u.r+= (q.rc||0)-crown; u.rc=crown;
+      u.wr-=0.5*taper;
+    } else if(q.z>0) {
+      u.dc=(q.dc||0)-fall*Math.max(0,1-Math.abs(q.z-1.36)/0.94);
+    }
+    u.sb=bow*(1-0.63*Math.max(f,t));
+    // Both Group 4 derivatives have measured landmarks. Preserve the shared
+    // greenhouse, ends, belt and blister offsets while rounding the deck.
+    if (D.landmarks) {
+      if(q.r!=null) return q;
+      const v={...q};
+      if(q.z>0) v.dc=(q.dc||0)-fall*Math.max(0,1-Math.abs(q.z-1.34)/0.59);
+      return v;
+    }
+    // The end caps got deeper. Keep the inboard stations exactly on
+    // the original arch and glass seams.
+    if (id==='petrel_m4'||id==='halberd_x4'||id==='mamba_tc') u.z += q.z===zR ? 0.011 : q.z===zF ? -0.011 : 0;
+    return u;
+  });
+  // The competition 911 has a clear roof. Its raised light
+  // buckets crest above a relatively low centre panel. No rectangular roof inlet.
+  if(id==='tasman_6r') {
+    X.screenK=[[0.372,0.026],[0.135,0.021]];
+    X.rscreenK=[[-1.034,0.022],[-1.284,0.014]];
+    X.aero=aero.filter(([n])=>n!=='roofVent'&&n!=='f2Splitter').map(([n,o])=>
+      [n,n==='f2HeadLamps'?{...o,x:0.56,y:0.685,tilt:0.115,proud:0.059,tunnel:0.543}:o]);
+  }
+  if(id==='halberd_x4') {
+    X.screenK=[[0.575,0.025],[0.362,0.033]];
+    X.rscreenK=[[-0.91,0.031],[-1.23,0.021]];
+  }
+  if(id==='vespera_sc') X.screenK=[[0.51,0.016]];
+  if(id==='corbeau_maxi') X.aero=aero.filter(([n])=>n!=='f2Splitter');
+  if(id==='mamba_tc') X.aero=aero.map(([n,o])=>[n,n==='hatchWing'?{...o,y:1.366,z:-1.29}:o]);
+  if(id==='petrel_m4'||id==='bantam_6x') X.aero=aero.map(([n,o])=>[n,n==='roofLip'?{...o,over:0.078,lift:id==='petrel_m4'?0.092:0.151}:o]);
+  // Locate the lever to suit each cockpit. The crew rig uses these anchors
+  // for the hand animation as well as the shaft and knob.
+  const [x,h,z] = {
+    ardent_5t:[0.105,0.48,0.432], vespera_sc:[0.103,0.425,0.455],
+    petrel_m4:[0.129,0.502,0.421], halberd_x4:[0.095,0.422,0.442],
+    mamba_tc:[0.112,0.452,0.424], tasman_6r:[0.069,0.399,0.437],
+    bantam_6x:[0.106,0.469,0.448], corbeau_maxi:[0.094,0.461,0.423]
+  }[id];
+  X.cockpit.leverAt=[[x,0.188,z+0.05],[x,h,z]];
+  X.aero.push(['worksBody107',{}]);
+  return X;
+}
+function worksDriver107(S,base) {
+  const p=S.cls==='B' && GB107[S.id];
+  if (!p) return base;
+  const [r,dish,rim,spoke]=p.wheel;
+  return {...base,wheel:{...base.wheel,r:r/1000,dish:dish/1000},
+    colors:{...base.colors,rim:'#'+rim,spoke:'#'+spoke,seatB:'#'+p.trim[2],seatM:'#'+p.trim[2]}};
+}
+
+// Cabin fittings are built once into InteriorMesh. Reuse the regular gauge shader
+// and the same bones on low quality so moving needles never depend on visual LOD.
+function instruments107(id, o) {
+  const {cab, IN, xd, xc, dTop, dashRear:z, hw, col, fine, gauge, extra, dash}=o;
+  const p=GB107[id], [left,right,lift]=p.brow;
+  const {floorY,lvB}=o;
+  const metal=col('#a4a6a1'), black=col('#111317'), aluminium=col('#717578'), red=col('#cf2720');
+  const dx=Math.max(-hw+0.025,xd+left/1000), ex=Math.min(hw-0.008,xd+right/1000);
+  const plate=(x,y,w,h,depth,k,ch=0)=>f2Panel(cab,[x,dTop-y,z-depth],[1,0,0],[0,1,0],[0,0,-1],f2Oct(w,h,ch),k,'panel');
+  const flat=id==='mamba_tc'||id==='ardent_5t';
+  const brow=u=>[ckLerp(dx,ex,u),dTop+0.006+lift*0.001*(flat?Math.min(1,u*6,(1-u)*6):Math.sin(Math.PI*u)),z-0.064];
+  const n=flat?6:8;
+  for (let i=0;i<n;i++) {
+    const a=brow(i/n), b=brow((i+1)/n);
+    const lip=v=>[v[0],v[1]-0.009,v[2]], back=v=>[v[0],dTop+0.001,z+0.039];
+    cab.begin('hood',[xd,dTop-0.035,z-0.012],false);
+    cab.quad(a,b,back(b),back(a),IN.dash);
+    cab.quad(a,b,lip(b),lip(a),black);
+    cab.end();
+    cab.begin('hood',[xd,dTop+1,z+0.08],false);
+    cab.quad(lip(a),lip(b),[b[0],dTop-0.003,z-0.012],[a[0],dTop-0.003,z-0.012],IN.face);
+    cab.end();
+  }
+  const alloy=id==='mamba_tc'||id==='vespera_sc';
+  plate((dx+ex)/2,0.069,ex-dx,0.142,0.012,black,0.016);
+  const added=extra || [];
+  lkDialTex(dash);
+  p.gauges.forEach(([dial,x,y,r],i)=>{
+    const u=xd+x/1000,v=dTop-y/1000,R=r/1000;
+    const segments=fine?(r>=40?20:14):10;
+    const pos=[u,v,z-0.018];
+    f2Panel(cab,pos,[1,0,0],[0,1,0],[0,0,-1],f2Ring(R+(p.bezel||5)/1000,segments),alloy?metal:aluminium,'bezel');
+    if(i>=2) {
+      const g=gauge(u,R,7+added.length,dial,dial===9?0.78:dial===10?0.8:2,-y/1000,0.015);
+      added.push({...g,dial});
+    }
+  });
+  const [cx,yy,columns,rows]=p.panel, panelX=cx/1000, panelY=yy/1000, pitch=0.034;
+  const w=(columns+1.5)*pitch, h=rows*0.034+0.012;
+  ckBox(cab,[panelX,dTop-panelY,z-0.012],[w,h,0.025],alloy?aluminium:IN.shell);
+  const lamps=[red,col('#f49f23'),col('#259854'),IN.paper];
+  for(let j=0;j<rows;j++) for(let i=0;i<columns;i++) {
+    const x=panelX+(i-(columns-1)/2)*pitch, y=panelY+(j-(rows-1)/2)*0.034;
+    plate(x,y,0.021,0.025,0.026,black);
+    plate(x,y-0.007,0.013,0.006,0.027,lamps[(i+j)%4]);
+    if(fine) ckCyl(cab,[x,dTop-y-0.002,z-0.027],[x,dTop-y-0.009,z-0.045],0.0034,metal,4,false);
+  }
+  plate(panelX-w/2+0.018,panelY,0.022,0.025,0.027,red,0.006);
+  if (fine) {
+    const gate=id==='vespera_sc'||id==='mamba_tc';
+    const board=id==='bantam_6x'||id==='corbeau_maxi'||id==='petrel_m4';
+    const x=lvB[0], y=lvB[1], leverZ=lvB[2];
+    ckBox(cab,[x,floorY+0.09,leverZ],[0.116,0.181,0.15],IN.dash);
+    ckBox(cab,[x,y-0.004,leverZ],[0.114,0.012,0.145],gate?metal:black);
+    if(gate) for(const u of [-0.032,0,0.032]) ckBox(cab,[x+u,y+0.003,leverZ],[0.011,0.004,0.117],black);
+    if(board||id==='halberd_x4') {
+      const x=panelX,w=board?0.214:0.163;
+      const ht=dTop-floorY-0.19, top=dTop-0.166;
+      if(ht>0.243) {
+        const h=ht-0.166;
+        ckBox(cab,[x,top-h/2,z-0.019],[w,h,0.041],IN.shell);
+        for(let j=0;j<(board?2:1);j++) for(let i=0;i<5;i++) {
+          const u=x+(i-2)*w/6;
+          plate(u,0.19+0.032*j,0.019,0.022,0.042,black);
+          plate(u,0.19+0.032*j,0.012,0.015,0.044,lamps[(i^j)%4]);
+        }
+        if(id==='halberd_x4') for(let i=-1;i<=1;i++) ckCyl(cab,[x+i*0.044,top-0.065,z-0.04],[x+i*0.044,top-0.065,z-0.061],0.013,metal,6,true);
+      }
+    }
+    // Co-driver's radio, time controls and master isolator, below the trip box.
+    const px=xc+0.054, py=id==='tasman_6r'?0.094:0.081;
+    ckBox(cab,[px,dTop-py,z-0.017],[0.229,0.086,0.034],black);
+    plate(px+0.023,py-0.014,0.131,0.022,0.035,IN.lcd);
+    for(let j=0;j<6;j++) plate(px+0.074-j*0.021,py+0.018,0.015,0.011,0.036,j===5?red:aluminium);
+    ckCyl(cab,[px-0.078,dTop-py,z-0.032],[px-0.078,dTop-py,z-0.055],0.018,aluminium,8,true);
+    if(id==='bantam_6x'||id==='halberd_x4') {
+      const x=px+0.145;
+      ckCyl(cab,[x,dTop-0.076,z],[x,dTop-0.076,z-0.032],0.025,black,8,true);
+      ckBox(cab,[x,dTop-0.076,z-0.037],[0.048,0.013,0.012],red,[0,0,0.58]);
+    }
+  }
+  return added;
+}
+
+// Local-coordinate construction. Flat panels cost two triangles. Only parts seen
+// edge-on use volumes. All pieces are collected in existing batches, with the
+// correct panel tag for lifting covers and damage. x is left, z is forward.
+CK_PARTS.worksBody107 = c => {
+  const {D,body,trim,mir,C,K0,zf,zr,zOff,axles,fine}=c, id=D.gb107, p=GB107[id];
+  const B=C.base, dark=[0.101,0.111,0.124], silver=[0.44,0.48,0.50], amber=[0.98,0.29,0.022], red=[0.51,0.02,0.017];
+  const tag=(name,fn)=>{body.tag=trim.tag=name;fn();body.tag=trim.tag='worksBody107';};
+  const face=(x,y,z,w,h,k,dir=1,cut=0)=>f2Panel(k?body:trim,[x,y,z],[1,0,0],[0,1,0],[0,0,dir],f2Oct(w,h,cut),k||K0,'panel');
+  const duct=(x,y,z,w,h,n,dir=1)=>{
+    face(x,y,z,w,h,null,dir,0.012);
+    if(fine) for(let i=1;i<=n;i++) face(x,y+h*(i/(n+1)-0.5),z+dir*0.002,w-0.026,0.006,dark,dir);
+  };
+  // Shaped deck openings follow both the crossfall and the slope of the panel.
+  const deck=(x,z,w,l,k,drop=0.004,taper=1)=>{
+    const at=(a,b)=>{const u=x+a*w*0.5*(b>0?taper:1), v=z+b*l*0.5; return [u,c.topAtX(v,u)+drop,v];};
+    const m=k?body:trim;
+    m.begin('panel',[x,0,z],false);m.quad(at(-1,-1),at(1,-1),at(1,1),at(-1,1),k||K0);m.end();
+  };
+  const slots=(x,z,w,l,n)=>{
+    deck(x,z,w,l,null,0.007,0.9);
+    if(fine) for(let i=1;i<=n;i++) deck(x,z+l*(i/(n+1)-0.5),w*0.91,0.014,dark,0.013);
+  };
+  // The throat lies forward of a flared rear quarter. The outer skin runs back
+  // to the wheel arch. Flanges are cut from the very same four corners.
+  const intake=(nose,back,y,h,span,angle,ribs,upper=false)=>{
+    const z0=nose+zOff,z1=back+zOff;
+    mir(sd=>{
+      const point=(u,v,t)=>{
+        const z=ckLerp(z0,z1,u)-v*angle, height=y+v*h;
+        const foot=upper?c.lowAt(z).wb/2-0.038-v*0.101:c.surfX(z,height)-0.009;
+        const proud=span-v*(upper?0.092:0.01)-u*(upper?0.024:0);
+        return [sd*ckLerp(foot,proud,t),height,z];
+      };
+      const edge=(u,v)=>point(u,v,1), inner=(u,v)=>point(u,v,0);
+      body.begin('scoop',point(0.5,0.5,0.5),false);
+      body.quad(edge(0,0),edge(0,1),edge(1,1),edge(1,0),B);
+      for(const v of [0,1]) body.quad(edge(0,v),edge(1,v),inner(1,v),inner(0,v),B);
+      body.quad(edge(1,0),edge(1,1),inner(1,1),inner(1,0),B);
+      body.end();
+      // Carry the competition stripe over each projecting side pod.
+      if(!upper&&h>0.3) {
+        const skin=(u,v)=>{const a=edge(u,v);a[0]+=sd*0.003;return a;};
+        body.begin('panel',[0,y,z1],false);
+        for (const [a,b,k] of [[0.31,0.56,C.band],[0.56,0.61,C.pin]])
+          body.quad(skin(0,a),skin(0,b),skin(1,b),skin(1,a),k);
+        body.end();
+      }
+      const q=(v,u,offset=0)=>{const a=point(0,v,u);a[2]+=offset;return a;};
+      trim.begin('inlet',[sd*(span-0.05),y+h*0.5,z1-0.5],false);
+      trim.quad(q(0,0),q(1,0),q(1,1),q(0,1),K0);trim.end();
+      body.begin('duct',[sd*(span-0.05),y+h*0.5,z1-0.5],false);
+      for (let k=0;k<=ribs+1;k++) {
+        if(!fine&&k&&k<=ribs) continue;
+        const v=k/(ribs+1), a=Math.max(0,v-0.007/h), b=Math.min(1,v+0.007/h);
+        body.quad(q(a,0,0.003),q(a,1,0.003),q(b,1,0.003),q(b,0,0.003),k&&k<=ribs?dark:B);
+      }
+      body.end();
+    });
+  };
+  const runner=(w,y,z,depth,h,k)=>{
+    const a=w/2;
+    ckPrism(body,[[z,y+h],[z+depth,y+h*0.52],[z+depth,y],[z,y-0.006]],-a,a,k,'splitter');
+    c.occupyF(0,y+h/2,w,h,z+depth);
+  };
+  // Stamped, segmented tail panels. Keep the registered brake/side light surface
+  // unobstructed. The existing LampFaces shader supplies the reflector pattern.
+  if(p.openings) {
+    const [w,h,n]=p.openings, y=p.bumper+0.027,z=c.bumpF.z+0.008;
+    tag('bumperF',()=>{
+      duct(0,y,z,w,h,n);c.occupyF(0,y,w,h,z);
+      mir(sd=>{
+        const x=sd*(w/2+0.021);
+        face(x,y,z-0.001,0.014,h-0.01,silver);
+        face(sd*(c.front.ws*0.39),y+0.052,z,0.098,0.026,amber,1,0.004);
+      });
+    });
+  }
+  const wingSides=(reach,span,angle)=>{
+    const z=c.roofRear.z+0.078, roof=c.roofAt(z).r;
+    mir(sd=>{
+      const x=sd*(span/2-0.008), y=roof+reach;
+      ckPrism(body,[[z,y-0.028],[z,y+0.043],[z-0.36,y+angle+0.06],[z-0.36,y+angle-0.027]],x-0.009,x+0.009,B,'endplate');
+    });
+  };
+  switch(id) {
+    case 'ardent_5t':
+      tag('bumperF',()=>{
+        runner(1.788,0.194,zf+0.035,0.359,0.057,C.band);
+        mir(sd=>{
+          const x=sd*0.868;
+          ckPrism(body,[[zf-0.27,0.218],[zf+0.364,0.192],[zf+0.338,0.268],[zf-0.17,0.571]],x-0.019,x+0.019,C.band,'fence');
+          ckPrism(body,[[zf-0.202,0.325],[zf+0.294,0.301],[zf+0.294,0.329],[zf-0.193,0.449]],sd*0.705,sd*0.857,B,'vane');
+          face(sd*0.621,0.344,c.bumpF.z+0.009,0.135,0.082,null);
+        });
+      });
+      mir(sd=>{slots(sd*0.435,zOff+1.142,0.231,0.223,5);slots(sd*0.276,zOff+0.884,0.297,0.08,2);});
+      intake(-0.552,-0.773,0.388,0.411,0.927,0.076,3);
+      // Cooling outlet below the rear lamp band and the two upper cooler grilles.
+      duct(0,0.496,zr-0.008,1.312,0.137,4,-1);
+      face(0,0.81,zr-0.007,0.641,0.121,red,-1);
+      mir(sd=>slots(sd*0.287,zr+0.117,0.382,0.105,3));
+      break;
+    case 'vespera_sc':
+      tag('bumperF',()=>runner(1.459,0.203,zf-0.014,0.183,0.036,B));
+      mir(sd=>slots(sd*0.233,zOff+1.206,0.352,0.248,4));
+      intake(-0.391,-0.808,0.341,0.221,0.897,0.084,2);
+      // Dark centre panel under the ducktail with a wide engine cooling exit.
+      duct(0,0.735,zr-0.009,0.832,0.144,4,-1);
+      mir(sd=>duct(sd*0.553,0.508,zr-0.009,0.301,0.133,3,-1));
+      break;
+    case 'petrel_m4':
+      tag('bumperF',()=>runner(1.705,0.208,zf-0.016,0.108,0.035,B));
+      intake(-0.485,-0.853,0.383,0.383,0.884,0.071,3);
+      intake(-0.943,-1.243,0.819,0.397,0.853,0.032,1,true);
+      wingSides(0.092,1.49,0.072);
+      slots(0,zOff+1.144,0.764,0.159,3);
+      duct(0,0.671,zr-0.008,0.932,0.128,5,-1);
+      break;
+    case 'halberd_x4':
+      tag('bumperF',()=>runner(1.491,0.195,zf-0.018,0.11,0.027,B));
+      intake(-0.44,-0.801,0.4,0.332,0.875,0.143,0);
+      mir(sd=>{
+        slots(sd*0.32,zOff+1.276,0.293,0.258,4);
+        slots(sd*0.345,zr+0.22,0.269,0.16,4);
+        duct(sd*0.52,0.532,zr-0.01,0.274,0.174,3,-1);
+      });
+      duct(0,0.84,zr-0.01,0.645,0.112,3,-1);
+      break;
+    case 'mamba_tc':
+      tag('bumperF',()=>runner(1.725,0.198,zf-0.031,0.123,0.038,B));
+      intake(-0.523,-0.839,0.351,0.391,0.94,0.084,2);
+      intake(-0.526,-1.185,0.805,0.413,0.91,0.132,1,true);
+      duct(0,0.722,zr-0.01,1.084,0.119,4,-1);
+      mir(sd=>{slots(sd*0.417,zOff+1.29,0.187,0.347,5);duct(sd*0.505,0.482,zr-0.007,0.414,0.094,2,-1);});
+      break;
+    case 'tasman_6r': {
+      // Tapered whaletail over the engine, with a thin wraparound rubber edge.
+      const a=zr+0.579,b=zr+0.077, y=c.topAt(a)+0.007;
+      ckPrism(body,[[a,c.topAt(a)-0.017],[a,y],[b,y-0.061],[b,c.topAt(b)-0.039]],-0.504,0.504,B,'plinth');
+      ckPrism(trim,[[a,y],[a,y+0.016],[b-0.017,y+0.009],[b-0.008,y-0.068]],-0.604,0.604,K0,'lip');
+      mir(sd=>ckPrism(trim,[[a,y+0.014],[b-0.01,y+0.054],[b-0.01,y]],sd*0.572,sd*0.612,K0,'lip'));
+      ckBox(trim,[0,y+0.023,b],[1.174,0.051,0.039],K0);
+      body.begin('panel',[0,y-1,b],false);
+      for(let i=0;i<8;i++) {
+        const z=a-0.03-0.055*i,t=y+0.019-i*0.00065;
+        body.quad([-0.441,t,z],[0.441,t,z],[0.441,t,z-0.021],[-0.441,t,z-0.021],dark);
+      }
+      body.end();
+      mir(sd=>face(sd*0.541,0.432,zf+0.074,0.151,0.039,amber,1,0.007));
+      duct(0,0.304,zf+0.018,0.462,0.073,2);
+      face(0,0.556,zr-0.009,0.836,0.083,red,-1);
+      break;
+    }
+    case 'bantam_6x':
+      // The Metro's lower airfoil and broad side pods are separate from the bonnet.
+      tag('bumperF',()=>{
+        runner(1.79,0.194,zf+0.048,0.281,0.055,C.band);
+        mir(sd=>{const x=sd*0.854;
+          ckPrism(body,[[zf-0.084,0.216],[zf+0.318,0.19],[zf+0.287,0.307],[zf-0.065,0.476]],x-0.02,x+0.02,B,'endplate');
+          ckPrism(body,[[zf-0.064,0.299],[zf+0.278,0.271],[zf+0.269,0.308],[zf-0.058,0.378]],sd*0.65,sd*0.846,B,'vane');
+        });
+      });
+      intake(-0.1,-0.801,0.307,0.449,0.93,0.193,2);
+      wingSides(0.151,1.625,0.08);
+      mir(sd=>slots(sd*0.292,zOff+1.123,0.283,0.206,3));
+      duct(0,0.724,zr-0.008,0.98,0.102,4,-1);
+      break;
+    case 'corbeau_maxi':
+      intake(-0.493,-0.831,0.308,0.472,0.885,0.064,4);
+      mir(sd=>{
+        slots(sd*0.247,zOff+1.045,0.227,0.192,3);
+        duct(sd*0.459,0.557,zr-0.012,0.144,0.143,4,-1);
+      });
+      break;
+  }
+  // Renault wears its twin bonnet fairings on daytime stages too. Rally lamps
+  // mount to the fairing and register with the same lighting rig as the beams.
+  if(id==='corbeau_maxi'||c.night) {
+    const maxi=id==='corbeau_maxi', radius=maxi?0.084:0.092, centres=maxi?[0.223]:[0.108,0.327];
+    tag('lightPod',()=>mir(sd=>{
+      for(const a of centres) {
+        const x=sd*a,z=zf-(maxi?0.31:0.124)-a*0.159,y=c.topAtX(z,x)+radius+0.016;
+        const tail=z-(maxi?0.293:0.188);
+        // A semicircular eyebrow flows into the bonnet rather than a square box.
+        const ring=(k,f)=>{
+          const t=Math.PI*k/8, r=(radius+0.013)*(1-0.37*f), u=x+r*Math.cos(t), v=ckLerp(z,tail,f);
+          return [u,ckLerp(y,c.topAtX(v,u)-0.042,f)+Math.sin(t)*r,v];
+        };
+        const foot=(k,f)=>{const pt=ring(k,f);pt[1]=c.topAtX(pt[2],pt[0])-0.033;return pt;};
+        body.begin('pod',[x,y-0.042,z-0.066],false);
+        for(let k=0;k<8;k++) body.quad(ring(k,0),ring(k+1,0),ring(k+1,1),ring(k,1),B);
+        for(const k of [0,8]) body.tri(ring(k,0),ring(k,1),foot(k,0),B);
+        body.quad(ring(0,0),foot(0,0),foot(8,0),ring(8,0),B);
+        for(let k=1;k<8;k++) body.tri(ring(0,0),ring(k,0),ring(k+1,0),B);
+        body.end();
+        f2Lamp(c,'aux',[x,y,z+0.013],[0,0,1],0,0,C.lamp,{flat:true,round:true,r:radius,rim:0.011});
+      }
+    }));
+  }
+};
+
 // Round 106. Hand-built exterior profiles. Measurements in metres, car origin midway between axles.
 // Never edit a cached fitted design. The workshop's lamps, wheels and paint are applied afterwards.
 function baySides106(s, r, n) {
@@ -27660,14 +28089,14 @@ class RallyCarKit {
         '#include <color_fragment>',
         'vec3 dLight = vec3(0.0);',
         'float dk = floor(vDial.z + 0.5);',
-        'if ((dk > 0.5 && dk < 3.5) || (dk > 6.5 && dk < 11.5)) {',
+        'if ((dk > 0.5 && dk < 3.5) || (dk > 6.5 && dk < 12.5)) {',
         // q: across the face 0-1; the atlas holds the faces by day on top and their lit scales below, one column per dial
         // (the speedometer, face 7, in the fourth; an air brakes' pressure gauge, face 8, in the fifth)
         '  vec2 q = clamp(vDial.xy, 0.0, 1.0); float col = dk > 8.5 ? dk - 9.0 : dk > 7.5 ? 4.0 : dk > 6.5 ? 3.0 : dk - 1.0;',
-        // (a look's gauges, 9-11: the strip of smaller faces under the first rows, by day and then lit; uDialH the texture's
+        // (a look's gauges, 9-12: the strip of smaller faces under the first rows, by day and then lit; uDialH the texture's
         // height, 1.25 once the strip is there: see lkDialTex)
         '  vec2 uvP = dk > 8.5 ? vec2((col + q.x) * 0.1, q.y * 0.2) : vec2((col + q.x) * 0.2, 1.0 - (1.0 - q.y) * 0.5 / uDialH);',
-        '  vec2 uvG = dk > 8.5 ? vec2((col + 3.0 + q.x) * 0.1, q.y * 0.2) : vec2((col + q.x) * 0.2, 1.0 - (2.0 - q.y) * 0.5 / uDialH);',
+        '  vec2 uvG = dk > 8.5 ? vec2((col + 4.0 + q.x) * 0.1, q.y * 0.2) : vec2((col + q.x) * 0.2, 1.0 - (2.0 - q.y) * 0.5 / uDialH);',
         '  vec3 paint = texture2D(uDialTex, uvP).rgb, glow = texture2D(uDialTex, uvG).rgb;',
         // the red line: from the car's limit to the end of the scale, a band just inside the ticks
         '  vec2 c = q - 0.5; float rr = length(c) * 2.0, th = atan(c.y, c.x); if (th < -1.5708) th += 6.283185; float f = (3.926991 - th) / 4.712389;',
@@ -27812,7 +28241,7 @@ class RallyCarKit {
   buildCar(id, options = {}) { const rig = this.buildRig(id, options); return this.returnsRig ? rig : rig.root; }
   buildRig(id, options = {}) {
     const D0 = this.designs[id], S = this.specOf(id); if (!D0 || !S) throw new Error(this.label + ': unknown car ' + id);
-    const D = lkDesign(coach106(id, ck37Body(this.fittedDesign(id), S)), options.look, S);
+    const D = lkDesign(groupB107(S, coach106(id, ck37Body(this.fittedDesign(id), S))), options.look, S);
     const ghost = !!options.ghost, num = options.num != null ? options.num : S.num;
     const L = Object.assign({}, D.livery), li = options.liveryIndex || 0;
     if (li % 3 === 1) { L.base = D.livery.band; L.band = D.livery.base; L.roof = D.livery.base; L.hood = D.livery.base; } else if (li % 3 === 2) { L.band = D.livery.pin; L.roof = D.livery.base; L.hood = D.livery.base; }
@@ -27821,6 +28250,7 @@ class RallyCarKit {
     const C = { base: col(L.base), band: col(L.band), pin: col(L.pin), roof: col(L.roof), hood: col(L.hood), lamp: col('#8d949a'), tail: col('#8e1414'), white: col('#f6f5ef'), black: col('#141414'), rubber: col('#171717'), rim: col(D.rim[2]), dark: col('#2b2b2b'), tow: col('#e0412b'), fog: col('#c7a04c'), clear: col('#a7adb2'), core: col('#6f757b') };
     // (a camouflaged design, D.camo: its scheme's key colour in place of the livery's, the shader painting the pattern)
     if (D.camo != null) for (const q of D.camoOn || ['base', 'band', 'pin', 'hood']) C[q] = CK_CAMO[D.camo].key.slice();
+    if (D.gb107) { C.lamp=col('#e2e7df'); C.tail=col('#c52722'); }
     const K0 = [1, 1, 1];
     lamp37Begin(D, S);
     // (round 74: the detailed fittings - not on the Very low setting, nor on a ghost; CAR74: a car, or a van built as one)
@@ -28307,7 +28737,7 @@ class RallyCarKit {
     else if (L37.ts !== 'own') { const bar = rl[0] === 'bar', w0 = bar ? rear.ws * 0.82 : rl[2] || 0.34, h0 = bar ? rl[2] || 0.1 : rl[3] || 0.11, F = bar ? { x: w0 * 0.3, y: rl[1], w: w0 * 0.4, h: h0 } : { x: Math.min(rear.ws * 0.3, rear.wb / 2 - w0 / 2 - 0.05), y: rl[1], w: w0, h: h0 };
       for (const q of lamp37Tail(LC, F, (x, y) => onBody(x, y, false), 1)) occupy(busyR, q[0], q[1], q[2], q[3], q[4] - 0.012); }
     else if (rl[0] === 'bar') { const w = rear.ws * 0.82, h = rl[2] || 0.1, z = kitLamp('tail', 0, rl[1], false, w, h, C.tail, { shape: 'soft', sk: 0.2 * h, rim: 0.012 }); if (z != null) occupy(busyR, 0, rl[1], w, h, z - 0.012); }
-    else { const w = rl[2] || 0.34, h = rl[3] || 0.11; mir(sd => { const x = sd * Math.min(rear.ws * 0.3, rear.wb / 2 - w / 2 - 0.05), z = kitLamp('tail', x, rl[1], false, w, h, C.tail, { shape: 'soft', sk: 0.2 * h, rim: 0.012, sd }); if (z != null) occupy(busyR, x, rl[1], w, h, z - 0.012); }); }
+    else { const w = rl[2] || 0.34, h = rl[3] || 0.11; mir(sd => { const x = sd * Math.min(rl[4] || rear.ws * 0.3, rear.wb / 2 - w / 2 - (D.gb107 ? 0.018 : 0.05)), z = kitLamp('tail', x, rl[1], false, w, h, C.tail, { shape: 'soft', sk: 0.2 * h, rim: 0.012, sd }); if (z != null) occupy(busyR, x, rl[1], w, h, z - 0.012); }); }
     if (custom) { /* the design's parts draw them */ }
     else if (bodyBumpers) { // moulded bumpers in body colour over a black lower lip
       body.tag = trim.tag = 'bumperF'; ck37Bumper(body, C.base, 1, zf, zf + 0.09, front.ws * 0.95, bfY + 0.03, 0.2, lowerAt, axles[0][0] + Ra); ckBox(trim, [0, bfY - 0.075, zf + 0.035], [front.ws * 0.9, 0.035, 0.12], K0); occupy(busyF, 0, bfY - 0.075, front.ws * 0.9, 0.035, zf + 0.095);
@@ -28447,7 +28877,7 @@ class RallyCarKit {
     // occupyF / occupyR (x, y, w, h, z): a part's footprint on an end face and the depth of its outer face;
     // fogSpots: openings in the bumper that can take the fog lamps ({ x, y, z: opening back, w, h })
     const occupyF = (x, y, w, h, z) => occupy(busyF, x, y, w, h, z), occupyR = (x, y, w, h, z) => occupy(busyR, x, y, w, h, z);
-    const ctx = { D, body, trim, glass, C, K0, mir, zOff, zf, zr, front, rear, ribs, axles, Ra, SH_IN, topAt, topAtX, slopeAt, lowAt, lowerAt, sideX, profileAt, roofAt, roofFront, roofRear, wsInfo, rwInfo, faceF, faceR, bumpF, bumpR, bodyBumpers, deckPose, shellTop, wingFrom, lamp, recess, addLamp, occupyF, occupyR, fogSpots, flares, headF, lamps, night: !!options.night };
+    const ctx = { D, body, trim, glass, C, K0, mir, zOff, zf, zr, front, rear, ribs, axles, Ra, SH_IN, topAt, topAtX, slopeAt, lowAt, lowerAt, sideX, profileAt, roofAt, roofFront, roofRear, wsInfo, rwInfo, faceF, faceR, bumpF, bumpR, bodyBumpers, deckPose, shellTop, wingFrom, lamp, recess, addLamp, occupyF, occupyR, fogSpots, flares, headF, lamps, surfX, fine:X74, night: !!options.night };
     // (a fitting marked night, such as a lamp pod, is fitted only for a stage run in the dark: options.night)
     for (const [kind, o] of D.aero) { const part = CK_PARTS[kind]; if (!part) throw new Error(`${this.label}: unknown part '${kind}' on ${id}`); if (o && o.night && !options.night) continue; body.tag = trim.tag = glass.tag = kind; part(ctx, o || {}); body.unit = trim.unit = glass.unit = body.group = trim.group = glass.group = ''; }
     body.tag = trim.tag = glass.tag = '';
@@ -28762,7 +29192,7 @@ class RallyCarKit {
         const yF = Math.max(floorY, floorUnder(zb)) - 0.004; let wf = w;
         while (wf > 0.3 && Math.min(inside(wf / 2, yF + 0.006, zb - 0.015, true), inside(wf / 2, yF + 0.006, zb + 0.015, true)) < 0.012) wf -= 0.01;
         if (yb - yF > 0.004) ckBox(cab, [0, (yF + yb) / 2 + 0.002, zb], [wf, yb - yF + 0.004, 0.03], IN.dash); }
-      if (!scrKind && !(X74 && !CP.gauges && !CP.parts)) ckBox(cab, [xd, dTop + 0.012, dashRear - 0.045], [0.36, 0.024, 0.1], IN.dash); // thin binnacle cowl shading the gauges (a display has its own visor)
+      if (!D.gb107 && !scrKind && !(X74 && !CP.gauges && !CP.parts)) ckBox(cab, [xd, dTop + 0.012, dashRear - 0.045], [0.36, 0.024, 0.1], IN.dash); // thin binnacle cowl shading the gauges (a display has its own visor)
       // the navigator's instruments of the 1970s (CP.halda): on a plate on the dash before the co-driver, a distance
       // recorder's window and a pair of stopwatch clocks, and a map lamp on a goose neck beside them
       if (CP.halda) { const z = dashRear - 0.035, y = dTop + 0.05, tilt = [-0.45, 0, 0], sx = Math.sign(xc) || -1;
@@ -28789,7 +29219,7 @@ class RallyCarKit {
           face(-0.012, 0.006, 0.1, 0.028, IN.lcd); face(0.055, 0.012, 0.016, 0.012, IN.belt); face(0.055, -0.01, 0.016, 0.012, IN.cage); face(-0.012, -0.019, 0.016, 0.008, IN.cage); face(0.016, -0.019, 0.016, 0.008, IN.cage); } }
       // the crew (crew.js): seated where the driver's eye puts them, the steering wheel, gear lever, handbrake and pedals
       // of the car's era placed for them; the seats are built round them
-      const CE = lkEra(crewEra(S), D.lk), LEV = crewLever(S, CP), CDR = CREW_DRIVE[crewTech(S, CE, LEV).steer] || CREW_DRIVE[CE.era]; // (round 73: the technique the car's kind and time had)
+      const CE = lkEra(worksDriver107(S, crewEra(S)), D.lk), LEV = crewLever(S, CP), CDR = CREW_DRIVE[crewTech(S, CE, LEV).steer] || CREW_DRIVE[CE.era]; // (round 73: the technique the car's kind and time had)
       const wy = Math.max(floorY + 0.45, Math.min(dTop - 0.04, eyeY - 0.3)), wz = seatZ + CE.hub; steerAt = { pos: [xd, wy, wz], rot: [CE.tilt, 0, 0] };
       const LA = CP.leverAt, lvB = LA ? [LA[0][0], floorY + LA[0][1], seatZ + LA[0][2]] : LEV === 'seq' ? [0.15, floorY + 0.2, seatZ + 0.44] : [0.12, floorY + 0.19, seatZ + 0.5], lvT = LA ? [LA[1][0], floorY + LA[1][1], seatZ + LA[1][2]] : LEV === 'seq' ? [Math.min(0.17, xd - 0.21), wy - 0.09, seatZ + 0.37] : [0.12, floorY + 0.46, seatZ + 0.45];
       // (a design may place the handbrake's lever: CP.hbAt, its base and top as leverAt's: [x, over the floor, ahead of the
@@ -28847,7 +29277,8 @@ class RallyCarKit {
       const gauge = (gx, r, bone, dial, red, gy, gz, na) => { const g = { pos: [gx, dTop + (gy != null ? gy : -0.08), dashRear - 0.006 - (gz || 0)], rot: [0, Math.PI, 0] }; const xf = v => { const q = ckRot(v, g.rot); return [q[0] + g.pos[0], q[1] + g.pos[1], q[2] + g.pos[2]]; };
         cab.begin('gauge', xf([0, 0, -0.01]), false);
         cab.dial = v => [0.5 - (v[0] - g.pos[0]) / (2 * r), 0.5 + (v[1] - g.pos[1]) / (2 * r), dial, red]; // seen from the seat, the dial's +x is the body's -x
-        for (let k = 0; k < 10; k++) { const t0 = k / 10 * Math.PI * 2, t1 = (k + 1) / 10 * Math.PI * 2; cab.tri(xf([0, 0, 0]), xf([Math.cos(t0) * r, Math.sin(t0) * r, 0]), xf([Math.cos(t1) * r, Math.sin(t1) * r, 0]), IN.face); }
+        const angular = D.gb107 && X74 ? (r >= 0.04 ? 20 : 14) : 10;
+        for (let k = 0; k < angular; k++) { const t0 = k / angular * Math.PI * 2, t1 = (k + 1) / angular * Math.PI * 2; cab.tri(xf([0, 0, 0]), xf([Math.cos(t0) * r, Math.sin(t0) * r, 0]), xf([Math.cos(t1) * r, Math.sin(t1) * r, 0]), IN.face); }
         cab.dial = null; cab.end();
         const xn = na != null ? v => xf([v[0] * Math.cos(na) - v[1] * Math.sin(na), v[0] * Math.sin(na) + v[1] * Math.cos(na), v[2]]) : xf; // (a needle on no bone: at its fixed reading)
         cab.bone = bone; cab.glow = [1, 0.42, 0.1, 1]; ckBox(cab, [0, r * 0.4, 0.004], [r * 0.1, r * 0.85, 0.003], IN.needle, null, xn); cab.glow = null; cab.bone = 0; return g; };
@@ -28879,12 +29310,14 @@ class RallyCarKit {
       speedo = CP.speedo || 0; // (a speedometer's full scale, km/h: bone 3's needle reads the road speed)
       eyeAt = [xd, eyeY, seatZ + 0.09]; crewAt.push([eyeAt[0], eyeAt[1], eyeAt[2], 0.17]); // and the driver's view
       if (X74 && !CP.parts && dash74) ck74Cabin({ cab, IN, era: ERA74, xd, xc, floorY, seatZ, dTop, db: dash74.db, hw: dash74.hw, dashRear, dashF: dash74.zF, xfS, colEnd: Math.max(0.5, (dashRear + 0.03 - wz) / Math.max(0.2, Math.cos(CE.tilt))), dish: CE.wheel.dish,
-        scr: !!scrKind, ownGauges: !!CP.gauges, lever: LEV, lvB, ownLever: !!CP.leverAt, CR, cardX, CARD, bar: sd => CP.cage === 'none' || CP.hoop ? null : [F[sd].doorF, N.doorR], fia: !!CP.fia, door: sd => doors.find(d => d.sd === sd && d.kind === 'door') || null,
+        works: D.gb107, scr: !!scrKind, ownGauges: !!CP.gauges, lever: LEV, lvB, ownLever: !!CP.leverAt, CR, cardX, CARD, bar: sd => CP.cage === 'none' || CP.hoop ? null : [F[sd].doorF, N.doorR], fia: !!CP.fia, door: sd => doors.find(d => d.sd === sd && d.kind === 'door') || null,
         tunnel: !CP.flatFloor, tunnelEnd: Math.max(seatZ - 0.3, cabR), road: !!CP.road, cage: CP.cage !== 'none', ws, cabF, inside }); // (round 74)
       if (CP.parts && CK_CABIN[CP.parts]) CK_CABIN[CP.parts]({ cab, IN, col, mir, xd, xc, floorY, seatZ, dTop, dashRear, eyeY, wy, wz, tilt: CE.tilt, wheelR: CE.wheel.r, ws, cabF, cabR, inW, inside, topAt, lowAt, lowerAt, profileAt, zOff, lever: LEV, leverBase: lvB, leverTop: lvT, seat: CR.seat });
       // a look's mats, gauges and shift light (round 35)
       if (D.lk) { const o35 = { cab, IN, col, xd, xc, floorY, seatZ, seatF: sZf, dTop, dashRear, eyeY, ws, cabF, cabR, inW, inside, base: col(L.base), dash: this.mats.interior.userData.dash };
         lkMats(o35, D.lk); g35At = lkGauges(o35, D.lk, S); sh35 = !scrKind && lkShift(o35, D.lk); }
+      if (D.gb107) g35At = instruments107(D.gb107, {cab,IN,xd,xc,dTop,dashRear,hw:dash74.hw,col,
+        fine:X74,gauge,floorY,lvB,extra:g35At,dash:this.mats.interior.userData.dash});
       // the bonnet camera: on a short mount on the bonnet's middle, a hand's breadth ahead of the screen's foot
       hoodAt = [0, topAt(ws.zBase + 0.15) + 0.2, ws.zBase + 0.15];
       // the tail camera (the bonnet view's when reversing): low on the tail panel at the middle, just behind it, under
@@ -29380,7 +29813,7 @@ class RallyCarKit {
           if (Wh.w2) { Wh.w2.rotation.x = Wh.w.rotation.x; if (w.beam != null) Wh.beam.rotation.x = w.beam; } }
         if (I.wheel && t.steer != null) I.wheel.rotation.z = -t.steer * (t.steerRatio || 13);
         if (I.tach && t.rpm != null) I.tach.rotation.z = needle(t.rpm / (t.rpmMax || 10000));
-        if (I.boost) { if (oilGauge) { if (t.oil != null) I.boost.rotation.z = needle(t.oil); } else if (t.boost != null) I.boost.rotation.z = needle(t.boost * 0.85); }
+        if (I.boost) { if (speedo && t.speed != null) I.boost.rotation.z = needle(t.speed / speedo); else if (oilGauge) { if (t.oil != null) I.boost.rotation.z = needle(t.oil); } else if (t.boost != null) I.boost.rotation.z = needle(t.boost * 0.85); }
         if (t.screen && dash && dash.scr) { // a display dims itself once the instrument lighting is on in the dark
           const s = t.screen, U = dash.scr.value, lit = dash.lit.value[1] > 0, w = s.warn || [];
           U[0].set(Math.min(1, Math.max(0, (s.rpm || 0) / (s.rpmMax || 9000))), s.leds || 0, s.gear || 0, s.shift ? 1 : 0);
@@ -29946,14 +30379,14 @@ function f2Lamp(c, kind, p, n, w, h, k, o) {
     for (let i = 0; i < m; i++) { const a = Q[i], b = Q[(i + 1) % m]; c.body.quad(at(a, lz), at(b, lz), at(b, base), at(a, base), wk); } }
   else { // bent: each piece of the face turned away from a point behind it, each piece of a wall from one inside the lens behind it
     for (const P of f2Cells(Q, Bs)) { const r = at(mid(P), -1, Bs), q = P.map(x => at(x, lz, Bs)); for (let i = 1; i < q.length - 1; i++) c.body.tri(q[0], q[i], q[i + 1], k, null, r); }
-    for (let i = 0; i < m; i++) { const E = f2CutEdge(Q[i], Q[(i + 1) % m], Bs);
+    if (!L37.works || h0 == null || h0>0.009) for (let i = 0; i < m; i++) { const E = f2CutEdge(Q[i], Q[(i + 1) % m], Bs);
       for (let j = 0; j < E.length - 1; j++) { const a = E[j], b = E[j + 1], r = at([(2 * C[0] + a[0] + b[0]) / 4, (2 * C[1] + a[1] + b[1]) / 4], -d / 2, B); c.body.quad(at(a, lz, Bs), at(b, lz, Bs), at(b, base, B), at(a, base, B), wk, null, r); } } }
   c.body.end();
   if (R) { const bz = h0 != null ? 0.004 - h0 : -0.004; c.trim.begin('bezel', f2V.sub(p, n), false); // (the surround on the body's surface, clear of its facets; off it, behind the lens)
     if (!B) for (let i = 1; i < R.length - 1; i++) c.trim.tri(at(R[0], bz), at(R[i], bz), at(R[i + 1], bz), c.K0);
     else for (const P of f2Cells(R, B)) { const r = at(mid(P), -1, B), q = P.map(x => at(x, bz, B)); for (let i = 1; i < q.length - 1; i++) c.trim.tri(q[0], q[i], q[i + 1], c.K0, null, r); }
     c.trim.end();
-    lamp37Lip(c, at, Q, B, Bs, bz, lz, C, p, n, rim); }
+    if (!L37.works || L37.chrome) lamp37Lip(c, at, Q, B, Bs, bz, lz, C, p, n, rim); }
   const face = f2V.add(p, f2V.mul(n, 0.006 + lift)), bent = Bs ? { bend: Bs } : null;
   if (o.round) c.addLamp(kind, face, n, o.r, 0, 0, Object.assign({ ax, ay }, bent, o.rec));
   else c.addLamp(kind, face, n, Math.min(w, h) / 2, w, h, Object.assign({ ax, ay, poly: Q.map(q => [+q[0].toFixed(4), +q[1].toFixed(4)]) }, bent, o.rec));
@@ -35560,9 +35993,10 @@ function lkDialTex(dash) {
 }
 function lkDrawDials(x) {
   const S = 256, y0 = 1024, dials = [{ min: 40, max: 130, major: 30, minor: 10, units: ['WATER', '°C'] }, { min: 50, max: 150, major: 25, minor: 12.5, lab: v => v % 50 === 0, units: ['OIL', '°C'] },
-    { min: 8, max: 16, major: 2, minor: 1, units: ['VOLTS', 'V'] }];
+    { min: 8, max: 16, major: 2, minor: 1, units: ['VOLTS', 'V'] },
+    { min: 0, max: 260, major: 20, minor: 10, lab: v => v % 40 === 0, units: ['km/h', ''] }];
   for (let lit = 0; lit < 2; lit++) dials.forEach((D, i) => {
-    const ox = (i + 3 * lit) * S, cx = ox + S / 2, cy = y0 + S / 2, R = S / 2, ink = lit ? '#8dffaa' : '#ecebe4', ang = v => Math.PI * 1.25 - (v - D.min) / (D.max - D.min) * Math.PI * 1.5;
+    const ox = (i + 4 * lit) * S, cx = ox + S / 2, cy = y0 + S / 2, R = S / 2, ink = lit ? '#8dffaa' : '#ecebe4', ang = v => Math.PI * 1.25 - (v - D.min) / (D.max - D.min) * Math.PI * 1.5;
     x.fillStyle = lit ? '#000' : '#202023'; x.fillRect(ox, y0, S, S);
     if (!lit) { x.fillStyle = '#3a3a3e'; x.beginPath(); x.arc(cx, cy, R * 0.94, 0, Math.PI * 2); x.fill(); x.fillStyle = '#0c0c0d'; x.beginPath(); x.arc(cx, cy, R * 0.87, 0, Math.PI * 2); x.fill(); }
     for (let v = D.min; v <= D.max + 1e-6; v += D.minor) { const major = Math.abs((v - D.min) / D.major - Math.round((v - D.min) / D.major)) < 1e-6, a = ang(v), r0 = R * (major ? 0.64 : 0.7), r1 = R * 0.8;
@@ -36608,7 +37042,7 @@ function ex36Fire(m, f, holder) {
 const L37 = { hs: 'own', ts: 'own', fg: 'own', chrome: false, cls: '' };
 const L37_CHROME = [0.8, 0.82, 0.85];
 function lampSides106(r) { return ck74On() && r >= 0.075 ? 16 : 12; }
-function lamp37Begin(D, S) { const L = D.lk || {}; L37.hs = L.hs || 'own'; L37.ts = L.ts || 'own'; L37.fg = L.fg || 'own'; L37.cls = S ? S.cls || '' : '';
+function lamp37Begin(D, S) { const L = D.lk || {}; L37.works=!!D.gb107; L37.hs = L.hs || 'own'; L37.ts = L.ts || 'own'; L37.fg = L.fg || 'own'; L37.cls = S ? S.cls || '' : '';
   // (bright surrounds: the 1970s cars' own, or the look's bright trim; never under black trim)
   L37.chrome = L.trim === 'chrome' || (L37.cls === 'G4' && !/^(black|matte|carbon)$/.test(L.trim || '')); }
 const l37c = (v, a, b) => Math.max(a, Math.min(b, v));

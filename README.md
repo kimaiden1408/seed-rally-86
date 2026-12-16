@@ -3,6 +3,12 @@
 Anyone with the link can play every mode: single stages, full rallies, and races against friends. Nobody needs an
 account; each player types a name.
 
+## Build 107
+
+[Explore all eight Group B exteriors and cockpits](src/round107/README.md). Each car has six exterior
+views, an instrument panel view, reference links, measured dimensions and triangle counts. This build
+retains the vehicle IDs and driving physics.
+
 ## Build 106
 
 The [car review and gallery](src/round106/models.md) covers the 54 production vehicles. Each entry links

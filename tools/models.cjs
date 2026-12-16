@@ -1,5 +1,5 @@
 'use strict';
-// Browser regression and contact sheets. Usage in src/round106/models.md
+// Browser regression and contact sheets. Usage in src/round106/models.md and src/round107/README.md
 const { chromium } = require('playwright');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -8,13 +8,14 @@ const ref = require('../src/round106/reference.json');
 const origin = 'http://127.0.0.1:' + (process.env.PORT || '8080');
 const out = process.env.GALLERY_DIR;
 const level = process.env.LEVEL || 'high';
+const groupB = process.argv.includes('--group-b');
 const night = process.argv.includes('--night');
 const software = process.argv.includes('--software');
 const failures = [];
 const report = [];
 if (out) fs.mkdirSync(out,{recursive:true});
 
-function prepare({level,night,images}) {
+function prepare({level,night,images,groupB}) {
   // Measure the factory rigs without running a race behind the studio.
   frame = () => {};
   Gfx.level = level;
@@ -59,9 +60,46 @@ function prepare({level,night,images}) {
           if (Math.hypot(v*t-w*q,w*p-u*t,u*q-v*p)<2e-9) summary.collapsed++;
         }
       });
+      if(groupB) {
+        const cab=r.root.getObjectByName('InteriorMesh'), mesh=cab.geometry;
+        summary.interior=mesh.attributes.position.count/3;
+        summary.eye=r.eye.position.toArray();
+        summary.gauges=r.I.g35.map(g=>g.dial);
+        summary.axles=W.map(p=>[p.x,p.z]);
+        const size=new T.Box3(), point=new T.Vector3();
+        for(const name of ['BodyMesh','TrimMesh','GlassMesh']) {
+          const geometry=r.root.getObjectByName(name).geometry;
+          for(const part of geometry.userData.gb.parts) {
+            if(!['shell','glass','flare','bumper','splitter'].includes(part.kind)) continue;
+            for(let j=3*part.start;j<3*part.end;j++) size.expandByPoint(point.fromBufferAttribute(geometry.attributes.position,j));
+          }
+        }
+        summary.widthMM=Math.round((size.max.x-size.min.x)*1000);
+        summary.lengthMM=Math.round((size.max.z-size.min.z)*1000);
+        summary.roofMM=Math.round(size.max.y*1000);
+        if(Math.abs(summary.widthMM-s.width*1000)>3 || Math.abs(summary.lengthMM-s.len*1000)>3)
+          failures.push({id,width:summary.widthMM,length:summary.lengthMM});
+        const dials=[r.I.tach,r.I.boost,...r.I.g35.map(g=>g.bone)];
+        const rig={I:r.I,speedo:r.speedo};
+        const read=c=>{
+          animateInterior(rig,c,s,0.2,false,false);
+          return dials.map(d=>d.rotation.z);
+        };
+        const rest=read({u:0,rpm:0,boost:0,es:{Tc:50}});
+        const run=read({u:130/3.6,rpm:5000,lastThr:1,boost:0.7,es:{Tc:100}});
+        if(run.some((n,j)=>!Number.isFinite(n)||Math.abs(n-rest[j])<1e-6)) throw Error(id+' unresponsive dial');
+        if(r.speedo && Math.abs(run[1])>1e-5) throw Error(id+' speed indication');
+        if(night && summary.lamps.filter(k=>k==='aux').length<4) throw Error(id+' night equipment');
+        for(const a of Object.values(mesh.attributes)) for(const x of a.array) if(!Number.isFinite(x)) summary.bad++;
+        for(const bone of mesh.attributes.skinIndex.array) if (bone>=cab.skeleton.bones.length) throw Error(id+' gauge skin index');
+        if(!summary.gauges.length || !summary.interior) throw Error(id+' instrumentation');
+      }
       const check=factoryFor(id).debugInspectCar(id,{car:r,quiet:true});
       summary.shell=check.shell;
       summary.issues=check.issues;
+      if(groupB) for(const issue of check.issues) {
+        if(!issue.includes('budget')&&!issue.includes('boundary edges')) failures.push({id,issue});
+      }
       if (!images) return {summary};
       if (!num) { sheet.width=1200;sheet.height=rowHeight*total; }
       const y=num*rowHeight;
@@ -70,6 +108,49 @@ function prepare({level,night,images}) {
       const width=Math.max(1.09*size.z,2.19*size.y,1.74*size.x);
       const camera=new T.OrthographicCamera(-width/2,width/2,0.2625*width,-0.2625*width,0.01,80);
       scene.add(r.root);
+      if(groupB){
+        CarLights.glowFor(r);
+        if(r._glow) r._glow.visible=false;
+        const board=document.createElement('canvas'), ctx=board.getContext('2d');
+        board.width=1440; board.height=1236;
+        ctx.fillStyle='#142235';ctx.fillRect(0,0,board.width,board.height);
+        const caption=(t,x,y,style='bold 15px sans-serif')=>{ctx.font=style;ctx.fillStyle='#ffce68';ctx.fillText(t,x,y);};
+        caption(String(s.num).padStart(2,'0')+'    '+s.name,22,35,'bold 22px sans-serif');
+        ctx.fillStyle='#ffffff';ctx.fillText(ref,430,35);
+        ctx.font='17px sans-serif';ctx.fillText(summary.exterior.toLocaleString('en-US')+' exterior triangles     /     '+summary.interior.toLocaleString('en-US')+' cabin',1050,35);
+        const faces=[[0,0,1,'FRONT'],[1,0,0,'LEFT'],[0,0,-1,'REAR'],[0.78,0.36,1,'FRONT QUARTER'],[0,1,0,'PLAN'],[-0.75,0.31,-1,'REAR QUARTER']];
+        faces.forEach(([x,y,z,label],j)=>{
+          const w=(x===0 && y===0)?3.45:Math.max(size.z*1.09,4.12), h=w*0.525;
+          const ortho=new T.OrthographicCamera(-w/2,w/2,h/2,-h/2,0.01,80);
+          if(y===1) ortho.up.set(-1,0,0);
+          ortho.position.set(centre.x+x*10,centre.y+y*10,centre.z+z*10);
+          ortho.lookAt(centre);gl.render(scene,ortho);
+          const col=480*(j%3), row=55+282*Math.floor(j/3);
+          ctx.drawImage(gl.domElement,col,row,480,252);caption(label,col+15,row+20+252);
+        });
+        // Wide inspection view without crew, just behind the wheel.
+        const crew=r.root.getObjectByName('CrewMesh'), cg=crew.geometry;
+        const wh=crew.skeleton.bones.indexOf(r.I.wheel), skin=cg.attributes.skinIndex;
+        const indices=[];
+        for (let k=0;k<(cg.index?cg.index.count:skin.count);k+=3){
+          const a=cg.index?cg.index.getX(k):k;
+          if(skin.getX(a)===wh) indices.push(a,cg.index?cg.index.getX(k+1):k+1,cg.index?cg.index.getX(k+2):k+2);
+        }
+        cg.clearGroups();cg.setIndex(indices);cg.addGroup(0,indices.length,0);
+        if (!indices.length) throw Error(id+' no steering wheel');
+        const interiorLight=new T.PointLight(0xfff8ed,1.3,1.75,2);
+        interiorLight.position.copy(r.eye.getWorldPosition(new T.Vector3()));
+        interiorLight.position.x=0;scene.add(interiorLight);
+        const cam=new T.PerspectiveCamera(73,800/420,0.018,65);
+        const e=r.eye.getWorldPosition(new T.Vector3()), aim=r.I.tach.getWorldPosition(new T.Vector3());
+        cam.position.copy(e); cam.position.x*=0.43; cam.position.z-=0.035;
+        aim.x-=0.246; aim.y-=0.024; cam.lookAt(aim);
+        gl.setSize(1440,756);
+        gl.render(scene,cam); ctx.drawImage(gl.domElement,0,42,1440,570,0,619,1440,570);
+        scene.remove(interiorLight);gl.setSize(800,420);
+        caption('INSTRUMENTS    /    CREW HIDDEN',18,1219);
+        return {summary,image:board.toDataURL('image/jpeg',0.92).split(',')[1]};
+      }
       [[0.78,0.31,1],[1,0.045,0],[-0.75,0.28,-1]].forEach(([x,y0,z],j)=>{
         camera.position.set(centre.x+10*x,centre.y+10*y0,centre.z+10*z);
         camera.lookAt(centre);
@@ -97,16 +178,17 @@ function prepare({level,night,images}) {
     await page.addInitScript(()=>localStorage.setItem('sr86.gfx','"vlow"'));
     await page.goto(origin+'/#202/midday/clear',{waitUntil:'domcontentloaded',timeout:90000});
     await page.waitForFunction(()=>typeof G==='object' && G.T,null,{timeout:60000});
-    const ids=await page.evaluate(prepare,{level,night,images:!!out});
+    const ids=await page.evaluate(prepare,{level,night,images:!!out,groupB});
     assert.deepEqual(ids.sort(),ref.map(q=>q.id).sort());
     for (const cls of new Set(ref.map(c=>c.cls))) {
+      if (groupB && cls!=='B') continue;
       const list=ref.filter(q=>q.cls===cls);
       for (const [num,item] of list.entries()) {
         const {summary:q,image}=await page.evaluate(data=>captureCar(data),{...item,num,total:list.length});
         report.push(q);
         if (q.bad || q.collapsed || q.shell.nonManifoldEdges || q.shell.windingConflicts || q.meshes!==3 || !q.exterior || (!night && q.exterior>item.before))
           failures.push({id:q.id,bad:q.bad,collapsed:q.collapsed,meshes:q.meshes,triangles:q.exterior,shell:q.shell});
-        if (image) fs.writeFileSync(path.join(out,cls+'.jpg'),Buffer.from(image,'base64'));
+        if (image) fs.writeFileSync(path.join(out,(groupB?item.id:cls)+'.jpg'),Buffer.from(image,'base64'));
         console.log(item.id,q.exterior,q.bad,q.collapsed);
       }
     }
