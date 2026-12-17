@@ -10,7 +10,7 @@ function block(a,b){
   return html.slice(i,j);
 }
 // Exercise the shipped lamp builder without rendering or loading Three.
-const {lens,shape,quintel,brenik,at}=new Function([
+const {lens,shape,quintel,brenik,acrobat,at}=new Function([
   block('function clipConvex(', 'const LAMP_K ='),
   block('function f2BendAt(', 'function f2BendShift('),
   block('function f2Offset(', 'function f2LensAxes('),
@@ -18,7 +18,8 @@ const {lens,shape,quintel,brenik,at}=new Function([
   block('const VIREO129 =', 'function wrcStrip130('),
   block('const XSARA130 =','function quintelBumpers130('),
   block('const FOCUS131 =','function brenikBumpers131('),
-  'return {lens:wrcLens130,shape:VIREO129,quintel:XSARA130,brenik:FOCUS131,at:f2BendAt}'
+  block('const IMPREZA132 =','function acrobatBumpers132('),
+  'return {lens:wrcLens130,shape:VIREO129,quintel:XSARA130,brenik:FOCUS131,acrobat:IMPREZA132,at:f2BendAt}'
 ].join('\n'))();
 function area(q){
   return .5*Math.abs(q.reduce((sum,[x,y],i)=>{
@@ -32,6 +33,7 @@ const sink={begin:noop,end:noop,tri:noop,quad:noop};
 for (const [name,model,expectedTail,minWrap] of [
   ['206 WRC',shape,['tail','rev','tail','none'],.28],
   ['Xsara WRC',quintel,['tail','rev','rfog','none'],.21],
+  ['Impreza WRC 06',acrobat,['tail','rev','none'],.34],
   ['Focus WRC 00',brenik,['tail','none','none'],.32]
 ]) for (const kind of ['head','tail']){
   test(name+' '+kind+' lens covers the entire seal and mirrors its folded surface',()=>{
@@ -106,4 +108,19 @@ test('Brenik column shift moves the vertical grip fore and aft, then returns to 
   near(travel[0].t,-travel[2].t);near(travel[1].t,0);
   assert.ok(.21*Math.sin(travel[2].t)>.03);
   assert.deepEqual(apply.call({lever:'seq',seqK:1,R:{}},q),{v:[1,0,0],t:.18});
+});
+
+test('Impreza S12 rear clear optics meet the sloping red cap across the wrap',()=>{
+  const lamps=[];
+  lens({axles:[[1.145],[-1.4]],mir,headF:[],occupyF:noop,occupyR:noop,body:sink,
+    addLamp:(id,p,n,r,w,h,opts)=>lamps.push({id,p,n,...opts})},true,acrobat);
+  assert.deepEqual(lamps[0].cells.map(c=>c[0]),['tred','s12rev','s12ind']);
+  for(const lamp of lamps){
+    const [cap,inner,outer]=lamp.facets;
+    const split=q=>q[1]-(.712-lamp.p[1]+Math.sign(lamp.p[0])*.16*q[0]);
+    assert.ok(cap.poly.every(q=>split(q)>-1e-8));
+    assert.ok([...inner.poly,...outer.poly].every(q=>split(q)<1e-8));
+    assert.ok(outer.poly.some(q=>Math.abs(split(q))<1e-8));
+    assert.ok(inner.poly.some(q=>Math.abs(split(q))<1e-8));
+  }
 });

@@ -534,7 +534,7 @@ function prepare({level,night,images,render,groupB,groupA,wrc,detail,damage,body
           landmarks:check.landmarks,aux:summary.lamps.filter(k=>k==='aux').length};
         if(!check.landmarks?.length || check.landmarks.some(l=> !Number.isFinite(l.measured)||!l.ok))
           throw Error(id+' WRC landmark deviation '+JSON.stringify(check.landmarks?.filter(p=>!p.ok)));
-        if(id==='vireo_4t'||id==='quintel_4t'||id==='brenik_4t'){
+        if(id==='vireo_4t'||id==='quintel_4t'||id==='brenik_4t'||id==='acrobat_4t'){
           const body=r.root.getObjectByName('BodyMesh').geometry;
           const parts=body.userData.gb.parts, pos=body.attributes.position;
           const extent=(kind,k)=>{
@@ -553,7 +553,48 @@ function prepare({level,night,images,render,groupB,groupA,wrc,detail,damage,body
           const lamps=r.lamps,signals=lampSegments(lamps);
           const n=group=>signals.filter(p=>p.g===LAMP_KIND[group]).length;
           const R=r.crewRig.R;
-          if(id==='brenik_4t'){
+          if(id==='acrobat_4t'){
+            const vane=extent('roof vane',0),wing=extent('boot foil',0);
+            const circuits=['head','main','fog','aux','tail','rev'].map(n);
+            if(mouth[0]!==1014||mouth[1]!==262||vane!==1138||wing!==1437||count('wing plate')!==6||count('vane foot')!==2||
+                count('door pull')!==4||count('cooling blade')!==6||count('extractor')!==2||
+                count('brake duct')!==1||count('air curtain')!==2||count('lamp pod')!==(night?2:0))
+              throw Error(id+' S12 bumper, wing or fittings '+[vane,wing,...mouth]);
+            if(circuits.join()!==[2,2,2,night?4:0,2,2].join()||
+                lamps.filter(l=>l.kind==='fog').some(l=>!!l.shield119===night))
+              throw Error(id+' S12 lighting '+circuits);
+            if(R.lever!=='paddle'||R.hb.kind!=='hyd'||R.pedals.length!==3||
+               R.hb.top[1]-R.hb.base[1]<.35||r.wipePlans.length!==2||r.wipePlans.some(w=>w.rear)||
+               cockpit.userData.gb.parts.filter(p=>p.kind==='switch deck').length!==1||
+               cockpit.userData.gb.parts.filter(p=>p.kind==='spare rim').length!==1)
+              throw Error(id+' S12 paddles, handbrake, pedals or wipers '+[R.lever,R.hb.kind,R.pedals.length,r.wipePlans.length]);
+            summary.wrc.acrobat={roofVaneMM:vane,bootFoilMM:wing,strakes:count('wing plate')-2,mouthMM:mouth,
+              handbrakeMM:[R.hb.base,R.hb.top].map(p=>p.map(u=>Math.round(u*1000))),circuits};
+            if(!images&&!damage){
+              const anim=new CrewAnim(r,s);
+              const state={...crewDrive(r,{u:12,gear:1,rpm:3950},s,false,false),mode:'run',auto:false};
+              const peak=[0,0,0,0,0,0];
+              const run=(frames,input)=>{
+                Object.assign(state,input);
+                for(let j=0;j<frames;j++){
+                  anim.update(1/60,state);
+                  const pose=[...anim.ped,-anim.b('HB').rotation.x,
+                    -anim.b('PaddleL').rotation.x,-anim.b('PaddleR').rotation.x];
+                  for(let i=0;i<6;i++)peak[i]=Math.max(peak[i],pose[i]);
+                }
+              };
+              run(28,{mode:'grid',speed:0});
+              run(24,{mode:'run',speed:12,thr:1});
+              run(40,{gear:2,thr:0});
+              run(50,{gear:1,hb:true,brk:1});
+              run(50,{hb:false,brk:0,gear:0,speed:0});
+              if(!peak.every((v,i)=>Number.isFinite(v)&&v>(i<3?.72:.18))||
+                  ['PaddleL','PaddleR','HB'].some(k=>Math.abs(anim.b(k).rotation.x)>.01))
+                throw Error(id+' S12 pedal, handbrake or paddle travel '+peak);
+              summary.wrc.acrobat.peakPedals=peak.slice(0,3).map(v=>+v.toFixed(3));
+              summary.wrc.acrobat.peakBrakeAndPaddleRadians=peak.slice(3).map(v=>+v.toFixed(3));
+            }
+          }else if(id==='brenik_4t'){
             const lip=extent('roof lip',0),depth=extent('roof lip',2);
             const circuits=['head','main','fog','aux','tail','stop','rev','rfog'].map(n);
             const tails=lamps.filter(l=>l.kind==='tail'&&l.facets);
@@ -685,7 +726,7 @@ function prepare({level,night,images,render,groupB,groupA,wrc,detail,damage,body
         ctx.font='17px sans-serif';ctx.fillText(summary.exterior.toLocaleString('en-US')+' exterior triangles     /     '+summary.interior.toLocaleString('en-US')+' cabin',1050,35);
         if(cabin||drivetrain){
           const crew=r.root.getObjectByName('CrewMesh'), cg=crew.geometry, skin=cg.attributes.skinIndex;
-          const keep=crew.skeleton.bones.map(b=>b===r.I.wheel||/^Crew(Fix|Lever|HB|Pedal)/.test(b.name));
+          const keep=crew.skeleton.bones.map(b=>b===r.I.wheel||/^Crew(Fix|Lever|HB|Paddle|Pedal)/.test(b.name));
           const indices=[], ranges=[];
           for(const group of cg.groups.length?cg.groups:[{start:0,count:cg.index.count,materialIndex:0}]){
             const start=indices.length;

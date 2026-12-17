@@ -3,6 +3,10 @@
 Anyone with the link can play every mode: single stages, full rallies, and races against friends. Nobody needs an
 account; each player types a name.
 
+## Build 132
+
+[Acrobat 4T · Subaru Impreza WRC 2006](src/round132/README.md) rebuilds car 28 with the S12 sedan shell, three-part grille, roof vane and divided boot wing. Compare the [bodywork](src/round132/comparison.jpg), [cockpit and spare](src/round132/controls.jpg) and [night lighting](src/round132/lighting.jpg).
+
 ## Build 131
 
 [Brenik 4T · Ford Focus WRC 00](src/round131/README.md) rebuilds car 27 around the 2000 three-door shell. See the [before and after views](src/round131/comparison.jpg), [column shifter and cockpit](src/round131/controls.jpg) and [night lights](src/round131/lighting.jpg).
