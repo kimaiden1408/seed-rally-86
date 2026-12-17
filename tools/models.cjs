@@ -61,6 +61,21 @@ function prepare({level,night,images,render,groupB,groupA,wrc,detail,damage,body
           Math.abs(W[0].z-W[1].z)>1e-5 || Math.abs(W[2].z-W[3].z)>1e-5 ||
           Math.abs(W[0].z-W[2].z-s.wb)>1e-4) throw Error(id+' axle placement');
       summary.wheelbase = +(W[0].z-W[2].z).toFixed(5);
+      if (s.cls==='A' || s.cls==='B') {
+        const track = [W[0].x-W[1].x,W[2].x-W[3].x];
+        if (track.some((x,i)=>Math.abs(x-s.track[i])>1e-5)) throw Error(id+' track '+track+' vs '+s.track);
+        const config = factoryFor(id).getCarPhysicsConfig(id);
+        const {engine,drivetrain} = config;
+        const pk = engineRating(s), sound = engineCfg(s);
+        if (sound.st.cr!==s.compression || sound.litres!==s.litres ||
+            (s.boreMM && Math.abs(sound.bore*1000-s.boreMM)>.001)) throw Error(id+' starter or cylinder mismatch');
+        if (!s.cc || engine.displacementCC!==s.cc || engine.powerRpm!==pk.rpm ||
+            Math.abs(engine.powerKW*1000-pk.watts)>.501 || engine.peakTorqueNm!==pk.nm ||
+            drivetrain.gearbox.ratios.length!==s.gears.length || drivetrain.gearbox.finalDrive!==s.final)
+          throw Error(id+' physics export');
+        summary.competition = {trackMM:track.map(x=>Math.round(x*1000)),powerKW:engine.powerKW,
+          torqueNm:pk.nm,signalBytes:0,floatBytes:0};
+      }
       summary.lamps = r.lamps.map(l => l.kind);
       if (r.lamps.some(l=>![...l.p,...l.n].every(Number.isFinite))) throw Error(id+' lamp position');
       if (!s.formula && (!summary.lamps.includes('tail') || summary.lamps.filter(k=>k==='head').length<2)) throw Error(id+' missing lamps');
@@ -69,6 +84,11 @@ function prepare({level,night,images,render,groupB,groupA,wrc,detail,damage,body
         if (!m.isMesh) return;
         const geo = m.geometry, attrs = geo.attributes, size = attrs.position.count;
         for (const [key,attr] of Object.entries(attrs)) {
+          if (summary.competition && (key==='aGlow' || key==='aDial')) {
+            if (!(attr.array instanceof Int16Array)) throw Error(id+' '+key+' precision fallback');
+            summary.competition.signalBytes += attr.array.byteLength;
+            summary.competition.floatBytes += 4*attr.array.length;
+          }
           if (attr.count !== size) throw Error(id+' '+m.name+' '+key+' length');
           for (const x of attr.array) if (!Number.isFinite(x)) summary.bad++;
         }
@@ -489,6 +509,13 @@ function prepare({level,night,images,render,groupB,groupA,wrc,detail,damage,body
         for (const p of gear.P) {
           if (p.o+p.nv>gear.nv || !p.nv) throw Error(id+' part overflow');
           if (p.hid) continue;
+          if (summary.competition && p.t==='coil') {
+            const n=geo.attributes.normal.array;
+            if (p.nv!==3*(1+p.turns*(level==='vlow'?4:6))) throw Error(id+' spring length');
+            for (let j=3*p.o;j<3*(p.o+p.nv);j+=3) {
+              if (Math.abs(Math.hypot(n[j],n[j+1],n[j+2])-1)>1e-5) throw Error(id+' spring normal');
+            }
+          }
           for (let i=3*p.o;i<3*(p.o+p.nv);i+=3)
             if (!pos[i] && !pos[i+1] && !pos[i+2]) throw Error(id+' unwritten running gear vertex');
         }

@@ -159,3 +159,27 @@ test('fleet comparison tracks the eight Group A references and all three render 
     assert.throws(()=>compare([rows[0],rows[0]],mode),/repeated car/);
   }
 });
+
+test('a continuous spring shares each wire ring, including half turns and adjoining parts',()=>{
+  for(const steps of [4,6]) {
+    const p={t:'coil',turns:3.5,steps,k:[1,0,0]};
+    const parts=[{t:'box',k:p.k},p,{t:'tube',k:p.k,n:5}];
+    const {g,nv}=gear.geometry112(parts);
+    const count=steps*p.turns;
+    assert.equal(p.nv,3*(1+count));
+    assert.equal(nv,24+p.nv+20);
+    const ix=g.index.array.slice(36,-30);
+    assert.equal(ix.length,18*count);
+    const edges=new Map();
+    for(let i=0;i<ix.length;i+=3) for(let j=0;j<3;j++) {
+      const a=ix[i+j], b=ix[i+(j+1)%3];
+      assert.ok(a!==b && a>=p.o && a<p.o+p.nv);
+      const key=Math.min(a,b)+','+Math.max(a,b);
+      edges.set(key,(edges.get(key)||0)+Math.sign(b-a));
+    }
+    // Only the two end sections have an unmatched edge.
+    const open=[...edges].filter(([,n])=>n!==0);
+    assert.equal(open.length,6);
+    for(const [k] of open) assert.ok(k.split(',').map(Number).every(v=>v<p.o+3||v>=p.o+p.nv-3));
+  }
+});

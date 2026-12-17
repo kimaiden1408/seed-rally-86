@@ -3,6 +3,10 @@
 Anyone with the link can play every mode: single stages, full rallies, and races against friends. Nobody needs an
 account; each player types a name.
 
+## Build 128
+
+[Group B and Group A competition specifications](src/round128/README.md) cover all 16 cars. Open **Inspect** to see displacement and both engine peaks. Review [selected data and sources](src/round128/specs.json), compare [all 54 browser measurements](src/round128/measurements.json), or open the [WRC starting lineup](src/round117/wrc.md).
+
 ## Build 127
 
 [Compare the Hiryu 18T with Build 126](src/round127/README.md). The Mazda 323 / Familia GT-R follows FIA A-5473. See the new [three-door body](src/round127/exterior.jpg), [split rear lamps](src/round127/lighting.jpg), [night kit](src/round127/night.jpg), [wheels](src/round127/wheels.jpg) and [cockpit](src/round127/cockpit.jpg).
