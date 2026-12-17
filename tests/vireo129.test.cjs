@@ -293,3 +293,35 @@ test('Corvid rear indicator and red lens stay separate on the curved housing',()
   assert.deepEqual(tail.cuts[0][6],tail.cuts[2][6]);
   assert.deepEqual(tail.cells.map(q=>q[0]),['tround','rev','tamb','tround']);
 });
+
+test('Quintel 2.0 kit wing, radiator mouth and paired bonnet outlets match A-5583',()=>{
+  const k=kits.quintel_20;
+  assert.deepEqual(k.wing,[1095,167,167]);
+  const [x,,,t,dx]=k.plan[6];
+  assert.equal(2*(x+dx),780);
+  assert.equal(t-k.plan[0][2],120);
+  const inner=Math.min(...k.inlet.map(p=>p[1]));
+  assert.equal(inner,366.5);
+  assert.equal(Math.max(...k.inlet.map(p=>p[2]))-inner,200);
+  assert.equal(k.inlet.at(-1)[0]-k.inlet[0][0],245);
+  assert.ok(k.inlet.every(([z,l,r],i)=>r>l&&(!i||z>k.inlet[i-1][0])));
+  const [,door,quarter]=k.windows;
+  assert.ok(Math.max(...door.map(p=>p[0]))<Math.min(...quarter.map(p=>p[0])));
+});
+
+test('Quintel 2.0 pre-facelift lenses follow the corners and split the dark rear band',()=>{
+  const k=kits.quintel_20;
+  for(const {edge,grid:[xs,rows]} of [k.head,k.tail]){
+    assert.equal(rows.length,3);
+    assert.ok(xs.every((x,i)=>!i||x>xs[i-1]));
+    assert.ok(edge.every(([x])=>x>xs[0]&&x<xs.at(-1)));
+    for(const row of rows){
+      assert.equal(row.length,xs.length);
+      assert.ok(row.every((v,i)=>Number.isFinite(v)&&(!i||v<row[i-1])));
+    }
+  }
+  const tail=fold({axles:[[1.2775],[-1.2775]],zr:-2.0375},true,k.tail);
+  assert.deepEqual(tail.cells.map(q=>q[1]),['tail','rev','none','tail']);
+  assert.equal(tail.cuts[1][2],tail.cuts[2][1]);
+  for(const cut of tail.cuts.slice(1,3))assert.deepEqual(cut.slice(3,5),[tail.cuts[0][4],tail.cuts[3][3]]);
+});

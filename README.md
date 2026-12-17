@@ -3,6 +3,10 @@
 Anyone with the link can play every mode: single stages, full rallies, and races against friends. Nobody needs an
 account; each player types a name.
 
+## Build 139
+
+[Quintel 2.0 · Citroën Xsara Kit Car](src/round139/README.md) revises F2 car 19 with a 1999 Catalunya body, Phase 1 lamps, a 1,095 mm wing and a new cockpit. [Compare the two builds](src/round139/comparison.jpg).
+
 ## Build 138
 
 [Corvid F2 · Renault Mégane Maxi](src/round138/README.md) revises F2 car 18 with the April 1997 kit body, separate round rear lenses, a 1,100 mm boot wing and a new cockpit. [Compare the two builds](src/round138/comparison.jpg).
