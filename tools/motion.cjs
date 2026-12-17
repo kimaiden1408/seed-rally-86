@@ -164,7 +164,7 @@ function check(level) {
 // Render direct front and rear views with the stock fog switch, reverse
 // gear and brake inputs. Measure the lit pixels, not just the uniforms.
 function groupALights({id,night}){
-  const delta=id==='veloce_hr',cp9a=id==='katana_evo',escort=id==='bastion_rs',e30=id==='kaiser_3r',n14=id==='ronin_tx';
+  const delta=id==='veloce_hr',cp9a=id==='katana_evo',escort=id==='bastion_rs',e30=id==='kaiser_3r',n14=id==='ronin_tx',bg=id==='hiryu_18t';
   const T=THREE, lights=CarLights, scene=new T.Scene();
   const r=buildCarMesh(carById(id),false,night);
   const gl=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});
@@ -191,6 +191,8 @@ function groupALights({id,night}){
       cam.lookAt(0,cy,0);sun.position.set(3,7,dir*4);
       lights.mode=mode;lights.fogMode=fog?'on':'off';
       lights.update(.1,r,{gear,lastBrk:brake});
+      if(bg&&r._glow.geometry.attributes.position.count!==(night?14:10))
+        throw Error(id+' bulb count');
       r._glow.visible=false;
       gl.render(scene,cam);
       ctx.drawImage(gl.domElement,x,y+49);
@@ -204,15 +206,18 @@ function groupALights({id,night}){
         return sample(x+W*(1+p.x)/2,y+49+H*(1-p.y)/2,k);
       };
       const values={};
-      const crops=front?[['head',0,0,0],['fog',0,0,0],...(night?[['aux',0,0,0]]:[]),...(delta||e30?[]:[['corner',n14?.228:escort?.116:.203,0,0]])]:
+      // Sample above the hot centre of the BG8Z reflectors. Green
+      // distinguishes the yellow fog lamp from its amber daylight tint.
+      const crops=front?[['head',0,0,0],['fog',0,bg?.028:0,bg?1:0],...(night?[['aux',0,bg?.026:0,0]]:[]),...(delta||e30?[]:[['corner',bg?.224:n14?.228:escort?.116:.203,0,0]])]:
         delta?[['tail',0,-.075,0],['upper',0,.102,0],['indicator',0,.015,0],['reverse',0,0,2]]:
+        bg?[['tail',-.096,.046,0],['outer',.084,.046,0],['reverse',-.119,-.021,2],['indicator',.064,-.021,1],['reflector',.03,-.068,0]]:
         n14?[['tail',-.012,-.04,0],['outer',.106,-.04,0],['reverse',-.033,.063,2],['indicator',.065,.062,0]]:
         e30?[['tail',-.013,.038,0],['outer',.145,-.038,0],['reverse',-.152,.036,2],['indicator',.145,.036,0]]:
         escort?[['tail',-.096,-.047,0],['outer',.088,-.047,0],['reverse',-.07,.055,2],['indicator',.065,.055,0]]:
         cp9a?[['tail',.117,-.077,0],['reverse',-.071,.021,2],['stop',0,0,0],['clear',.068,.021,2],['indicator',.103,.084,0]]:
           [['tail',0,.023,0],['reverse',-.12,-.056,2],['stop',0,0,0],['indicator',.063,-.052,0]];
       for(const [kind,u,v,k] of crops){
-        const source=kind==='corner'?'head':kind==='reverse'?(delta?'rev':'tail'):['upper','indicator','clear','outer'].includes(kind)?'tail':kind;
+        const source=kind==='corner'?'head':kind==='reverse'?(delta?'rev':'tail'):['upper','indicator','clear','outer','reflector'].includes(kind)?'tail':kind;
         const lamps=r.lamps.filter(l=>l.kind===source);
         if((delta||e30)&&kind==='head'){
           const beam=outer=>lamps.filter(l=>(Math.abs(l.p[0])>(e30?.5:.58))===outer).map(l=>read(l,u,v,k));
@@ -222,7 +227,7 @@ function groupALights({id,night}){
       }
       return values;
     };
-    const off={...shot(true,0,night?'15    Ronin TX    /    Night kit':n14?'15    Ronin TX    /    Lamps off':e30?'14    Kaiser 3R    /    Lamps off':escort?'13    Bastion RS    /    Day covers':delta?'09    Veloce HR     /     Lamps off':cp9a?'12    Katana Evo    /    Day covers':'11    Acrobat 2T     /     Day covers'),...shot(false,0,'Rear lamps off')};
+    const off={...shot(true,0,bg?'16    Hiryu 18T    /    '+(night?'Night kit':'Lamps off'):night?'15    Ronin TX    /    Night kit':n14?'15    Ronin TX    /    Lamps off':e30?'14    Kaiser 3R    /    Lamps off':escort?'13    Bastion RS    /    Day covers':delta?'09    Veloce HR     /     Lamps off':cp9a?'12    Katana Evo    /    Day covers':'11    Acrobat 2T     /     Day covers'),...shot(false,0,'Rear lamps off')};
     const states={
       dip:shot(true,1,'Dipped beam',{mode:'dip'}),
       fog:shot(true,2,'Fog lamps and sidelights',{fog:true}),
@@ -268,7 +273,7 @@ function groupAWheels(id){
     WheelViz.on=true;
     const c={w:r.wheels.map(()=>({Fz:3000,omega:0,surf:'tarmac'}))};
     wvTick(r,c,P,S,.02,true);
-    const [style,count]=id==='ronin_tx'?['nme',8]:id==='kaiser_3r'?['prodrive',5]:id==='bastion_rs'?['monte',20]:id==='katana_evo'?['cp9a',5]:['evo',20];
+    const [style,count]=id==='hiryu_18t'?['bg',6]:id==='ronin_tx'?['nme',8]:id==='kaiser_3r'?['prodrive',5]:id==='bastion_rs'?['monte',20]:id==='katana_evo'?['cp9a',5]:['evo',20];
     if(!r.wv||r.wv.W.length!==4||r.design.rim[0]!==style||r.design.rim[1]!==count)
       throw Error(id+' stage wheel fit');
     const triangles=m=>{
@@ -296,13 +301,13 @@ function groupAWheels(id){
     await p.goto(origin+'/#202/midday/clear',{waitUntil:'domcontentloaded',timeout:90000});
     await p.waitForFunction(()=>typeof G==='object'&&G.T,null,{timeout:65000});
     console.log(await p.evaluate(check,level));
-    for(const [id,file] of [['veloce_hr',process.env.DELTA_WHEELS],['katana_evo',process.env.CP9A_WHEELS],['bastion_rs',process.env.RS_WHEELS],['kaiser_3r',process.env.E30_WHEELS],['ronin_tx',process.env.N14_WHEELS]]){
+    for(const [id,file] of [['veloce_hr',process.env.DELTA_WHEELS],['katana_evo',process.env.CP9A_WHEELS],['bastion_rs',process.env.RS_WHEELS],['kaiser_3r',process.env.E30_WHEELS],['ronin_tx',process.env.N14_WHEELS],['hiryu_18t',process.env.BG_WHEELS]]){
       if(!file)continue;
       const {wheels,image}=await p.evaluate(groupAWheels,id);
       fs.writeFileSync(file,Buffer.from(image,'base64'));
       console.log(JSON.stringify({wheels,id}));
     }
-    for(const [id,file,night=false] of [['acrobat_2t',process.env.GC8_LIGHTS],['veloce_hr',process.env.DELTA_LIGHTS],['katana_evo',process.env.CP9A_LIGHTS],['bastion_rs',process.env.RS_LIGHTS],['kaiser_3r',process.env.E30_LIGHTS],['ronin_tx',process.env.N14_BAR,true],['ronin_tx',process.env.N14_LIGHTS]]){
+    for(const [id,file,night=false] of [['acrobat_2t',process.env.GC8_LIGHTS],['veloce_hr',process.env.DELTA_LIGHTS],['katana_evo',process.env.CP9A_LIGHTS],['bastion_rs',process.env.RS_LIGHTS],['kaiser_3r',process.env.E30_LIGHTS],['ronin_tx',process.env.N14_BAR,true],['ronin_tx',process.env.N14_LIGHTS],['hiryu_18t',process.env.BG_BAR,true],['hiryu_18t',process.env.BG_LIGHTS]]){
       if(!file)continue;
       const {off,states,image}=await p.evaluate(groupALights,{id,night});
       fs.writeFileSync(file,Buffer.from(image,'base64'));
@@ -310,7 +315,7 @@ function groupAWheels(id){
       const delta=id==='veloce_hr';
       const lit={dip:['head'],fog:['fog'],dippedFog:['head','fog'],both:delta||id==='kaiser_3r'?['head','inner','fog']:['head','fog'],
         side:delta?['tail','upper']:['tail'],brake:delta?['tail','upper']:['tail','stop'],reverse:['reverse']};
-      if(id==='bastion_rs'||id==='kaiser_3r'||id==='ronin_tx')lit.side=lit.brake=['tail','outer'];
+      if(id==='bastion_rs'||id==='kaiser_3r'||id==='ronin_tx'||id==='hiryu_18t')lit.side=lit.brake=['tail','outer'];
       if(night)lit.both.push('aux');
       for(const [name,values] of Object.entries(states)){
         for(const [k,samples] of Object.entries(values)){
@@ -318,7 +323,8 @@ function groupAWheels(id){
           const match=samples.every((v,i)=>{
             // Fog selects the small position bulbs inside the headlight reflectors.
             if(name==='fog'&&k==='head')return v>off.head[i]&&v<states.dip.head[i]-8;
-            // IF[7] deliberately carries 8% of the adjacent tail intensity.
+            if(id==='hiryu_18t'&&(k==='indicator'||k==='reflector'))return v===off[k][i];
+            // Other cars carry 8% of the adjacent tail intensity on IF[7].
             // Bound the visible spill by the red lens response in this frame.
             if(k==='clear'){
               // Blue channel of the clear outer reflector. The neighbouring
@@ -326,8 +332,8 @@ function groupAWheels(id){
               const spill=v-off.clear[i],red=values.tail[i]-off.tail[i];
               return Math.abs(spill)<=1+Math.max(0,red)*.26;
             }
-            if(k==='indicator'){
-              const spill=v-off.indicator[i],red=values.tail[i]-off.tail[i];
+            if(k==='indicator'||k==='reflector'){
+              const spill=v-off[k][i],red=values.tail[i]-off.tail[i];
               return Math.abs(spill)<=1+Math.max(0,red)*.18;
             }
             return active?v>off[k][i]+12:Math.abs(v-off[k][i])<=8;

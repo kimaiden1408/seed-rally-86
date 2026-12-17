@@ -66,8 +66,8 @@ function checkLoop(points,id) {
 
 for(const s of cars)test(s.name+' fits its own reference envelope and keeps the lamp and window cuts separate',()=>{
   const id=s.id, archived=sources.find(x=>x.id===id).targetMM, mm=x=>Math.round(1000*x);
-  // Preserve the archived road-car dimensions and apply the competition forms to the Escort, M3 and GTI-R.
-  const ref=id==='ronin_tx'?{...archived,width:1695}:id==='kaiser_3r'?{...archived,length:4355,wheelbase:2565.5}:id==='bastion_rs'?{...archived,width:1742,wheelbase:2551}:archived;
+  // Preserve the archived road-car dimensions and apply the competition forms to the Escort, M3, GTI-R and GT-R.
+  const ref=id==='hiryu_18t'?{...archived,length:4080,width:1695}:id==='ronin_tx'?{...archived,width:1695}:id==='kaiser_3r'?{...archived,length:4355,wheelbase:2565.5}:id==='bastion_rs'?{...archived,width:1742,wheelbase:2551}:archived;
   const d=fit(s), roof=d.ribs.filter(r=>r.r!=null);
   const heights=roof.map(r=>r.r+(r.rc||0)+.02);
   assert.equal(Math.round(s.wb*2000)/2,ref.wheelbase);
@@ -92,7 +92,7 @@ for(const s of cars)test(s.name+' fits its own reference envelope and keeps the 
   const cells=lens113[id].filter(c=>c[3]===1).sort((a,b)=>a[4]-b[4]);
   assert.equal(cells[0][4],0);
   assert.equal(cells.at(-1)[5],1);
-  assert.equal(cells.at(-1)[0],['acrobat_2t','veloce_hr'].includes(id)?'tred':'tamb');
+  assert.equal(cells.at(-1)[0],['acrobat_2t','veloce_hr','hiryu_18t'].includes(id)?'tred':'tamb');
   for(let i=1;i<cells.length;i++)assert.equal(cells[i][4],cells[i-1][5]);
   const {lip,depth,shelf,fuse}=cockpit116[id];
   assert.equal(lip[0][0],0);
@@ -228,7 +228,7 @@ function lamps123(id,kind){
   const contour=outline114[id],lamp=lamps[0];
   const glassArea=panels.reduce((a,p)=>a+area(p.path),0);
   const mainArea=area(contour[kind])*lamp.w*lamp.h*100;
-  const cornerArea=kind==='tail'?0:area(contour.corner)*(id==='ronin_tx'?122*124:id==='katana_evo'?142*116:102*122)/10000;
+  const cornerArea=kind==='tail'?0:area(contour.corner)*(id==='hiryu_18t'?145*123:id==='ronin_tx'?122*124:id==='katana_evo'?142*116:102*122)/10000;
   assert.ok(Math.abs(glassArea-mainArea-cornerArea)<.001,'cover the openings once');
   return panels;
 }
@@ -329,4 +329,27 @@ test('RNN14 front corners and two-level rear clusters wrap without gaps or doubl
   assert.equal(at(736,751).g,LAMP_KIND.none);
   for(const x of [514,644,752])assert.equal(at(x,667).g,LAMP_KIND.tail);
   assert.ok(Math.min(...tail.flatMap(q=>q.path.map(v=>v[2])))< -130);
+});
+
+test('BG8Z uses A-5473 overhangs and different front and rear arch widths',()=>{
+  const s=cars.find(s=>s.id==='hiryu_18t'),d=fit(s),mm=x=>Math.round(1000*x);
+  assert.deepEqual([mm(d.ribs[0].z+.09-s.wb/2),mm(s.wb),mm(-d.ribs.at(-1).z+.09-s.wb/2)],[865,2450,765]);
+  assert.deepEqual(d.flareHW.map(w=>mm(2*w)),[1690,1695]);
+  assert.equal(d.doors,3);
+  assert.deepEqual(d.rim.slice(0,2),['bg',6]);
+  assert.equal(d.aero[0][0],'roofLip');
+  assert.equal(d.exhaust.twin,0);
+});
+
+test('BG8Z lamp contours keep the curved reversing lens and passive reflectors separate',()=>{
+  const head=lamps123('hiryu_18t','head'),tail=lamps123('hiryu_18t','tail');
+  assert.deepEqual(head.map(s=>s.cell),['hrect','rev','tamb']);
+  assert.ok(head.slice(1).every(s=>s.g===LAMP_KIND.none));
+  const at=(x,y)=>tail.find(({path:p})=>p.every((a,i)=>side(a,p[(i+1)%p.length],[x,y])>=0));
+  assert.equal(at(490,668).g,LAMP_KIND.rev);
+  assert.equal(at(670,665).g,LAMP_KIND.none);
+  for(const x of [500,721])assert.equal(at(x,730).g,LAMP_KIND.tail);
+  assert.equal(at(412,681).g,LAMP_KIND.tail);
+  assert.equal(at(699,619).g,LAMP_KIND.none);
+  assert.ok(Math.min(...tail.flatMap(q=>q.path.map(v=>v[2])))< -115);
 });

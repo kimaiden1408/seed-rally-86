@@ -3,6 +3,10 @@
 Anyone with the link can play every mode: single stages, full rallies, and races against friends. Nobody needs an
 account; each player types a name.
 
+## Build 127
+
+[Compare the Hiryu 18T with Build 126](src/round127/README.md). The Mazda 323 / Familia GT-R follows FIA A-5473. See the new [three-door body](src/round127/exterior.jpg), [split rear lamps](src/round127/lighting.jpg), [night kit](src/round127/night.jpg), [wheels](src/round127/wheels.jpg) and [cockpit](src/round127/cockpit.jpg).
+
 ## Build 126
 
 [Compare the Ronin TX with Build 125](src/round126/README.md). The Nissan Pulsar / Sunny GTI-R uses FIA A-5427 dimensions and the J2 NME rally car as a visual reference. See the reshaped three-door body, four bonnet inlets, wraparound lamps, detachable six-lamp bar, eight-spoke wheels and revised controls. The gallery includes measured dimensions, day and night switch tests and rendering costs.
