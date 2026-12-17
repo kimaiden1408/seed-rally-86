@@ -157,3 +157,29 @@ test('Competition aprons meet both arch lands and preserve the 90 mm bumper allo
     for(const sd of [-1,1])assert.ok(pts.some(([x,,t])=>t===stop&&sd*x>0));
   }
 });
+
+test('ST185 reverse lamp is surrounded by red with a separate full-height amber return',()=>{
+  const cells=lens.sentai_gt4;
+  const cell=(x,y)=>cells.find(([,,l,r,b,t])=>x>=l&&x<r&&y>=b&&y<t);
+  const [,,l,r,b,t]=cells.find(([kind])=>kind==='rev');
+  const x=(l+r)/2,y=(b+t)/2;
+  for(const q of [[l-.01,y],[r+.01,y],[x,b-.01],[x,t+.01]])
+    assert.equal(cell(...q)[1],'tail');
+  for(const v of [.05,.5,.95])assert.deepEqual(cell(.9,v).slice(0,2),['tamb','none']);
+});
+
+test('ST185 has a narrow clutch, wider brake and staggered long accelerator under the dash',()=>{
+  const {feet110,pedal110}=new Function(section('const mm110 =','function groupB107(')+
+    'return {feet110,pedal110};')();
+  const f=feet110(control.sentai_gt4,0,1,.88);
+  const pads=f.pedX.map((x,i)=>pedal110(f,i,[x,.13,f.zMax],[0,1,0],[0,0,1],f.ankY));
+  assert.deepEqual(pads.map(a=>Math.round(a.w*1000)),[47,71,46]);
+  assert.ok(pads[2].h>1.6*pads[1].h);
+  for(const [i,p] of pads.entries()){
+    assert.ok(!p.floor&&p.hinge[1]>p.pad[1]+p.h/2&&p.angle<0);
+    if(!i)continue;
+    const prev=pads[i-1];
+    assert.ok(prev.pad[0]-p.pad[0]>(prev.w+p.w)/2);
+    assert.ok(prev.pad[2]<p.pad[2]);
+  }
+});

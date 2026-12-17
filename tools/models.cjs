@@ -21,7 +21,7 @@ const render = process.argv.includes('--render');
 assert.ok(Number(groupA)+Number(groupB)+Number(wrc)<=1,'Choose only one car class per run');
 assert.ok(!wrc || !drivetrain,'WRC detailed powertrain inspection is not yet available');
 const selected=groupA?'A':groupB?'B':wrc?'WRC':null;
-const detail=groupB || ((groupA||wrc)&&(bodywork||cabin));
+const detail=groupB || (groupA&&drivetrain) || ((groupA||wrc)&&(bodywork||cabin));
 if(carId!==undefined)assert.ok(ref.some(r=>r.id===carId&&(!selected||selected===r.cls)),'Unknown car in selected class');
 const night = process.argv.includes('--night');
 const software = process.argv.includes('--software');
@@ -248,6 +248,45 @@ function prepare({level,night,images,render,groupB,groupA,wrc,detail,damage,body
         summary.roofMM=Math.round(size.max.y*1000);
         if(Math.abs(summary.widthMM-s.width*1000)>3 || Math.abs(summary.lengthMM-s.len*1000)>3)
           failures.push({id,width:summary.widthMM,length:summary.lengthMM});
+        if(id==='sentai_gt4'){
+          const geo=r.root.getObjectByName('BodyMesh').geometry;
+          const parts=geo.userData.gb.parts, pos=geo.attributes.position;
+          const shell=parts.find(p=>p.kind==='shell'), covers=parts.filter(p=>p.kind==='cover');
+          const m=r.pods, sn=Math.sin(m.angle), cs=Math.cos(m.angle);
+          if(covers.length!==2||m.lamps.length!==2)throw Error(id+' headlight pair');
+          // Project each lid into its parked pose, then query the actual
+          // triangles below it independently of the construction profile.
+          const point=i=>new T.Vector3().fromBufferAttribute(pos,i);
+          const ray=new T.Ray(new T.Vector3(),new T.Vector3(0,-1,0));
+          const hit=new T.Vector3(), gaps=[];
+          const triangles=[];
+          for(let i=shell.start*3;i<shell.end*3;i+=3){
+            const a=point(i),b=point(i+1),c=point(i+2);
+            if(Math.max(a.z,b.z,c.z)>=m.edge-.001&&Math.min(a.z,b.z,c.z)<=m.edge+.25)
+              triangles.push([a,b,c]);
+          }
+          for(const cover of covers){
+            const corners=new Set();
+            for(let i=3*cover.start;i<3*cover.end;i++){
+              const p=point(i), y=p.y-m.pin,z=p.z-m.edge;
+              p.y=m.pin+y*cs-z*sn;
+              p.z=m.edge+z*cs+y*sn;
+              const key=p.toArray().map(x=>x.toFixed(5)).join('/');
+              if(corners.has(key))continue;
+              corners.add(key);
+              ray.origin.set(p.x,2,p.z);
+              let height=-Infinity;
+              for(const tri of triangles)if(ray.intersectTriangle(...tri,false,hit))height=Math.max(height,hit.y);
+              gaps.push(1000*(p.y-height));
+            }
+          }
+          const mm=x=>Math.round(100*x)/100;
+          const lidGapMM=[mm(Math.min(...gaps)),mm(Math.max(...gaps))];
+          summary.st185={lidGapMM,samples:gaps.length,raisedLensMM:m.lamps.map(q=>q.home.map(x=>Math.round(x*1000)))};
+          if(!gaps.length||gaps.some(v=>!(v>=.8&&v<=6.2)))throw Error(id+' parked lid clearance '+JSON.stringify(lidGapMM));
+          if(summary.lengthMM!==4410||summary.widthMM!==1745||summary.roofMM!==1300||
+             Math.round(summary.wheelbase*1000)!==2525)throw Error(id+' ST185 envelope');
+        }
         const dials=[r.I.tach,r.I.boost,...r.I.g35.map(g=>g.bone)];
         const rig={I:r.I,speedo:r.speedo};
         const read=c=>{

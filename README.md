@@ -3,6 +3,10 @@
 Anyone with the link can play every mode: single stages, full rallies, and races against friends. Nobody needs an
 account; each player types a name.
 
+## Build 118
+
+[Compare the Sentai GT4 with its previous body](src/round118/README.md) and [watch the headlights and wipers](src/round118/Sentai-GT4.gif). The ST185 pass covers the roofline, side glass, bumpers, lamps, hatch spoiler and cockpit. The review includes source drawings, competition photos and measured rendering costs.
+
 ## Build 117
 
 [Review all 54 models](src/round117/README.md) or [open the eight WRC comparison sheets](src/round117/wrc.md). The near crew now costs two fewer draws per car. The review covers suspension, pipework, cabin damage, measured browser costs and the remaining modeling work.
