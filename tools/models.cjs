@@ -537,7 +537,7 @@ function prepare({level,night,images,render,groupB,groupA,wrc,detail,damage,body
         if(summary.shell.nonManifoldEdges||summary.shell.windingConflicts||!summary.shell.outward||
             summary.shell.boundaryEdges>(level==='high'?21:24))
           throw Error(id+' F2 shell '+JSON.stringify(summary.shell));
-        const series=[1000,1265,1349,1252,1477,1320,0,1000],span=series[s.num-17];
+        const series=[1000,1100,1349,1252,1477,1320,0,1000],span=series[s.num-17];
         const body=r.root.getObjectByName('BodyMesh').geometry;
         const parts=body.userData.gb.parts, pos=body.attributes.position;
         const extent=(kind,k)=>{
@@ -571,6 +571,23 @@ function prepare({level,night,images,render,groupB,groupA,wrc,detail,damage,body
             throw Error('Esker equipment '+JSON.stringify(report.maxi));
           if(night&&lampRow.some(q=>Math.abs(q[1]-735)>8||![107,324].includes(Math.abs(q[0]))))
             throw Error('Esker lamp alignment '+JSON.stringify(lampRow));
+        }
+        if(s.num===18){
+          const cheeks=[0,1,2].map(i=>extent('foil cheek',i));
+          const dash=cockpit.userData.gb.parts.map(p=>p.kind);
+          const lampRow=r.lamps.filter(l=>l.kind==='aux').map(l=>mm(l.p));
+          const axleWidths=r.design.flareHW.map(w=>Math.round(2000*w));
+          report.megane={bodyWidthAtAxlesMM:axleWidths,cheekEnvelopeMM:cheeks,inletMM:extent('cooling lip',0),
+            ventLengthMM:extent('extractor',2),lampRowMM:lampRow};
+          if(axleWidths.join()!=='1824,1835'||cheeks.join()!=='1100,170,170'||foil[2]!==170||report.megane.inletMM!==615||
+              report.megane.ventLengthMM!==430||count('extractor')!==1||count('intake blank')!==2||
+              count('grille')!==2||count('brake duct')!==2||count('fog louvre')!==(night?0:10)||
+              count('boot insert')!==6||count('filler neck')!==1||count('bonnet pin')!==4||
+              signals.filter(p=>p.g===LAMP_KIND.stop).length!==1||
+              !['navigator display','navigator plate','trip computer','switch panel','oval vent','heater dial'].every(k=>dash.includes(k)))
+            throw Error('Corvid equipment '+JSON.stringify(report.megane));
+          if(night&&lampRow.some(([x,y])=>Math.abs(y-(Math.abs(x)<200?750:682))>8))
+            throw Error('Corvid lamp alignment '+JSON.stringify(lampRow));
         }
         if(count('door pull')!==2||count('lamp pod')!==(night?2:0)||foil[0]!==span||
             s.num===24&&(foil.join()!=='1000,85,170'||extent('extractor',0)!==660))

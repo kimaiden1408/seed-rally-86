@@ -3,6 +3,10 @@
 Anyone with the link can play every mode: single stages, full rallies, and races against friends. Nobody needs an
 account; each player types a name.
 
+## Build 138
+
+[Corvid F2 · Renault Mégane Maxi](src/round138/README.md) revises F2 car 18 with the April 1997 kit body, separate round rear lenses, a 1,100 mm boot wing and a new cockpit. [Compare the two builds](src/round138/comparison.jpg).
+
 ## Build 137
 
 [Esker KR · Peugeot 306 Maxi Evo 2](src/round137/README.md) revises F2 car 17 with the 1998 Monte Carlo body, day and night lamp sets, a one-metre hatch wing and a new cockpit. [Compare the two builds](src/round137/comparison.jpg).

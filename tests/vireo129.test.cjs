@@ -219,7 +219,12 @@ for(const [id,kit] of Object.entries(kits))for(const kind of ['head','tail']){
     near(a.p[2],b.p[2]);
     for(const l of lamps){
       assert.deepEqual(l.cells.map(q=>q[1]),rear?['tail','rev','none','tail']:['main','head','none']);
-      near(l.facets.reduce((sum,q)=>sum+area(q.poly)*1e6,0),area(spec.edge));
+      if(spec.circles){
+        // The gap between the two lenses is part of the dark carrier.
+        const areas=l.facets.map(q=>area(q.poly)*1e6);
+        near(areas[0]+areas[1]+areas[2],area(spec.circles[0]));
+        near(areas[3],area(spec.circles[1]));
+      }else near(l.facets.reduce((sum,q)=>sum+area(q.poly)*1e6,0),area(spec.edge));
       for(const {poly,uv} of l.facets){
         assert.ok(area(poly)>0);
         for(const [x,y] of poly){
@@ -261,4 +266,30 @@ test('Esker optics fit in both existing atlas sizes',()=>{
     for(const name of ['krBeam','krClear'])assert.equal(cells.filter(k=>k===name).length,1);
     for(const row of layout)assert.ok(row.reduce((x,[,a])=>x+Math.round(a*u)+12,0)<=w);
   }
+});
+
+test('Corvid F2 April 1997 kit dimensions and staggered spoke counts',()=>{
+  const k=kits.corvid_f2;
+  assert.deepEqual(k.wing,[1100,170,170]);
+  assert.deepEqual([k.spokes,k.rearSpokes,k.nuts],[18,6,4]);
+  assert.equal(2*k.plan[2][0],615);
+  for(const [,,low,high] of k.plan.slice(0,3))assert.equal(high-low,160);
+  let mm2=0;
+  for(let i=1;i<k.opening.length;i++){
+    const [a,l,h]=k.opening[i-1],[b,p,q]=k.opening[i];
+    assert.ok(b>a&&q>p&&l>0&&p>0);
+    mm2+=(b-a)*(h-l+q-p)/2;
+  }
+  assert.equal(mm2,65000);
+});
+test('Corvid rear indicator and red lens stay separate on the curved housing',()=>{
+  const tail=fold({axles:[[1.23],[-1.23]],zr:-1.85},true,kits.corvid_f2.tail);
+  assert.equal(tail.circles.length,2);
+  const [red,amber]=tail.circles;
+  assert.ok(Math.max(...red.map(p=>p[0]))<Math.min(...amber.map(p=>p[0])));
+  assert.deepEqual(tail.cuts.map(q=>q[5]),[0,0,0,1]);
+  assert.equal(tail.cuts[0][4],tail.cuts[1][3]);
+  assert.equal(tail.cuts[1][4],tail.cuts[2][3]);
+  assert.deepEqual(tail.cuts[0][6],tail.cuts[2][6]);
+  assert.deepEqual(tail.cells.map(q=>q[0]),['tround','rev','tamb','tround']);
 });
