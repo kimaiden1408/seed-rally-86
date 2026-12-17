@@ -534,7 +534,7 @@ function prepare({level,night,images,render,groupB,groupA,wrc,detail,damage,body
           landmarks:check.landmarks,aux:summary.lamps.filter(k=>k==='aux').length};
         if(!check.landmarks?.length || check.landmarks.some(l=> !Number.isFinite(l.measured)||!l.ok))
           throw Error(id+' WRC landmark deviation '+JSON.stringify(check.landmarks?.filter(p=>!p.ok)));
-        if(id==='vireo_4t'||id==='quintel_4t'||id==='brenik_4t'||id==='acrobat_4t'||id==='katana_4t'||id==='halvik_4t'){
+        if(id==='vireo_4t'||id==='quintel_4t'||id==='brenik_4t'||id==='acrobat_4t'||id==='katana_4t'||id==='halvik_4t'||id==='caspen_4t'||id==='pellam_4t'){
           const body=r.root.getObjectByName('BodyMesh').geometry;
           const parts=body.userData.gb.parts, pos=body.attributes.position;
           const extent=(kind,k)=>{
@@ -553,7 +553,56 @@ function prepare({level,night,images,render,groupB,groupA,wrc,detail,damage,body
           const lamps=r.lamps,signals=lampSegments(lamps);
           const n=group=>signals.filter(p=>p.g===LAMP_KIND[group]).length;
           const R=r.crewRig.R;
-          if(id==='halvik_4t'){
+          if(id==='caspen_4t'||id==='pellam_4t'){
+            const pushPull=id==='caspen_4t',name=pushPull?'caspen':'pellam';
+            const upper=extent('upper foil',0),lower=extent('lower foil',0);
+            const inlet=[extent('duct return',0),extent('duct return',1)];
+            const circuits=['head','main','fog','aux','tail','rev','stop'].map(n);
+            if(upper!==(pushPull?1307:1268)||lower!==(pushPull?1307:1224)||inlet[0]!==(pushPull?998:1036)||
+               count('door pull')!==2||count('extractor')!==(pushPull?2:4)||count('lamp pod')!==(night?2:0)||
+               (pushPull?count('wing bridge')!==1:count('rear cheek')!==2||count('arch vent')!==2))
+              throw Error(id+' wing, doors or intakes '+[upper,lower,...inlet]);
+            if(circuits.join()!==[2,2,2,night?4:0,pushPull?6:4,2,pushPull?1:0].join()||
+               lamps.filter(l=>l.kind==='fog').some(l=>!!l.shield119===night))
+              throw Error(id+' lighting '+circuits);
+            if(R.pushPull!==pushPull||R.lever!==(pushPull?'paddle':'seq')||R.hb.kind!=='hyd'||
+               R.pedals.length!==3||r.wipePlans.length!==2||r.wipePlans.some(w=>w.rear)||
+               !cockpit.userData.gb.parts.some(p=>p.kind===(pushPull?'navigator screen':'binnacle'))||
+               !pushPull&&(R.leverTop[1]<=R.hb.top[1]||R.leverTop[2]<=R.hb.top[2]||R.leverTop[0]<=R.hb.top[0]))
+              throw Error(id+' cockpit or wipers '+[R.lever,R.hb.kind,R.pedals.length,r.wipePlans.length]);
+            const mm=p=>p.map(v=>Math.round(v*1000));
+            const report=summary.wrc[name]={upperFoilMM:upper,lowerFoilMM:lower,inletsMM:inlet,
+              extractors:count('extractor'),handbrakeMM:[R.hb.base,R.hb.top].map(mm),circuits};
+            if(!pushPull)report.selectorMM=[R.leverBase,R.leverTop].map(mm);
+            if(!images&&!damage){
+              const anim=new CrewAnim(r,s);
+              const state={...crewDrive(r,{u:12,gear:1,rpm:3950},s,false,false),mode:'run',auto:false};
+              const peak=[0,0,0,0,0,0];
+              const motion=()=>pushPull?anim.b('PaddleR').position.z*1000:anim.b('Lever').rotation.x;
+              const run=(frames,input)=>{
+                Object.assign(state,input);
+                for(let j=0;j<frames;j++){
+                  anim.update(1/60,state);
+                  const v=motion();
+                  if(pushPull&&(anim.b('PaddleL').position.z!==0||state.gear===2&&v>.001||state.gear===1&&v<-.001))
+                    throw Error(id+' incorrect paddle side or direction');
+                  const pose=[...anim.ped,-anim.b('HB').rotation.x,v,-v];
+                  for(let i=0;i<6;i++)peak[i]=Math.max(peak[i],pose[i]);
+                }
+              };
+              run(28,{mode:'grid',speed:0});
+              run(24,{mode:'run',speed:12,thr:1});
+              run(40,{gear:2,thr:0});
+              run(50,{gear:1,hb:true,brk:1});
+              run(50,{hb:false,brk:0,gear:0,speed:0});
+              if(!peak.every((v,i)=>Number.isFinite(v)&&v>(i<3?.72:i>=4&&pushPull?12:.12))||
+                 Math.abs(motion())>.01||Math.abs(anim.b('HB').rotation.x)>.01)
+                throw Error(id+' pedals, handbrake or shift travel '+peak);
+              report.peakPedals=peak.slice(0,3).map(v=>+v.toFixed(3));
+              report.peakBrakeRadians=+peak[3].toFixed(3);
+              report[pushPull?'peakPaddleMM':'peakSelectorRadians']=peak.slice(4).map(v=>+v.toFixed(3));
+            }
+          }else if(id==='halvik_4t'){
             const wing=extent('wing arch',0),foil=extent('hatch foil',0),vents=extent('extractor',0);
             const circuits=['head','main','fog','aux','tail','rev'].map(n);
             if(Math.abs(wing-1312)>1||foil!==1252||vents!==806||mouth[0]!==844||mouth[1]!==285||

@@ -10,7 +10,7 @@ function block(a,b){
   return html.slice(i,j);
 }
 // Exercise the shipped lamp builder without rendering or loading Three.
-const {lens,shape,quintel,brenik,acrobat,katana,halvik,at}=new Function([
+const {lens,shape,quintel,brenik,acrobat,katana,halvik,caspen,pellam,at}=new Function([
   block('function clipConvex(', 'const LAMP_K ='),
   block('function f2BendAt(', 'function f2BendShift('),
   block('function f2Offset(', 'function f2LensAxes('),
@@ -20,8 +20,10 @@ const {lens,shape,quintel,brenik,acrobat,katana,halvik,at}=new Function([
   block('const FOCUS131 =','function brenikBumpers131('),
   block('const LANCER133 =','function katanaBumpers133('),
   block('const FABIA134 =','function halvikWing134('),
+  block('const C4_135 =','function caspenHatch135('),
+  block('const ACCENT135 =','function pellamWing135('),
   block('const IMPREZA132 =','function acrobatBumpers132('),
-  'return {lens:wrcLens130,shape:VIREO129,quintel:XSARA130,brenik:FOCUS131,acrobat:IMPREZA132,katana:LANCER133,halvik:FABIA134,at:f2BendAt}'
+  'return {lens:wrcLens130,shape:VIREO129,quintel:XSARA130,brenik:FOCUS131,acrobat:IMPREZA132,katana:LANCER133,halvik:FABIA134,caspen:C4_135,pellam:ACCENT135,at:f2BendAt}'
 ].join('\n'))();
 function area(q){
   return .5*Math.abs(q.reduce((sum,[x,y],i)=>{
@@ -37,6 +39,8 @@ for (const [name,model,expectedTail,minWrap] of [
   ['Xsara WRC',quintel,['tail','rev','rfog','none'],.21],
   ['Lancer WRC 04',katana,['tail','rev','none'],.31],
   ['Fabia WRC 05',halvik,['tail','rev','none','tail','none'],.17],
+  ['C4 WRC',caspen,['tail','rev','none','tail','tail'],.19],
+  ['Accent WRC3',pellam,['tail','rev','none','none','tail'],.18],
   ['Impreza WRC 06',acrobat,['tail','rev','none'],.34],
   ['Focus WRC 00',brenik,['tail','none','none'],.32]
 ]) for (const kind of ['head','tail']){
@@ -152,5 +156,30 @@ test('Fabia rear clear strips have a red separator and a rising lower edge',()=>
     assert.ok(reverse.poly.every(q=>cut(q)>-1e-8));
     assert.ok(bottom.poly.every(q=>cut(q)<1e-8));
     assert.equal(bottom.poly.filter(q=>Math.abs(cut(q))<1e-8).length,2);
+  }
+});
+
+test('C4 lower pane meets its hatch without overlapping the painted cap',()=>{
+  const hatch=new Function('ckLerp','return '+block('function caspenHatch135(', 'function caspenWing135('))((a,b,t)=>a+t*(b-a));
+  const shell=[],glass=[],sink=q=>({tri:(a,b,c)=>q.push([a,b,c])});
+  const polygon=[[-.61,.27],[.61,.27],[.53,1.155],[-.53,1.155]];
+  hatch(sink(shell),sink(glass),polygon,[0,.684,-1.9],-1.9,{base:0},1);
+  assert.ok(shell.length&&glass.length);
+  assert.ok(shell.flat().every(p=>p[1]<=.805));
+  assert.ok(glass.flat().every(p=>p[1]>=.805));
+  near([...shell,...glass].reduce((sum,t)=>sum+area(t),0),area(polygon));
+});
+
+test('Accent WRC3 rear lens separates the rising reverse band from the outer indicator',()=>{
+  const lamps=[];
+  lens({axles:[[1.22],[-1.22]],mir,headF:[],occupyF:noop,occupyR:noop,body:sink,
+    addLamp:(id,p,n,r,w,h,opts)=>lamps.push({p,...opts})},true,pellam);
+  for(const lamp of lamps){
+    const [,red,reverse,indicator]=lamp.facets;
+    const x=q=>Math.sign(lamp.p[0])*(q[0]+lamp.p[0]);
+    const line=q=>q[1]+lamp.p[1]-.565-.087*(x(q)-.663);
+    assert.ok(red.poly.every(q=>line(q)>=-1e-8));
+    assert.ok(reverse.poly.every(q=>line(q)<=1e-8&&x(q)<=.649+1e-8));
+    assert.ok(indicator.poly.every(q=>line(q)<=1e-8&&x(q)>=.649-1e-8));
   }
 });
