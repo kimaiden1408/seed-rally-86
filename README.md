@@ -3,6 +3,10 @@
 Anyone with the link can play every mode: single stages, full rallies, and races against friends. Nobody needs an
 account; each player types a name.
 
+## Build 126
+
+[Compare the Ronin TX with Build 125](src/round126/README.md). The Nissan Pulsar / Sunny GTI-R uses FIA A-5427 dimensions and the J2 NME rally car as a visual reference. See the reshaped three-door body, four bonnet inlets, wraparound lamps, detachable six-lamp bar, eight-spoke wheels and revised controls. The gallery includes measured dimensions, day and night switch tests and rendering costs.
+
 ## Build 125
 
 [Compare the Kaiser 3R with Build 124](src/round125/README.md). The 1987 BMW M3 Group A revision follows FIA A-5327 for the body sections, wheelbase and overhangs. Check the [white and yellow front lamps](src/round125/lighting.jpg), [five-spoke wheels](src/round125/wheels.jpg) and [floor-hinged accelerator](src/round125/controls.jpg).

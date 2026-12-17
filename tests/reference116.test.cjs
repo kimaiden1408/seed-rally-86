@@ -66,8 +66,8 @@ function checkLoop(points,id) {
 
 for(const s of cars)test(s.name+' fits its own reference envelope and keeps the lamp and window cuts separate',()=>{
   const id=s.id, archived=sources.find(x=>x.id===id).targetMM, mm=x=>Math.round(1000*x);
-  // Preserve the archived road-car dimensions and apply the competition forms to the Escort and M3.
-  const ref=id==='kaiser_3r'?{...archived,length:4355,wheelbase:2565.5}:id==='bastion_rs'?{...archived,width:1742,wheelbase:2551}:archived;
+  // Preserve the archived road-car dimensions and apply the competition forms to the Escort, M3 and GTI-R.
+  const ref=id==='ronin_tx'?{...archived,width:1695}:id==='kaiser_3r'?{...archived,length:4355,wheelbase:2565.5}:id==='bastion_rs'?{...archived,width:1742,wheelbase:2551}:archived;
   const d=fit(s), roof=d.ribs.filter(r=>r.r!=null);
   const heights=roof.map(r=>r.r+(r.rc||0)+.02);
   assert.equal(Math.round(s.wb*2000)/2,ref.wheelbase);
@@ -228,7 +228,7 @@ function lamps123(id,kind){
   const contour=outline114[id],lamp=lamps[0];
   const glassArea=panels.reduce((a,p)=>a+area(p.path),0);
   const mainArea=area(contour[kind])*lamp.w*lamp.h*100;
-  const cornerArea=kind==='tail'?0:area(contour.corner)*(id==='katana_evo'?142*116:102*122)/10000;
+  const cornerArea=kind==='tail'?0:area(contour.corner)*(id==='ronin_tx'?122*124:id==='katana_evo'?142*116:102*122)/10000;
   assert.ok(Math.abs(glassArea-mainArea-cornerArea)<.001,'cover the openings once');
   return panels;
 }
@@ -308,4 +308,25 @@ test('E30 rear lenses separate the upper reversing and amber units from the lowe
   assert.deepEqual(at(.83,.75),[['tamb','none']]);
   assert.deepEqual(at(.48,.25),[['tref','none']]);
   for(const x of [.13,.85])assert.deepEqual(at(x,.25),[['tred','tail']]);
+});
+
+test('RNN14 sits between the two A-5427 overhangs and wears eight-arm wheels',()=>{
+  const s=cars.find(s=>s.id==='ronin_tx'),d=fit(s),mm=x=>Math.round(1000*x);
+  assert.deepEqual([mm(d.ribs[0].z+.09-s.wb/2),mm(s.wb),mm(-d.ribs.at(-1).z+.09-s.wb/2)],[815,2430,730]);
+  assert.deepEqual(d.flareHW.map(w=>mm(2*w)),[1695,1695]);
+  assert.equal(d.doors,3);
+  assert.deepEqual(d.rim.slice(0,2),['nme',8]);
+  assert.equal(d.aero[0][0],'roofLip');
+  assert.equal(d.exhaust.twin,0);
+});
+
+test('RNN14 front corners and two-level rear clusters wrap without gaps or double coverage',()=>{
+  const head=lamps123('ronin_tx','head'),tail=lamps123('ronin_tx','tail');
+  assert.deepEqual(head.map(s=>s.cell),['hrect','rev','tamb','rev']);
+  assert.ok(head.slice(1).every(s=>s.g===LAMP_KIND.none));
+  const at=(x,y)=>tail.find(({path:p})=>p.every((a,i)=>side(a,p[(i+1)%p.length],[x,y])>=0));
+  assert.equal(at(604,751).g,LAMP_KIND.rev);
+  assert.equal(at(736,751).g,LAMP_KIND.none);
+  for(const x of [514,644,752])assert.equal(at(x,667).g,LAMP_KIND.tail);
+  assert.ok(Math.min(...tail.flatMap(q=>q.path.map(v=>v[2])))< -130);
 });
