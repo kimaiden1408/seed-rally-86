@@ -287,6 +287,39 @@ function prepare({level,night,images,render,groupB,groupA,wrc,detail,damage,body
           if(summary.lengthMM!==4410||summary.widthMM!==1745||summary.roofMM!==1300||
              Math.round(summary.wheelbase*1000)!==2525)throw Error(id+' ST185 envelope');
         }
+        if(id==='veloce_hr'){
+          // FIA A-5448 §202–209. Read both axle stations on the built
+          // lips so an accidentally uniform flare width is caught.
+          const g=r.root.getObjectByName('BodyMesh').geometry;
+          const axles=[W[0].z,W[2].z],mm=x=>Math.round(x*1000);
+          const flareWidthMM=axles.map(z=>{
+            let left=0,right=0;
+            const p=g.attributes.position;
+            for(const part of g.userData.gb.parts)if(part.kind==='flare'){
+              // Seven-segment arches cross the plane between vertices.
+              for(let t=3*part.start;t<3*part.end;t+=3)for(let j=0;j<3;j++){
+                const a=t+j,b=t+(j+1)%3,u=p.getZ(a)-z,v=p.getZ(b)-z;
+                if(u*v>0||u===v)continue;
+                const x=p.getX(a)+(p.getX(b)-p.getX(a))*u/(u-v);
+                left=Math.max(left,x);right=Math.min(right,x);
+              }
+            }
+            return mm(left-right);
+          });
+          const overhangMM=[mm(size.max.z-axles[0]),mm(axles[1]-size.min.z)];
+          const values=[summary.lengthMM,summary.widthMM,summary.roofMM,mm(summary.wheelbase),...flareWidthMM,...overhangMM];
+          if(values.join('/')!=='3900/1770/1360/2480/1770/1735/765/655')throw Error(id+' Delta envelope '+values);
+          const rev=r.lamps.filter(l=>l.kind==='rev'),fog=r.lamps.filter(l=>l.kind==='fog');
+          const locations=lamps=>lamps.map(l=>l.p.map(mm));
+          if(rev.length!==2||fog.length!==2||rev.some(l=>!l._fv?.length||l.n[2]>=0||Math.abs(l.p[0])>.4)||
+            tails.some(l=>l.w>=l.h||Math.abs(l.p[0])<.59||l.cells.some(c=>c[1]==='rev'))||
+            fog.some(l=>l.w||l.p[1]>.51||!l._fv?.length))throw Error(id+' corner stacks, fog or reverse lamps');
+          const count=(geom,kind)=>geom.userData.gb.parts.filter(p=>p.kind===kind).length;
+          const trim=r.root.getObjectByName('TrimMesh').geometry;
+          if(count(g,'roof vent')!==1||count(trim,'bonnet vent')!==6||count(trim,'mirror shell')!==2)
+            throw Error(id+' vent or mirror geometry');
+          summary.delta={flareWidthMM,overhangMM,headMM:locations(heads),fogMM:locations(fog),tailMM:locations(tails),reverseMM:locations(rev)};
+        }
         if(id==='acrobat_2t'){
           const parts=r.root.getObjectByName('BodyMesh').geometry.userData.gb.parts;
           const count=kind=>parts.filter(p=>p.kind===kind).length;

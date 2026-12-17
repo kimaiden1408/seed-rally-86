@@ -75,7 +75,10 @@ for(const s of cars)test(s.id+' sections, lenses, drive layout and intake and ex
   assert.equal(p.legends.split(' ').length,p.panel[2]);
   for(const coords of [p.nose,p.tail])for(let j=1;j<coords.length;j++)assert.ok(coords[j][0]<coords[j-1][0]);
   const cells=lens[id];
-  for(const type of ['tail','rev'])assert.ok(cells.some(a=>a[1]===type));
+  assert.ok(cells.some(a=>a[1]==='tail'));
+  // The Delta has two standalone reversing lights alongside its plate.
+  // tools/models.cjs checks both lenses on the assembled body.
+  assert.equal(cells.some(a=>a[1]==='rev'),id!=='veloce_hr');
   const area=cells.reduce((n,[,,a,b,c,d])=>n+(b-a)*(d-c),0);
   assert.ok(Math.abs(1-area)<1e-6);
   for(const [i,[,,a,b,c,d]] of cells.entries())for(const [,,u,w,y,z] of cells.slice(i+1))

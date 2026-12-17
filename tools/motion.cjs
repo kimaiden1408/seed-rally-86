@@ -163,9 +163,10 @@ function check(level) {
 }
 // Render direct front and rear views with the stock fog switch, reverse
 // gear and brake inputs. Measure the lit pixels, not just the uniforms.
-function gc8Lights(){
+function groupALights(id){
+  const delta=id==='veloce_hr';
   const T=THREE, lights=CarLights, scene=new T.Scene();
-  const r=buildCarMesh(carById('acrobat_2t'),false,false);
+  const r=buildCarMesh(carById(id),false,false);
   const gl=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});
   const page=document.createElement('canvas'),ctx=page.getContext('2d',{willReadFrequently:true});
   const W=720,H=376,S=1.942;
@@ -200,17 +201,26 @@ function gc8Lights(){
         return sample(x+W*(1+p.x)/2,y+49+H*(1-p.y)/2,k);
       };
       const values={};
-      for(const [kind,u,v,k] of front?[['head',0,0,0],['fog',0,0,0]]:
-        [['tail',0,.023,0],['reverse',-.12,-.047,2],['stop',0,0,0]]){
-        values[kind]=r.lamps.filter(l=>l.kind===(kind==='reverse'?'tail':kind)).map(l=>read(l,u,v,k));
+      const crops=front?[['head',0,0,0],['fog',0,0,0]]:
+        delta?[['tail',0,-.075,0],['upper',0,.102,0],['indicator',0,.015,0],['reverse',0,0,2]]:
+          [['tail',0,.023,0],['reverse',-.12,-.047,2],['stop',0,0,0]];
+      for(const [kind,u,v,k] of crops){
+        const source=kind==='reverse'?(delta?'rev':'tail'):['upper','indicator'].includes(kind)?'tail':kind;
+        const lamps=r.lamps.filter(l=>l.kind===source);
+        if(delta&&kind==='head'){
+          const beam=outer=>lamps.filter(l=>(Math.abs(l.p[0])>.58)===outer).map(l=>read(l,u,v,k));
+          values.head=beam(true);
+          values.inner=beam(false);
+        }else values[kind]=lamps.map(l=>read(l,u,v,k));
       }
       return values;
     };
-    const off={...shot(true,0,'11    Acrobat 2T     /     Day covers'),...shot(false,0,'Rear lamps off')};
+    const off={...shot(true,0,delta?'09    Veloce HR     /     Lamps off':'11    Acrobat 2T     /     Day covers'),...shot(false,0,'Rear lamps off')};
     const states={
       dip:shot(true,1,'Dipped beam',{mode:'dip'}),
       fog:shot(true,2,'Fog lamps and sidelights',{fog:true}),
-      both:shot(true,3,'Dipped beam and fog lamps',{mode:'dip',fog:true}),
+      both:delta?shot(true,3,'Main beam and fog lamps',{mode:'main',fog:true}):
+        shot(true,3,'Dipped beam and fog lamps',{mode:'dip',fog:true}),
       side:shot(false,1,'Tail lamps',{mode:'side'}),
       brake:shot(false,2,'Brake lamps',{brake:1}),
       reverse:shot(false,3,'Reverse lamps',{gear:-1})
@@ -221,6 +231,53 @@ function gc8Lights(){
     gl.dispose();dropCarMesh(r);
   }
 }
+// Compare the two wheel paths at the same hub. Feed the loaded replay
+// through the stage renderer so that tread and rim shaders are exercised.
+function deltaWheels(){
+  const S=carById('veloce_hr'),env={surface:'tarmac',air:20,wet:0};
+  const P=setupSpec(S,setupRec(S,env),env);
+  const T=THREE,scene=new T.Scene(),r=buildCarMesh(S,false,false);
+  const gl=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});
+  const page=document.createElement('canvas'),ctx=page.getContext('2d');
+  const W=720,H=540,on=WheelViz.on;
+  try{
+    page.width=2*W;page.height=H+49;gl.setSize(W,H);
+    gl.toneMapping=T.CustomToneMapping;gl.toneMappingExposure=.99;
+    scene.background=new T.Color(0x879db4);
+    const sun=new T.DirectionalLight(0xfff7f0,.95);
+    sun.position.set(6,7,4);
+    scene.add(r.root,new T.HemisphereLight(0xfcfcff,0xb6a89c,.8),sun);
+    const cam=new T.OrthographicCamera(-.6,.6,.45,-.45,.01,40);
+    const hub=r.wheels[0].piv.getWorldPosition(new T.Vector3());
+    cam.position.set(hub.x+5*Math.sign(hub.x),hub.y+.07,hub.z);
+    cam.lookAt(hub.x,hub.y+.07,hub.z);
+    function shot(col,text){
+      gl.render(scene,cam);
+      ctx.fillStyle='#142235';ctx.fillRect(W*col,0,W,49);
+      ctx.drawImage(gl.domElement,W*col,49);ctx.fillStyle='#ffce68';ctx.font='bold 20px sans-serif';
+      ctx.fillText(text,W*col+18,32);
+    }
+    shot(0,'Veloce HR    /    Standard wheel');
+    WheelViz.on=true;
+    const c={w:r.wheels.map(()=>({Fz:3000,omega:0,surf:'tarmac'}))};
+    wvTick(r,c,P,S,.02,true);
+    if(!r.wv||r.wv.W.length!==4||r.design.rim[0]!=='evo'||r.design.rim[1]!==20)
+      throw Error('Veloce HR stage wheel fit');
+    const triangles=m=>{
+      const g=m.geometry;
+      for(const attr of [g.attributes.position,g.attributes.normal])
+        if(!attr.array.every(Number.isFinite))throw Error('Invalid wheel geometry');
+      return (g.index||g.attributes.position).count/3;
+    };
+    const wheels=r.wv.W.map(({rm,tm,sd,sh})=>({side:sd,size:sh.dim,rim:triangles(rm),tyre:triangles(tm)}));
+    shot(1,'Detailed wheels    /    Tarmac at 3 kN per wheel');
+    return {wheels,image:page.toDataURL('image/jpeg',.94).split(',')[1]};
+  }finally{
+    WheelViz.detach(r);WheelViz.on=on;
+    gl.dispose();dropCarMesh(r);
+  }
+}
+
 (async()=>{
   const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
   try{
@@ -231,23 +288,37 @@ function gc8Lights(){
     await p.goto(origin+'/#202/midday/clear',{waitUntil:'domcontentloaded',timeout:90000});
     await p.waitForFunction(()=>typeof G==='object'&&G.T,null,{timeout:65000});
     console.log(await p.evaluate(check,level));
-    if(process.env.GC8_LIGHTS){
-      const {off,states,image}=await p.evaluate(gc8Lights);
-      fs.writeFileSync(process.env.GC8_LIGHTS,Buffer.from(image,'base64'));
-      console.log(JSON.stringify({off,states}));
-      const lit={dip:['head'],fog:['fog'],both:['head','fog'],side:['tail'],brake:['tail','stop'],reverse:['reverse']};
+    if(process.env.DELTA_WHEELS){
+      const {wheels,image}=await p.evaluate(deltaWheels);
+      fs.writeFileSync(process.env.DELTA_WHEELS,Buffer.from(image,'base64'));
+      console.log(JSON.stringify({wheels}));
+    }
+    for(const [id,file] of [['acrobat_2t',process.env.GC8_LIGHTS],['veloce_hr',process.env.DELTA_LIGHTS]]){
+      if(!file)continue;
+      const {off,states,image}=await p.evaluate(groupALights,id);
+      fs.writeFileSync(file,Buffer.from(image,'base64'));
+      console.log(JSON.stringify({id,off,states}));
+      const delta=id==='veloce_hr';
+      const lit={dip:['head'],fog:['fog'],both:delta?['head','inner','fog']:['head','fog'],
+        side:delta?['tail','upper']:['tail'],brake:delta?['tail','upper']:['tail','stop'],reverse:['reverse']};
       for(const [name,values] of Object.entries(states)){
         for(const [k,samples] of Object.entries(values)){
           const active=lit[name].includes(k);
           const match=samples.every((v,i)=>{
             // Fog selects the small position bulbs inside the headlight reflectors.
             if(name==='fog'&&k==='head')return v>off.head[i]&&v<states.dip.head[i]-8;
+            // IF[7] deliberately carries 8% of the adjacent tail intensity.
+            // Bound the visible spill by the red lens response in this frame.
+            if(k==='indicator'){
+              const spill=v-off.indicator[i],red=values.tail[i]-off.tail[i];
+              return Math.abs(spill)<=1+Math.max(0,red)*.18;
+            }
             return active?v>off[k][i]+12:Math.abs(v-off[k][i])<=8;
           });
-          if(samples.length!==(k==='stop'?1:2)||!match)throw Error('GC8 '+name+' incorrect '+k);
+          if(samples.length!==(k==='stop'?1:2)||!match)throw Error(id+' '+name+' incorrect '+k);
         }
       }
-      if(states.brake.tail.some((v,i)=>v<=states.side.tail[i]+10))throw Error('GC8 brake intensity');
+      if(states.brake.tail.some((v,i)=>v<=states.side.tail[i]+10))throw Error(id+' brake intensity');
     }
     if(dir){
       fs.mkdirSync(dir,{recursive:true});

@@ -66,7 +66,9 @@ for(const s of cars)test(s.name+' fits its own reference envelope and keeps the 
   assert.equal(mm(s.width),ref.width);
   assert.equal(mm(d.ribs[0].z-d.ribs.at(-1).z+.18),ref.length);
   assert.equal(mm(2*Math.max(...d.flareHW)),ref.width);
-  assert.equal(mm(Math.max(...heights)),ref.height);
+  // Round 116 used the road Delta's height. Use Abarth's 1992 Group A
+  // datum here, retaining the contemporaneous 116 measurements as archived.
+  assert.equal(mm(Math.max(...heights)),id==='veloce_hr'?1360:ref.height);
   assert.equal(d.windows[0].kind,'black');
   const panes=d.windows.slice(1);
   assert.ok(panes.length>=2);
@@ -78,7 +80,7 @@ for(const s of cars)test(s.name+' fits its own reference envelope and keeps the 
   const cells=lens113[id].filter(c=>c[3]===1).sort((a,b)=>a[4]-b[4]);
   assert.equal(cells[0][4],0);
   assert.equal(cells.at(-1)[5],1);
-  assert.equal(cells.at(-1)[0],id==='acrobat_2t'?'tred':'tamb');
+  assert.equal(cells.at(-1)[0],['acrobat_2t','veloce_hr'].includes(id)?'tred':'tamb');
   for(let i=1;i<cells.length;i++)assert.equal(cells[i][4],cells[i-1][5]);
   const {lip,depth,shelf,fuse}=cockpit116[id];
   assert.equal(lip[0][0],0);
@@ -114,4 +116,26 @@ test('GC8 brake segment sits above the inboard clear and outboard amber cells',(
   assert.deepEqual(read(.14,.18),['rev','rev']);
   assert.deepEqual(read(.6,.18),['tamb','none']);
   assert.deepEqual(read(.96,.18),['tred','tail']);
+});
+
+test('A-5448 has separate front and rear axle sections and overhangs',()=>{
+  const s=cars.find(c=>c.id==='veloce_hr'),d=fit(s);
+  assert.deepEqual(d.flareHW.map(w=>Math.round(2000*w)),[1770,1735]);
+  assert.deepEqual([d.ribs[0].z,-d.ribs.at(-1).z].map(z=>Math.round(1000*(z+.09-s.wb/2))),[765,655]);
+  assert.equal(d.doors,5);
+  assert.equal(d.flare,'round');
+  const panes=d.windows.filter(w=>w.kind==='glass');
+  assert.equal(panes.length,3);
+  const last=panes.at(-1).pts;
+  assert.ok(Math.min(...last.map(p=>p[0]))<-1.12&&Math.max(...last.map(p=>p[0]))<-.86);
+  assert.deepEqual(d.rim.slice(0,2),['evo',20]);
+  const wing=d.aero.find(([k])=>k==='roofLip')[1];
+  assert.ok(wing.span>=1.13&&wing.span<=1.19&&wing.ang>.83&&wing.ang<.94);
+});
+test('Evoluzione upright lamp stacks keep the reversing lamps separate',()=>{
+  const cells=lens113.veloce_hr;
+  assert.deepEqual(cells.map(c=>c.slice(0,2)),[['tred','tail'],['tamb','none'],['tred','tail']]);
+  assert.ok(cells.every(c=>c[2]===0&&c[3]===1&&c[5]>c[4]));
+  const x=outline114.veloce_hr.tail;
+  assert.ok(Math.min(...x.filter(p=>p[1]>42).map(p=>p[0]))>Math.min(...x.map(p=>p[0])));
 });
