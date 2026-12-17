@@ -534,7 +534,7 @@ function prepare({level,night,images,render,groupB,groupA,wrc,detail,damage,body
           landmarks:check.landmarks,aux:summary.lamps.filter(k=>k==='aux').length};
         if(!check.landmarks?.length || check.landmarks.some(l=> !Number.isFinite(l.measured)||!l.ok))
           throw Error(id+' WRC landmark deviation '+JSON.stringify(check.landmarks?.filter(p=>!p.ok)));
-        if(id==='vireo_4t'||id==='quintel_4t'||id==='brenik_4t'||id==='acrobat_4t'){
+        if(id==='vireo_4t'||id==='quintel_4t'||id==='brenik_4t'||id==='acrobat_4t'||id==='katana_4t'){
           const body=r.root.getObjectByName('BodyMesh').geometry;
           const parts=body.userData.gb.parts, pos=body.attributes.position;
           const extent=(kind,k)=>{
@@ -553,7 +553,50 @@ function prepare({level,night,images,render,groupB,groupA,wrc,detail,damage,body
           const lamps=r.lamps,signals=lampSegments(lamps);
           const n=group=>signals.filter(p=>p.g===LAMP_KIND[group]).length;
           const R=r.crewRig.R;
-          if(id==='acrobat_4t'){
+          if(id==='katana_4t'){
+            const arch=extent('wing arch',0),blade=extent('lower foil',0),vent=extent('extractor',0);
+            const circuits=['head','main','fog','aux','tail','rev'].map(n);
+            if(arch!==1333||blade!==1309||vent!==864||Math.abs(mouth[0]-1150.5)>.51||mouth[1]!==212||
+                count('door pull')!==4||count('arch shoulder')!==4||count('brake cover')!==2||
+                count('lower foil')!==1||count('lamp pod')!==(night?2:0))
+              throw Error(id+' WRC04 wing, bumper or fittings '+[arch,blade,vent,...mouth]);
+            if(circuits.join()!==[2,2,2,night?4:0,2,2].join()||
+                lamps.filter(l=>l.kind==='fog').some(l=>!!l.shield119===night))
+              throw Error(id+' WRC04 lighting '+circuits);
+            if(R.columnShift||R.lever!=='seq'||R.hb.kind!=='hyd'||R.pedals.length!==3||
+               R.leverTop[1]<=R.hb.top[1]||R.leverTop[2]<=R.hb.top[2]||R.leverTop[0]<=R.hb.top[0]||
+               r.wipePlans.length!==2||r.wipePlans.some(w=>w.rear)||
+               cockpit.userData.gb.parts.filter(p=>p.kind==='binnacle').length!==1)
+              throw Error(id+' WRC04 console, pedals or wipers '+[R.lever,R.hb.kind,R.pedals.length,r.wipePlans.length]);
+            const mm=point=>point.map(v=>Math.round(1000*v));
+            summary.wrc.katana={wingSpanMM:arch,lowerBladeMM:blade,mouthMM:mouth,ventMM:vent,
+              leverMM:[R.leverBase,R.leverTop].map(mm),handbrakeMM:[R.hb.base,R.hb.top].map(mm),circuits};
+            if(!images&&!damage){
+              const anim=new CrewAnim(r,s);
+              const state={...crewDrive(r,{u:12,gear:1,rpm:3950},s,false,false),mode:'run',auto:false};
+              const peak=[0,0,0,0,0,0];
+              const run=(frames,input)=>{
+                Object.assign(state,input);
+                for(let j=0;j<frames;j++){
+                  anim.update(1/60,state);
+                  const shift=anim.b('Lever').rotation.x;
+                  const pose=[...anim.ped,-anim.b('HB').rotation.x,shift,-shift];
+                  for(let i=0;i<6;i++)peak[i]=Math.max(peak[i],pose[i]);
+                }
+              };
+              run(28,{mode:'grid',speed:0});
+              run(24,{mode:'run',speed:12,thr:1});
+              run(48,{gear:2,thr:0});
+              run(48,{gear:1,brk:1});
+              run(50,{hb:true});
+              run(50,{hb:false,brk:0,gear:0,speed:0});
+              if(!peak.every((v,i)=>Number.isFinite(v)&&v>(i<3?.72:.12))||
+                  ['Lever','HB'].some(k=>Math.abs(anim.b(k).rotation.x)>.01))
+                throw Error(id+' WRC04 pedal, brake or lever travel '+peak);
+              summary.wrc.katana.peakPedals=peak.slice(0,3).map(v=>+v.toFixed(3));
+              summary.wrc.katana.peakBrakeAndShiftRadians=peak.slice(3).map(v=>+v.toFixed(3));
+            }
+          }else if(id==='acrobat_4t'){
             const vane=extent('roof vane',0),wing=extent('boot foil',0);
             const circuits=['head','main','fog','aux','tail','rev'].map(n);
             if(mouth[0]!==1014||mouth[1]!==262||vane!==1138||wing!==1437||count('wing plate')!==6||count('vane foot')!==2||

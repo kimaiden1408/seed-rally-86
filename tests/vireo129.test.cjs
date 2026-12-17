@@ -10,7 +10,7 @@ function block(a,b){
   return html.slice(i,j);
 }
 // Exercise the shipped lamp builder without rendering or loading Three.
-const {lens,shape,quintel,brenik,acrobat,at}=new Function([
+const {lens,shape,quintel,brenik,acrobat,katana,at}=new Function([
   block('function clipConvex(', 'const LAMP_K ='),
   block('function f2BendAt(', 'function f2BendShift('),
   block('function f2Offset(', 'function f2LensAxes('),
@@ -18,8 +18,9 @@ const {lens,shape,quintel,brenik,acrobat,at}=new Function([
   block('const VIREO129 =', 'function wrcStrip130('),
   block('const XSARA130 =','function quintelBumpers130('),
   block('const FOCUS131 =','function brenikBumpers131('),
+  block('const LANCER133 =','function katanaBumpers133('),
   block('const IMPREZA132 =','function acrobatBumpers132('),
-  'return {lens:wrcLens130,shape:VIREO129,quintel:XSARA130,brenik:FOCUS131,acrobat:IMPREZA132,at:f2BendAt}'
+  'return {lens:wrcLens130,shape:VIREO129,quintel:XSARA130,brenik:FOCUS131,acrobat:IMPREZA132,katana:LANCER133,at:f2BendAt}'
 ].join('\n'))();
 function area(q){
   return .5*Math.abs(q.reduce((sum,[x,y],i)=>{
@@ -33,6 +34,7 @@ const sink={begin:noop,end:noop,tri:noop,quad:noop};
 for (const [name,model,expectedTail,minWrap] of [
   ['206 WRC',shape,['tail','rev','tail','none'],.28],
   ['Xsara WRC',quintel,['tail','rev','rfog','none'],.21],
+  ['Lancer WRC 04',katana,['tail','rev','none'],.31],
   ['Impreza WRC 06',acrobat,['tail','rev','none'],.34],
   ['Focus WRC 00',brenik,['tail','none','none'],.32]
 ]) for (const kind of ['head','tail']){
@@ -123,4 +125,16 @@ test('Impreza S12 rear clear optics meet the sloping red cap across the wrap',()
     assert.ok(outer.poly.some(q=>Math.abs(split(q))<1e-8));
     assert.ok(inner.poly.some(q=>Math.abs(split(q))<1e-8));
   }
+});
+
+test('Lancer 14/03 WR bumper and bonnet projected openings',()=>{
+  const {mouth,bottomHalf,topHalf,inletH,vent}=katana;
+  near(bottomHalf,mouth.at(-1)[0]);
+  near(2*topHalf,1150.5);
+  near(2*bottomHalf,1138);
+  near(inletH,212);
+  near((bottomHalf+topHalf)*inletH/100,2429,4);
+  const points=vent.map(([x,b])=>[x,b]).concat(vent.slice().reverse().map(([x,,t])=>[x,t]));
+  near(2*vent.at(-1)[0],864);
+  near(2*area(points)/100,745,.5);
 });

@@ -3,6 +3,10 @@
 Anyone with the link can play every mode: single stages, full rallies, and races against friends. Nobody needs an
 account; each player types a name.
 
+## Build 133
+
+[Katana 4T · Mitsubishi Lancer WRC04](src/round133/README.md) rebuilds car 29 using the FIA CS2A drawings and period photos. See the [before and after views](src/round133/comparison.jpg), [cockpit and controls](src/round133/controls.jpg) and [night lighting](src/round133/lighting.jpg).
+
 ## Build 132
 
 [Acrobat 4T · Subaru Impreza WRC 2006](src/round132/README.md) rebuilds car 28 with the S12 sedan shell, three-part grille, roof vane and divided boot wing. Compare the [bodywork](src/round132/comparison.jpg), [cockpit and spare](src/round132/controls.jpg) and [night lighting](src/round132/lighting.jpg).
