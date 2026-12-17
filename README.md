@@ -3,6 +3,10 @@
 Anyone with the link can play every mode: single stages, full rallies, and races against friends. Nobody needs an
 account; each player types a name.
 
+## Build 130
+
+[Quintel 4T · Citroën Xsara WRC](src/round130/README.md) brings the March 2001 body and cockpit to car 26. Compare the [before and after views](src/round130/comparison.jpg), [controls](src/round130/controls.jpg) and [night lighting](src/round130/lighting.jpg). The gravel setup keeps its six-speed sequential gearbox.
+
 ## Build 129
 
 [Vireo 4T · Peugeot 206 WRC](src/round129/README.md) is the first WRC rebuild. Select car 25 for the 2002 gravel body, twin instrument hoods, sequential lever and four-lamp night kit. Review the [before and after views](src/round129/comparison.jpg), [cockpit](src/round129/cockpit.jpg) and [lighting](src/round129/lighting.jpg).
