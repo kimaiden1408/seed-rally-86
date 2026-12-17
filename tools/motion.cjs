@@ -164,7 +164,7 @@ function check(level) {
 // Render direct front and rear views with the stock fog switch, reverse
 // gear and brake inputs. Measure the lit pixels, not just the uniforms.
 function groupALights(id){
-  const delta=id==='veloce_hr';
+  const delta=id==='veloce_hr',cp9a=id==='katana_evo';
   const T=THREE, lights=CarLights, scene=new T.Scene();
   const r=buildCarMesh(carById(id),false,false);
   const gl=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});
@@ -203,9 +203,10 @@ function groupALights(id){
       const values={};
       const crops=front?[['head',0,0,0],['fog',0,0,0]]:
         delta?[['tail',0,-.075,0],['upper',0,.102,0],['indicator',0,.015,0],['reverse',0,0,2]]:
+        cp9a?[['tail',.06,-.055,0],['reverse',-.137,.036,2],['stop',0,0,0],['clear',.006,.028,2]]:
           [['tail',0,.023,0],['reverse',-.12,-.047,2],['stop',0,0,0]];
       for(const [kind,u,v,k] of crops){
-        const source=kind==='reverse'?(delta?'rev':'tail'):['upper','indicator'].includes(kind)?'tail':kind;
+        const source=kind==='reverse'?(delta?'rev':'tail'):['upper','indicator','clear'].includes(kind)?'tail':kind;
         const lamps=r.lamps.filter(l=>l.kind===source);
         if(delta&&kind==='head'){
           const beam=outer=>lamps.filter(l=>(Math.abs(l.p[0])>.58)===outer).map(l=>read(l,u,v,k));
@@ -215,7 +216,7 @@ function groupALights(id){
       }
       return values;
     };
-    const off={...shot(true,0,delta?'09    Veloce HR     /     Lamps off':'11    Acrobat 2T     /     Day covers'),...shot(false,0,'Rear lamps off')};
+    const off={...shot(true,0,delta?'09    Veloce HR     /     Lamps off':cp9a?'12    Katana Evo    /    Day covers':'11    Acrobat 2T     /     Day covers'),...shot(false,0,'Rear lamps off')};
     const states={
       dip:shot(true,1,'Dipped beam',{mode:'dip'}),
       fog:shot(true,2,'Fog lamps and sidelights',{fog:true}),
@@ -233,8 +234,8 @@ function groupALights(id){
 }
 // Compare the two wheel paths at the same hub. Feed the loaded replay
 // through the stage renderer so that tread and rim shaders are exercised.
-function deltaWheels(){
-  const S=carById('veloce_hr'),env={surface:'tarmac',air:20,wet:0};
+function groupAWheels(id){
+  const S=carById(id),env={surface:'tarmac',air:20,wet:0};
   const P=setupSpec(S,setupRec(S,env),env);
   const T=THREE,scene=new T.Scene(),r=buildCarMesh(S,false,false);
   const gl=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});
@@ -257,12 +258,13 @@ function deltaWheels(){
       ctx.drawImage(gl.domElement,W*col,49);ctx.fillStyle='#ffce68';ctx.font='bold 20px sans-serif';
       ctx.fillText(text,W*col+18,32);
     }
-    shot(0,'Veloce HR    /    Standard wheel');
+    shot(0,S.name+'    /    Standard wheel');
     WheelViz.on=true;
     const c={w:r.wheels.map(()=>({Fz:3000,omega:0,surf:'tarmac'}))};
     wvTick(r,c,P,S,.02,true);
-    if(!r.wv||r.wv.W.length!==4||r.design.rim[0]!=='evo'||r.design.rim[1]!==20)
-      throw Error('Veloce HR stage wheel fit');
+    const [style,count]=id==='katana_evo'?['cp9a',5]:['evo',20];
+    if(!r.wv||r.wv.W.length!==4||r.design.rim[0]!==style||r.design.rim[1]!==count)
+      throw Error(id+' stage wheel fit');
     const triangles=m=>{
       const g=m.geometry;
       for(const attr of [g.attributes.position,g.attributes.normal])
@@ -288,12 +290,13 @@ function deltaWheels(){
     await p.goto(origin+'/#202/midday/clear',{waitUntil:'domcontentloaded',timeout:90000});
     await p.waitForFunction(()=>typeof G==='object'&&G.T,null,{timeout:65000});
     console.log(await p.evaluate(check,level));
-    if(process.env.DELTA_WHEELS){
-      const {wheels,image}=await p.evaluate(deltaWheels);
-      fs.writeFileSync(process.env.DELTA_WHEELS,Buffer.from(image,'base64'));
-      console.log(JSON.stringify({wheels}));
+    for(const [id,file] of [['veloce_hr',process.env.DELTA_WHEELS],['katana_evo',process.env.CP9A_WHEELS]]){
+      if(!file)continue;
+      const {wheels,image}=await p.evaluate(groupAWheels,id);
+      fs.writeFileSync(file,Buffer.from(image,'base64'));
+      console.log(JSON.stringify({wheels,id}));
     }
-    for(const [id,file] of [['acrobat_2t',process.env.GC8_LIGHTS],['veloce_hr',process.env.DELTA_LIGHTS]]){
+    for(const [id,file] of [['acrobat_2t',process.env.GC8_LIGHTS],['veloce_hr',process.env.DELTA_LIGHTS],['katana_evo',process.env.CP9A_LIGHTS]]){
       if(!file)continue;
       const {off,states,image}=await p.evaluate(groupALights,id);
       fs.writeFileSync(file,Buffer.from(image,'base64'));
@@ -309,6 +312,12 @@ function deltaWheels(){
             if(name==='fog'&&k==='head')return v>off.head[i]&&v<states.dip.head[i]-8;
             // IF[7] deliberately carries 8% of the adjacent tail intensity.
             // Bound the visible spill by the red lens response in this frame.
+            if(k==='clear'){
+              // Blue channel of the clear outer reflector. The neighbouring
+              // reversing cell must leave this region unchanged in reverse.
+              const spill=v-off.clear[i],red=values.tail[i]-off.tail[i];
+              return Math.abs(spill)<=1+Math.max(0,red)*.26;
+            }
             if(k==='indicator'){
               const spill=v-off.indicator[i],red=values.tail[i]-off.tail[i];
               return Math.abs(spill)<=1+Math.max(0,red)*.18;

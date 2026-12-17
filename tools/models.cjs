@@ -287,8 +287,8 @@ function prepare({level,night,images,render,groupB,groupA,wrc,detail,damage,body
           if(summary.lengthMM!==4410||summary.widthMM!==1745||summary.roofMM!==1300||
              Math.round(summary.wheelbase*1000)!==2525)throw Error(id+' ST185 envelope');
         }
-        if(id==='veloce_hr'){
-          // FIA A-5448 §202–209. Read both axle stations on the built
+        if(id==='veloce_hr'||id==='katana_evo'){
+          // A-5448 and A-5585 §202–209. Read both axle stations on the built
           // lips so an accidentally uniform flare width is caught.
           const g=r.root.getObjectByName('BodyMesh').geometry;
           const axles=[W[0].z,W[2].z],mm=x=>Math.round(x*1000);
@@ -308,17 +308,38 @@ function prepare({level,night,images,render,groupB,groupA,wrc,detail,damage,body
           });
           const overhangMM=[mm(size.max.z-axles[0]),mm(axles[1]-size.min.z)];
           const values=[summary.lengthMM,summary.widthMM,summary.roofMM,mm(summary.wheelbase),...flareWidthMM,...overhangMM];
-          if(values.join('/')!=='3900/1770/1360/2480/1770/1735/765/655')throw Error(id+' Delta envelope '+values);
-          const rev=r.lamps.filter(l=>l.kind==='rev'),fog=r.lamps.filter(l=>l.kind==='fog');
+          const cp9a=id==='katana_evo';
+          const expected=cp9a?'4350/1770/1415/2510/1755/1770/890/950':'3900/1770/1360/2480/1770/1735/765/655';
+          if(values.join('/')!==expected)throw Error(id+' body envelope '+values);
+          const fog=r.lamps.filter(l=>l.kind==='fog');
           const locations=lamps=>lamps.map(l=>l.p.map(mm));
-          if(rev.length!==2||fog.length!==2||rev.some(l=>!l._fv?.length||l.n[2]>=0||Math.abs(l.p[0])>.4)||
-            tails.some(l=>l.w>=l.h||Math.abs(l.p[0])<.59||l.cells.some(c=>c[1]==='rev'))||
-            fog.some(l=>l.w||l.p[1]>.51||!l._fv?.length))throw Error(id+' corner stacks, fog or reverse lamps');
           const count=(geom,kind)=>geom.userData.gb.parts.filter(p=>p.kind===kind).length;
           const trim=r.root.getObjectByName('TrimMesh').geometry;
-          if(count(g,'roof vent')!==1||count(trim,'bonnet vent')!==6||count(trim,'mirror shell')!==2)
-            throw Error(id+' vent or mirror geometry');
-          summary.delta={flareWidthMM,overhangMM,headMM:locations(heads),fogMM:locations(fog),tailMM:locations(tails),reverseMM:locations(rev)};
+          const measured={flareWidthMM,overhangMM,headMM:locations(heads),fogMM:locations(fog),tailMM:locations(tails)};
+          if(cp9a){
+            const stop=r.lamps.filter(l=>l.kind==='stop');
+            const lights=faces.attributes.aL;
+            if(fog.length!==2||fog.some(l=>l.w||!l._fv?.length||!!l.shield119===night||
+                l._fv.some(i=>(lights.getZ(i)<0)!==!night))||count(g,'fog cover')!==(night?0:2))
+              throw Error(id+' fog cover state');
+            if(stop.length!==1||!stop[0]._fv?.length||stop[0].p[1]<1||stop[0].n[2]>=0||
+                tails.some(l=>!l.cells.some(c=>c[1]==='rev'&&c[4]>.5)))
+              throw Error(id+' stop or reverse circuit');
+            if(count(g,'scoop')!==1||count(g,'mirror shell')!==2||count(g,'endplate')!==2||
+                count(trim,'extractor')!==2||count(trim,'bonnet duct')!==1||count(trim,'brake duct')!==2)
+              throw Error(id+' CP9A exterior parts');
+            const tips=summary.works.plumbing.outletsMM;
+            if(tips.length!==1||tips[0][0]!==508||tips[0][1]!==210)throw Error(id+' left outlet');
+            summary.cp9a={...measured,stopMM:locations(stop),covered:!night,outletMM:tips[0]};
+          }else{
+            const rev=r.lamps.filter(l=>l.kind==='rev');
+            if(rev.length!==2||fog.length!==2||rev.some(l=>!l._fv?.length||l.n[2]>=0||Math.abs(l.p[0])>.4)||
+              tails.some(l=>l.w>=l.h||Math.abs(l.p[0])<.59||l.cells.some(c=>c[1]==='rev'))||
+              fog.some(l=>l.w||l.p[1]>.51||!l._fv?.length))throw Error(id+' corner stacks, fog or reverse lamps');
+            if(count(g,'roof vent')!==1||count(trim,'bonnet vent')!==6||count(trim,'mirror shell')!==2)
+              throw Error(id+' vent or mirror geometry');
+            summary.delta={...measured,reverseMM:locations(rev)};
+          }
         }
         if(id==='acrobat_2t'){
           const parts=r.root.getObjectByName('BodyMesh').geometry.userData.gb.parts;

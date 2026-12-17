@@ -139,3 +139,29 @@ test('Evoluzione upright lamp stacks keep the reversing lamps separate',()=>{
   const x=outline114.veloce_hr.tail;
   assert.ok(Math.min(...x.filter(p=>p[1]>42).map(p=>p[0]))>Math.min(...x.map(p=>p[0])));
 });
+
+test('CP9A has the A-5585 asymmetric overhangs and wider rear axle section',()=>{
+  const s=cars.find(c=>c.id==='katana_evo'),d=fit(s);
+  const mm=x=>Math.round(1000*x);
+  assert.deepEqual(d.flareHW.map(w=>mm(w*2)),[1755,1770]);
+  assert.deepEqual([d.ribs[0].z,-d.ribs.at(-1).z].map(z=>mm(z+.09-s.wb/2)),[890,950]);
+  assert.equal(d.doors,4);
+  assert.deepEqual(d.rim.slice(0,2),['cp9a',5]);
+  assert.equal(mm(d.exhaust.x),508);
+  const panes=d.windows.filter(w=>w.kind==='glass');
+  assert.equal(panes.length,3);
+  const [rear,quarter]=panes.slice(1).map(w=>w.pts.map(v=>v[0]));
+  assert.ok(Math.max(...quarter)<Math.min(...rear)&&Math.min(...quarter)<-1.17);
+  const wing=d.aero.find(([k])=>k==='whaleTail')[1];
+  assert.ok(wing.span>1.43&&wing.span<1.5&&wing.chord<.24&&wing.y>1.21);
+});
+
+test('CP9A uses the inner clear lens for reverse and keeps the adjacent reflector passive',()=>{
+  const cells=lens113.katana_evo;
+  const sample=(u,v)=>cells.find(([,,l,r,b,t])=>l<=u&&u<r&&b<=v&&v<t).slice(0,2);
+  assert.deepEqual(sample(.21,.62),['rev','rev']);
+  assert.deepEqual(sample(.48,.62),['rev','none']);
+  assert.deepEqual(sample(.53,.84),['tamb','none']);
+  for(const u of [.22,.59,.91])assert.deepEqual(sample(u,.31),['tred','tail']);
+  assert.equal(cells.filter(c=>c[1]==='rev').length,1);
+});
