@@ -78,11 +78,40 @@ for(const s of cars)test(s.name+' fits its own reference envelope and keeps the 
   const cells=lens113[id].filter(c=>c[3]===1).sort((a,b)=>a[4]-b[4]);
   assert.equal(cells[0][4],0);
   assert.equal(cells.at(-1)[5],1);
-  assert.equal(cells.at(-1)[0],'tamb');
+  assert.equal(cells.at(-1)[0],id==='acrobat_2t'?'tred':'tamb');
   for(let i=1;i<cells.length;i++)assert.equal(cells[i][4],cells[i-1][5]);
   const {lip,depth,shelf,fuse}=cockpit116[id];
   assert.equal(lip[0][0],0);
   assert.equal(lip.at(-1)[0],1);
   assert.ok(lip.every(([x,y],i)=>Number.isFinite(y) && (!i || x>lip[i-1][0])));
   assert.ok(depth>0 && shelf[0]<0 && fuse[2]>0);
+});
+
+test('GC8 has one rounded pane in each door, a swept post and a low bridge over the boot',()=>{
+  const d=fit(cars.find(s=>s.id==='acrobat_2t'));
+  const panes=d.windows.filter(w=>w.kind==='glass');
+  assert.equal(d.doors,4);
+  assert.equal(panes.length,2);
+  const [front,rear]=panes.map(w=>w.pts);
+  const end=Math.min(...rear.map(([z])=>z));
+  assert.ok(end>-1.15&&end<-.99);
+  const post=(points,low,f)=>f(...points.filter(([,y])=>low?y<1:y>1.30).map(([z])=>z));
+  for(const low of [true,false]){
+    const width=post(front,low,Math.min)-post(rear,low,Math.max);
+    assert.ok(width>.04&&width<.085);
+  }
+  assert.ok(post(front,true,Math.min)>post(front,false,Math.min)+.045);
+  const wing=d.aero.find(([k])=>k==='archWing')[1];
+  assert.ok(wing.span<d.fit.W&&wing.span>1.35);
+  assert.ok(wing.y>1&&wing.y<1.12&&wing.z-wing.chord>-d.fit.L/2);
+  assert.deepEqual(d.rim.slice(0,2),['gc8',6]);
+});
+
+test('GC8 brake segment sits above the inboard clear and outboard amber cells',()=>{
+  const cells=lens113.acrobat_2t;
+  const read=(x,y)=>cells.find(([,,l,r,b,t])=>x>=l&&x<r&&y>=b&&y<t).slice(0,2);
+  for(const u of [.06,.38,.69,.94])assert.deepEqual(read(u,.75),['tred','tail']);
+  assert.deepEqual(read(.14,.18),['rev','rev']);
+  assert.deepEqual(read(.6,.18),['tamb','none']);
+  assert.deepEqual(read(.96,.18),['tred','tail']);
 });

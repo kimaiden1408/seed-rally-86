@@ -3,6 +3,10 @@
 Anyone with the link can play every mode: single stages, full rallies, and races against friends. Nobody needs an
 account; each player types a name.
 
+## Build 119
+
+[Compare the Acrobat 2T with Build 118](src/round119/README.md) or [inspect the lamp switches](src/round119/lighting.jpg). The 1995 Impreza 555 revision covers the four-door shell, bumpers, glass, bonnet, rear wing, wheels and cockpit. The review includes drawings, rally photos and measured WebGL costs.
+
 ## Build 118
 
 [Compare the Sentai GT4 with its previous body](src/round118/README.md) and [watch the headlights and wipers](src/round118/Sentai-GT4.gif). The ST185 pass covers the roofline, side glass, bumpers, lamps, hatch spoiler and cockpit. The review includes source drawings, competition photos and measured rendering costs.

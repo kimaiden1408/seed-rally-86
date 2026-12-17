@@ -287,6 +287,23 @@ function prepare({level,night,images,render,groupB,groupA,wrc,detail,damage,body
           if(summary.lengthMM!==4410||summary.widthMM!==1745||summary.roofMM!==1300||
              Math.round(summary.wheelbase*1000)!==2525)throw Error(id+' ST185 envelope');
         }
+        if(id==='acrobat_2t'){
+          const parts=r.root.getObjectByName('BodyMesh').geometry.userData.gb.parts;
+          const count=kind=>parts.filter(p=>p.kind===kind).length;
+          const fog=r.lamps.filter(l=>l.kind==='fog'), stop=r.lamps.filter(l=>l.kind==='stop');
+          const mm=v=>v.map(a=>Math.round(a*1000));
+          if([summary.lengthMM,summary.widthMM,summary.roofMM,Math.round(summary.wheelbase*1000)].join('/')!=='4340/1690/1405/2520')
+            throw Error(id+' GC8 envelope');
+          if(count('roof vent')!==2||count('mirror shell')!==2||count('vent panel')!==2||
+             stop.length!==1||!stop[0]._fv?.length||stop[0].p[1]<=1.04||stop[0].n[2]>=0||
+             fog.length!==2||fog.some(l=>!l._fv?.length||!!l.shield119===night))
+            throw Error(id+' roof, mirror or lighting fit');
+          const f=faces.attributes.aL;
+          if(!fog.every(l=>l._fv.every(i=>(f.getZ(i)<0)===!night)))throw Error(id+' fog shield state');
+          summary.gc8={roofVents:count('roof vent'),bonnetVents:count('vent panel'),
+            headMM:heads.map(l=>mm(l.p)),fogMM:fog.map(l=>mm(l.p)),covered:!night,
+            tailMM:tails.map(l=>mm(l.p)),stopMM:mm(stop[0].p)};
+        }
         const dials=[r.I.tach,r.I.boost,...r.I.g35.map(g=>g.bone)];
         const rig={I:r.I,speedo:r.speedo};
         const read=c=>{
