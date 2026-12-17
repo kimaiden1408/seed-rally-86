@@ -3,6 +3,10 @@
 Anyone with the link can play every mode: single stages, full rallies, and races against friends. Nobody needs an
 account; each player types a name.
 
+## Build 117
+
+[Review all 54 models](src/round117/README.md) or [open the eight WRC comparison sheets](src/round117/wrc.md). The near crew now costs two fewer draws per car. The review covers suspension, pipework, cabin damage, measured browser costs and the remaining modeling work.
+
 ## Build 116
 
 [Inspect the Group A bodies and cockpits](src/round116/README.md) from eleven angles per car. The gallery pairs the browser models with drawings, competition photographs and dimensions. It includes the revised Hiryu 18T body and Bastion RS wheelbase.

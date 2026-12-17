@@ -1,5 +1,5 @@
 'use strict';
-// Browser regression and contact sheets. See src/round112/README.md for usage.
+// Browser regression and contact sheets. See src/round117/README.md for usage.
 const { chromium } = require('playwright');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -12,17 +12,25 @@ const bodywork = process.argv.includes('--bodywork');
 const cabin = process.argv.includes('--cabin');
 const plumbing = process.argv.includes('--plumbing');
 const drivetrain = plumbing || process.argv.includes('--drivetrain');
+const damage = process.argv.includes('--damage');
+const wrc = process.argv.includes('--wrc');
+const carId = process.argv.find(a=>a.startsWith('--car='))?.slice(6);
 const groupA = process.argv.includes('--group-a');
-const groupB = process.argv.includes('--group-b') || (!groupA && (drivetrain || cabin || bodywork));
+const groupB = process.argv.includes('--group-b') || (!groupA && !wrc && (drivetrain || cabin || bodywork));
 const render = process.argv.includes('--render');
-assert.ok(!(groupA && groupB),'Choose only one car class per run');
+assert.ok(Number(groupA)+Number(groupB)+Number(wrc)<=1,'Choose only one car class per run');
+assert.ok(!wrc || !drivetrain,'WRC detailed powertrain inspection is not yet available');
+const selected=groupA?'A':groupB?'B':wrc?'WRC':null;
+const detail=groupB || ((groupA||wrc)&&(bodywork||cabin));
+if(carId!==undefined)assert.ok(ref.some(r=>r.id===carId&&(!selected||selected===r.cls)),'Unknown car in selected class');
 const night = process.argv.includes('--night');
 const software = process.argv.includes('--software');
+assert.ok(!damage||(!out&&!render),'Use --damage as a separate, non-rendering run');
 const failures = [];
 const report = [];
 if (out) fs.mkdirSync(out,{recursive:true});
 
-function prepare({level,night,images,render,groupB,groupA,bodywork,cabin,drivetrain,plumbing}) {
+function prepare({level,night,images,render,groupB,groupA,wrc,detail,damage,bodywork,cabin,drivetrain,plumbing}) {
   // Measure the factory rigs without running a race behind the studio.
   frame = () => {};
   Gfx.level = level;
@@ -77,12 +85,38 @@ function prepare({level,night,images,render,groupB,groupA,bodywork,cabin,drivetr
             if (Math.abs(1-sum)>1e-5) throw Error(id+' '+m.name+' skin total '+sum+' at '+i/4);
           }
         }
+        if(m.name==='CrewMesh'||m.name==='CrewMeshLow'){
+          const index=geo.index.array,used=new Uint8Array(size),p=attrs.position.array;
+          let next=0;
+          for(const g of geo.groups){
+            if(g.start!==next || g.count%3 || !m.material[g.materialIndex])throw Error(id+' crew draw range');
+            next+=g.count;
+          }
+          if(next!==index.length||geo.groups.length>2)throw Error(id+' crew coverage');
+          for(let i=0;i<index.length;i+=3){
+            const a=index[i],b=index[i+1],c=index[i+2];
+            used[a]=used[b]=used[c]=1;
+            for(const [u,v] of [[a,b],[b,c],[c,a]]){
+              if(p[u*3]!==p[v*3]||p[u*3+1]!==p[v*3+1]||p[u*3+2]!==p[v*3+2])continue;
+              if(['skinWeight','skinIndex'].every(k=>[0,1,2,3].every(j=>attrs[k].array[u*4+j]===attrs[k].array[v*4+j])))
+                throw Error(id+' duplicated corner in '+m.name);
+            }
+          }
+          if(used.includes(0))throw Error(id+' unused '+m.name+' vertices');
+          (summary.crewLevels||={})[m.name]={vertices:size,triangles:index.length/3,groups:geo.groups.length};
+        }
         if (!['BodyMesh','GlassMesh','TrimMesh'].includes(m.name)) return;
         const g=m.geometry, P=g.attributes.position.array, idx=g.index?.array;
         const count=(idx ? idx.length : P.length/3)/3;
         summary.meshes++;
         summary.exterior+=count;
         const gb=g.userData.gb;
+        let start=0;
+        for(const p of gb.parts){
+          if(p.start!==start)throw Error(id+' '+m.name+' overlapping or missing range at '+start);
+          start=p.end;
+        }
+        if(start!==count)throw Error(id+' '+m.name+' incomplete ranges');
         // Wings span x, sit above the belt line and extend behind the
         // rear axle. Part ranges index the original, unmerged triangles.
         if(s.cls==='A'&&m.name==='BodyMesh'){
@@ -285,7 +319,16 @@ function prepare({level,night,images,render,groupB,groupA,bodywork,cabin,drivetr
         summary.gearVertices=geo.attributes.position.count;
         if (!geo.index || summary.gearVertices!==gear.nv) throw Error(id+' running gear layout');
         if (gear.mesh.visible!==(level!=='vlow'||!!s.formula)) throw Error(id+' running gear visibility');
-        const pos=geo.attributes.position.array;
+        const pos=geo.attributes.position.array,idx=geo.index.array;
+        let flat=0;
+        for(let i=0;i<idx.length;i+=3){
+          const a=3*idx[i],b=3*idx[i+1],c=3*idx[i+2];
+          const x=pos[b]-pos[a],y=pos[b+1]-pos[a+1],z=pos[b+2]-pos[a+2];
+          const u=pos[c]-pos[a],v=pos[c+1]-pos[a+1],w=pos[c+2]-pos[a+2];
+          if(Math.hypot(y*w-z*v,z*u-x*w,x*v-y*u)<2e-9)flat++;
+        }
+        summary.collapsedGear=flat;
+        if(flat)throw Error(id+' collapsed running gear faces '+flat);
         for (const p of gear.P) {
           if (p.o+p.nv>gear.nv || !p.nv) throw Error(id+' part overflow');
           if (p.hid) continue;
@@ -297,6 +340,52 @@ function prepare({level,night,images,render,groupB,groupA,bodywork,cabin,drivetr
       if (!check.render.calls || !check.render.triangles || !check.render.geometryBytes) throw Error(id+' empty model');
       for(const issue of check.issues) {
         if(!issue.includes('budget')&&!issue.includes('boundary edges')) failures.push({id,issue});
+      }
+      // Rebuilding normals after a dent must not truncate signed floats.
+      // The older Three implementation writes raw values into this array.
+      if(!(cockpit.attributes.normal.array instanceof Float32Array))throw Error(id+' cockpit normals are not writable floats');
+      if(summary.untagged)throw Error(id+' missing part ranges '+summary.untagged);
+      if(s.cls==='WRC'){
+        summary.wrc={num:s.num,name:s.name,gears:s.gears.length,lever:s.lever,
+          landmarks:check.landmarks,aux:summary.lamps.filter(k=>k==='aux').length};
+        if(!check.landmarks?.length || check.landmarks.some(l=> !Number.isFinite(l.measured)||!l.ok))
+          throw Error(id+' WRC landmark deviation');
+      }
+      if(damage){
+        // Exercise a real door card, hinge and subsequent cabin normal rebuild
+        // on an isolated rig after all stock counters have been recorded.
+        CarDmg.prep(r,s);
+        const H=r.dv;
+        const Q=H.panels.find(q=>q.P.kind.includes('door')&&q.tri.some(e=>H.M[e.mi].cab))
+          ||H.panels.find(q=>q.P.kind.includes('door'));
+        if(Q){
+          CarDmg.panelLift(r,Q);
+          if(!Q.g?.children.length)throw Error(id+' empty detached door');
+          for(const part of Q.g.children){
+            const {mi,list}=part.userData.tl,src=H.M[mi].g.attributes.color;
+            if(!src)continue;
+            const result=part.geometry.attributes.color.array;
+            let at=0;
+            for(const t of list)for(let j=0;j<9;j++){
+              const expected=src.array[9*t+j]/(src.normalized?(src.array.BYTES_PER_ELEMENT===2?65535:255):1);
+              if(Math.abs(result[at++]-expected)>1e-6)throw Error(id+' detached door colour');
+            }
+          }
+        }
+        const cab=H.M.find(m=>m.cab),P=cab.orig;
+        let edge=0;
+        for(let j=3;j<P.length;j+=3)if(P[j]>P[edge])edge=j;
+        const d={x:P[edge],y:P[edge+1],z:P[edge+2],nx:-1,ny:0,nz:0,d:.025,r:.55,s:1};
+        CarDmg.deform(r,{ver:1,dents:[d]},true);
+        CarDmg.deform(r,{ver:2,dents:[]},true);
+        const N=cab.g.attributes.normal.array;
+        let oblique=0;
+        for(const v of N){
+          if(!Number.isFinite(v)||Math.abs(v)>1.0001)throw Error(id+' damaged cabin normal');
+          if(Math.abs(v)>.01&&Math.abs(v)<.99)oblique++;
+        }
+        if(!oblique)throw Error(id+' truncated cabin normals');
+        summary.damage={door:Q?.P.id||null,oblique};
       }
       if (!gl) return {summary};
       if (!num) { sheet.width=1200;sheet.height=rowHeight*total; }
@@ -318,7 +407,12 @@ function prepare({level,night,images,render,groupB,groupA,bodywork,cabin,drivetr
           failures.push({id,measured:summary.webgl,expected:[check.render.calls,check.render.triangles]});
         if (!images) return {summary};
       }
-      if(groupB || (groupA&&(bodywork||cabin||drivetrain))){
+      if(detail){
+        if(wrc){
+          CarLights.glowFor(r);
+          r._glow.visible=false;
+          summary.interior=cockpit.attributes.position.count/3;
+        }
         r._faces.visible=true;
         if(drivetrain)detail110(r,true);
         const board=document.createElement('canvas'), ctx=board.getContext('2d');
@@ -534,18 +628,18 @@ function prepare({level,night,images,render,groupB,groupA,bodywork,cabin,drivetr
     await page.addInitScript(()=>localStorage.setItem('sr86.gfx','"vlow"'));
     await page.goto(origin+'/#202/midday/clear',{waitUntil:'domcontentloaded',timeout:90000});
     await page.waitForFunction(()=>typeof G==='object' && G.T,null,{timeout:60000});
-    const ids=await page.evaluate(prepare,{level,night,images:!!out,render,groupB,groupA,bodywork,cabin,drivetrain,plumbing});
+    const ids=await page.evaluate(prepare,{level,night,images:!!out,render,groupB,groupA,wrc,detail,damage,bodywork,cabin,drivetrain,plumbing});
     assert.deepEqual(ids.sort(),ref.map(q=>q.id).sort());
     for (const cls of new Set(ref.map(c=>c.cls))) {
-      if ((groupB && cls!=='B') || (groupA && cls!=='A')) continue;
-      const list=ref.filter(q=>q.cls===cls);
+      if(selected && selected!==cls)continue;
+      const list=ref.filter(q=>q.cls===cls&&(!carId||q.id===carId));
       for (const [num,item] of list.entries()) {
         const {summary:q,image}=await page.evaluate(data=>captureCar(data),{...item,num,total:list.length});
         failures.push(...q.failures); delete q.failures;
         report.push(q);
         if (q.bad || q.collapsed || q.shell.nonManifoldEdges || q.shell.windingConflicts || q.meshes!==3 || !q.exterior || (!night && q.exterior>item.before))
           failures.push({id:q.id,bad:q.bad,collapsed:q.collapsed,meshes:q.meshes,triangles:q.exterior,shell:q.shell});
-        if (image) fs.writeFileSync(path.join(out,(groupB || (groupA&&(bodywork||cabin||drivetrain))?item.id:cls)+'.jpg'),Buffer.from(image,'base64'));
+        if (image) fs.writeFileSync(path.join(out,(detail||carId?item.id:cls)+'.jpg'),Buffer.from(image,'base64'));
         console.log(item.id,q.exterior,q.bad,q.collapsed);
       }
     }
