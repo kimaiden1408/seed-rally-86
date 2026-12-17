@@ -3,6 +3,10 @@
 Anyone with the link can play every mode: single stages, full rallies, and races against friends. Nobody needs an
 account; each player types a name.
 
+## Build 122
+
+[Compare the Katana Evo rear lamps with Build 121](src/round122/README.md). The new housings follow the Evo V boot seam, amber arch, curved clear lens and red quarter-panel return. The review includes [brake and reverse views](src/round122/brake-reverse.jpg) and close-up references.
+
 ## Build 121
 
 [Compare the Katana Evo with Build 120](src/round121/README.md) or [inspect the night kit](src/round121/night.jpg). The 1998 Lancer Evolution V revision covers the CP9A body, glazing, cooling ducts, lamp covers, rear wing, tarmac wheels and cockpit. The review includes reference photos, a scaled drawing, FIA dimensions and browser measurements.

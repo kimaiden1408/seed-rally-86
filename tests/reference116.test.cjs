@@ -10,7 +10,7 @@ function part(a,b) {
   assert.ok(start>=0 && end>start,a);
   return html.slice(start,end);
 }
-const {cars,designs,fit,A116,cockpit116,lens113,outline114}=new Function([
+const {cars,designs,fit,A116,cockpit116,lens113,outline114,cp9aTail122,lampSegments,clipConvex}=new Function([
   part('<script id="sr86core">','</script>').slice('<script id="sr86core">'.length),
   part('const ckLerp =','\n'),
   part('const mm110 =','\n'),
@@ -19,8 +19,15 @@ const {cars,designs,fit,A116,cockpit116,lens113,outline114}=new Function([
   part('const GA113 =','const GB107 ='),
   part('function section108(','function groupB108('),
   part('const lens113 =','const lens108 ='),
+  part('function cp9aTail122(', 'CK_PARTS.coachwork108 ='),
+  part('function f2BendAt(', 'function f2BendShift('),
+  part('function f2Cells(', 'function f2HalfAt('),
+  part('function f2Offset(', 'function f2LensAxes('),
+  part('const LAMP_KIND =','\n'),
+  part('function lampSegments(', 'const LAMP_K ='),
+  part('function lamp37Faces(', 'const lamp37Big'),
   part('const cockpit116=','function instruments107('),
-  'return {cars:CARS_A,designs:GA_CARS,fit:s=>groupA113(s,ckFitDesign(GA_CARS[s.id],s)),A116,cockpit116,lens113,outline114};'
+  'return {cars:CARS_A,designs:GA_CARS,fit:s=>groupA113(s,ckFitDesign(GA_CARS[s.id],s)),A116,cockpit116,lens113,outline114,cp9aTail122,lampSegments,clipConvex};'
 ].join('\n'))();
 
 test('Each Group A fit uses its own body, glass, lamps, instruments and reference set',()=>{
@@ -164,4 +171,33 @@ test('CP9A uses the inner clear lens for reverse and keeps the adjacent reflecto
   assert.deepEqual(sample(.53,.84),['tamb','none']);
   for(const u of [.22,.59,.91])assert.deepEqual(sample(u,.31),['tred','tail']);
   assert.equal(cells.filter(c=>c[1]==='rev').length,1);
+});
+
+test('CP9A lamp faces follow the diagonal lid gap and fill both housings without overlap',()=>{
+  const lamps=[];
+  cp9aTail122({zr:-2.115,mir:fn=>[1,-1].forEach(fn),occupyR(){},
+    body:{begin(){},end(){},tri(){},quad(){}},
+    addLamp(kind,p,n,r,w,h,opts){lamps.push({kind,p,n,r,w,h,...opts});}});
+  assert.equal(lamps.length,2);
+  const area=p=>Math.abs(p.reduce((a,q,i)=>a+side([0,0],q,p[(i+1)%p.length]),0))/2;
+  // Project the actual textured polygons, including the shared clear/amber arc.
+  const paths=lamps.map(l=>lampSegments([l]).map(s=>s.poly.map(([x,y])=>
+    [Math.abs(l.p[0]+x)*1000,(l.p[1]+y)*1000])));
+  assert.deepEqual(paths[0],paths[1]);
+  const panels=paths[0];
+  for(const [i,p] of panels.entries()){
+    checkLoop(p,'CP9A lens '+i);
+    for(const q of panels.slice(i+1))assert.ok(area(clipConvex(p,q))<.001);
+  }
+  const lid=panels.filter((_,i)=>[0,2].includes(lamps[0].facets[i].index));
+  const quarter=panels.filter(p=>!lid.includes(p));
+  const faceArea=ps=>ps.reduce((s,p)=>s+area(p),0);
+  const housing=outline114.katana_evo.tail.map(([x,y])=>[642+3.12*x,814+2.96*y]);
+  assert.ok(Math.abs(faceArea(quarter)-area(housing))<.001);
+  assert.ok(Math.abs(faceArea(lid)-area([[333,665],[337,663],[475,665],[576,864],[433,864],[425,859]]))<.001);
+  const apex=quarter.flat().reduce((a,b)=>b[1]>a[1]?b:a);
+  assert.ok(apex[0]>632&&apex[0]<646&&apex[1]>955);
+  // The two split lines lean out by roughly one millimetre per two up.
+  for(const [x,y] of lid.flat())assert.ok(x<476+(y-665)*.51);
+  for(const [x,y] of quarter.flat())assert.ok(x>485+(y-666)*.51);
 });

@@ -24100,6 +24100,16 @@ function lampSegments(lamps) {
   const out = [], heads = lamps.filter(l => l.kind === 'head');
   const inner = l => !l.wrap && !l.part && heads.some(m => m !== l && !m.wrap && !m.part && Math.sign(m.p[0]) === Math.sign(l.p[0]) && Math.abs(m.p[0]) > Math.abs(l.p[0]) + 0.05 && Math.abs(m.p[1] - l.p[1]) < 0.12);
   for (const l of lamps) {
+    // Split housings can share one circuit and damage record. Their individual
+    // convex faces use local lens coordinates and may share one texture area.
+    if(l.facets){
+      for(const {index,poly,uv} of l.facets){
+        const [cell,kind]=l.cells[index], [a,b,c,d]=uv;
+        out.push({l,cell:l.led&&kind==='tail'?'ledr':cell,g:LAMP_KIND[kind],poly,
+          x0:l.p[0]+a,x1:l.p[0]+b,y0:l.p[1]+c,y1:l.p[1]+d});
+      }
+      continue;
+    }
     // (a shaped lens's pieces span its outline, which may reach past w by h: a trapezoid longer at one edge)
     const U = l.poly ? l.poly.map(q => q[0]) : null, V = l.poly ? l.poly.map(q => q[1]) : null;
     const h = l.w ? (V ? Math.max(...V) - Math.min(...V) : l.h) : 2 * l.r, y0 = V ? l.p[1] + Math.min(...V) : l.p[1] - h / 2, y1 = y0 + h, side = Math.abs(l.p[0]) > 0.02 ? Math.sign(l.p[0]) : (l.n[2] < 0 ? -1 : 1);
@@ -24345,7 +24355,19 @@ const CarLights = {
           for (let k = 0; k < seg; k++) LI.push(ctr, ctr + 1 + k, ctr + 2 + k); }
         else if (s.poly) { const X0 = s.x0 - l.p[0], X1 = s.x1 - l.p[0], Y0 = s.y0 - l.p[1], Y1 = s.y1 - l.p[1], asp = Math.abs(X1 - X0) / (Y1 - Y0);
           for (const P of l.bend ? f2Cells(s.poly, l.bend) : [s.poly]) { // (a bent lens's face in pieces small enough to lie on its curve)
-            const ids = P.map(([dx, dy]) => { const a = (dx - X0) / (X1 - X0), b = (dy - Y0) / (Y1 - Y0); return vert(...on(l, l.p[0] + dx, l.p[1] + dy), n, c.u0 + (c.u1 - c.u0) * a, c.v0 + (c.v1 - c.v0) * b, s.g, a, b, asp); });
+            const ids = P.map(([dx, dy]) => {
+              const a = (dx - X0) / (X1 - X0), b = (dy - Y0) / (Y1 - Y0);
+              let normal=n;
+              if(l.facets && l.bend){
+                // Smooth the reflection over the horizontal return. Only the
+                // glass bends. Its reflector sits just behind the cover.
+                const k=(f2BendAt(l.bend,dx+.014,dy)-f2BendAt(l.bend,dx-.014,dy))/.028;
+                normal=f2V.norm(f2V.sub(n,f2V.mul(l.ax,k)));
+                AX=f2V.mul(f2V.norm(f2V.add(l.ax,f2V.mul(n,k))),Math.sign(X1-X0));
+                DD[2]=.046;
+              }
+              return vert(...on(l, l.p[0] + dx, l.p[1] + dy), normal, c.u0 + (c.u1 - c.u0) * a, c.v0 + (c.v1 - c.v0) * b, s.g, a, b, asp);
+            });
             for (let k = 1; k < ids.length - 1; k++) LI.push(ids[0], ids[k], ids[k + 1]); } }
         else { const asp = Math.abs(s.x1 - s.x0) / (s.y1 - s.y0), a = vert(...on(l, s.x0, s.y0), n, c.u0, c.v0, s.g, 0, 0, asp), b = vert(...on(l, s.x1, s.y0), n, c.u1, c.v0, s.g, 1, 0, asp), cc = vert(...on(l, s.x1, s.y1), n, c.u1, c.v1, s.g, 1, 1, asp), d = vert(...on(l, s.x0, s.y1), n, c.u0, c.v1, s.g, 0, 1, asp); LI.push(a, b, cc, a, cc, d); }
         if(l.shield119)for(let j=v0;j<nv;j++)LL[3*j+2]=-Math.abs(LL[3*j+2]);
@@ -28084,7 +28106,9 @@ const outline114={
     tail:[[-50,-48],[45,-50],[49,-44],[50,-27],[46,4],[38,28],[26,42],[6,49],[-35,50],[-44,44],[-49,29],[-50,7]]},
   katana_evo:{
     head:[[-50,-40],[-46,-50],[46,-47],[50,-40],[48,38],[43,47],[-39,50],[-44,45]],
-    tail:[[-50,23],[-35,-46],[-31,-50],[37,-49],[47,-39],[50,-24],[48,-5],[33,33],[21,50],[-47,30]]},
+    // Outer RR1711 housing, from the low inboard corner around to the tip.
+    tail:[[-50,-50],[-20,-49.6],[17,-47.5],[42,-44],[47,-42],[49.5,-39],
+      [50,-32],[49,-20],[44,-2],[37,14],[28,28],[17,39],[6,47],[-1,50]]},
   bastion_rs:{
     head:[[-50,-28],[-41,-46],[28,-47],[47,-32],[50,9],[45,33],[33,47],[-42,49],[-50,36]],
     tail:[[-50,-32],[-43,-46],[42,-50],[50,-32],[48,20],[38,41],[-42,50],[-49,38]]},
@@ -31103,9 +31127,10 @@ const lens113 = {
     ['tred','tail',.89,1,0,.355],['tred','tail',0,1,.355,1]],
   // Upper clear band straddles the boot shut. Only the inboard lamp
   // reverses. The amber outer tip follows the rising edge of the quarter.
-  katana_evo:[['tred','tail',0,.34,0,.51],['tred','tail',.34,1,0,.51],
-    ['rev','rev',0,.34,.51,1],['rev','none',.34,.661,.51,.724],
-    ['tamb','none',.34,.661,.724,1],['tamb','none',.661,1,.51,1]],
+  katana_evo:[['tred','tail',0,.34,0,.51],['tred','tail',.445,1,0,.51],
+    ['rev','rev',0,.34,.51,1],['rev','none',.34,.687,.51,.724],
+    ['tamb','none',.34,.687,.724,1],['tamb','none',.687,1,.51,1],
+    ['tref','none',.34,.445,0,.51]],
   bastion_rs:[['tred','tail',0,.52,0,.54],['tred','tail',.52,1,0,.54],['rev','rev',0,.32,.54,1],['tamb','none',.32,1,.54,1]],
   kaiser_3r:[['tred','tail',0,.31,0,.49],['tred','tail',.31,.67,0,.49],['tref','none',.67,1,0,.49],['rev','rev',0,.28,.49,1],['tred','tail',.28,.65,.49,1],['tamb','none',.65,1,.49,1]],
   ronin_tx:[['rev','rev',0,.19,0,1],['tred','tail',.19,.48,0,1],['tred','tail',.48,.73,0,1],['tamb','none',.73,1,0,1]],
@@ -31139,6 +31164,77 @@ function seams108(c) {
     trim.begin('shut',[0,sill,f],false);
     for(let i=1;i<pair.length;i++)trim.quad(pair[i-1][0],pair[i-1][1],pair[i][1],pair[i][0],K0);
     trim.end();
+  });
+}
+// CP9A. The diagonal lid gap splits both the red panel and the clear band.
+// Coordinates in the rear elevation are millimetres outboard and above ground.
+// Use two backing plates but one switchable lamp assembly on each side.
+function cp9aTail122(c){
+  const {zr,body,mir}=c, slope=GA114.katana_evo.sweep[1];
+  const outer=outline114.katana_evo.tail.map(([u,v])=>[642+3.12*u,814+2.96*v]);
+  const lid=[[333,665],[337,663],[475,665],[576,864],[433,864],[425,859]];
+  const cut=(p,b,t)=>clipConvex(p,[[300,b],[820,b],[820,t],[300,t]]);
+  const red=cut(outer,650,806), band=cut(outer,806,864);
+  // A slim, inclined reflex insert lives next to the boot seam.
+  const line=[[548,660],[619,806]];
+  const reflex=clipConvex(red,[[460,660],...line,[460,806]]);
+  const stop=clipConvex(red,[line[0],[820,660],[820,806],line[1]]);
+  const cap=cut(outer,864,970);
+  // The curved end of the clear band is also the inner edge of the amber
+  // lens. Shared UV bounds keep a continuous reflector around this cut.
+  const arc=[[700,806],[688,837],[674,855],[660,864]];
+  const clear=clipConvex(band,[[470,806],...arc,[470,864]]);
+  const pieces=[
+    [0,cut(lid,650,806)],[1,stop],[2,cut(lid,806,870)],[3,clear],[4,cap],[6,reflex]
+  ];
+  for(let i=1;i<arc.length;i++){
+    const a=arc[i-1],b=arc[i];
+    pieces.push([5,clipConvex(band,[a,[820,a[1]],[820,b[1]],b])]);
+  }
+  const cx=566,cy=814,base=zr+cx*slope/1000-.018;
+  mir(sd=>{
+    const local=p=>p.map(([x,y])=>[sd*(x-cx)/1000,(y-cy)/1000]);
+    // The cover rolls forwards into the quarter panel. The housings and
+    // illuminated faces below use the same longitudinal samples.
+    const stations=[[300,300*slope-18],[710,710*slope-18],[746,59],[771,92],[790,136],[805,189]];
+    if(sd<0)stations.reverse();
+    const offset=stations.map(([,d])=>((cx*slope-18)-d)/1000);
+    const bend={us:stations.map(([x])=>sd*(x-cx)/1000),vs:[-.16,.16],d:[offset,offset]};
+    const pos=([u,v],inset)=>[sd*cx/1000+u,cy/1000+v,base-f2BendAt(bend,u,v)+inset];
+    const back=q=>{
+      const p=pos(q,.024);
+      p[0]-=sd*Math.max(0,Math.abs(p[0])-.7)*.23;
+      return p;
+    };
+    const rim=[.036,.006,.009];
+    for(const path of [lid,outer]){
+      const edge=f2Offset(local(path),.004);
+      body.begin('lens',path===lid?[sd*.455,.758,zr+.046]:[sd*.64,.799,zr+.093],false);
+      for(const face of f2Cells(edge,bend)){
+        const points=face.map(q=>pos(q,.002));
+        for(let j=2;j<points.length;j++)body.tri(points[0],points[j-1],points[j],rim);
+      }
+      // Roll the red perimeter back into the sheet metal along every crease.
+      for(let j=0;j<edge.length;j++){
+        const pts=f2CutEdge(edge[j],edge[(j+1)%edge.length],bend);
+        for(let k=1;k<pts.length;k++){
+          const a=pts[k-1],b=pts[k];
+          body.quad(pos(a,.002),pos(b,.002),back(b),back(a),[.235,.004,.009]);
+        }
+      }
+      body.end();
+    }
+    const facets=pieces.map(([index,path])=>{
+      const xs=path.map(p=>p[0]),ys=path.map(p=>p[1]);
+      // Keep the black texture border behind the gasket at oblique angles.
+      const pad=index===2||index===3?10:5;
+      const [x0,x1,y0,y1]=index===4||index===5?[544,801,798,967]:
+        [Math.min(...xs)-10,Math.max(...xs)+17,Math.min(...ys)-pad,Math.max(...ys)+pad];
+      return {index,poly:local(path),uv:[sd*(x0-cx)/1000,sd*(x1-cx)/1000,(y0-cy)/1000,(y1-cy)/1000]};
+    });
+    c.addLamp('tail',[sd*cx/1000,cy/1000,base],[0,0,-1],.148,.466,.296,
+      {ax:[1,0,0],ay:[0,1,0],bend,facets,tint:[1.32,1.26,1.22],cells:lens113.katana_evo});
+    c.occupyR(sd*cx/1000,cy/1000,.474,.305,base);
   });
 }
 CK_PARTS.coachwork108 = c=>{
@@ -31353,9 +31449,13 @@ CK_PARTS.coachwork108 = c=>{
       // The folded edge over the lamp follows the deck at the corners.
       const pitch=GA114[id].sweep[1];
       mir(sd=>{
-        const at=(x,t)=>[x*sd,c.topAtX(zr+.002,x)-.005-t*.007,zr+x*pitch-.002];
+        // The CP9A crease runs from the lid centre down to the lamp tips.
+        const cp9a=id==='katana_evo'&&L37.ts==='own';
+        const at=(x,t)=>cp9a?[x*sd,.994-.028*(x/.637)**2-t*.005,zr+x*pitch-.007]:
+          [x*sd,c.topAtX(zr+.002,x)-.005-t*.007,zr+x*pitch-.002];
+        const cuts=cp9a?[0,.35,.637]:[.012,.38,.612];
         trim.begin('deck seam',[0,.55,zr+.25],false);
-        for(const [a,b] of [[.012,.38],[.38,.612]])trim.quad(at(a,0),at(a,1),at(b,1),at(b,0),dark);
+        for(let i=1;i<cuts.length;i++)trim.quad(at(cuts[i-1],0),at(cuts[i-1],1),at(cuts[i],1),at(cuts[i],0),dark);
         trim.end();
       });
     }
@@ -31758,44 +31858,32 @@ CK_PARTS.coachwork108 = c=>{
         });
         if(!covered)fog(.498,.38,F+.024,.196,0);
       });
-      // The corner clusters rise to a peak at the boot seam. A clear
-      // reflector continues outboard from the active reversing bulb.
-      tail(.479,.803,zr-.021,.471,.244);
       if(L37.ts==='own'){
-        flat(0,.787,zr-.006,.609,.233,[.27,.006,.008],.014,-.28);
-        flat(0,.787,zr-.009,.591,.219,B,.01,-.28);
-        plate(0,.783,zr-.02,.363,.136);
+        cp9aTail122(c);
+        // The lower corners of the recess tuck into the sloping lid inserts.
+        flat(0,.767,zr-.006,.753,.205,[.245,.005,.008],.009,.243);
+        flat(0,.767,zr-.009,.736,.191,B,.007,.242);
+        flat(0,.87,zr-.01,1.155,.008,[.11,.006,.009],.002);
+        plate(0,.755,zr-.02,.363,.136);
         if(fine){
-          flat(-.236,.791,zr-.022,.02,.021,steel,.009);
-          flat(-.236,.791,zr-.023,.011,.004,K0);
+          flat(-.282,.749,zr-.022,.02,.021,steel,.009);
+          flat(-.282,.749,zr-.023,.011,.004,K0);
         }
       }
-      // Front amber corners and rear lenses turn onto the actual skin.
-      for(const rear of [false,true]){
-        if((rear?L37.ts:L37.hs)!=='own')continue;
-        const dir=rear?-1:1,base=rear?zr:zf,depth=rear?.25:.31;
-        const rake=GA114[id].sweep[rear?1:0];
-        const steps=rear?[[0,.685,.767,.06],[0,null,.774,.057],[.041,null,.778,.057],
-          [.126,null,.777,.048],[.184,null,.776,.021],[.201,null,.776,.004]]:
-          [[0,.722,.615,.052],[0,null,.615,.053],[.054,null,.618,.047],[.077,null,.622,.01]];
-        mir(sd=>{
-          const at=([d,w,y,h],f)=>{
-            const cy=y+h*f,a=base-dir*d,x=w||c.surfX(a,cy)+.01;
-            return [sd*x,cy,a+dir*((w?.023:.009)-rake*x*(1-d/depth))];
-          };
-          const bands=rear?[-1.03,-.932,.36,.898,1.03]:[-1,-.87,.9,1];
-          body.begin(rear?'tailCorner':'indicator return',[0,.66,base-dir*.43],false);
-          for(let i=1;i<steps.length;i++){
-            const a=steps[i-1],b=steps[i];
-            for(let j=1;j<bands.length;j++){
-              const u=bands[j-1],v=bands[j];
-              const k=j===1||j===bands.length-1?edge:rear&&(j===2||i>=3)?[.354,.004,.008]:[.645,.139,.005];
-              body.quad(at(a,u),at(a,v),at(b,v),at(b,u),k);
-            }
-          }
-          body.end();
-        });
-      }
+      if(L37.hs==='own')mir(sd=>{
+        const steps=[[0,.722,.615,.052],[0,null,.615,.053],[.054,null,.618,.047],[.077,null,.622,.01]];
+        const at=([d,w,y,h],f)=>{
+          const cy=y+h*f,a=zf-d,x=w||c.surfX(a,cy)+.01;
+          return [sd*x,cy,a+((w?.023:.009)-GA114[id].sweep[0]*x*(1-d/.31))];
+        };
+        const bands=[-1,-.87,.9,1];
+        body.begin('indicator return',[0,.66,zf-.43],false);
+        for(let i=1;i<steps.length;i++)for(let j=1;j<bands.length;j++){
+          const a=steps[i-1],b=steps[i],u=bands[j-1],v=bands[j];
+          body.quad(at(a,u),at(a,v),at(b,v),at(b,u),j===2?[.645,.139,.005]:edge);
+        }
+        body.end();
+      });
       on('bumperR',()=>{
         // Single left exit, cut-out and low central valance slot.
         flat(.508,.258,R-.006,.167,.078,edge,.023,-.18);
@@ -32007,7 +32095,7 @@ CK_PARTS.coachwork108 = c=>{
       veloce_hr:[0,0,0,0,.594,.594,.548],
       sentai_gt4:[0,0,0,0,0,.626,.574],
       acrobat_2t:[0,0,0,0,0,.389,.662],
-      katana_evo:[0,0,0,0,.904,.443,.626],
+      katana_evo:[0,0,0,0,.904,.449,.599],
       bastion_rs:[.589,.37,.103,.312,.828,.64,.538],
       kaiser_3r:[.615,.389,.099,.318,.838,.715,.817],
       ronin_tx:[.583,.36,.099,.297,.793,.688,.528],
@@ -32030,7 +32118,8 @@ CK_PARTS.coachwork108 = c=>{
     if(fine)mir(sd=>{
       const gap=.007;
       const point=(x,y)=>[sd*x,y,zr-.008+x*a.sweep[1]];
-      const path=[[half-.018,shutY],[half,shutY+.016],[half+(id==='katana_evo'?-.061:id==='veloce_hr'?.061:.008),id==='katana_evo'?.895:top]];
+      const path=id==='katana_evo'?[[half-.018,shutY],[half,shutY+.011],[.478,.665],[.63,.963]]:
+        [[half-.018,shutY],[half,shutY+.016],[half+(id==='veloce_hr'?.061:.008),top]];
       trim.begin('shut',[0,.6,zr+.29],false);
       for(let i=1;i<path.length;i++){
         const [x,y]=path[i-1],[u,v]=path[i];

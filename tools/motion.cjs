@@ -203,7 +203,7 @@ function groupALights(id){
       const values={};
       const crops=front?[['head',0,0,0],['fog',0,0,0]]:
         delta?[['tail',0,-.075,0],['upper',0,.102,0],['indicator',0,.015,0],['reverse',0,0,2]]:
-        cp9a?[['tail',.06,-.055,0],['reverse',-.137,.036,2],['stop',0,0,0],['clear',.006,.028,2]]:
+        cp9a?[['tail',.117,-.077,0],['reverse',-.071,.021,2],['stop',0,0,0],['clear',.068,.021,2],['indicator',.103,.084,0]]:
           [['tail',0,.023,0],['reverse',-.12,-.047,2],['stop',0,0,0]];
       for(const [kind,u,v,k] of crops){
         const source=kind==='reverse'?(delta?'rev':'tail'):['upper','indicator','clear'].includes(kind)?'tail':kind;
