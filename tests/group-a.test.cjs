@@ -186,3 +186,31 @@ test('ST185 has a narrow clutch, wider brake and staggered long accelerator unde
     assert.ok(prev.pad[2]<p.pad[2]);
   }
 });
+
+test('E30 accelerator rotates about its heel while brake and clutch hang from the pedal box',()=>{
+  const {feet110,pedal110,ankle110}=new Function(
+    section('const mm110 =','function groupB107(')+section('const cv3 = {','// two-bone reach:')+
+    section('function ankle110(','function tunnel110(')+'return {feet110,pedal110,ankle110};')();
+  const f=feet110(control.kaiser_3r,0,1,.88),axis=[1,0,0];
+  const Y=[0,Math.sin(.96),Math.cos(.96)],N=[0,Math.cos(.96),-Math.sin(.96)];
+  const sole=v.sub(v.mul(Y,.13),v.mul(N,.052));
+  for(const [i,x] of f.pedX.entries()){
+    const pad=v.add([x,f.ankY,f.zMax],sole),p=pedal110(f,i,pad,Y,N,f.ankY);
+    assert.equal(p.floor,i===2);
+    assert.equal(p.hinge[1]<p.pad[1],i===2);
+    if(i===2){
+      assert.ok(p.hinge[1]>.015&&p.hinge[1]<.05);
+      assert.ok(v.len(v.cross(v.sub(p.pad,p.hinge),Y))<1e-8);
+    }
+    let z=-1;
+    for(let j=0;j<=20;j++){
+      const t=p.angle*j/20,rot=u=>v.rot(u,axis,t);
+      const contact=v.add(p.hinge,rot(v.sub(p.pad,p.hinge)));
+      const shoe=v.add(ankle110(p,t,x),rot(sole));
+      assert.ok(v.len(v.sub(contact,shoe))<1e-8);
+      assert.ok(contact[2]>z);
+      assert.ok(v.madd(contact,rot(Y),p.h/2)[2]<f.wall-.007);
+      z=contact[2];
+    }
+  }
+});

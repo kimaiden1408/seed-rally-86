@@ -3,6 +3,10 @@
 Anyone with the link can play every mode: single stages, full rallies, and races against friends. Nobody needs an
 account; each player types a name.
 
+## Build 125
+
+[Compare the Kaiser 3R with Build 124](src/round125/README.md). The 1987 BMW M3 Group A revision follows FIA A-5327 for the body sections, wheelbase and overhangs. Check the [white and yellow front lamps](src/round125/lighting.jpg), [five-spoke wheels](src/round125/wheels.jpg) and [floor-hinged accelerator](src/round125/controls.jpg).
+
 ## Build 124
 
 [Compare the Bastion RS with Build 123](src/round124/README.md). The 1993 Escort RS Cosworth revision uses Ford’s Group A dimensions, a two-level hatch spoiler, round competition lamps, vented wheels and a revised cockpit. Inspect the [day and night lighting](src/round124/lighting.jpg) and [four-lamp night kit](src/round124/night.jpg).

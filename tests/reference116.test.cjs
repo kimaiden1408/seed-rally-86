@@ -66,15 +66,18 @@ function checkLoop(points,id) {
 
 for(const s of cars)test(s.name+' fits its own reference envelope and keeps the lamp and window cuts separate',()=>{
   const id=s.id, archived=sources.find(x=>x.id===id).targetMM, mm=x=>Math.round(1000*x);
-  // Preserve the archived road-car dimensions and use A-5466 for the works Escort.
-  const ref=id==='bastion_rs'?{...archived,width:1742,wheelbase:2551}:archived;
+  // Preserve the archived road-car dimensions and apply the competition forms to the Escort and M3.
+  const ref=id==='kaiser_3r'?{...archived,length:4355,wheelbase:2565.5}:id==='bastion_rs'?{...archived,width:1742,wheelbase:2551}:archived;
   const d=fit(s), roof=d.ribs.filter(r=>r.r!=null);
   const heights=roof.map(r=>r.r+(r.rc||0)+.02);
-  assert.equal(mm(s.wb),ref.wheelbase);
+  assert.equal(Math.round(s.wb*2000)/2,ref.wheelbase);
   assert.equal(mm(s.len),ref.length);
   assert.equal(mm(s.width),ref.width);
   assert.equal(mm(d.ribs[0].z-d.ribs.at(-1).z+.18),ref.length);
-  assert.equal(mm(2*Math.max(...d.flareHW)),ref.width);
+  // The E30 reaches full width ahead of the rear axle. The renderer
+  // test also measures all three cross-sections of the assembled shell.
+  if(id==='kaiser_3r')assert.deepEqual(d.flareHW.map(w=>mm(2*w)),[1662,1661]);
+  else assert.equal(mm(2*Math.max(...d.flareHW)),ref.width);
   // Round 116 used the road Delta's height. Use Abarth's 1992 Group A
   // datum here, retaining the contemporaneous 116 measurements as archived.
   assert.equal(mm(Math.max(...heights)),id==='veloce_hr'?1360:ref.height);
@@ -281,4 +284,28 @@ test('Escort reverse, indicator and passive centre reflector stay separate from 
   assert.deepEqual(sample(.5,.3),['tref','none']);
   assert.deepEqual(sample(.18,.74),['rev','rev']);
   assert.deepEqual(sample(.7,.74),['tamb','none']);
+});
+
+test('E30 uses the A-5327 overhangs, two-door glass, fixed bridge and five-arm wheels',()=>{
+  const a=cars.find(s=>s.id==='kaiser_3r'),d=fit(a);
+  const halfMM=m=>Math.round(m*2000)/2;
+  assert.equal(halfMM(d.ribs[0].z+.09-a.wb*.5),789.5);
+  assert.equal(halfMM(-d.ribs.at(-1).z+.09-a.wb*.5),1000);
+  const panes=d.windows.filter(w=>w.kind==='glass');
+  assert.equal(d.doors,2);
+  assert.equal(panes.length,2);
+  assert.ok(Math.min(...panes[0].pts.map(q=>q[0]))>Math.max(...panes[1].pts.map(q=>q[0])));
+  assert.deepEqual(d.rim.slice(0,2),['prodrive',5]);
+  assert.equal(d.aero[0][0],'deckSpoiler');
+  assert.equal(d.exhaust.twin,.077);
+});
+
+test('E30 rear lenses separate the upper reversing and amber units from the lower red band',()=>{
+  const cells=lens113.kaiser_3r;
+  const at=(x,y)=>cells.filter(([,,l,r,b,t])=>x>l&&x<r&&y>b&&y<t).map(([k,f])=>[k,f]);
+  assert.deepEqual(at(.125,.75),[['rev','rev']]);
+  assert.deepEqual(at(.48,.75),[['tred','tail']]);
+  assert.deepEqual(at(.83,.75),[['tamb','none']]);
+  assert.deepEqual(at(.48,.25),[['tref','none']]);
+  for(const x of [.13,.85])assert.deepEqual(at(x,.25),[['tred','tail']]);
 });

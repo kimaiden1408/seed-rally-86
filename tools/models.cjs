@@ -287,12 +287,13 @@ function prepare({level,night,images,render,groupB,groupA,wrc,detail,damage,body
           if(summary.lengthMM!==4410||summary.widthMM!==1745||summary.roofMM!==1300||
              Math.round(summary.wheelbase*1000)!==2525)throw Error(id+' ST185 envelope');
         }
-        if(id==='veloce_hr'||id==='katana_evo'||id==='bastion_rs'){
-          // A-5448, A-5585 and A-5466 §202–209. Read both axle stations on the built
+        const e30=id==='kaiser_3r';
+        if(id==='veloce_hr'||id==='katana_evo'||id==='bastion_rs'||e30){
+          // A-5448, A-5585, A-5466 and A-5327 §202–209. Read both axle stations on the built
           // lips so an accidentally uniform flare width is caught.
           const g=r.root.getObjectByName('BodyMesh').geometry;
-          const axles=[W[0].z,W[2].z],mm=x=>Math.round(x*1000);
-          const flareWidthMM=axles.map(z=>{
+          const axles=[W[0].z,W[2].z],mm=x=>e30?Math.round(x*2000)/2:Math.round(x*1000);
+          const widthAt=z=>{
             let left=0,right=0;
             const p=g.attributes.position;
             for(const part of g.userData.gb.parts)if(part.kind==='flare'){
@@ -305,11 +306,12 @@ function prepare({level,night,images,render,groupB,groupA,wrc,detail,damage,body
               }
             }
             return mm(left-right);
-          });
+          };
+          const flareWidthMM=axles.map(widthAt);
           const overhangMM=[mm(size.max.z-axles[0]),mm(axles[1]-size.min.z)];
           const values=[summary.lengthMM,summary.widthMM,summary.roofMM,mm(summary.wheelbase),...flareWidthMM,...overhangMM];
           const cp9a=id==='katana_evo';
-          const expected=id==='bastion_rs'?'4211/1742/1405/2551/1735/1742/807/853':
+          const expected=e30?'4355/1680/1370/2565.5/1662/1661/789.5/1000':id==='bastion_rs'?'4211/1742/1405/2551/1735/1742/807/853':
             cp9a?'4350/1770/1415/2510/1755/1770/890/950':'3900/1770/1360/2480/1770/1735/765/655';
           if(values.join('/')!==expected)throw Error(id+' body envelope '+values);
           const fog=r.lamps.filter(l=>l.kind==='fog');
@@ -317,7 +319,20 @@ function prepare({level,night,images,render,groupB,groupA,wrc,detail,damage,body
           const count=(geom,kind)=>geom.userData.gb.parts.filter(p=>p.kind===kind).length;
           const trim=r.root.getObjectByName('TrimMesh').geometry;
           const measured={flareWidthMM,overhangMM,headMM:locations(heads),fogMM:locations(fog),tailMM:locations(tails)};
-          if(id==='bastion_rs'){
+          if(e30){
+            const forward300MM=widthAt(axles[1]+.3);
+            if(forward300MM!==1680)throw Error(id+' forward quarter section '+forward300MM);
+            const tips=summary.works.plumbing.outletsMM;
+            if(tips.length!==2||tips[0][0]!==553||tips[1][0]!==476||tips.some(p=>p[1]!==227))
+              throw Error(id+' twin exhaust');
+            if(heads.length!==4||heads.some(l=>l.w||!l._fv?.length||
+                (Math.abs(l.p[0])<.5)!==(l.tint?.[2]===.23))||
+                fog.length!==2||fog.some(l=>!l._fv?.length||!l.w||!!l.shield119===night)||
+                tails.length!==2||tails.some(l=>!l.cells.some(a=>a[1]==='rev'&&a[4]>.45))||
+                count(g,'wing pedestal')!==2||count(g,'mirror shell')!==2)
+              throw Error(id+' M3 lamp or body fit');
+            summary.e30={...measured,forward300MM,outletsMM:tips};
+          }else if(id==='bastion_rs'){
             if(heads.length!==2||heads.some(l=>l.w||mm(l.r)!==62||Math.abs(l.p[0])<.64)||
                 fog.length!==2||fog.some(l=>!l._fv?.length||!!l.shield119===night||Math.abs(l.p[0])>.52)||
                 tails.some(l=>!l.cells.some(c=>c[1]==='rev'&&c[4]>.5))||
