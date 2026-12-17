@@ -3,6 +3,10 @@
 Anyone with the link can play every mode: single stages, full rallies, and races against friends. Nobody needs an
 account; each player types a name.
 
+## Build 123
+
+[Compare the revised Katana Evo and Acrobat 2T lamps](src/round123/README.md). The Evo V has tapered headlights and amber corners. The Impreza 555 has curved headlights, clear corners and wraparound rear lamps with inset reversing lenses. The gallery includes [straight-on views](src/round123/elevations.jpg), switch checks and measured rendering costs.
+
 ## Build 122
 
 [Compare the Katana Evo rear lamps with Build 121](src/round122/README.md). The new housings follow the Evo V boot seam, amber arch, curved clear lens and red quarter-panel return. The review includes [brake and reverse views](src/round122/brake-reverse.jpg) and close-up references.

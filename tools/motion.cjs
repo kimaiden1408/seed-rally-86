@@ -193,7 +193,10 @@ function groupALights(id){
       lights.update(.1,r,{gear,lastBrk:brake});
       r._glow.visible=false;
       gl.render(scene,cam);
-      ctx.drawImage(gl.domElement,x,y+49);ctx.fillStyle='#ffce68';ctx.font='bold 20px sans-serif';
+      ctx.drawImage(gl.domElement,x,y+49);
+      // The two beam tests share the last column. Keep the main-beam view.
+      ctx.fillStyle='#142235';ctx.fillRect(x,y,W,49);
+      ctx.fillStyle='#ffce68';ctx.font='bold 20px sans-serif';
       ctx.fillText(label,x+18,y+32);
       const read=(l,u,v,k)=>{
         const p=r.body.localToWorld(new T.Vector3(...l.p));
@@ -201,12 +204,12 @@ function groupALights(id){
         return sample(x+W*(1+p.x)/2,y+49+H*(1-p.y)/2,k);
       };
       const values={};
-      const crops=front?[['head',0,0,0],['fog',0,0,0]]:
+      const crops=front?[['head',0,0,0],['fog',0,0,0],...(delta?[]:[['corner',.203,0,0]])]:
         delta?[['tail',0,-.075,0],['upper',0,.102,0],['indicator',0,.015,0],['reverse',0,0,2]]:
         cp9a?[['tail',.117,-.077,0],['reverse',-.071,.021,2],['stop',0,0,0],['clear',.068,.021,2],['indicator',.103,.084,0]]:
-          [['tail',0,.023,0],['reverse',-.12,-.047,2],['stop',0,0,0]];
+          [['tail',0,.023,0],['reverse',-.12,-.056,2],['stop',0,0,0],['indicator',.063,-.052,0]];
       for(const [kind,u,v,k] of crops){
-        const source=kind==='reverse'?(delta?'rev':'tail'):['upper','indicator','clear'].includes(kind)?'tail':kind;
+        const source=kind==='corner'?'head':kind==='reverse'?(delta?'rev':'tail'):['upper','indicator','clear'].includes(kind)?'tail':kind;
         const lamps=r.lamps.filter(l=>l.kind===source);
         if(delta&&kind==='head'){
           const beam=outer=>lamps.filter(l=>(Math.abs(l.p[0])>.58)===outer).map(l=>read(l,u,v,k));
@@ -220,8 +223,8 @@ function groupALights(id){
     const states={
       dip:shot(true,1,'Dipped beam',{mode:'dip'}),
       fog:shot(true,2,'Fog lamps and sidelights',{fog:true}),
-      both:delta?shot(true,3,'Main beam and fog lamps',{mode:'main',fog:true}):
-        shot(true,3,'Dipped beam and fog lamps',{mode:'dip',fog:true}),
+      dippedFog:shot(true,3,'Dipped beam and fog lamps',{mode:'dip',fog:true}),
+      both:shot(true,3,'Main beam and fog lamps',{mode:'main',fog:true}),
       side:shot(false,1,'Tail lamps',{mode:'side'}),
       brake:shot(false,2,'Brake lamps',{brake:1}),
       reverse:shot(false,3,'Reverse lamps',{gear:-1})
@@ -302,7 +305,7 @@ function groupAWheels(id){
       fs.writeFileSync(file,Buffer.from(image,'base64'));
       console.log(JSON.stringify({id,off,states}));
       const delta=id==='veloce_hr';
-      const lit={dip:['head'],fog:['fog'],both:delta?['head','inner','fog']:['head','fog'],
+      const lit={dip:['head'],fog:['fog'],dippedFog:['head','fog'],both:delta?['head','inner','fog']:['head','fog'],
         side:delta?['tail','upper']:['tail'],brake:delta?['tail','upper']:['tail','stop'],reverse:['reverse']};
       for(const [name,values] of Object.entries(states)){
         for(const [k,samples] of Object.entries(values)){

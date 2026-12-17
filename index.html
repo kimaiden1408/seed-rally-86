@@ -24103,9 +24103,9 @@ function lampSegments(lamps) {
     // Split housings can share one circuit and damage record. Their individual
     // convex faces use local lens coordinates and may share one texture area.
     if(l.facets){
-      for(const {index,poly,uv} of l.facets){
+      for(const {index,poly,uv,tint} of l.facets){
         const [cell,kind]=l.cells[index], [a,b,c,d]=uv;
-        out.push({l,cell:l.led&&kind==='tail'?'ledr':cell,g:LAMP_KIND[kind],poly,
+        out.push({l,cell:l.led&&kind==='tail'?'ledr':cell,g:LAMP_KIND[kind],poly,tint,
           x0:l.p[0]+a,x1:l.p[0]+b,y0:l.p[1]+c,y1:l.p[1]+d});
       }
       continue;
@@ -24345,7 +24345,7 @@ const CarLights = {
     // the piece each corner lies (for the sidelight bulb)
     { const LP = [], LN = [], LU = [], LG = [], LL = [], LT = [], LI = [], LX = [], LY = [], LD = []; let nv = 0, T = [1, 1, 1], AX = [1, 0, 0], AY = [0, 1, 0], DD = [0, 0, 0, 0];
       const vert = (x, y, z, n, u, v, gk, lu, lv, asp) => { LP.push(x, y, z); LN.push(n[0], n[1], n[2]); LU.push(u, v); LG.push(gk); LL.push(lu, lv, asp); LT.push(T[0], T[1], T[2]); LX.push(AX[0], AX[1], AX[2]); LY.push(AY[0], AY[1], AY[2]); LD.push(DD[0], DD[1], DD[2], DD[3]); return nv++; };
-      for (const s of shown) { const l = s.l, n = l.n, z = l.p[2], c = UV[s.cell], v0 = nv; if (!l._fv) l._fv = []; T = l.tint || [1, 1, 1]; [AX, AY, DD] = lamp37Seg(s, c);
+      for (const s of shown) { const l = s.l, n = l.n, z = l.p[2], c = UV[s.cell], v0 = nv; if (!l._fv) l._fv = []; T = l.tint || s.tint || [1, 1, 1]; [AX, AY, DD] = lamp37Seg(s, c);
         if (s.round && l.bend) { // (a bent round lens's face in pieces cut along its curve's grid, as its lens is built)
           const r = l.r, uc = (c.u0 + c.u1) / 2, vc = (c.v0 + c.v1) / 2, du = (c.u1 - c.u0) / 2, dv = (c.v1 - c.v0) / 2, ring = f2Ring(r, lampSides106(r));
           for (const P of f2Cells(ring, l.bend)) { const ids = P.map(([dx, dy]) => { const cx = dx / r, sy = dy / r; return vert(...on(l, l.p[0] + dx, l.p[1] + dy), n, uc + cx * s.side * du, vc + sy * dv, s.g, 0.5 + 0.5 * cx * s.side, 0.5 + 0.5 * sy, 1); });
@@ -28102,10 +28102,17 @@ const outline114={
     tail:[[-50,-42],[38,-49],[48,-42],[50,30],[44,46],[-38,50],[-50,42]]},
   sentai_gt4:{tail:[[-50,-30],[-47,-44],[-40,-50],[37,-48],[47,-39],[50,-19],[50,16],[46,38],[36,48],[-39,50],[-48,44],[-50,29]]},
   acrobat_2t:{
-    head:[[-50,-44],[-48,-19],[-43,7],[-35,24],[-21,37],[1,45],[27,49],[49,50],[50,-43],[45,-49],[-15,-50],[-47,-48]].reverse(),
-    tail:[[-50,-48],[45,-50],[49,-44],[50,-27],[46,4],[38,28],[26,42],[6,49],[-35,50],[-44,44],[-49,29],[-50,7]]},
+    head:[[-50,-42],[-48,-49],[44,-50],[48,-47],[49,-41],[50,46],[48,50],[24,47],
+      [4,41],[-15,31],[-30,18],[-40,5],[-46,-9],[-49,-23]],
+    corner:[[-50,-45],[-47,-50],[23,-46],[40,-41],[48,-35],[50,-26],[49,4],[44,26],
+      [34,40],[18,48],[-43,50],[-47,46]],
+    tail:[[-50,-46],[-49,-49],[-5,-50],[37,-49],[46,-48],[48.6,-45],[49.6,-39],[50,-28],[49.8,-7],
+      [49,11],[47.5,23],[44,33],[38,41],[29,46],[11,49],[-24,50],[-35,49],[-41,45],[-45,38],[-48,26],[-49.5,8]]},
   katana_evo:{
-    head:[[-50,-40],[-46,-50],[46,-47],[50,-40],[48,38],[43,47],[-39,50],[-44,45]],
+    head:[[-50,-45],[-49,-50],[45,-38],[48,-35],[49,-31],[50,44],[49,48],[47,50],
+      [-39,45],[-42,42],[-43,37]],
+    corner:[[-50,-44],[-48,-50],[19,-42],[41,-38],[48,-35],[50,-31],[49,-15],[44,9],
+      [36,28],[26,39],[12,46],[-9,50],[-44,50],[-47,46]],
     // Outer RR1711 housing, from the low inboard corner around to the tip.
     tail:[[-50,-50],[-20,-49.6],[17,-47.5],[42,-44],[47,-42],[49.5,-39],
       [50,-32],[49,-20],[44,-2],[37,14],[28,28],[17,39],[6,47],[-1,50]]},
@@ -31123,8 +31130,11 @@ const lens113 = {
   veloce_hr:[['tred','tail',0,1,0,.385],['tamb','none',0,1,.385,.742],['tred','tail',0,1,.742,1]],
   sentai_gt4:[['tred','tail',0,.72,0,.39],['tred','tail',0,.195,.39,.73],['rev','rev',.195,.545,.39,.73],
     ['tred','tail',.545,.72,.39,.73],['tred','tail',0,.72,.73,1],['tamb','none',.72,1,0,1]],
-  acrobat_2t:[['rev','rev',0,.253,0,.355],['tamb','none',.253,.89,0,.355],
-    ['tred','tail',.89,1,0,.355],['tred','tail',0,1,.355,1]],
+  // Four amber sections surround the inset clear lens. The outboard
+  // boundary with the red section is curved on the finished lamp.
+  acrobat_2t:[['rev','rev',.066,.34,.069,.287],['tamb','none',0,.066,0,.391],
+    ['tamb','none',.066,.34,0,.069],['tamb','none',.066,.34,.287,.391],
+    ['tamb','none',.34,.95,0,.391],['tred','tail',.95,1,0,.391],['tred','tail',0,1,.391,1]],
   // Upper clear band straddles the boot shut. Only the inboard lamp
   // reverses. The amber outer tip follows the rising edge of the quarter.
   katana_evo:[['tred','tail',0,.34,0,.51],['tred','tail',.445,1,0,.51],
@@ -31164,6 +31174,100 @@ function seams108(c) {
     trim.begin('shut',[0,sill,f],false);
     for(let i=1;i<pair.length;i++)trim.quad(pair[i-1][0],pair[i-1][1],pair[i][1],pair[i][0],K0);
     trim.end();
+  });
+}
+// CP9A and early GC8. Elevations are photo fits in mm. Each pair of front
+// lenses shares the wrap of the wing but has a separate rubber surround.
+function rallyLamp123(c,kind){
+  const {body,mir,zf,zr}=c,id=c.D.gb107,contour=outline114[id];
+  const rear=kind==='tail',evo=id==='katana_evo',dir=rear?-1:1;
+  const [cx,cy,w,h]=rear?[600,793,406,174]:evo?[490,624,316,132]:[535,679,310,124];
+  const slope=GA114[id].sweep[rear?1:0],lift=rear?17:12;
+  const setback=x=>x*slope-lift,base=(rear?zr:zf)-dir*setback(cx)/1000;
+  const outline=(path,x,y,width,height)=>path.map(([u,v])=>[x+u*width/100,y+v*height/100]);
+  const main=outline(contour[kind],cx,cy,w,h), housings=[main],pieces=[];
+  const cells=rear?lens113[id]:[['hrect','head'],[evo?'tamb':'rev','none']];
+  if(!rear){
+    const corner=evo?outline(contour.corner,724,632,142,116):outline(contour.corner,746,680,102,122);
+    housings.push(corner);
+    pieces.push([0,main,[cx-w/2-12,cx+w/2+12,cy-h/2-7,cy+h/2+7]],
+      [1,corner,evo?[644,810,563,700]:[687,810,612,748]]);
+  }else{
+    // GC8 sedan. The clear insert is surrounded by amber on all four
+    // sides. The red cover curls down around the amber tip on the wing.
+    const amber=[370,829,696,783],red=[379,826,764,886];
+    const X=u=>Math.round(cx+(u-.5)*w),Y=v=>Math.round(cy+(v-.5)*h);
+    const split=Y(cells[6][4]),start=X(cells[4][2]);
+    const tip=[[775,700],[791,715],[795,733],[794,751],[787,766],[777,split]];
+    for(let i=0;i<4;i++){
+      const [,,l,r,b,t]=cells[i];
+      const low=b?Y(b):700;
+      const poly=clipConvex(main,[[X(l),low],[X(r),low],[X(r),Y(t)],[X(l),Y(t)]]);
+      pieces.push([i,poly,i===0?[416,543,714,760]:amber]);
+    }
+    pieces.push([4,clipConvex(main,[[start,700],...tip,[start,split]]),amber],
+      [6,clipConvex(main,[[390,split],[810,split],[810,890],[390,890]]),red]);
+    for(let i=1;i<tip.length;i++){
+      const a=tip[i-1],b=tip[i];
+      pieces.push([5,clipConvex(main,[a,[810,a[1]],[810,b[1]],b]),[741,820,692,784]]);
+    }
+  }
+  // Longitudinal samples follow the actual shell sections. The same
+  // piecewise surface drives the seals, reflector glass and emitted light.
+  const turn=rear?[[703,setback(703)],[745,75],[769,95],[786,120],[797,164],[806,236]]:
+    evo?[[667,setback(667)],[717,60],[748,75],[776,105],[804,146]]:
+      [[705,setback(705)],[745,78],[766,96],[783,133],[801,198]];
+  mir(sd=>{
+    const local=p=>p.map(([x,y])=>[sd*(x-cx)/1000,(y-cy)/1000]);
+    const stations=[[300,setback(300)],...turn];
+    if(sd<0)stations.reverse();
+    const offset=stations.map(([,z])=>(setback(cx)-z)/1000);
+    const bend={us:stations.map(([x])=>sd*(x-cx)/1000),vs:[-.1,.1],
+      d:[-.1,.1].map(v=>offset.map(z=>z-v*(rear?.024:.052)))};
+    const pos=([u,v])=>[sd*cx/1000+u,cy/1000+v,base+dir*(f2BendAt(bend,u,v)-.002)];
+    const back=q=>{
+      const p=pos(q);
+      p[0]-=sd*Math.max(0,Math.abs(p[0])-.7)*.24;
+      p[2]-=dir*.026;
+      return p;
+    };
+    const rim=rear?[.043,.005,.008]:[.012,.014,.017];
+    for(const path of housings){
+      const profile=local(path);
+      const edge=f2Offset(profile,rear?.003:.0024);
+      // A millimetre in elevation spans several around the side return.
+      // Keep the seal narrow along the entire arc, including its tip.
+      for(let j=0;j<edge.length;j++){
+        const [u,v]=profile[j];
+        const k=(f2BendAt(bend,u+.003,v)-f2BendAt(bend,u-.003,v))/.006;
+        edge[j][0]=u+(edge[j][0]-u)/Math.hypot(1,k);
+      }
+      if(dir*sd<0)edge.reverse();
+      body.begin('lens',null,false,true);
+      for(const face of f2Cells(edge,bend)){
+        const points=face.map(pos);
+        for(let j=2;j<points.length;j++)body.tri(points[0],points[j-1],points[j],rim);
+      }
+      for(let j=0;j<edge.length;j++){
+        const pts=f2CutEdge(edge[j],edge[(j+1)%edge.length],bend);
+        for(let k=1;k<pts.length;k++){
+          const a=pts[k-1],b=pts[k];
+          body.quad(pos(b),pos(a),back(a),back(b),rim);
+        }
+      }
+      body.end();
+    }
+    const tints=rear?{rev:[1.92,2.04,2.12],tamb:[1.75,1.08,.79],tred:[1.58,1.29,1.25]}:
+      {hrect:[1.16,1.17,1.18],tamb:[1.14,.57,.32],rev:[1.4,1.5,1.56]};
+    const facets=pieces.map(([index,path,[l,r,b,t]])=>({index,poly:local(path),
+      tint:tints[cells[index][0]],
+      uv:[sd*(l-cx)/1000,sd*(r-cx)/1000,(b-cy)/1000,(t-cy)/1000]}));
+    const x=sd*cx/1000,y=cy/1000;
+    c.addLamp(kind,[x,y,base],[0,0,dir],h/2000,w/1000,h/1000,
+      {ax:[1,0,0],ay:[0,1,0],bend,facets,cells});
+    const lo=(cx-w/2-4)/1000,hi=(turn.at(-1)[0]+2)/1000;
+    (rear?c.occupyR:c.occupyF)(sd*(lo+hi)/2,y,hi-lo,h/1000+.008,base);
+    if(!rear)c.headF.push([sd>0?lo:-hi,sd>0?hi:-lo,y-h/2000-.004,y+h/2000+.004,base]);
   });
 }
 // CP9A. The diagonal lid gap splits both the red panel and the clear band.
@@ -31716,35 +31820,7 @@ CK_PARTS.coachwork108 = c=>{
       grill(0,.672,zf+.009,.772,.089,1,B,.012,.143);
       panel114(c,body,0,.673,zf+.024,f2Ring(1,12).map(([x,y])=>[x*.043,y*.025]),steel,"grille");
       panel114(c,body,0,.673,zf+.026,f2Ring(1,12).map(([x,y])=>[x*.038,y*.021]),[.009,.021,.048],"grille");
-      head(.535,.676,.314,.122,0,{tilt:.049,z:.023});
-      if(L37.hs==='own')mir(sd=>{
-        flat(sd*.729,.678,zf+.016,.078,.133,null,.022);
-        flat(sd*.729,.678,zf+.019,.068,.118,[.512,.544,.557],.019);
-        if(fine)for(const f of [-1,0,1])flat(sd*(.729+.015*f),.679,zf+.021,.004,.097,[.305,.357,.362]);
-      });
-      // Side returns terminate in smoothly radiused tips. Use the same
-      // bonnet roll and boot taper as the main shell.
-      for(const rear of [false,true]){
-        if((rear?L37.ts:L37.hs)!=='own')continue;
-        const dir=rear?-1:1,base=rear?zr:zf,r=GA114[id].sweep[rear?1:0];
-        const sections=rear?[[0,.706,.782,.054],[0,null,.782,.057],[.062,null,.78,.061],
-          [.139,null,.774,.055],[.185,null,.764,.042],[.212,null,.757,.026],[.217,null,.753,.013]]:
-          [[0,.758,.678,.058],[.021,null,.678,.055],[.083,null,.678,.051],[.114,null,.679,.037],[.124,null,.68,.014]];
-        mir(sd=>{
-          const at=([d,w,y,h],t)=>{
-            const v=y+h*t,a=base-dir*d,x=w??(c.surfX(a,v)+.008);
-            return [sd*x,v,a+dir*((w ? .022 : .01)-x*r*(1-d/(rear?.25:.31)))];
-          };
-          body.begin(rear?'tailCorner':'parking lens',[0,.594,base-dir*.33],false);
-          const k=rear?[.213,.007,.009]:[.401,.446,.47];
-          const band=(a,b,y0,y1,tint)=>body.quad(at(a,y0),at(b,y0),at(b,y1),at(a,y1),tint);
-          for(let i=1;i<sections.length;i++){
-            const a=sections[i-1],b=sections[i];
-            band(a,b,-1.085,-1,seam);band(a,b,-1,1,k);band(a,b,1,1.085,seam);
-          }
-          body.end();
-        });
-      }
+      if(L37.hs==='own')rallyLamp123(c,'head');
       on('bumperF',()=>{
         const mouth=[[-50,-41],[-49,-50],[49,-50],[50,-41],[50,21],[49,36],[46,46],[42,50],[-42,50],[-46,46],[-49,36],[-50,21]];
         pocket(0,.379,F+.006,.755,.211,mouth,B,.017,.012);
@@ -31789,7 +31865,7 @@ CK_PARTS.coachwork108 = c=>{
       });
       // The broad boot centre is painted. Its catches flank the lower
       // edge above a yellow bumper plate, clear of both lamp assemblies.
-      tail(.557,.793,zr-.022,.328,.159);
+      if(L37.ts==='own')rallyLamp123(c,'tail');
       if(fine)mir(sd=>{
         flat(sd*.355,.725,zr-.013,.017,.119,shadow,.005);
         flat(sd*.355,.764,zr-.017,.033,.021,steel,.007);
@@ -31813,12 +31889,7 @@ CK_PARTS.coachwork108 = c=>{
           const kite=[[-.012,0],[0,-.019],[.012,0],[0,.019]].map(([u,v])=>[u+(k<0?Math.sign(x)*-.58*v:0),v]);
           panel114(c,body,x,y,zf+.027,kite,[.85,.025,.012],'grille');
         }
-        head(.485,.618,.302,.118,0,{tilt:.067,rim:.006});
-        mir(sd=>{
-          const signal=[[-.05,-.054],[.054,-.054],[.036,.046],[.02,.055],[-.052,.054]];
-          panel114(c,body,sd*.694,.618,zf+.016,signal.map(([x,y])=>[sd*x,y]),[.76,.178,.006],'indicator');
-          if(fine)flat(sd*.683,.605,zf+.021,.073,.008,orange);
-        });
+        rallyLamp123(c,'head');
       }
       on('bumperF',()=>{
         // The central intake narrows at the top around the plate plinth.
@@ -31870,20 +31941,6 @@ CK_PARTS.coachwork108 = c=>{
           flat(-.282,.749,zr-.023,.011,.004,K0);
         }
       }
-      if(L37.hs==='own')mir(sd=>{
-        const steps=[[0,.722,.615,.052],[0,null,.615,.053],[.054,null,.618,.047],[.077,null,.622,.01]];
-        const at=([d,w,y,h],f)=>{
-          const cy=y+h*f,a=zf-d,x=w||c.surfX(a,cy)+.01;
-          return [sd*x,cy,a+((w?.023:.009)-GA114[id].sweep[0]*x*(1-d/.31))];
-        };
-        const bands=[-1,-.87,.9,1];
-        body.begin('indicator return',[0,.66,zf-.43],false);
-        for(let i=1;i<steps.length;i++)for(let j=1;j<bands.length;j++){
-          const a=steps[i-1],b=steps[i],u=bands[j-1],v=bands[j];
-          body.quad(at(a,u),at(a,v),at(b,v),at(b,u),j===2?[.645,.139,.005]:edge);
-        }
-        body.end();
-      });
       on('bumperR',()=>{
         // Single left exit, cut-out and low central valance slot.
         flat(.508,.258,R-.006,.167,.078,edge,.023,-.18);
@@ -34067,7 +34124,8 @@ class RallyCarKit {
                 // (held by a bracket each side out to the inner wing, at a height where the wing stands upright)
                 const zm = (z0 + z1) / 2, xa = xaOf(zm), P = profileAt(zm), xo = Math.max(xa + 0.01, P[9][0] + 0.02), yM = Math.max(lowAt(zm).f + 0.1, topAtX(zm, xo) - 0.02 - 0.05 - 0.5 * (xo - xa)), ym = Math.min((yb + yt) / 2, yM - 0.03);
                 if (xa > xr + 0.005 && ym > yb + 0.02) mir(sd => bx(sd > 0 ? xr - 0.01 : -xa - 0.004, sd > 0 ? xa + 0.004 : -xr + 0.01, ym - 0.015, ym + 0.015, z0, z1, BC.black)); } }
-            apron(zA0, zFW);
+            // The GC8 wing flange sits behind the swept headlight and bonnet edge.
+            apron(D.gb107==='acrobat_2t'?zf-.088:zA0,zFW);
             const ax = axles[0][0];
             const E = trans ? engine('x', -0.06, cl(ax + 0.03, zFW + 0.05 + vI, zFront - 0.03 + vE), 'end', 0, 0.62)
               : engine('z', 0, cl(ax + (eKind === 'flat' ? 0.3 : 0.15) - L / 2, zFW + 0.05 + L / 2, zFront - 0.04 - L / 2), null, 0, eKind === 'flat' ? 0.42 : 0.62);

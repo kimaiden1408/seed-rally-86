@@ -10,7 +10,7 @@ function part(a,b) {
   assert.ok(start>=0 && end>start,a);
   return html.slice(start,end);
 }
-const {cars,designs,fit,A116,cockpit116,lens113,outline114,cp9aTail122,lampSegments,clipConvex}=new Function([
+const {cars,designs,fit,A116,cockpit116,lens113,outline114,cp9aTail122,lampSegments,clipConvex,rallyLamp123,LAMP_KIND,f2BendAt}=new Function([
   part('<script id="sr86core">','</script>').slice('<script id="sr86core">'.length),
   part('const ckLerp =','\n'),
   part('const mm110 =','\n'),
@@ -19,7 +19,7 @@ const {cars,designs,fit,A116,cockpit116,lens113,outline114,cp9aTail122,lampSegme
   part('const GA113 =','const GB107 ='),
   part('function section108(','function groupB108('),
   part('const lens113 =','const lens108 ='),
-  part('function cp9aTail122(', 'CK_PARTS.coachwork108 ='),
+  part('function rallyLamp123(', 'CK_PARTS.coachwork108 ='),
   part('function f2BendAt(', 'function f2BendShift('),
   part('function f2Cells(', 'function f2HalfAt('),
   part('function f2Offset(', 'function f2LensAxes('),
@@ -27,7 +27,7 @@ const {cars,designs,fit,A116,cockpit116,lens113,outline114,cp9aTail122,lampSegme
   part('function lampSegments(', 'const LAMP_K ='),
   part('function lamp37Faces(', 'const lamp37Big'),
   part('const cockpit116=','function instruments107('),
-  'return {cars:CARS_A,designs:GA_CARS,fit:s=>groupA113(s,ckFitDesign(GA_CARS[s.id],s)),A116,cockpit116,lens113,outline114,cp9aTail122,lampSegments,clipConvex};'
+  'return {cars:CARS_A,designs:GA_CARS,fit:s=>groupA113(s,ckFitDesign(GA_CARS[s.id],s)),A116,cockpit116,lens113,outline114,cp9aTail122,lampSegments,clipConvex,rallyLamp123,LAMP_KIND,f2BendAt};'
 ].join('\n'))();
 
 test('Each Group A fit uses its own body, glass, lamps, instruments and reference set',()=>{
@@ -200,4 +200,59 @@ test('CP9A lamp faces follow the diagonal lid gap and fill both housings without
   // The two split lines lean out by roughly one millimetre per two up.
   for(const [x,y] of lid.flat())assert.ok(x<476+(y-665)*.51);
   for(const [x,y] of quarter.flat())assert.ok(x>485+(y-666)*.51);
+});
+
+function lamps123(id,kind){
+  const lamps=[];
+  rallyLamp123({D:{gb107:id},zf:2,zr:-2,mir:fn=>[1,-1].forEach(fn),occupyF(){},occupyR(){},headF:[],
+    body:{begin(){},end(){},tri(){},quad(){}},
+    addLamp(kind,p,n,r,w,h,opts){lamps.push({kind,p,n,r,w,h,...opts});}},kind);
+  assert.equal(lamps.length,2);
+  const views=lamps.map(l=>lampSegments([l]).map(s=>({
+    cell:s.cell,g:s.g,path:s.poly.map(([u,v])=>
+      [Math.abs(l.p[0]+u)*1000,(l.p[1]+v)*1000,f2BendAt(l.bend,u,v)*1000])
+  })));
+  const panels=views[0],area=p=>Math.abs(p.reduce((a,q,i)=>a+side([0,0],q,p[(i+1)%p.length]),0))/2;
+  for(const [i,{path}] of panels.entries()){
+    checkLoop(path,id+' '+kind+' lens '+i);
+    assert.ok(area(path)>1);
+    for(const other of panels.slice(i+1))assert.ok(area(clipConvex(path,other.path))<.001);
+    for(const [j,pt] of path.entries())for(const [k,v] of pt.entries())
+      assert.ok(Math.abs(v-views[1][i].path[j][k])<1e-7,'mirrored glass and setback');
+  }
+  const contour=outline114[id],lamp=lamps[0];
+  const glassArea=panels.reduce((a,p)=>a+area(p.path),0);
+  const mainArea=area(contour[kind])*lamp.w*lamp.h*100;
+  const cornerArea=kind==='tail'?0:area(contour.corner)*(id==='katana_evo'?142*116:102*122)/10000;
+  assert.ok(Math.abs(glassArea-mainArea-cornerArea)<.001,'cover the openings once');
+  return panels;
+}
+
+test('Evo V and GC8 front lamps retain the sloped and rounded inner edges and separate passive corners',()=>{
+  for(const id of ['katana_evo','acrobat_2t']){
+    const [head,corner]=lamps123(id,'head');
+    const evo=id==='katana_evo';
+    assert.equal(head.g,LAMP_KIND.head);
+    assert.equal(corner.g,LAMP_KIND.none);
+    assert.equal(corner.cell,evo?'tamb':'rev');
+    const bottom=Math.min(...head.path.map(p=>p[1]));
+    const innerTop=Math.min(...head.path.filter(([,y])=>y>=bottom+105).map(p=>p[0]));
+    const rise=innerTop-Math.min(...head.path.map(p=>p[0]));
+    assert.ok(evo?rise>18&&rise<32:rise>86&&rise<170);
+    const gap=Math.min(...corner.path.map(p=>p[0]))-Math.max(...head.path.map(p=>p[0]));
+    assert.ok(gap>4&&gap<7);
+    assert.ok(Math.min(...corner.path.map(p=>p[2]))< -95,'return follows front wing');
+  }
+});
+
+test('GC8 reverse window is enclosed by amber and the outer red tip follows the rear wing',()=>{
+  const panels=lamps123('acrobat_2t','tail');
+  const at=(x,y)=>panels.find(({path:p})=>p.every((a,i)=>side(a,p[(i+1)%p.length],[x,y])>=0));
+  assert.equal(at(478,740).g,LAMP_KIND.rev);
+  for(const [x,y] of [[416,740],[545,740],[478,713],[478,765],[788,739]]){
+    assert.equal(at(x,y).g,LAMP_KIND.none);
+    assert.equal(at(x,y).cell,'tamb');
+  }
+  for(const [x,y] of [[448,834],[769,812],[800,745]])assert.equal(at(x,y).g,LAMP_KIND.tail);
+  assert.ok(Math.min(...panels.flatMap(p=>p.path.map(q=>q[2])))< -145);
 });
