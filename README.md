@@ -3,6 +3,10 @@
 Anyone with the link can play every mode: single stages, full rallies, and races against friends. Nobody needs an
 account; each player types a name.
 
+## Build 136
+
+[The F2 Kit Car review](src/round136/README.md) covers cars 17 through 24, with side-by-side body views, cockpit images, night equipment, reference sheets and geometry measurements. Select **F2 kit cars** in the garage.
+
 ## Build 135
 
 [WRC review and measurements](src/round135/README.md) cover all eight cars. The final two are [Caspen 4T](src/round135/caspen/comparison.jpg), with split hatch glass and a single right-hand shift paddle, and [Pellam 4T](src/round135/pellam/comparison.jpg), with WRC3 cooling ducts and a stepped double wing. [View the lineup](src/round135/wrc.jpg).

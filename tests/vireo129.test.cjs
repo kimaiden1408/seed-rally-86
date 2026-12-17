@@ -183,3 +183,50 @@ test('Accent WRC3 rear lens separates the rising reverse band from the outer ind
     assert.ok(indicator.poly.every(q=>line(q)<=1e-8&&x(q)>=.649-1e-8));
   }
 });
+
+// Test the actual F2 outlines and circuit cuts on a curved mock body. The
+// browser checks exercise the generated surface of each car at two LODs.
+const {kits,fold}=new Function([
+  block('const KIT136 =','function kitStyle136('),
+  block('function kitLens136(','const kitOptics136='),
+  'function f2InShell(c,z,x,y){return Math.abs(z)<2.03-.61*x*x-.09*(y-.51)}',
+  'return {kits:KIT136,fold:kitLens136}'
+].join('\n'))();
+test('F2 Kit Car order and hardpoints',()=>{
+  assert.deepEqual(Object.keys(kits),['esker_kr','corvid_f2','quintel_20','sorrel_ve',
+    'pavane_2s','torvo_20','linnet_20v','rhodon_kx']);
+  for(const spec of Object.values(kits)){
+    const [x,y,z,h,b]=spec.controls;
+    assert.ok(x>.08&&y>h&&z>b);
+    const [a,d,e]=spec.pedals;
+    assert.ok(a>d&&d>e);
+    for(const [i,[x,,bottom,top]] of spec.plan.entries()){
+      assert.ok(bottom<top&&top<spec.front[2]);
+      if(i)assert.ok(x>spec.plan[i-1][0]);
+    }
+  }
+});
+for(const [id,kit] of Object.entries(kits))for(const kind of ['head','tail']){
+  test(id+' '+kind+' circuits partition the lens and mirror across the car',()=>{
+    const lamps=[],rear=kind==='tail';
+    const context={zf:2.12,zr:-2.12,axles:[[1.26],[-1.26]],mir,headF:[],occupyF:noop,occupyR:noop,body:sink,
+      addLamp:(id,p,n,r,w,h,opts)=>lamps.push({id,p,n,...opts})};
+    const spec=fold(context,rear,kit[kind]);
+    lens(context,rear,{[kind]:spec});
+    assert.equal(lamps.length,2);
+    const [a,b]=lamps;
+    near(a.p[0],-b.p[0]);
+    near(a.p[2],b.p[2]);
+    for(const l of lamps){
+      assert.deepEqual(l.cells.map(q=>q[1]),rear?['tail','rev','none','tail']:['main','head','none']);
+      near(l.facets.reduce((sum,q)=>sum+area(q.poly)*1e6,0),area(spec.edge));
+      for(const {poly,uv} of l.facets){
+        assert.ok(area(poly)>0);
+        for(const [x,y] of poly){
+          assert.ok((x-uv[0])*(x-uv[1])<=0&&y>=uv[2]&&y<=uv[3]);
+          near(at(a.bend,x,y),at(b.bend,-x,y));
+        }
+      }
+    }
+  });
+}

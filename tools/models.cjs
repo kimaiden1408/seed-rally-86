@@ -13,15 +13,17 @@ const cabin = process.argv.includes('--cabin');
 const plumbing = process.argv.includes('--plumbing');
 const drivetrain = plumbing || process.argv.includes('--drivetrain');
 const damage = process.argv.includes('--damage');
+const f2 = process.argv.includes('--f2');
 const wrc = process.argv.includes('--wrc');
+const modern = wrc || f2;
 const carId = process.argv.find(a=>a.startsWith('--car='))?.slice(6);
 const groupA = process.argv.includes('--group-a');
-const groupB = process.argv.includes('--group-b') || (!groupA && !wrc && (drivetrain || cabin || bodywork));
+const groupB = process.argv.includes('--group-b') || (!groupA && !modern && (drivetrain || cabin || bodywork));
 const render = process.argv.includes('--render');
-assert.ok(Number(groupA)+Number(groupB)+Number(wrc)<=1,'Choose only one car class per run');
-assert.ok(!wrc || !drivetrain,'WRC detailed powertrain inspection is not yet available');
-const selected=groupA?'A':groupB?'B':wrc?'WRC':null;
-const detail=groupB || (groupA&&drivetrain) || ((groupA||wrc)&&(bodywork||cabin));
+assert.ok(Number(groupA)+Number(groupB)+Number(wrc)+Number(f2)<=1,'Choose only one car class per run');
+assert.ok(!modern || !drivetrain,'WRC and F2 detailed powertrain inspection is not yet available');
+const selected=groupA?'A':groupB?'B':f2?'F2':wrc?'WRC':null;
+const detail=groupB || (groupA&&drivetrain) || ((groupA||modern)&&(bodywork||cabin));
 if(carId!==undefined)assert.ok(ref.some(r=>r.id===carId&&(!selected||selected===r.cls)),'Unknown car in selected class');
 const night = process.argv.includes('--night');
 const software = process.argv.includes('--software');
@@ -529,6 +531,67 @@ function prepare({level,night,images,render,groupB,groupA,wrc,detail,damage,body
       // The older Three implementation writes raw values into this array.
       if(!(cockpit.attributes.normal.array instanceof Float32Array))throw Error(id+' cockpit normals are not writable floats');
       if(summary.untagged)throw Error(id+' missing part ranges '+summary.untagged);
+      if(s.cls==='F2'){
+        if(!check.landmarks?.length||check.landmarks.some(m=>!m.ok||!Number.isFinite(m.measured)))
+          throw Error(id+' F2 landmark deviation '+JSON.stringify(check.landmarks?.filter(m=>!m.ok)));
+        if(summary.shell.nonManifoldEdges||summary.shell.windingConflicts||!summary.shell.outward||
+            summary.shell.boundaryEdges>(level==='high'?21:24))
+          throw Error(id+' F2 shell '+JSON.stringify(summary.shell));
+        const series=[1292,1265,1349,1252,1477,1320,0,1000],span=series[s.num-17];
+        const body=r.root.getObjectByName('BodyMesh').geometry;
+        const parts=body.userData.gb.parts, pos=body.attributes.position;
+        const extent=(kind,k)=>{
+          let low=Infinity,high=-Infinity;
+          for(const p of parts.filter(p=>p.kind===kind)){
+            for(let j=p.start*3;j<p.end*3;j++){
+              const v=pos.array[j*3+k];
+              low=Math.min(low,v);high=Math.max(high,v);
+            }
+          }
+          return high<low?0:Math.round(1000*(high-low));
+        };
+        const count=k=>parts.filter(p=>p.kind===k).length;
+        const signals=lampSegments(r.lamps), R=r.crewRig.R;
+        const circuits=['head','main','fog','aux','tail','rev'].map(key=>signals.filter(p=>p.g===LAMP_KIND[key]).length);
+        const foil=[0,1,2].map(i=>extent('kit foil',i));
+        const mm=p=>p.map(v=>Math.round(v*1000));
+        const report=summary.kit={num:s.num,landmarks:check.landmarks,circuits,foilMM:foil,
+          handbrakeMM:[R.hb.base,R.hb.top].map(mm),selectorMM:[R.leverBase,R.leverTop].map(mm)};
+        if(count('door pull')!==2||count('lamp pod')!==(night?2:0)||foil[0]!==span||
+            s.num===24&&(foil.join()!=='1000,85,170'||extent('extractor',0)!==660))
+          throw Error(id+' F2 doors, pod or spoiler '+[count('door pull'),count('lamp pod'),foil]);
+        if(circuits.join()!==[2,2,2,night?4:0,4,2].join())throw Error(id+' F2 lamps '+circuits);
+        if(R.lever!=='seq'||R.hb.kind!=='hyd'||R.pedals.length!==3||
+            r.wipePlans.length!==2||r.wipePlans.some(w=>w.rear)||
+            !cockpit.userData.gb.parts.some(p=>p.kind==='binnacle')||
+            R.leverTop.some((v,i)=>v<=R.hb.top[i]))
+          throw Error(id+' F2 crew or wipers '+[R.lever,R.hb.kind,R.pedals.length,r.wipePlans.length,report.selectorMM,report.handbrakeMM]);
+        if(!images&&!damage){
+          const anim=new CrewAnim(r,s);
+          const state={...crewDrive(r,{u:12,gear:1,rpm:3950},s,false,false),mode:'run',auto:false};
+          const peak=[0,0,0,0,0,0];
+          const run=(frames,input)=>{
+            Object.assign(state,input);
+            for(let j=0;j<frames;j++){
+              anim.update(1/60,state);
+              const v=anim.b('Lever').rotation.x;
+              const pose=[...anim.ped,-anim.b('HB').rotation.x,v,-v];
+              for(let i=0;i<6;i++)peak[i]=Math.max(peak[i],pose[i]);
+            }
+          };
+          run(28,{mode:'grid',speed:0});
+          run(24,{mode:'run',speed:12,thr:1});
+          run(40,{gear:2,thr:0});
+          run(50,{gear:1,hb:true,brk:1});
+          run(50,{hb:false,brk:0,gear:0,speed:0});
+          if(!peak.every((v,i)=>Number.isFinite(v)&&v>(i<3?.72:.12))||
+             Math.abs(anim.b('Lever').rotation.x)>.01||Math.abs(anim.b('HB').rotation.x)>.01)
+            throw Error(id+' F2 pedals, handbrake or shift travel '+peak);
+          report.peakPedals=peak.slice(0,3).map(v=>+v.toFixed(3));
+          report.peakBrakeRadians=+peak[3].toFixed(3);
+          report.peakSelectorRadians=peak.slice(4).map(v=>+v.toFixed(3));
+        }
+      }
       if(s.cls==='WRC'){
         summary.wrc={num:s.num,name:s.name,gears:s.gears.length,lever:s.lever,
           landmarks:check.landmarks,aux:summary.lamps.filter(k=>k==='aux').length};
@@ -844,7 +907,7 @@ function prepare({level,night,images,render,groupB,groupA,wrc,detail,damage,body
         if (!images) return {summary};
       }
       if(detail){
-        if(wrc){
+        if(wrc||s.cls==='F2'){
           CarLights.glowFor(r);
           r._glow.visible=false;
           summary.interior=cockpit.attributes.position.count/3;

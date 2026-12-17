@@ -11,6 +11,7 @@ function section(a,b) {
   return html.slice(i,j);
 }
 const {coach106,ckFloor106,ckFace106,baySides106} = new Function(
+  section('const KIT136 =','function kitStyle136(')+
   section('function baySides106(', '// The grille panels')+
   section('function ckFace106(', 'function ckSink(')+
   section('function ckFloor106(', '// A transverse engine')+
