@@ -230,3 +230,35 @@ for(const [id,kit] of Object.entries(kits))for(const kind of ['head','tail']){
     }
   });
 }
+
+test('Esker KR 1998 bonnet, nose, quarter lights and hatch wing',()=>{
+  const k=kits.esker_kr;
+  assert.deepEqual(k.wing,[1000,170,170]);
+  assert.equal(k.plan[5][0]*2,1296);
+  assert.equal(k.scoop,undefined);
+  assert.equal(k.vents,undefined);
+  assert.equal(k.windows.length,3);
+  for(const l of [k.head,k.tail]){
+    const [xs,depth]=l.grid;
+    assert.equal(depth.length,3);
+    assert.ok(xs.every((x,i)=>!i||x>xs[i-1]));
+    for(const row of depth){
+      assert.equal(row.length,xs.length);
+      assert.ok(row.every((v,i)=>Number.isFinite(v)&&(!i||v<row[i-1])));
+    }
+  }
+  assert.equal(k.head.dip,'krBeam');
+  assert.equal(k.head.indicator,'krClear');
+  const tail=fold({axles:[[1.29],[-1.29]],zr:-1.829},true,k.tail);
+  assert.equal(tail.cells[2][0],'tamb');
+  assert.equal(tail.cuts[2][3],k.tail.cut[0]);
+  assert.equal(tail.cuts[1][4],tail.cuts[2][3]);
+});
+test('Esker optics fit in both existing atlas sizes',()=>{
+  const layout=new Function(block('const LENS_LAYOUT =','function lensCanvas(')+'return LENS_LAYOUT')();
+  for(const [u,w] of [[88,1024],[184,2048]]){
+    const cells=layout.flat().map(q=>q[0]);
+    for(const name of ['krBeam','krClear'])assert.equal(cells.filter(k=>k===name).length,1);
+    for(const row of layout)assert.ok(row.reduce((x,[,a])=>x+Math.round(a*u)+12,0)<=w);
+  }
+});

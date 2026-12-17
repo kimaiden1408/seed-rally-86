@@ -537,7 +537,7 @@ function prepare({level,night,images,render,groupB,groupA,wrc,detail,damage,body
         if(summary.shell.nonManifoldEdges||summary.shell.windingConflicts||!summary.shell.outward||
             summary.shell.boundaryEdges>(level==='high'?21:24))
           throw Error(id+' F2 shell '+JSON.stringify(summary.shell));
-        const series=[1292,1265,1349,1252,1477,1320,0,1000],span=series[s.num-17];
+        const series=[1000,1265,1349,1252,1477,1320,0,1000],span=series[s.num-17];
         const body=r.root.getObjectByName('BodyMesh').geometry;
         const parts=body.userData.gb.parts, pos=body.attributes.position;
         const extent=(kind,k)=>{
@@ -557,6 +557,21 @@ function prepare({level,night,images,render,groupB,groupA,wrc,detail,damage,body
         const mm=p=>p.map(v=>Math.round(v*1000));
         const report=summary.kit={num:s.num,landmarks:check.landmarks,circuits,foilMM:foil,
           handbrakeMM:[R.hb.base,R.hb.top].map(mm),selectorMM:[R.leverBase,R.leverTop].map(mm)};
+        if(s.num===17){
+          const cheeks=[0,1,2].map(i=>extent('foil cheek',i));
+          const lampRow=r.lamps.filter(l=>l.kind==='aux').map(l=>mm(l.p));
+          report.maxi={cheekEnvelopeMM:cheeks,inletMM:extent('inlet rail',0),
+            dividerMM:extent('inlet divider',0),lampRowMM:lampRow};
+          const dash=cockpit.userData.gb.parts.map(p=>p.kind);
+          if(cheeks.join()!=='1000,170,170'||foil[2]!==170||
+              report.maxi.inletMM!==1296||report.maxi.dividerMM!==14||
+              count('extractor')||count('brake duct')!==2||count('bonnet pin')!==4||
+              count('fuel door')!==4||count('shield')!==2||
+              !['navigator display','trip computer','switch panel','fuse bank'].every(k=>dash.includes(k)))
+            throw Error('Esker equipment '+JSON.stringify(report.maxi));
+          if(night&&lampRow.some(q=>Math.abs(q[1]-735)>8||![107,324].includes(Math.abs(q[0]))))
+            throw Error('Esker lamp alignment '+JSON.stringify(lampRow));
+        }
         if(count('door pull')!==2||count('lamp pod')!==(night?2:0)||foil[0]!==span||
             s.num===24&&(foil.join()!=='1000,85,170'||extent('extractor',0)!==660))
           throw Error(id+' F2 doors, pod or spoiler '+[count('door pull'),count('lamp pod'),foil]);

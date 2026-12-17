@@ -3,6 +3,10 @@
 Anyone with the link can play every mode: single stages, full rallies, and races against friends. Nobody needs an
 account; each player types a name.
 
+## Build 137
+
+[Esker KR · Peugeot 306 Maxi Evo 2](src/round137/README.md) revises F2 car 17 with the 1998 Monte Carlo body, day and night lamp sets, a one-metre hatch wing and a new cockpit. [Compare the two builds](src/round137/comparison.jpg).
+
 ## Build 136
 
 [The F2 Kit Car review](src/round136/README.md) covers cars 17 through 24, with side-by-side body views, cockpit images, night equipment, reference sheets and geometry measurements. Select **F2 kit cars** in the garage.
