@@ -3,6 +3,10 @@
 Anyone with the link can play every mode: single stages, full rallies, and races against friends. Nobody needs an
 account; each player types a name.
 
+## Build 129
+
+[Vireo 4T · Peugeot 206 WRC](src/round129/README.md) is the first WRC rebuild. Select car 25 for the 2002 gravel body, twin instrument hoods, sequential lever and four-lamp night kit. Review the [before and after views](src/round129/comparison.jpg), [cockpit](src/round129/cockpit.jpg) and [lighting](src/round129/lighting.jpg).
+
 ## Build 128
 
 [Group B and Group A competition specifications](src/round128/README.md) cover all 16 cars. Open **Inspect** to see displacement and both engine peaks. Review [selected data and sources](src/round128/specs.json), compare [all 54 browser measurements](src/round128/measurements.json), or open the [WRC starting lineup](src/round117/wrc.md).

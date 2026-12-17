@@ -534,6 +534,41 @@ function prepare({level,night,images,render,groupB,groupA,wrc,detail,damage,body
           landmarks:check.landmarks,aux:summary.lamps.filter(k=>k==='aux').length};
         if(!check.landmarks?.length || check.landmarks.some(l=> !Number.isFinite(l.measured)||!l.ok))
           throw Error(id+' WRC landmark deviation');
+        if(id==='vireo_4t'){
+          const body=r.root.getObjectByName('BodyMesh').geometry;
+          const parts=body.userData.gb.parts, pos=body.attributes.position;
+          const extent=(kind,k)=>{
+            let lo=Infinity,hi=-Infinity;
+            for(const p of parts.filter(p=>p.kind===kind)){
+              for(let j=p.start*3;j<p.end*3;j++){
+                const q=pos.array[j*3+k];
+                lo=Math.min(lo,q);hi=Math.max(hi,q);
+              }
+            }
+            return Math.round(1000*(hi-lo));
+          };
+          const span=extent('wing upright',0);
+          const mouth=[extent('intake return',0),extent('intake return',1)];
+          const count=k=>parts.filter(p=>p.kind===k).length;
+          if(span!==1247||mouth[0]!==1116||mouth[1]!==192||
+              count('wing upright')!==2||count('upper blade')!==1||
+              count('extractor')!==2||count('scuttle duct')!==2||
+              count('door pull')!==2||count('fog cover')!==(night?0:2))
+            throw Error(id+' 25/04 WR panel dimensions or fittings '+[span,...mouth]);
+          const lamps=r.lamps,signals=lampSegments(lamps);
+          const n=group=>signals.filter(p=>p.g===LAMP_KIND[group]).length;
+          if(n('head')!==2||n('main')!==2||n('stop')!==1||n('rev')!==2||n('rfog')!==1||
+              n('fog')!==2||n('aux')!==(night?4:0)||
+              lamps.filter(l=>l.kind==='fog').some(l=>!!l.shield119===night))
+            throw Error(id+' lighting circuits');
+          const R=r.crewRig.R;
+          if(R.lever!=='seq'||R.hb.base[2]>=R.leverBase[2]||R.pedals.length!==3||
+              R.leverTop[1]<=R.hb.top[1]||R.leverTop[0]>=R.xd||
+              cockpit.userData.gb.parts.filter(p=>p.kind==='binnacle').length!==2)
+            throw Error(id+' cockpit');
+          summary.wrc.vireo={wingSpanMM:span,mouthMM:mouth,vents:count('extractor')+count('scuttle duct'),
+            fogCovers:count('fog cover'),circuits:['head','main','fog','aux','tail','stop','rev','rfog'].map(n)};
+        }
       }
       if(damage){
         // Exercise a real door card, hinge and subsequent cabin normal rebuild

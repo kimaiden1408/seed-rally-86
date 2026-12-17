@@ -6623,7 +6623,7 @@ function ck74Exterior(c) {
   // (a line across the deck or the roof at z, between x either side of the middle)
   const cross = (z, xm) => { if (!(xm > 0.2)) return; const P = profileAt(z), xs = [...new Set([-xm, ...[P[9][0], P[10][0]].filter(x => x < xm - 0.02).flatMap(x => [-x, x]), 0, xm])].sort((a, b) => a - b), v = (x, dz) => [x, topAtX(z + dz, x) + 0.0035, z + dz];
     trim.begin('shut', [0, P[11][1] - 1, z], false); for (let i = 0; i < xs.length - 1; i++) trim.quad(v(xs[i], -0.0035), v(xs[i + 1], -0.0035), v(xs[i + 1], 0.0035), v(xs[i], 0.0035), K0); trim.end(); };
-  if (hoodP) { gap(hoodP.zEnd - (D.gb107==='sentai_gt4' ? .405 : .05), hoodP.z0 + 0.012); cross(hoodP.z0 + 0.03, profileAt(hoodP.z0 + 0.03)[9][0]); }
+  if (hoodP && !D.vireo129) { gap(hoodP.zEnd - (D.gb107==='sentai_gt4' ? .405 : .05), hoodP.z0 + 0.012); cross(hoodP.z0 + 0.03, profileAt(hoodP.z0 + 0.03)[9][0]); }
   if (rearP && rearP.hatch) cross(rearP.z0 - 0.025, profileAt(rearP.z0 - 0.025)[8][0] - 0.03);
   if (rearP && !rearP.hatch) gap(rearP.z0 - 0.012, rearP.zEnd + 0.05);
   // a disc lying on the deck
@@ -6633,7 +6633,7 @@ function ck74Exterior(c) {
   // (a pin: its plate on the panel, its clip across it)
   const pin = (x, z) => { const q = disc(body, x, z, 0.021, 6, 0.004, CK74.alu), up = [q.d.n[0] * 0.003, q.d.n[1] * 0.003, q.d.n[2] * 0.003], at = (dx, dz) => { const v = q.at(dx, dz); return [v[0] + up[0], v[1] + up[1], v[2] + up[2]]; };
     body.begin('panel', [x, q.d.y - 1, z], false); body.quad(at(-0.017, -0.004), at(0.017, -0.004), at(0.017, 0.004), at(-0.017, 0.004), CK74.chrome); body.end(); };
-  if (hoodP) { const zj = hoodP.z0 + 0.1, xj = profileAt(zj)[9][0];
+  if (hoodP && !D.vireo129) { const zj = hoodP.z0 + 0.1, xj = profileAt(zj)[9][0];
     // (the washer jets: a hand's breadth ahead of the screen's foot)
     if (xj > 0.3 && era !== 'modern') mir(sd => { const d = deck(sd * 0.2, zj); ckBox(trim, [sd * 0.2, d.y + 0.004, zj], [0.024, 0.01, 0.018], K0); });
     if (c.rally) { const zp = hoodP.zEnd - (D.gb107==='sentai_gt4' ? .483 : .24), xp = profileAt(zp)[9][0] - 0.085; if (xp > 0.2 && zp > hoodP.z0 + 0.3 && deck(xp, zp).n[1] > 0.8) mir(sd => pin(sd * xp, zp)); } }
@@ -21145,7 +21145,7 @@ function langButtons() {
     sel.value = I18N.lang; }
 }
 langButtons();
-const SR86_BUILD = '128';
+const SR86_BUILD = '129';
 // ---------- the co-driver's voice: the recorded phrases ----------
 // Every phrase the pace notes use, read by one voice: made with the open Kokoro-82M speech model (Apache 2.0) from an
 // even blend of two of its male voices, read at the model's own pace and then sped up by half with the pitch kept, as
@@ -33176,9 +33176,7 @@ function coach106(id, D) {
       duct(0.269,0.696,0.138,'soft',[-0.19,0.19]); rear(0.55,0.664,0.341,0.139,'taper',0.032); break;
     // Two-litre World Rally Cars
     case 'vireo_4t':
-      paint('c0c4c7','c52131','1f2f4b'); wheels(10);
-      head(0.573,0.606,0.404,0.147,'sweep',0.084); grille(0.469,0.578,0.049,0);
-      duct(0.312,1.069,0.198,'oval',null,0.058); wing(1.279,0.376,0.485); rear(0.646,0.71,0.213,0.238,'lean',0.05); break;
+      paint('c0c4c7','c52131','1f2f4b'); wheels(16,'f0f0ed','monte'); break;
     case 'quintel_4t':
       red(); wheels(12,'e4e2dd','multi'); head(0.558,0.658,0.365,0.164,'oval');
       grille(0.635,0.643,0.071,1); duct(0.378,0.978,0.197,'soft',null,0.056); wing(1.348,0.341,0.102);
@@ -33614,6 +33612,7 @@ class RallyCarKit {
     // (round 74: the detailed fittings - not on the Very low setting, nor on a ghost; CAR74: a car, or a van built as one)
     const X74 = ck74On() && !ghost, ERA74 = ck74Era(S), CAR74 = S.cls !== 'SP' || !!D.covers;
     // The coarse arch loop keeps the same wheel centre, radius and lip.
+    if(D.vireo129&&!X74)D.archSteps=8;
     if(D.ga113&&!X74)D.archSteps=id==='kaiser_3r'||id==='ronin_tx'||id==='hiryu_18t'?8:7;
     if (D.lk) { const LH = { clear: '#c3cbd2', yellow: '#e3b43a', smoked: '#34373c', projector: '#6f767d', led: '#7e868d' }[D.lk.head], LT = { smoked: '#3b1012', clear: '#b9bcc0', led: '#5a0b0d', dark: '#1a0607' }[D.lk.tail]; if (LH) C.lamp = col(LH); if (LT) C.tail = col(LT); }
     const body = ckSink('BodyMesh'), trim = ckSink('TrimMesh'), glass = ckSink('GlassMesh'), cab = ckSink('InteriorMesh');
@@ -33680,7 +33679,7 @@ class RallyCarKit {
     // deck: shoulder, inner deck edge, stripe edge, centre (raised into a fender hump where an arch lifts the belt)
     // (dc / rc: how much higher the bonnet's or roof's centre line stands than its edges, for a crowned section)
     const deckCols = (r, lift) => { const s2 = r.wb / 2 - SH_IN, dc = r.dc || 0; return [[s2, r.b + SH_UP + lift], [s2 - GL_IN, r.b + 0.045 + lift * 0.9 + dc * 0.5], [HW, r.b + 0.055 + dc * 0.92], [0, r.b + 0.055 + dc]]; };
-    const roofCols = (y, w, rc) => { rc = rc || 0; return [[w / 2, y], [w / 2 - GL_IN, y + 0.012 + rc * 0.5], [HW, y + 0.02 + (D.gb107==='katana_evo'||D.gb107==='veloce_hr'||D.gb107==='sentai_gt4'||D.gb107==='acrobat_2t'||D.gb107==='bastion_rs'||D.gb107==='kaiser_3r'||D.gb107==='ronin_tx'||D.gb107==='hiryu_18t' ? rc : rc*.92)], [0, y + 0.02 + rc]]; };
+    const roofCols = (y, w, rc) => { rc = rc || 0; return [[w / 2, y], [w / 2 - GL_IN, y + 0.012 + rc * 0.5], [HW, y + 0.02 + (D.vireo129||D.gb107==='katana_evo'||D.gb107==='veloce_hr'||D.gb107==='sentai_gt4'||D.gb107==='acrobat_2t'||D.gb107==='bastion_rs'||D.gb107==='kaiser_3r'||D.gb107==='ronin_tx'||D.gb107==='hiryu_18t' ? rc : rc*.92)], [0, y + 0.02 + rc]]; };
     // a visor windscreen (D.visorZ): the rib z of the pillars' feet, behind the cowl rib; a rear window curved round the
     // same way (D.rvisorZ): the rib z of its pillars' feet, ahead of the rib its centre comes down to
     const visorZ = D.visorZ != null ? D.visorZ + zOff : null, rvisorZ = D.rvisorZ != null ? D.rvisorZ + zOff : null;
@@ -33948,7 +33947,7 @@ class RallyCarKit {
         if(id==='ronin_tx'&&c<=6){
           const mid=.5*(zA+zB)-zOff;
           if(mid>.873||mid< -(c<=4?.94:1.16))kc=C.pin;
-        }else if(id!=='hiryu_18t'&&(c===3||c===4)){
+        }else if(!D.vireo129&&id!=='hiryu_18t'&&(c===3||c===4)){
           if(!D.ga113||((zA+zB)*.5<st[0]-(id==='sentai_gt4'?.29:id==='acrobat_2t'?.267:id==='kaiser_3r'?.234:.155)&&(zA+zB)*.5>st[st.length-1]+A116[id].lamp[4]))
             kc=c===3?C.band:C.pin;
         }
@@ -34068,7 +34067,7 @@ class RallyCarKit {
       const xOut = D.flareHW ? Math.max(D.flareHW[ai], xIn + 0.02) : Math.max(tr / 2 + flareOut, xIn + (D.flareMin != null ? D.flareMin : 0.05), D.tyreHalf ? tr / 2 + Math.max(...D.tyreHalf) + 0.004 : 0);
       flares[ai] = { path, xIn, xOut, d: D.flareD || 0.1 };
       mir(sd => {
-        const round=D.gb107 && id!=='kaiser_3r' && flareOf(ai)==='round' && X74;
+        const round=(D.gb107 || D.vireo129) && id!=='kaiser_3r' && flareOf(ai)==='round' && X74;
         const arch=round?archPath(z0,ai,D.archSteps+4):path;
         if(id==='kaiser_3r'&&flareOf(ai)==='round')flare125(body,path,z0,ai,xIn,xOut,sd,C.base);
         else ckFlare(body, arch, D.flareD || 0.1, xIn, xOut, sd, id==='ronin_tx'?C.pin:C.base,D.ga113?A116[D.gb107].arch.map(v=>v*.01):D.gb107&&GB108[D.gb107].cheek);
@@ -34163,10 +34162,10 @@ class RallyCarKit {
     const wsT = wsInfo ? wsInfo.zTop : 0, wsB = wsInfo ? wsInfo.zBase : 0.5;
     if (!(D.lk && D.lk.num !== 'own'))
     // (the panel laid on the side's own curve, a 4 x 4 grid of pieces each standing 8 mm off it, the digits 4 mm off that)
-    { const dz = D.numZ != null ? D.numZ + zOff : wsT - 0.35, dr = lowAt(dz), dy = id==='hiryu_18t' ? .62 : id==='ronin_tx' ? .59 : id==='kaiser_3r' ? .628 : id==='sentai_gt4'||id==='bastion_rs' ? .623 : ckLerp(dr.s, dr.b, 0.45), ds = String(num).split('');
+    { const dz = D.numZ != null ? D.numZ + zOff : wsT - 0.35, dr = lowAt(dz), dy = D.vireo129 ? .543 : id==='hiryu_18t' ? .62 : id==='ronin_tx' ? .59 : id==='kaiser_3r' ? .628 : id==='sentai_gt4'||id==='bastion_rs' ? .623 : ckLerp(dr.s, dr.b, 0.45), ds = String(num).split('');
       mir(sd => { const on = (z, y, o) => [sd * (surfX(z, y) + o), y, z];
         body.begin('panel', [0, dy, dz], false);
-        const cols=D.gb107?2:4;
+        const cols=D.gb107||D.vireo129?2:4;
         for (let i = 0; i < cols; i++) for (let j = 0; j < 4; j++) { const za = dz - 0.2 + 0.4 / cols * i, zb = za + 0.4 / cols, ya = dy - 0.2 + 0.1 * j, yb = ya + 0.1; body.quad(on(za, ya, 0.008), on(zb, ya, 0.008), on(zb, yb, 0.008), on(za, yb, 0.008), C.white); }
         body.end();
         const w = 0.13, h = 0.26, t = 0.032;
@@ -34189,7 +34188,7 @@ class RallyCarKit {
     // tall; D.mirrorUp: the head's middle over the belt. The arm reaches from inside the belt's edge 2 cm into the head
     // however far out it stands, so the head never stands off its arm)
     if (!D.noMirrors) mir(sd => { const z = D.mirrorZ != null ? D.mirrorZ + zOff : wsB - 0.16, P = lowerAt(z).P, xb = P[6][0], yb = P[6][1]; body.tag = trim.tag = sd > 0 ? 'mirrorL' : 'mirrorR';
-      if(D.gb107==='katana_evo'||D.gb107==='bastion_rs'||D.gb107==='kaiser_3r'||D.gb107==='ronin_tx'||D.gb107==='hiryu_18t'){
+      if(D.vireo129||D.gb107==='katana_evo'||D.gb107==='bastion_rs'||D.gb107==='kaiser_3r'||D.gb107==='ronin_tx'||D.gb107==='hiryu_18t'){
         mirror121(body,trim,id==='hiryu_18t'?{...C,base:C.band}:C,K0,sd,z,xb,yb,D.gb107!=='katana_evo');
         body.tag=trim.tag='';return;
       }
@@ -34217,7 +34216,7 @@ class RallyCarKit {
       }
     }
     const pil = ribs.find(r => r.p);
-    (D.handles ? D.handles.map(z => z + zOff) : [pil ? pil.z + 0.14 : wsT - 0.6]).forEach((hz, hi) => mir(sd => { const y=D.ga113 ?
+    if (!D.vireo129) (D.handles ? D.handles.map(z => z + zOff) : [pil ? pil.z + 0.14 : wsT - 0.6]).forEach((hz, hi) => mir(sd => { const y=D.ga113 ?
         A116[id].crease[2]+.65*(lowerAt(hz).P[6][1]-.868)+.061 : lowerAt(hz).P[6][1]-.07;
       if(D.ga113){
         const [w,h,offset,paint]={
@@ -34243,7 +34242,7 @@ class RallyCarKit {
       }
       if (X74 && CAR74) ck74Handle({ body, trim, C, K0, surfX }, sd, hz, y, ERA74, hi === 0); else ckBox(trim, [sd * (surfX(hz, y) + 0.006), y, hz], [0.016, 0.026, 0.13], K0); })); // (on the door's face; round 74: of the car's time)
     if (D.gb107) seams108({D,trim,mir,zOff,lowerAt,surfX,K0});
-    for (const sh of (D.shut || []).slice(D.ga113?D.shut.length:D.gb107?2:0)) { // door shut lines: thin dark strips laid along the side from the sill up to the belt ([z, y0, y1] trims them)
+    for (const sh of (D.shut || []).slice(D.ga113||D.vireo129?D.shut.length:D.gb107?2:0)) { // door shut lines: thin dark strips laid along the side from the sill up to the belt ([z, y0, y1] trims them)
       const z = (Array.isArray(sh) ? sh[0] : sh) + zOff, y0 = Array.isArray(sh) ? sh[1] : -1, y1 = Array.isArray(sh) && sh[2] != null ? sh[2] : 9, P = lowerAt(z).P;
       mir(sd => { trim.begin('shut', [0, P[6][1] - 0.2, z], false);
         for (let k = 2; k < 6; k++) { let p = P[k], q = P[k + 1]; if (q[1] <= y0 || p[1] >= y1) continue; if (p[1] < y0) p = [ckLerp(p[0], q[0], (y0 - p[1]) / (q[1] - p[1])), y0]; if (q[1] > y1) q = [ckLerp(p[0], q[0], (y1 - p[1]) / (q[1] - p[1])), y1];
@@ -34633,11 +34632,13 @@ class RallyCarKit {
         for (const sd of [1, -1]) for (const [A, B] of legs(F[sd])) for (let k = 0; k <= 200; k++) { const p = [0, 1, 2].map(i => A[i] + (B[i] - A[i]) * k / 200);
           const dy = Math.max(db - p[1], 0, p[1] - dTop), dz = Math.max(dashRear - p[2], 0, p[2] - zF), e = rr * rr - dy * dy - dz * dz;
           if (e > 0 && p[0] - Math.sqrt(e) < hw) hw = p[0] - Math.sqrt(e); }
-        if (D.gb107) dashShell109(cab,D.gb107,IN,hw,dTop,dashRear,zF);
+        if (D.vireo129) vireoDash129(cab,IN,hw,dTop,dashRear,zF,db,floorY,xd,xc,X74);
+        else if (D.gb107) dashShell109(cab,D.gb107,IN,hw,dTop,dashRear,zF);
         else ckBox(cab, [0, (dTop + db) / 2, (dashRear + zF) / 2], [2 * hw, dTop - db, zF - dashRear], IN.dash);
         dash74 = { hw, db, zF }; }
       cab.tag = '';
-      { const zb = hoopZ - 0.06, yb = Math.max(floorY + 0.04, floorUnder(zb) + 0.01), yt = floorY + 0.66; let w = inW; // the panel behind the seats, standing on the floor (or the arches' hump), inside the body
+      if (D.vireo129) vireoBoot129(cab,IN,zRA,floorY,X74);
+      else { const zb = hoopZ - 0.06, yb = Math.max(floorY + 0.04, floorUnder(zb) + 0.01), yt = floorY + 0.66; let w = inW; // the panel behind the seats, standing on the floor (or the arches' hump), inside the body
         while (w > 0.6 && Math.min(inside(w / 2, yt, zb - 0.015), inside(w / 2, yt, zb + 0.015), inside(w / 2, yb, zb - 0.015, true), inside(w / 2, yb, zb + 0.015, true)) < 0.012) w -= 0.01;
         ckBox(cab, [0, (yb + yt) / 2, zb], [w, yt - yb, 0.03], IN.dash);
         // (and its foot down onto the floor under it, as wide as the floor there leaves room for, so it stands on it)
@@ -34663,7 +34664,7 @@ class RallyCarKit {
           ckCyl(cab, [px + ls * sx * 0.17, dTop, dashRear - 0.02], [lx, dTop + lh - 0.01, dashRear - 0.08], 0.006, IN.cage, 3, false); ckBox(cab, head, [0.04, 0.03, 0.05], IN.skin); break lamp; } }
       // from the 1980s the navigator's trip meter instead: a small box on the dash before the co-driver, tipped toward
       // them, its two-line display and its buttons (it moves in toward the middle until it stands inside the body)
-      else if (!D.gb107 && crewEra(S).era !== 'classic' && !CP.road) { const z = dashRear - 0.03, y = dTop + 0.032, tilt = [-0.55, 0, 0], sx = Math.sign(xc) || -1;
+      else if (!D.gb107 && !D.vireo129 && crewEra(S).era !== 'classic' && !CP.road) { const z = dashRear - 0.03, y = dTop + 0.032, tilt = [-0.55, 0, 0], sx = Math.sign(xc) || -1;
         const boxIn = (c, h, rot) => [-1, 1].every(i => [-1, 1].every(j => [-1, 1].every(k => { const v = ckRot([i * h[0], j * h[1], k * h[2]], rot); return inside(c[0] + v[0], c[1] + v[1], c[2] + v[2]) >= 0.005; })));
         let px = xc - sx * 0.04; while (Math.abs(px) > 0.16 && !boxIn([px, y, z], [0.075, 0.03, 0.03], tilt)) px -= sx * 0.01;
         if (boxIn([px, y, z], [0.075, 0.03, 0.03], tilt)) { ckBox(cab, [px, y, z], [0.15, 0.06, 0.055], IN.face, tilt);
@@ -34681,8 +34682,8 @@ class RallyCarKit {
         : HA ? { kind: 'lever', base: [HA[0][0], floorY + HA[0][1], seatZ + HA[0][2]], top: [HA[1][0], floorY + HA[1][1], seatZ + HA[1][2]] }
         : S.cls === 'G4' || CP.road ? { kind: 'lever', base: [0.17, floorY + 0.23, seatZ + 0.36], top: [0.17, floorY + 0.37, seatZ + 0.09] } : { kind: 'hyd', base: [Math.min(0.2, xd - 0.185), floorY + 0.2, seatZ + 0.22], top: [Math.min(0.2, xd - 0.185), floorY + 0.52, seatZ + 0.27] };
       const works110 = D.gb107 && (WORKS110[D.gb107]||GAControls113[D.gb107]);
-      const CR = crewBuild({ works110, era: CE, drv: CDR, lever: LEV, xd, xc, eye: [xd, eyeY, seatZ + 0.09], floorY, cabF, zFA, roofY: (x, z) => topAtX(z, x) - 0.012, wheel: { pos: steerAt.pos, tilt: CE.tilt, R: CE.wheel.r, t: CE.wheel.t, dish: CE.wheel.dish, style: CE.wheel.style, flat: !!CE.wheel.flat,
-          ga113:D.ga113, bg:D.gb107==='hiryu_18t', lean: !!D.gb107 && !X74, works: !D.lk || !D.lk.wheel || D.lk.wheel==='own' ? CE.wheel.works : null, mark: CE.wheel.mark },
+      const CR = crewBuild({ works110, vireo129: D.vireo129, era: CE, drv: CDR, lever: LEV, xd, xc, eye: [xd, eyeY, seatZ + 0.09], floorY, cabF, zFA, roofY: (x, z) => topAtX(z, x) - 0.012, wheel: { pos: steerAt.pos, tilt: CE.tilt, R: CE.wheel.r, t: CE.wheel.t, dish: CE.wheel.dish, style: D.vireo129 && (!D.lk || !D.lk.wheel || D.lk.wheel==='own') ? 'dish' : CE.wheel.style, flat: !D.vireo129 && !!CE.wheel.flat,
+          ga113:D.ga113, bg:D.gb107==='hiryu_18t'||D.vireo129, lean: !!(D.gb107 || D.vireo129) && !X74, works: !D.lk || !D.lk.wheel || D.lk.wheel==='own' ? CE.wheel.works : null, mark: CE.wheel.mark },
         leverBase: lvB, leverTop: lvT, hb: HB, feet: works110 ? feet110(works110,floorY,cabF,dashRear) : LEV === 'auto' ? { noClutch: true } : undefined, look: lkCrew(crewLook(S, D.crewLivery ? Object.assign({}, L, D.crewLivery) : L, CE), D.lk), kc: 0.95 + ((S.num || 0) % 7) * 0.012 });
       crewR = Object.assign(CR, { works110, era: CE, drv: CDR, lever: LEV, leverBase: lvB, leverTop: lvT, hb: HB, xd, xc, wheelR: CE.wheel.r, wheelT: CE.wheel.t });
       // the seats: a bucket under each of them, the cushion from the seat's base on the floor, the back reclined along
@@ -34776,7 +34777,7 @@ class RallyCarKit {
       speedo = CP.speedo || 0; // (a speedometer's full scale, km/h: bone 3's needle reads the road speed)
       eyeAt = [xd, eyeY, seatZ + 0.09]; crewAt.push([eyeAt[0], eyeAt[1], eyeAt[2], 0.17]); // and the driver's view
       if (X74 && !CP.parts && dash74) ck74Cabin({ cab, IN, era: ERA74, xd, xc, floorY, seatZ, dTop, db: dash74.db, hw: dash74.hw, dashRear, dashF: dash74.zF, xfS, colEnd: Math.max(0.5, (dashRear + 0.03 - wz) / Math.max(0.2, Math.cos(CE.tilt))), dish: CE.wheel.dish,
-        works: D.gb107, scr: !!scrKind, ownGauges: !!CP.gauges, lever: LEV, lvB, ownLever: !!CP.leverAt, CR, cardX, CARD, bar: sd => CP.cage === 'none' || CP.hoop ? null : [F[sd].doorF, N.doorR], fia: !!CP.fia, door: sd => doors.find(d => d.sd === sd && d.kind === 'door') || null,
+        works: D.gb107 || D.vireo129, scr: !!scrKind, ownGauges: !!CP.gauges, lever: LEV, lvB, ownLever: !!CP.leverAt, CR, cardX, CARD, bar: sd => CP.cage === 'none' || CP.hoop ? null : [F[sd].doorF, N.doorR], fia: !!CP.fia, door: sd => doors.find(d => d.sd === sd && d.kind === 'door') || null,
         tunnel: !CP.flatFloor, tunnelEnd: Math.max(seatZ - 0.3, cabR), road: !!CP.road, cage: CP.cage !== 'none', ws, cabF, inside }); // (round 74)
       if (CP.parts && CK_CABIN[CP.parts]) CK_CABIN[CP.parts]({ cab, IN, col, mir, xd, xc, floorY, seatZ, dTop, dashRear, eyeY, wy, wz, tilt: CE.tilt, wheelR: CE.wheel.r, ws, cabF, cabR, inW, inside, topAt, lowAt, lowerAt, profileAt, zOff, lever: LEV, leverBase: lvB, leverTop: lvT, seat: CR.seat });
       // a look's mats, gauges and shift light (round 35)
@@ -36181,7 +36182,7 @@ const F2_PARTS = {
   // roof's skin, out of the driver's sight through the top of the glass), w, h, len }
   roofScoopAir(c, o) {
     if(c.D.gb107==='sentai_gt4')return scoop118(c,o);
-    if(c.D.gb107==='katana_evo'){
+    if(c.D.vireo129||c.D.gb107==='katana_evo'){
       const front=c.roofFront.z-o.at;
       const stations=[[-1,0],[-.96,.81],[-.86,1],[0,1],[.86,1],[.96,.81],[1,0]];
       const row=t=>stations.map(([u,v])=>{
@@ -36508,6 +36509,7 @@ const LM_PARTS = {
   // posts: { kind, x, w, foot (landmark x), k } supports from the body, in body colour unless k: 'twin' (at ±x), 'center'
   //   (one, w wide), 'outboard' (near the plane's ends), 'stalks' (slim), 'curved' (slim, curving back up to the plane).
   lmWing(c, o) {
+    if (o.vireo129) return vireoWing129(c,o.span);
     const span = o.span || 1.4, chord = o.chord || 0.28, ang = o.ang != null ? o.ang : 0.12, th = o.th || 0.045, k = c.C[o.k || 'band'], hs = span / 2, gull = o.gull || 0;
     const zF = o.rel === 'roof' ? c.roofRear.z + (o.over != null ? o.over : 0.05) : lmZ(c, o.x), yF = o.y != null ? o.y : (o.rel === 'roof' ? lmRoofY(c, zF) : c.topAtX(zF, 0)) + (o.lift || 0);
     const zT = zF - chord * Math.cos(ang), yT = yF + chord * Math.sin(ang), under = (z, x) => yF + (zF - z) * Math.tan(ang) - gull * (1 - Math.min(1, Math.abs(x || 0) / hs));
@@ -37507,12 +37509,12 @@ const WRC_LANDMARKS = {
     wb: 2.468, track: [1.534, 1.534],                               // pub.
     L: 4.005, W: 1.77, H: 1.3,                                      // pub.
     fo: 0.867, ro: 0.67,                                            // (measured from the drawing)
-    nose: 0.645,
+    nose: 0.618,
     cowl: [0.3, 0.9], wsTop: [1.08, 1.265],                         // (from the drawing)
     peak: [1.55, 1.3], roofEnd: [2.46, 1.225],
     hatch: 45,
     belt: [0.765, 0.835], beltK: [[0.55, 0.765], [1, 0.775], [1.6, 0.79], [2, 0.81], [2.25, 0.835]], sill: 0.25, gc: 0.12, // (the belt along the drawing's window line)
-    hw: { nose: 0.544, fa: 0.885, b: 0.826, ra: 0.885, tail: 0.762 }, // pub. fa, ra (width); b the road car's
+    hw: { nose: 0.411, fa: 0.885, b: 0.826, ra: 0.885, tail: 0.548 }, // pub. fa, ra (width); b the road car's
     roofHW: 0.53, roofHWK: [[1.08, 0.585], [1.55, 0.55], [2.38, 0.52]], beltHW: 0.79, // (2 cm wider than drawn: the cage's roof rails keep to the roof's corners, out of the side glass)
     blister: { out: 0.059, profile: 'round' },
     pub: ['wb', 'track', 'L', 'W', 'H', 'hw.fa', 'hw.ra', 'hw.b']
@@ -37642,7 +37644,7 @@ const WRC_ARCH = { r: 0.375, cy: 0.335 }; // round a 15-inch gravel wheel, with 
 const WRC_NOSE = (o, b) => Object.assign({ db: 0.1, ds: 0.16, y: 0.48, xF: 0.0, n: 2.4, inset: 0.08 }, o, { bumper: Object.assign({ y0: 0.18, y1: 0.48, n: 3.6, cap: 0.6 }, b) });
 const WRC_TAIL = (o, b) => Object.assign({ db: 0.1, n: 2.4, inset: 0.06 }, o, { bumper: Object.assign({ y0: 0.22, y1: 0.5, n: 3.4, cap: 0.64 }, b) });
 const WRC_SHAPE = {
-  vireo_4t: { doorF: 0.55, visor: 0.45, visorN: 4, mirror: 0.62, xB: 1.695, xC: 2.25, xC2: 0, glassBase: 0.9, tailTop: 0.74, bonnetK: 1.5, sb: 0.022, dc: 0.03, rc: 0.034, arch: WRC_ARCH,
+  vireo_4t: { doorF: 0.55, visor: 0.45, visorN: 4, mirror: 0.62, xB: 1.695, xC: 2.25, xC2: 0, glassBase: 0.904, tailTop: 0.704, bonnetSlope: [0.46, 0.245], sb: 0.022, dc: 0.03, rc: 0.034, arch: WRC_ARCH,
     pillarK: [[0.6, 0.922], [0.75, 1.0066], [0.9, 1.0809], [1.08, 1.1541], [1.3, 1.2274]], pillarCurve: 6, // (the pillars' outer edge, a smooth curve through these knots from their feet on into the roof's edge: the drawn pillar's top less its face)
     screenK: [[0.45, 0.0186], [0.6, 0.0239], [0.75, 0.0225], [0.9, 0.0163]], // (the screen's middle bowing up to the drawing's outline)
     windows: [ // (the side windows and pillars traced from the drawing's side view: landmark x, height)
@@ -37651,8 +37653,10 @@ const WRC_SHAPE = {
       { pts: [[1.798, 1.146], [1.8144, 1.1735], [2.091, 1.1369], [2.093, 1.1366], [2.2028, 1.1183], [2.25, 1.11], [2.2647, 1.1074], [2.264, 1.027], [2.228, 0.945], [2.197, 0.908], [2.139, 0.869], [2.078, 0.854], [1.801, 0.832], [1.789, 0.845]] } // the quarter glass
     ],
     // (nose and tail rounded in plan as the drawing's top view has them: the bumpers' plans as width ratios to their faces)
-    nose: WRC_NOSE({ ds: 0.17, y: 0.47, n: 2.3, inset: 0.09 }, { y1: 0.44, cap: 0.58, plan: [[0, 1], [0.2, 1], [0.3, 0.98], [0.6, 0.811], [0.78, 0.671], [0.85, 0.568], [0.91, 0.45], [1, 0.3]] }),
-    tail: WRC_TAIL({ n: 2.3, inset: 0.07, xR: 2.62 }, { plan: [[0, 1], [0.5, 1], [0.6, 0.954], [0.78, 0.817], [1, 0.52]] }) },
+    nose: WRC_NOSE({ ds: 0.113, y: 0.512, n: 2.18, inset: 0.044, st: [0.22, 0.53, 0.78] },
+      { y0: 0.195, y1: 0.504, plan: [[0,1],[.23,.98],[.46,.93],[.68,.84],[.83,.71],[.94,.51],[1,.24]] }),
+    tail: WRC_TAIL({ n: 2.38, inset: 0.035, xR: 2.59, st: [.13,.34,.68] },
+      { y0: 0.237, y1: 0.542, plan: [[0,1],[.38,.986],[.64,.934],[.83,.829],[.94,.674],[1,.4]] }) },
   quintel_4t: { doorF: 0.58, visor: 0.58, visorN: 4, mirror: 0.68, xB: 1.63, xC: 2.45, xC2: 0, glassBase: 0.95, deck: [2.95, 1.13], tailTop: 1.05, bonnetK: 1.5, sb: 0.024, dc: 0.032, rc: 0.038, arch: WRC_ARCH,
     pillarK: [[0.75, 1.0458], [0.85, 1.1219], [0.99, 1.2227], [1.15, 1.2886]], pillarCurve: 6, // (the pillars' outer edge, a smooth curve through these knots from their feet on into the roof's edge: the drawn pillar's top less its face)
     windows: [ // (the side windows and pillars traced from the drawing's side view: landmark x, height)
@@ -37741,20 +37745,488 @@ const WRC_SHAPE = {
 // big cooling openings, a splitter, bonnet vents, a roof scoop for the cabin, a large rear wing, mudflaps.
 const WRC_COCKPIT = S => ({ wheel: 'dish', dish: 0.08, lever: S.lever === 'paddle' ? 'paddle' : 'sequential', cage: 'lite' });
 const WRC_FLAPS = c => ({ w: 0.26, y0: 0.06, y1: 0.33, gap: 0.07, color: c });
+// Vireo 4T · June 2002 gravel body. All elevation stations below are in mm
+// from centreline, ground and the corresponding axle. See src/round129.
+const VIREO129 = {
+  // FIA 5604 25/04 WR S1. The aperture projects to 1,848 cm².
+  mouth: [[0,867,279,471],[192,860,285,471],[361,841,300,470],[455,819,322.5,468],
+    [518,798,352,464],[548,785,388,454],[558,780,419,437],[600,757],[665,715],
+    [738,651],[781,590],[808,527],[823,459],[829,402]],
+  head: {
+    // Inboard toe, lower arc, upswept outer corner, curved bonnet edge.
+    edge:[[305,516],[324,507],[456,504],[583,511],[677,530],[733,552],[764,580],[777,614],
+      [773,645],[756,663],[727,669],[664,661],[568,638],[475,607],[385,569],[322,536]],
+    xs:[300,500,600,700,750,784], ys:[504,570,607,674],
+    reach:[[760,707,655,548,473,403],[706,673,618,522,430,359],
+           [672,634,577,490,402,325],[515,480,465,380,301,264]],
+    // Dedicated high beam, dipped beam and the clear outer reflector.
+    cells:[['hmain','main'],['hdip','head'],['rev','none']],
+    cuts:[[0,300,494,502,615],[1,494,700,502,670],[2,700,784,502,670]]
+  },
+  tail: {
+    edge:[[501,658],[522,649],[601,650],[686,661],[734,677],[778,699],[798,724],
+      [805,753],[800,780],[781,801],[726,815],[668,822],[610,821],[568,810],
+      [539,789],[519,759],[507,724],[499,680]],
+    xs:[492,560,650,731,761,785,809], ys:[644,718,773,826],
+    reach:[[577,551,487,438,408,378,344],[540,512,463,418,388,362,296],
+           [480,467,438,401,365,332,219],[414,406,395,350,325,255,136]],
+    cells:[['tred','tail'],['rev','rev'],['tround','tail'],['tref','none']],
+    cuts:[[0,492,665,710,829],[1,526,626,672,710],[2,665,810,640,829],
+          [3,492,665,640,672],[3,492,526,672,710],[3,626,665,672,710]]
+  }
+};
+function vireoLens129(c,rear){
+  const {body,mir,axles}=c, dir=rear?-1:1;
+  const {edge,xs,ys,reach,cells,cuts}=rear?VIREO129.tail:VIREO129.head;
+  const x0=rear?639:544,y0=rear?733:586;
+  const z0=axles[rear?1:0][0], zRef=rear?475:618;
+  mir(sd=>{
+    const U=x=>sd*(x-x0)*.001,V=y=>(y-y0)*.001,local=q=>q.map(([x,y])=>[U(x),V(y)]);
+    const order=a=>sd<0?a.reverse():a;
+    const bend={us:order(xs.map(U)),vs:ys.map(V),d:reach.map(row=>order(row.map(z=>(z-zRef)*.001)))};
+    const base=z0+dir*zRef*.001;
+    const point=([u,v],b)=>[sd*x0*.001+u,y0*.001+v,base+dir*(f2BendAt(bend,u,v)+b)];
+    const ring=local(edge),rim=f2Offset(ring,rear?.004:.005);
+    const dark=rear?[.051,.003,.007]:[.012,.016,.019];
+    const back=([u,v])=>{
+      const p=point([u,v],-.036);
+      p[0]-=sd*Math.max(0,Math.abs(p[0])-.65)*.21;
+      p[1]-=.015;
+      return p;
+    };
+    if(sd*dir<0)rim.reverse();
+    body.begin('lens',null,false,true);
+    for(const poly of f2Cells(rim,bend)){
+      const v=poly.map(q=>point(q,-.0028));
+      for(let i=2;i<v.length;i++)body.tri(v[0],v[i-1],v[i],dark);
+    }
+    for(let i=0;i<rim.length;i++){
+      const row=f2CutEdge(rim[i],rim[(i+1)%rim.length],bend);
+      for(let j=1;j<row.length;j++){
+        const a=row[j-1],b=row[j];
+        body.quad(point(b,-.0028),point(a,-.0028),back(a),back(b),dark);
+      }
+    }
+    body.end();
+    const facets=cuts.map(([index,l,r,b,t])=>{
+      const poly=clipConvex(edge,[[l,b],[r,b],[r,t],[l,t]]);
+      return {index,poly:local(poly),uv:[U(l-17),U(r+17),V(b-8),V(t+8)],
+        tint:rear?(index===1?[1.38,1.23,1.3]:[1.91,1.08,1.16]):[1.36,1.46,1.53]};
+    });
+    const x=sd*x0*.001,y=y0*.001,w=(xs.at(-1)-xs[0])*.001,h=(ys.at(-1)-ys[0])*.001;
+    c.addLamp(rear?'tail':'head',[x,y,base],[0,0,dir],h/2,w,h,
+      {ax:[1,0,0],ay:[0,1,0],bend,facets,cells});
+    (rear?c.occupyR:c.occupyF)(x,y,w,h,base);
+    if(!rear)c.headF.push([x-w/2,x+w/2,y-h/2,y+h/2,base]);
+  });
+}
+
+// Each longitudinal strip joins two sampled cross sections. Use the same
+// stations for the rolled edges of the aperture and its inset radiator.
+function vireoStrip129(s,kind,rows,k,ref){
+  s.begin(kind,ref,false,!ref);
+  for(let i=1;i<rows.length;i++){
+    const a=rows[i-1],b=rows[i];
+    for(let j=1;j<a.length;j++)s.quad(a[j-1],b[j-1],b[j],a[j],k);
+  }
+  s.end();
+}
+function vireoBumper129(c){
+  const {axles,body,trim,C,K0,mir}=c;
+  const za=axles[0][0],zr=axles[1][0];
+  const S=VIREO129.mouth;
+  const zAt=x=>f2Pwl(S,Math.abs(x));
+  const front=p=>[0,.36,za+.21],dark=[.009,.012,.016],steel=[.09,.105,.115];
+  f2On(c,'bumperF',()=>mir(sd=>{
+    const V=(x,y,z)=>[sd*x*.001,y*.001,za+z*.001];
+    const profile=([x,z,b,t])=>{
+      const f=Math.min(1,x/710),a=Math.max(0,(x-735)/94);
+      return [V(x-17*a,202-6*f,z-21),V(x,215-5*f,z-4),V(x+5*a,251-8*f,z),
+        V(x+5*a,b||411,z),V(x+4*a,t||446,z-4),V(x,490,z-15),V(x-12*a,505,z-48)];
+    };
+    const Q=S.map(profile),inlet=Q.slice(0,7);
+    vireoStrip129(body,'bumper',inlet.map(r=>r.slice(0,4)),C.base,front);
+    vireoStrip129(body,'bumper',inlet.map(r=>r.slice(4)),C.base,front);
+    vireoStrip129(body,'bumper',Q.slice(6),C.base,front);
+    vireoStrip129(body,'bumper',Q.map(r=>[r[6],[r[6][0]*.93,.486,r[6][2]-.101]]),C.base,[0,-1,za]);
+    vireoStrip129(body,'bumper',Q.map(r=>[r[0],[r[0][0]*.92,.19,r[0][2]-.083]]),dark,[0,2,za]);
+    const inner=inlet.map(([,,,b,t])=>[b,t].map(v=>[v[0]*.983,.378+(v[1]-.378)*.91,v[2]-.039]));
+    vireoStrip129(body,'radiator',inner,dark,front);
+    for(const j of [0,1])vireoStrip129(body,'intake return',inlet.map((r,i)=>[r[j+3],inner[i][j]]),
+      j?[.024,.029,.034]:steel,[sd*.49,j?1:0,za+.79]);
+    const last=inlet.at(-1);
+    vireoStrip129(body,'intake return',[last.slice(3,5),inner.at(-1)],steel,[sd*.85,.38,za+.85]);
+    // The cooling bars are recessed behind the lip, just ahead of the core.
+    for(let k=1;k<=5;k++){
+      const t=k/6;
+      vireoStrip129(body,'radiator fin',inner.slice(0,-1).map(([a,b])=>{
+        const y=ckLerp(a[1],b[1],t),z=ckLerp(a[2],b[2],t)+.003;
+        return [[a[0],y,z],[a[0],y+.003,z]];
+      }),[.035,.043,.052],front);
+    }
+    const fogZ=za+zAt(667)*.001,n=f2V.norm([.64*sd,.045,1]),x=.667*sd;
+    const patch=(path,off,k,kind)=>vireoStrip129(body,kind,path.map(([x,b,t])=>
+      [V(x,b,zAt(x)+off),V(x,t,zAt(x)+off)]),k,front);
+    patch([[586,268,295],[600,266,345],[632,265,386],[665,266,397],[698,267,390],[727,270,363],[749,274,318]],5,steel,'fog pocket');
+    if(c.night){
+      f2Lamp(c,'fog',[x,.332,fogZ+.009],n,0,0,C.fog,{round:true,r:.058,flat:true,rim:.009,depth:.056});
+    }else{
+      patch([[591,272,294],[600,270,334],[632,269,381],[665,270,393],[698,271,385],[727,274,357],[745,278,319]],9,C.base,'fog cover');
+      c.addLamp('fog',[x,.332,fogZ],n,.058,0,0,{...f2LensAxes(n),shield119:true});
+    }
+    // Narrow outboard brake duct follows the return into the wheel arch.
+    const gill=[[786,585,242,457],[805,546,230,480],[818,504,224,488],[828,459,229,493],[833,434,239,491]];
+    vireoStrip129(body,'cooling gill',gill.map(([x,z,b,t])=>[V(x+4,b,z+7),V(x+4,t,z-6)]),steel,front);
+    vireoStrip129(body,'cooling gill',gill.slice(1,4).map(([x,z,b,t])=>[V(x+8,b+5,z+7),V(x+8,t-7,z-4)]),dark,front);
+    vireoStrip129(trim,'lip',Q.map(r=>[r[0],[r[0][0],r[0][1]-.012,r[0][2]+.003]]),K0,front);
+  }));
+  f2On(c,'bumperR',()=>{
+    const R=[[0,670],[291,664],[501,650],[622,630],[711,598],[764,558],[798,500],[810,404]];
+    const ref=[0,.38,zr-.22];
+    mir(sd=>{
+      const P=(x,y,z)=>[sd*x*.001,y*.001,zr-z*.001];
+      const rows=R.map(([x,z])=>{
+        const a=x/810;
+        return [P(x-22*a,223+24*a,z-89),P(x-4*a,248+11*a,z-22),P(x,293,z-4),
+          P(x+5*a,404,z),P(x,501,z-5),P(x-12*a,534,z-27),P(x-38*a,538,z-108)];
+      });
+      vireoStrip129(body,'bumper',rows,C.base,ref);
+      vireoStrip129(body,'bumper joint',rows.map(q=>[q[5],[q[5][0],q[5][1]+.004,q[5][2]]]),dark,ref);
+    });
+    f2Lamp(c,'rfog',[0,.363,zr-.674],[0,0,-1],.169,.067,C.tail,
+      {flat:true,shape:()=>f2Ring(1,16).map(([x,y])=>[x*.0845,y*.0335]),depth:.016,rim:.007});
+    ckBox(trim,[0,.247,zr-.654],[.326,.023,.006],K0);
+  });
+}
+CK_PARTS.vireo129=c=>{
+  vireoBumper129(c);
+  vireoLens129(c,false);
+  vireoLens129(c,true);
+  vireoPanels129(c);
+};
+// Arch over the tailgate, swept in plan. Two hollow-sided uprights grow
+// from the hatch into a cambered blade. Keep the lower rail clear of glass.
+function vireoWing129(c,span){
+  const {body,C,mir,fine}=c,z=c.axles[1][0],half=span/2;
+  const stations=[0,.25,.46,.533,.571,.596];
+  const top=x=>{
+    const u=x*x/.36;
+    return [x,z-.359+.045*u,1.289-.039*u,.212-.003*u,.05,.043];
+  };
+  foil115(body,[...stations.slice(1).reverse().map(x=>-x),...stations].map(top),C.base,fine,'upper blade');
+  foil115(body,[-.597,-.46,0,.46,.597].map(x=>[x,z-.058+x*x*.094,1.141-.132*x*x,.168,.042,.041]),C.base,false,'hatch bridge');
+  mir(sd=>{
+    // Horizontal rings follow the section where the wing meets the C-pillar.
+    const rows=[[.99,.131,.269,.568,.041],[1.059,.093,.335,half-.0415,.0415],
+      [1.138,.188,.405,.586,.035],[1.206,.261,.469,.588,.031],
+      [1.259,.316,.51,.578,.035],[1.301,.355,.518,.562,.038],[1.323,.399,.501,.549,.029]];
+    const section=[[0,.5],[.084,.82],[.55,1],[.94,.86],[1,.41],[.88,.09],[.26,0],[.047,.2]];
+    const rings=rows.map(([y,a,b,x,r])=>section.map(([u,v])=>[sd*(x+r*(2*v-1)),y,z-ckLerp(a,b,u)]));
+    body.begin('wing upright',null,true,true);
+    for(let i=1;i<rings.length;i++){
+      const [a,b]=sd===-1?[rings[i-1],rings[i]]:[rings[i],rings[i-1]];
+      for(let j=0;j<a.length;j++){
+        const k=(j+1)%a.length;
+        body.quad(a[j],b[j],b[k],a[k],C.base);
+      }
+    }
+    const a=sd<0?rings[0]:rings.at(-1),b=sd<0?rings.at(-1):rings[0];
+    for(let i=2;i<a.length;i++){
+      body.tri(a[0],a[i-1],a[i],C.base);
+      body.tri(b[0],b[i],b[i-1],C.base);
+    }
+    body.end();
+    for(const x of [.192,.39]){
+      const [,f,y,d]=top(x);
+      ckBox(body,[sd*x,y+.079,f-d*.68],[.007,.045,.133],C.base,[.207,0,0]);
+    }
+  });
+  f2Lamp(c,'tail',[0,1.204,z-.229],[0,0,-1],.254,.022,C.tail,
+    {flat:true,rim:.004,depth:.019,shape:'soft',rec:{cells:[['tred','stop',0,1,0,1]]}});
+}
+function vireoPanels129(c){
+  const {body,trim,axles,C,mir,topAtX,surfX,fine}=c;
+  const a=axles[0][0],r=axles[1][0],black=[.008,.01,.013],steel=[.27,.29,.315];
+  const down=[0,-1,a],front=[0,.45,a],rear=[0,.67,r];
+  const panel=(kind,p,w,h,k,n=-1,ch=.005)=>f2Panel(body,p,[1,0,0],[0,1,0],[0,0,n],f2Oct(w,h,ch),k,kind);
+  const hood=(x,d,h)=>[x,topAtX(a+d,x)+h,a+d];
+  mir(sd=>{
+    const strip=(kind,path,k,ref=front)=>vireoStrip129(body,kind,path,k,ref);
+    const point=(x,y,d)=>[sd*x*.001,y*.001,a+d*.001];
+    const bonnet=(x,d,h=4)=>hood(sd*x*.001,d*.001,h*.001);
+    // Thin upper slot and inset silver separator dipping toward the centre.
+    const grille=[[0,493,581,796],[79,495,582,794],[212,497,581,785],[302,504,578,768],[333,544,578,739]];
+    strip('grille',grille.map(([x,b,t,z])=>[point(x,b,z),point(x,t,z-63)]),black);
+    strip('grille spar',[[61,523,776],[154,526,774],[265,530,763],[329,534,752]].map(([x,y,z])=>[point(x,y,z+5),point(x,y+16,z-6)]),C.base);
+    strip('bonnet lip',grille.map(([x,b,t,z])=>[point(x,t,z-64),point(x,t+7,z-78)]),C.base);
+    strip('bonnet paint',[[0,435,651],[185,441,645],[248,453,636],[330,487,629],[420,509,602],[479,524,536]]
+      .map(([x,b,t])=>[bonnet(x,b,7),bonnet(x,(b+t)/2,8),bonnet(x,t,7)]),C.band,down);
+    const accent=[[340,552,555,719],[429,587,606,679],[511,616,640,608],[582,642,665,532],[654,661,683,448],[715,672,691,368],[754,667,689,327],[779,640,682,320],[795,601,667,330],[800,576,630,350]];
+    strip('lamp sweep',accent.map(([x,b,t,z])=>[point(x,b,z),point(x,t,z-(t-b)*.88)]),C.band);
+    // Bonnet cut-outs. Inner edges separated by 316.7 mm, outer pair at
+    // the shoulders near the scuttle. The vane tips stand above the mesh.
+    const big=[[158.35,175,267],[166,164,288],[200,163,294],[329,154,286],[441,130,261],[470,136,253],[506.15,236,241]];
+    const small=[[471,-121,-68],[505,-127,-66],[564,-138,-81],[580,-132,-97]];
+    for(const [name,rows] of [['extractor',big],['scuttle duct',small]]){
+      strip(name,rows.map(([x,b,t])=>[bonnet(x,b,6),bonnet(x,t,6)]),black,down);
+      strip('pressed return',rows.map(([x,b,t])=>[bonnet(x,t,7),bonnet(x,t+13,11),bonnet(x,t+21,3)]),steel,down);
+      if(fine)for(const v of [.28,.55,.82])strip('extractor mesh',rows.slice(0,-1).map(([x,b,t])=>{
+        const z=ckLerp(b,t,v);
+        return [bonnet(x,z,9),bonnet(x,z+4,9)];
+      }),[.065,.076,.084],down);
+    }
+    strip('bonnet shut',[[632,-264],[619,-91],[604,92],[571,229],[545,373],[496,533],[455,600],[377,659]]
+      .map(([x,z])=>[bonnet(x,z,5),bonnet(x+4,z,5)]),black,down);
+    for(const [x,z] of [[.534,.369],[.444,-.051]]){
+      const p=hood(sd*x,z,.004);
+      ckCyl(body,p,[p[0],p[1]+.006,p[2]],.015,black,7,true);
+      ckBox(body,[p[0],p[1]+.01,p[2]],[.023,.005,.007],steel);
+    }
+
+    // Door skin and the sill stripe use lateral samples of the built shell.
+    const P=(z,y,e=.005)=>[sd*(surfX(a-z,y)+e),y,a-z];
+    const side=(kind,path,k)=>strip(kind,path,k,[0,.43,a-1.2]);
+    const graphics=[[.409,.26,.319],[.6,.26,.334],[.76,.26,.357],[1.1,.26,.386],[1.4,.26,.433],[1.69,.26,.518],[1.84,.26,.547],[1.984,.26,.549],[2.041,.267,.553],[2.058,.41,.554],[2.083,.488,.547]];
+    side('sill paint',graphics.map(([z,b,t])=>[0,.25,.5,.75,1].map(k=>P(z,ckLerp(b,t,k),.006))),C.band);
+    side('door rib',[[.488,.417],[.548,.417],[.845,.423],[1.28,.44],[1.625,.462],[1.72,.47],[1.977,.49],[2.033,.503]]
+      .map(([z,y],j)=>[P(z,y-.008,.005),P(z,y,.011),P(z,y+(j===0||j===7?.007:.019),.006)]),C.base);
+    for(const path of [
+      [[.543,.765],[.554,.648],[.561,.478],[.568,.337],[.592,.286],[.643,.276],[1.12,.276],[1.484,.276],[1.584,.287]],
+      [[1.584,.287],[1.631,.348],[1.658,.474],[1.686,.636],[1.695,.79]]]){
+      side('door shut',path.map(([z,y],i)=>{
+        const [p,q]=path[Math.max(0,i-1)],[u,v]=path[Math.min(path.length-1,i+1)],d=.004/Math.hypot(v-q,u-p);
+        return [P(z,y,.009),P(z+d*(q-v),y+d*(u-p),.009)];
+      }),black);
+    }
+    const pull=[[1.439,.696,.703],[1.458,.676,.718],[1.508,.666,.724],[1.55,.669,.722],[1.586,.69,.712],[1.591,.699,.706]];
+    side('door cup',pull.map(([z,b,t])=>[P(z,b),P(z,t)]),[.087,.096,.101]);
+    side('door pull',pull.map(([z,b,t])=>[P(z,(b+t)/2,.014),P(z,t,.012)]),C.base);
+    const key=P(1.574,.652,.004);
+    ckCyl(body,key,[key[0]+sd*.009,key[1],key[2]],.011,steel,7,true);
+    // Lid recess with the rounded pull above the plate and external pins.
+    const back=(x,y,d)=>[sd*x*.001,y*.001,r-d*.001];
+    const arch=[[0,572,742],[167,574,739],[267,579,735],[306,598,727],[334,649,720],[342,679,704]];
+    strip('plate recess',arch.map(([x,b,t])=>[back(x,b,581),back(x,b+.65*(t-b),579),back(x,t,556)]),[.22,.235,.258],rear);
+    strip('hatch pull',arch.map(([x,b,t])=>[back(x,Math.min(t-10,687),589),back(x,t-6,587),back(x,t,550)]),C.base,rear);
+    strip('hatch seam',[[387,548,581],[454,550,581],[486,565,581],[493,608,581],[496,662,570],[509,737,515],[538,795,443],[613,845,378],[624,899,296]]
+      .map(([x,y,d])=>[back(x,y,d),back(x+4,y-3,d)]),black,rear);
+    ckCyl(body,back(429,604,563),back(429,604,587),.022,steel,8,true);
+    ckCyl(body,back(429,604,586),back(429,604,591),.009,black,6,true);
+    ckBox(body,back(426,605,594),[.047,.006,.005],C.white);
+  });
+  // The game keeps its own crest, race number and player colours.
+  f2Panel(body,[0,.536,a+.783],[1,0,0],[0,.8,-.6],[0,.6,.8],
+    [[-.059,-.052],[.059,-.052],[.087,.063],[-.087,.063]],C.base,'grille surround');
+  f2Panel(body,[0,.536,a+.788],[1,0,0],[0,.8,-.6],[0,.6,.8],
+    [[-.053,-.045],[.053,-.045],[.079,.061],[-.079,.061]],C.pin,'grille centre');
+  for(const sd of [-1,1])ckCyl(body,[0,.518,a+.805],[sd*.031,.564,a+.77],.006,C.white,5,false);
+  panel('plate frame',[0,.626,r-.585],.393,.099,black);
+  panel('plate',[0,.626,r-.59],.378,.084,[.89,.56,.055]);
+  panel('trim',[0,.704,r-.593],.047,.033,C.pin);
+  panel('hatch joint',[0,.544,r-.583],.791,.004,black);
+  panel('front plate',[0,.242,a+.868],.325,.047,C.white,1);
+  // A short rally plate in the same segmented lettering as the doors.
+  if(fine)for(const rearPlate of [false,true]){
+    const d=rearPlate?-1:1,w=rearPlate?.014:.009,y=rearPlate?.626:.242,z=rearPlate?r-.593:a+.872;
+    const strokes=[[-1,1,0],[1,1,0],[-1,-1,0],[1,-1,0],[0,2,1],[0,0,1],[0,-2,1]];
+    ['0123456','023456','5','12456','03456'].forEach((segments,i)=>{
+      for(const j of segments){
+        const [u,v,h]=strokes[j],x=(3.9*(i-2)+u)*w*d;
+        panel('registration',[x,y+v*w,z],(h?1.98:.47)*w,(h?.47:1.78)*w,black,d,0);
+      }
+    });
+  }
+  for(const [x,d,h] of [[.223,1.778,.293],[-.241,1.82,.212],[.139,2.244,.346]]){
+    const z=a-d,y=topAtX(z,x);
+    ckCyl(body,[x,y-.008,z],[x,y+.016,z],.014,black,6,true);
+    ckCyl(body,[x,y+.016,z],[x,y+h,z-.025],.0027,black,3,false);
+  }
+}
+
+// Twin moulded binnacles and curved centre switch tower. The driver's LCD,
+// shift lights and night backlight still use the live instruments in the kit.
+function vireoDash129(s,M,hw,y,z,front,bottom,floor,xd,xc,fine){
+  const alloy=[.306,.319,.325],satin=[.168,.178,.184],black=M.skin,white=[.77,.77,.711];
+  const dark=[.005,.006,.007],red=[.76,.016,.007];
+  const centre=[0,(y+bottom)/2,(z+front)/2];
+  const strip=(kind,rows,k,ref=centre)=>vireoStrip129(s,kind,rows,k,ref);
+  const panel=(x,b,a,w,h,k,r=.004)=>f2Panel(s,[x,b,a],[1,0,0],[0,1,0],[0,0,-1],f2Oct(w,h,r),k,'instrument');
+  const rails=[-hw,-hw+.052,-.448,-.292,-.138,0,.138,.292,.448,hw-.052,hw];
+  const rim=rails.map(x=>{
+    const v=Math.pow(Math.abs(x)/hw,4),b=y-.02*v,a=z+.035*v;
+    return [[x,bottom+.011,front],[x,bottom,a+.055],[x,bottom+.035,a+.011],
+      [x,b-.05,a],[x,b-.019,a+.012],[x,b,a+.064],[x,b+.003,front-.07],[x,b-.02,front]];
+  });
+  strip('fascia',rim,M.dash);
+  for(const e of [rim[0],rim.at(-1)]){
+    s.begin('fascia end',centre,false);
+    for(let i=2;i<e.length;i++)s.tri(e[0],e[i-1],e[i],M.dash);
+    s.end();
+  }
+  for(const x of [xd,xc]){
+    const ring=[[-.164,-.063],[-.162,.012],[-.144,.053],[-.103,.081],[-.055,.093],
+      [0,.096],[.055,.093],[.103,.081],[.144,.053],[.162,.012],[.164,-.063]];
+    const hood=ring.map(([u,v])=>[[x+u*.92,y+v*.88-.011,z-.069],[x+u,y+v,z-.081],
+      [x+u*.983,y+v-.003,z+.026],[x+u*.84,y+v*.672-.019,z+.124],[x+u*.75,y-.043,z+.203]]);
+    // Wind the lip continuously around the inner return and onto the
+    // upper surface, even at the back where the cowl meets the crash pad.
+    strip('binnacle',hood.slice().reverse(),black,null);
+    strip('binnacle lining',hood.slice().reverse().map(r=>[[r[0][0],r[0][1],z+.016],r[0]]),dark,null);
+    const plate=hood.map(r=>r[0]);
+    s.begin('binnacle back',[x,y,z+.25],false);
+    for(let i=1;i<plate.length;i++){
+      const a=plate[i-1],b=plate[i];
+      s.quad([a[0],y-.098,z],[a[0],a[1],z],[b[0],b[1],z],[b[0],y-.098,z],black);
+    }
+    s.end();
+    if(x===xc){
+      ckBox(s,[x,y-.007,z-.019],[.222,.12,.053],dark);
+      panel(x,y+.002,z-.047,.171,.071,[.132,.176,.135]);
+      if(fine)for(let j=0;j<5;j++)panel(x+.047-.026*j,y+.007,z-.048,.014,.023,[.063,.08,.067],.002);
+      for(let j=0;j<6;j++)panel(x-.072+j*.029,y-.047,z-.048,.018,.009,j?alloy:red);
+    }
+    const u=Math.sign(x)*(hw-.058);
+    panel(u,y-.099,z+.006,.108,.078,satin,.022);
+    panel(u,y-.099,z+.004,.099,.068,dark,.02);
+    for(let k=-2;k<=2;k++)panel(u,y-.099+.011*k,z+.001,.087-.005*Math.abs(k),.004,M.dash);
+  }
+  // Stack section given by height relative to the dash and depth towards
+  // the occupants. Sample the same curve for mounting the switch bodies.
+  const profile=[[floor+.047-y,.245],[-.432,.217],[-.334,.201],[-.311,.179],
+    [-.214,.119],[-.146,.103],[-.099,.085],[-.07,.061],[-.011,.035],[.026,.008],[.039,-.04],[.002,-.152]];
+  const depth=b=>z-f2Pwl(profile,b);
+  const row=profile.map(([v,d])=>[[-.124,y+v,z-d],[-.116,y+v,z-d-.008],[.116,y+v,z-d-.008],[.124,y+v,z-d]]);
+  strip('switch tower',row,satin,[0,y-.22,z+.233]);
+  for(const sd of [-1,1]){
+    const edge=row.map(q=>q[sd>0?3:0]);
+    strip('tower side',edge.slice(0,-1).map(a=>[a,[a[0],a[1],z+.17]]),[.102,.108,.112],[0,y-.2,z]);
+    const b=edge.at(-2),q=edge.at(-1);
+    s.begin('tower return',[0,y-.2,z],false);
+    s.tri(b,q,[q[0],b[1],z+.17],satin);
+    s.end();
+    const vent=(w,h,d,k)=>{
+      const X=sd*.056;
+      f2Panel(s,[X,y-.018,depth(-.018)-d],[1,0,0],[0,.83,.56],[0,.56,-.83],f2Oct(w,h,.018),k,'centre vent');
+    };
+    vent(.105,.093,.022,alloy);
+    vent(.096,.083,.024,black);
+    for(let i=-2;i<=2;i++){
+      const v=-.018+i*.012;
+      ckBox(s,[sd*.056,y+v,depth(v)-.03],[.081-Math.abs(i)*.004,.004,.009],M.dash);
+    }
+  }
+  for(const [v,xs] of [[-.092,[-.075,0,.075]],[-.161,[-.064,.046]],[-.225,[-.069,.028]],[-.274,[-.054,.02,.083]],
+    [-.324,[-.04,.03,.089]],[-.389,[-.048,.039]],[-.452,[-.062,.011,.08]]]){
+    for(const x of xs){
+      const a=depth(v)-.013, b=y+v;
+      const master=v===-.324&&x===.03,rot=v===-.161&&x<0;
+      if(fine){
+        panel(x,b+.013,depth(v+.013)-.018,.026,.009,white,.001);
+        ckCyl(s,[x,b,a+.009],[x,b,a-.004],rot?.023:.012,alloy,6,true);
+      }
+      if(rot)ckCyl(s,[x,b,a],[x,b,a-.027],.014,black,8,true);
+      else ckCyl(s,[x,b,a+.008],[x,b+.006,a-.022],master?.009:.004,master||v===-.452?red:black,5,true);
+      if(master)ckBox(s,[x,b+.006,a-.028],[.049,.013,.011],red,[0,0,-.34]);
+    }
+  }
+  // Close off the two footwells under the fascia and fold the kick plate
+  // down onto the front edge of the cabin floor.
+  for(const x of [xd,xc]){
+    const a=front-.028;
+    strip('footwell',[-1,1].map(sign=>{
+      const u=x+.235*sign;
+      return [[u,floor+.012,z-.019],[u,floor+.012,a-.081],[u,floor+.112,a],[u,bottom+.093,a]];
+    }),M.dash,[x,floor-.26,front+.71]);
+  }
+  // Top clock and demister.
+  ckBox(s,[0,y+.054,z+.104],[.178,.055,.103],black);
+  panel(0,y+.052,z+.05,.125,.031,[.094,.134,.102]);
+  for(const u of [xc,xd])ckBox(s,[u,y+.004,front-.078],[.24,.006,.029],black);
+}
+function vireoControls129(g,o,bi,L,lo){
+  const fix=[[bi.Fix,1]],shift=[[bi.Lever,1]],pull=[[bi.HB,1]],X=[1,0,0],Y=[0,1,0],Z=[0,0,1];
+  const b=o.leverBase,t=o.leverTop,h=o.hb.base,u=o.hb.top;
+  const metal=[.47,.456,.415],ochre=[.59,.257,.059],black=L.hub;
+  const d=cv3.norm(cv3.sub(t,b)),a=cv3.norm(cv3.sub(u,h)),p=cv3.cross(a,X);
+  const shaft=(start,dir,cross,shape,color,bones,n=6)=>g.loft(shape.map(([q,r,w])=>({
+    c:cv3.madd(start,dir,q),X,Y:cross,rx:r,ry:w||r,rh:.34,w:bones,k:color})),lo?5:n,true,true);
+  g.box(b,X,Y,Z,[.027,.031,.056],black,.42,fix);
+  const len=cv3.len(cv3.sub(t,b));
+  // Shift carrier and pivot cheeks stay fixed on the tunnel.
+  for(const sign of [-1,1]){
+    g.box(cv3.add(b,[sign*.02,.058,0]),X,Y,Z,[.005,.084,.031],metal,.38,fix);
+    g.box(cv3.add(h,[sign*.015,.001,.036]),X,Y,Z,[.004,.024,.081],black,.45,fix);
+  }
+  shaft(b,d,cv3.cross(d,X),[[0,.012],[.14,.012],[.16,.007],[len-.008,.008]],metal,shift);
+  shaft(t,d,cv3.cross(d,X),[[-.034,.013],[-.006,.024],[.013,.023],[.023,.015],[.026,.007]],ochre,shift,10);
+  g.box(h,X,Y,Z,[.022,.023,.056],metal,.42,fix);
+  const length=cv3.len(cv3.sub(u,h)),run=length-.086;
+  if(!lo){
+    // Clevis pins at the lever pivot and the hydraulic pushrod.
+    for(const v of [b,h])g.loft([-.029,.029].map(x=>({c:cv3.madd(v,X,x),
+      X:Y,Y:Z,rx:.012,ry:.012,rh:.4,w:fix,k:L.hub})),7,true,true);
+    g.box(cv3.add(b,[0,.117,-.012]),X,Y,Z,[.026,.014,.028],L.hub,.31,shift);
+    g.box(cv3.add(b,[0,.175,0]),X,Y,Z,[.013,.014,.016],black,.35,shift);
+  }
+  // Twin webs and cross pieces leave four open slots through the handle.
+  for(const sign of [-1,1])g.box(cv3.madd(cv3.madd(h,a,run/2),p,.017*sign),X,p,a,[.008,.0045,run/2],metal,.38,pull);
+  for(let i=0;i<=4;i++)g.box(cv3.madd(h,a,run*i/4),X,p,a,[.008,.018,.006],metal,.38,pull);
+  shaft(h,a,p,[[run-.006,.013,.021],[run+.009,.014],[length,.013],[length+.004,.01]],L.grip,pull,9);
+}
+function vireoBoot129(s,M,z,floor,fine){
+  const y=floor+.206,top=y+.203;
+  const metal=[.294,.292,.274];
+  ckBox(s,[0,y-.093,z],[.88,.18,.801],M.skin);
+  ckBox(s,[-.378,y-.029,z],[.15,.153,.665],M.skin);
+  ckCyl(s,[-.389,y+.049,z-.149],[-.389,y+.056,z-.149],.061,metal,10,true);
+  ckCyl(s,[-.389,y+.053,z-.149],[-.389,y+.098,z-.149],.019,[.93,.6,.012],7,true);
+  ckCyl(s,[-.514,top+.036,z+.33],[.514,top+.036,z+.33],.019,M.cage,8,true);
+  for(const sd of [-1,1]){
+    const x=sd*.49;
+    ckCyl(s,[x,y-.193,z+.33],[x,top+.036,z+.33],.073,metal,8,true);
+    ckCyl(s,[x,top+.036,z+.33],[sd*.395,1.048,z+.731],.018,M.cage,6,false);
+  }
+
+  ckCyl(s,[0,y-.005,z],[0,top,z],.317,M.skin,fine?22:14,true);
+  ckCyl(s,[0,top,z],[0,top+.008,z],.191,M.cage,16,true);
+  ckCyl(s,[0,top+.007,z],[0,top+.01,z],.162,M.face,14,true);
+  if(fine)for(let i=0;i<8;i++)ckBox(s,[0,top+.013,z],[.35,.009,.013],M.cage,[0,i*Math.PI/8,0]);
+  ckCyl(s,[0,top+.013,z],[0,top+.023,z],.061,M.cage,9,true);
+  for(const t of [0,2.094,-2.094]){
+    const edge=[.32*Math.sin(t),top+.021,z+.32*Math.cos(t)],end=[.386*Math.sin(t),y,z+.386*Math.cos(t)];
+    vireoStrip129(s,'spare restraint',[[0,top+.031,z],edge,end].map(([x,h,b])=>
+      [-1,1].map(i=>[x+i*.021*Math.cos(t),h,b-i*.021*Math.sin(t)])),M.face,[0,y,z]);
+  }
+}
+
+// Removable night equipment. The tray sits on the sloping bonnet and
+// the outer lamps toe out, with a common skirt returning into the panel.
+CK_PARTS.vireoPod129=c=>{
+  const {body,trim,C,mir,topAtX}=c,z=c.axles[0][0]+.562;
+  mir(sd=>{
+    const M=[[0,.845],[.088,.866],[.188,.844],[.28,.852],[.354,.829],[.39,.786],[.412,.716]];
+    const rows=M.map(([x,y])=>{
+      const a=z-.24*x*x,b=a-.235+x*.206;
+      return [[sd*x,topAtX(a,sd*x)-.009,a],[sd*x,y-.004,a],[sd*x,y,a-.038],
+        [sd*x*.99,ckLerp(y,topAtX(b,x),.41),ckLerp(a,b,.63)],[sd*x*.968,topAtX(b,x)-.008,b]];
+    });
+    vireoStrip129(body,'lamp pod',rows,C.base,[0,.46,z-.23]);
+    vireoStrip129(trim,'lamp mask',rows.slice(0,-1).map(([a,b])=>
+      [[a[0],a[1]+.011,a[2]+.003],[b[0],b[1]-.008,b[2]+.004]]),c.K0,[0,.71,z-.34]);
+    for(const x of [.093,.279]){
+      const n=f2V.norm([sd*(x>.1?.183:.034),.012,1]),p=[sd*x,x>.1?.754:.764,z+.022-.24*x*x];
+      f2Lamp(c,'aux',p,n,0,0,C.lamp,{round:true,r:.075,flat:true,depth:.066,rim:.009});
+    }
+  });
+};
+
 const WRC_STYLE = {
-  vireo_4t: L => ({ name: 'Vireo 4T', layout: 'Three-door hatchback, front transverse turbo four, four-wheel drive', flare: 'round', archSeg: 4, rim: ['spokes', 6, '#e9e7e0'],
-    livery: { base: '#1d5e3a', band: '#f2efe6', pin: '#e2b21c', roof: '#f2efe6', hood: '#1d5e3a' }, frame: 'black', mudflaps: WRC_FLAPS('white'),
-    pillarFace: 'body', winEdge: 'full', visorCrown: true, mirrorOut: 0.09, glIn: 0.05, // (the pillars body colour above the windows' black surround, as drawn)
-    aero: [['f2Bumpers', {}], ['f2Splitter', { out: 0.02 }],
-      // a wide oval intake low in the bumper, a slot above it; long swept headlamps reaching up the wings
-      ['f2Openings', { items: [{ x: 0, y: 0.31, w: 1.0, h: 0.18, shape: 'oval' }] }],
-      ['f2HeadLamps', { x: 0.58, y: 0.6, w: 0.42, h: 0.1, shape: 'sweep', sk: 0.05, fwd: 0.15, bend: true }], ['f2Grille', { y: 0.47, w: 0.6, h: 0.03, ch: 0.01 }], ['f2FogLamps', { x: 0.7, y: 0.28, r: 0.04 }],
-      ['f2TailLamps', { x: 0.62, y: 0.69, w: 0.24, h: 0.19, shape: 'soft', sk: 0.06, wrap: 0.75 }], ['f2RearLamps', { x: 0.38, y: 0.36, w: 0.1, h: 0.045 }],
-      ['f2Openings', { front: false, items: [{ x: 0, y: 0.27, w: 0.7, h: 0.07, ch: 0.02 }] }], ['f2Plates', { rear: { y: 0.59 }, tow: { x: 0.3, y: 0.24 } }], ['f2BonnetPlate', { at: 0.35 }],
-      // two vents across the bonnet ahead of the screen; a low roof scoop; a steeply raked wing over the hatch on plates along its slope
-      ['louvres', { panels: [{ x: 0.25, z: rz(L, -0.27), w: 0.3, len: 0.12, n: 3 }, { x: -0.25, z: rz(L, -0.27), w: 0.3, len: 0.12, n: 3 }], sunken: true }],
-      ['roofScoopAir', { at: 0.0, w: 0.3, h: 0.045, len: 0.26 }], ['lmWing', { x: 2.66, y: 0.98, span: 1.2, chord: 0.45, ang: 0.65, th: 0.04, plates: { kind: 'rake', h: 0.22, d: 0.8 } }],
-      ['sideSkirts', {}], ['wideFenderBlisters', {}]] }),
+  vireo_4t: L => ({ name: 'Vireo 4T', vireo129: true, noAntenna: true, noFiller: true, numZ: rz(L,.872), layout: 'Three-door hatchback, front transverse turbo four, four-wheel drive',
+    flare: 'round', archSteps: 10, rim: ['monte', 16, '#f0f0ed'],
+    livery: { base: '#c0c4c7', band: '#c52131', pin: '#1f2f4b', roof: '#c0c4c7', hood: '#c0c4c7' },
+    frame: 'black', mudflaps: WRC_FLAPS('white'), pillarFace: 'body', winEdge: 'full', visorCrown: true, glIn: 0.05,
+    aero: [['vireo129', {}], ['lmWing', { vireo129: true, span: 1.247 }], ['vireoPod129', { night: true }], ['roofScoopAir', { at: .027, w: .289, h: .059, len: .237 }],
+      ['sideSkirts', { color: 'band', h: .034, drop: .047, out: .019 }], ['wideFenderBlisters', {}]] }),
   quintel_4t: L => ({ name: 'Quintel 4T', layout: 'Three-door coupe, front transverse turbo four, four-wheel drive', flare: 'round', archSeg: 4, rim: ['spokes', 10, '#c9ccd1'],
     livery: { base: '#e8e4da', band: '#e8762d', pin: '#23323c', roof: '#e8762d', hood: '#e8e4da' }, frame: 'black', mudflaps: WRC_FLAPS('band'),
     pillarFace: 'body', winEdge: 'full', visorCrown: true, mirrorOut: 0.06, glIn: 0.06, // (the pillars body colour above the windows' black surround, as drawn)
@@ -37851,6 +38323,11 @@ for (const S of CARS_WRC) { const L = WRC_LANDMARKS[S.id]; if (L) { Object.assig
 function wrcDesign(id) {
   const L = WRC_LANDMARKS[id], SH = WRC_SHAPE[id], S = CARS_WRC.find(c => c.id === id), st = WRC_STYLE[id](L);
   const cockpit = Object.assign(WRC_COCKPIT(S), { seatZ: rz(L, f2SeatX(L, SH)) });
+  if (st.vireo129) Object.assign(cockpit, {
+    screen: 'lcd', fia: true, inner: { dash: '#37383c', cage: '#dee0dc', floor: '#626363' },
+    leverAt: [[.143,.188,.447],[.143,.552,.436]],
+    hbAt: [[.067,.184,.148],[.067,.459,.328]]
+  });
   // 15-inch gravel wheels, the tyres at the spec's section widths
   return Object.assign({ track: L.track.slice(), rimR: 0.1905, tyreHalf: [S.tyres[0] / 2000, S.tyres[1] / 2000], exhaust: { x: 0.44, y: 0.24, tip: SH.tail.db + 0.04, r: 0.05 },
     faces: 'custom', lamps: { front: null, rear: null }, cockpit, numZ: rz(L, f2NumX(L, SH)), landmarks: L, shape: SH }, st, f2Loft(L, SH),
@@ -55734,9 +56211,10 @@ function crewControls(g, R0, o, bi, L) {
     g.box(c, wd(cv3.norm([0.4, -0.9, 0])), wd(cv3.norm([0.9 * sd, 0.4 * sd, 0])), wd([0, 0, 1]), [0.034, 0.019, 0.0035], L.carbon, 0.35, pb); }
   // the column's end into the boss (the column itself is the cabin's)
   if (o.works110) return controls110(g,o,bi,L,lo);
+  if (o.vireo129) vireoControls129(g,o,bi,L,lo);
   // ---- the gear lever ----
   // (an automatic's selector drawn as a sequential's short lever in its gate box, left in drive)
-  if (o.lever === 'H' || o.lever === 'seq' || o.lever === 'auto') { const lb = o.leverBase, lt = o.leverTop, gb = [[bi.Lever, 1]], d = cv3.norm(cv3.sub(lt, lb)), x = cv3.norm(cv3.cross(d, [0, 0, 1])), y = cv3.cross(d, x);
+  else if (o.lever === 'H' || o.lever === 'seq' || o.lever === 'auto') { const lb = o.leverBase, lt = o.leverTop, gb = [[bi.Lever, 1]], d = cv3.norm(cv3.sub(lt, lb)), x = cv3.norm(cv3.cross(d, [0, 0, 1])), y = cv3.cross(d, x);
     if (o.lever === 'H') {
       g.loft([[0, 0.05], [0.025, 0.04], [0.05, 0.022], [0.08, 0.014]].map(([t, r]) => ({ c: cv3.madd(lb, d, t), X: x, Y: y, rx: r, ry: r, rh: 0.8, w: t < 0.03 ? [[bi.Fix, 1]] : gb, k: L.gaiter })), 10, false, false);
       g.loft([[0.06, 0.0075], [cv3.len(cv3.sub(lt, lb)) - 0.01, 0.0072]].map(([t, r]) => ({ c: cv3.madd(lb, d, t), X: x, Y: y, rx: r, ry: r, rh: 0.2, w: gb, k: L.shaft })), 8, false, false);
@@ -55749,7 +56227,7 @@ function crewControls(g, R0, o, bi, L) {
     } }
   // ---- the handbrake: a tall hydraulic lever beside the driver's knee, or (the 1970s) a lever lying back along the
   // tunnel, its button at the end ----
-  if (o.hb.kind !== 'none') { const hb = o.hb, hbB = [[bi.HB, 1]], d = cv3.norm(cv3.sub(hb.top, hb.base)), x = cv3.norm(cv3.cross(d, [1, 0, 0])), y = cv3.cross(d, x), L1 = cv3.len(cv3.sub(hb.top, hb.base));
+  if (!o.vireo129 && o.hb.kind !== 'none') { const hb = o.hb, hbB = [[bi.HB, 1]], d = cv3.norm(cv3.sub(hb.top, hb.base)), x = cv3.norm(cv3.cross(d, [1, 0, 0])), y = cv3.cross(d, x), L1 = cv3.len(cv3.sub(hb.top, hb.base));
     if (hb.kind === 'knob') { g.loft([[0, 0.006], [L1 - 0.012, 0.006]].map(([t, r]) => ({ c: cv3.madd(hb.base, d, t), X: x, Y: y, rx: r, ry: r, rh: 0.3, w: hbB, k: L.shaft })), 6, false, false);
       g.loft([[L1 - 0.016, 0.012], [L1 - 0.01, 0.021], [L1 + 0.002, 0.021], [L1 + 0.006, 0.015]].map(([t, r]) => ({ c: cv3.madd(hb.base, d, t), X: x, Y: y, rx: r, ry: r, rh: 0.6, w: hbB, k: L.knob })), lo ? 8 : 12, false, true); }
     else { g.box(cv3.add(hb.base, [0, -0.01, 0]), [1, 0, 0], [0, 1, 0], [0, 0, 1], hb.kind === 'hyd' ? [0.028, 0.03, 0.05] : [0.03, 0.02, 0.06], L.hub, 0.5, [[bi.Fix, 1]]);
@@ -55760,7 +56238,7 @@ function crewControls(g, R0, o, bi, L) {
   o.pedals.forEach((pd, i) => { if (i === 0 && o.feet && o.feet.noClutch) return; const pb = [[bi['Pedal' + i], 1]], arm0 = pd.hinge, pad = pd.pad, d = cv3.norm(cv3.sub(pad, arm0)), x = [1, 0, 0], y = cv3.cross(d, x);
     g.loft([[arm0, 0.007], [pad, 0.007]].map(([c, r]) => ({ c, X: x, Y: y, rx: r * 1.3, ry: r, rh: 0.3, w: pb, k: L.shaft })), 6, false, false);
     g.box(pad, [1, 0, 0], pd.Y, pd.N, [i === 2 ? 0.023 : 0.034, i === 2 ? 0.05 : 0.036, 0.005], L.pedal, 0.35, pb);
-    if(W.works && !lo && W.works!=='pad') {
+    if((W.works || o.vireo129) && !lo && W.works!=='pad') {
       const at=(x,y)=>cv3.at(pad,[1,0,0],pd.Y,pd.N,x,y,0.0058);
       for(let col=-1;col<=1;col++)for(let row=-1;row<=1;row++){
         const face=[];
