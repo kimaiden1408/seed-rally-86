@@ -3,6 +3,10 @@
 Anyone with the link can play every mode: single stages, full rallies, and races against friends. Nobody needs an
 account; each player types a name.
 
+## Build 131
+
+[Brenik 4T · Ford Focus WRC 00](src/round131/README.md) rebuilds car 27 around the 2000 three-door shell. See the [before and after views](src/round131/comparison.jpg), [column shifter and cockpit](src/round131/controls.jpg) and [night lights](src/round131/lighting.jpg).
+
 ## Build 130
 
 [Quintel 4T · Citroën Xsara WRC](src/round130/README.md) brings the March 2001 body and cockpit to car 26. Compare the [before and after views](src/round130/comparison.jpg), [controls](src/round130/controls.jpg) and [night lighting](src/round130/lighting.jpg). The gravel setup keeps its six-speed sequential gearbox.

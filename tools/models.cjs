@@ -534,7 +534,7 @@ function prepare({level,night,images,render,groupB,groupA,wrc,detail,damage,body
           landmarks:check.landmarks,aux:summary.lamps.filter(k=>k==='aux').length};
         if(!check.landmarks?.length || check.landmarks.some(l=> !Number.isFinite(l.measured)||!l.ok))
           throw Error(id+' WRC landmark deviation '+JSON.stringify(check.landmarks?.filter(p=>!p.ok)));
-        if(id==='vireo_4t'||id==='quintel_4t'){
+        if(id==='vireo_4t'||id==='quintel_4t'||id==='brenik_4t'){
           const body=r.root.getObjectByName('BodyMesh').geometry;
           const parts=body.userData.gb.parts, pos=body.attributes.position;
           const extent=(kind,k)=>{
@@ -553,7 +553,29 @@ function prepare({level,night,images,render,groupB,groupA,wrc,detail,damage,body
           const lamps=r.lamps,signals=lampSegments(lamps);
           const n=group=>signals.filter(p=>p.g===LAMP_KIND[group]).length;
           const R=r.crewRig.R;
-          if(id==='quintel_4t'){
+          if(id==='brenik_4t'){
+            const lip=extent('roof lip',0),depth=extent('roof lip',2);
+            const circuits=['head','main','fog','aux','tail','stop','rev','rfog'].map(n);
+            const tails=lamps.filter(l=>l.kind==='tail'&&l.facets);
+            if(lip!==1174||depth<254||depth>291||mouth[0]!==880||mouth[1]!==203||
+                count('roof lip')!==1||count('wing upright')!==0||count('extractor')!==2||
+                count('brake duct')!==2||count('door pull')!==2||count('lamp pod')!==(night?2:0))
+              throw Error(id+' WRC 00 bumper, spoiler or fittings '+[lip,depth,...mouth]);
+            if(circuits.join()!==[2,2,2,night?4:0,2,1,1,1].join()||tails.length!==2||
+                tails.some(l=>l.p[1]<1.1)||lamps.filter(l=>l.kind==='fog').some(l=>!!l.shield119===night))
+              throw Error(id+' WRC 00 lighting '+circuits+' pillar lights '+tails.length);
+            const cabinParts=cockpit.userData.gb.parts;
+            if(!R.columnShift||R.lever!=='seq'||R.hb.kind!=='hyd'||R.pedals.length!==3||
+                Math.abs(R.leverBase[0]-R.xd)>.04||R.leverBase[0]-R.leverTop[0]<.19||
+                R.leverTop[1]<=R.hb.top[1]||R.hb.top[0]>=R.leverTop[0]||
+                cabinParts.filter(p=>p.kind==='binnacle').length!==1||
+                cabinParts.filter(p=>p.kind==='air outlet').length!==8||
+                r.wipePlans.length!==2||r.wipePlans.some(w=>w.rear))
+              throw Error(id+' WRC 00 column lever, cockpit or wipers');
+            summary.wrc.brenik={lipSpanMM:lip,lipDepthMM:depth,mouthMM:mouth,vents:count('extractor'),
+              columnLeverMM:[R.leverBase,R.leverTop].map(p=>p.map(u=>Math.round(u*1000))),
+              handbrakeMM:[R.hb.base,R.hb.top].map(p=>p.map(u=>Math.round(u*1000))),circuits};
+          }else if(id==='quintel_4t'){
             const chord=extent('upper blade',2),depth=extent('wing upright',2);
             const circuits=['head','main','fog','aux','tail','stop','rev','rfog'].map(n);
             if(span!==1345||mouth[0]!==1060||mouth[1]!==195||chord<251||chord>259||

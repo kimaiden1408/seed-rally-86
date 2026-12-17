@@ -10,14 +10,15 @@ function block(a,b){
   return html.slice(i,j);
 }
 // Exercise the shipped lamp builder without rendering or loading Three.
-const {lens,shape,quintel,at}=new Function([
+const {lens,shape,quintel,brenik,at}=new Function([
   block('function clipConvex(', 'const LAMP_K ='),
   block('function f2BendAt(', 'function f2BendShift('),
   block('function f2Offset(', 'function f2LensAxes('),
   block('function f2Cells(', 'function f2HalfAt('),
   block('const VIREO129 =', 'function wrcStrip130('),
   block('const XSARA130 =','function quintelBumpers130('),
-  'return {lens:wrcLens130,shape:VIREO129,quintel:XSARA130,at:f2BendAt}'
+  block('const FOCUS131 =','function brenikBumpers131('),
+  'return {lens:wrcLens130,shape:VIREO129,quintel:XSARA130,brenik:FOCUS131,at:f2BendAt}'
 ].join('\n'))();
 function area(q){
   return .5*Math.abs(q.reduce((sum,[x,y],i)=>{
@@ -30,7 +31,8 @@ const mir=fn=>{fn(1);fn(-1);};
 const sink={begin:noop,end:noop,tri:noop,quad:noop};
 for (const [name,model,expectedTail,minWrap] of [
   ['206 WRC',shape,['tail','rev','tail','none'],.28],
-  ['Xsara WRC',quintel,['tail','rev','rfog','none'],.21]
+  ['Xsara WRC',quintel,['tail','rev','rfog','none'],.21],
+  ['Focus WRC 00',brenik,['tail','none','none'],.32]
 ]) for (const kind of ['head','tail']){
   test(name+' '+kind+' lens covers the entire seal and mirrors its folded surface',()=>{
     const lamps=[];
@@ -79,4 +81,29 @@ test('Xsara 01/01 WR clear aperture areas from the rendered station tables',()=>
   near(projected(duct),78,.01);
   near(vent.at(-1)[0]-vent[0][0],276);
   near(projected(vent),473,.01);
+});
+
+test('Focus WRC 00 keeps its running lights above the bumper and beside the backlight',()=>{
+  const {head,tail}=brenik,limits=(outline,k)=>[Math.min(...outline.map(p=>p[k])),Math.max(...outline.map(p=>p[k]))];
+  assert.deepEqual(limits(tail.edge,1),[970,1324]);
+  assert.deepEqual(limits(head.edge,0),[365,763]);
+  assert.ok(tail.edge.every(([x,y])=>x>485 && y>head.ys.at(-1)));
+  assert.ok(tail.edge.find(p=>p[1]===1324)[0]<tail.edge.find(p=>p[1]===970)[0]);
+  const profile=brenik.mouth;
+  for(let j=1;j<profile.length;j++){
+    const [x,z,b,t]=profile[j];
+    assert.ok(x>profile[j-1][0]&&z<profile[j-1][1]&&t>b);
+  }
+});
+
+test('Brenik column shift moves the vertical grip fore and aft, then returns to its rest pose',()=>{
+  const src=block('  leverQ(out) {','  hbQ(out) {');
+  const axis={set:(...v)=>v};
+  const apply=new Function('_cv1','return ({'+src+'}).leverQ')(axis);
+  const q={setFromAxisAngle:(v,t)=>({v,t})};
+  const travel=[-1,0,1].map(seqK=>apply.call({lever:'seq',seqK,R:{columnShift:true}},q));
+  assert.deepEqual(travel.map(p=>p.v),[[0,1,0],[0,1,0],[0,1,0]]);
+  near(travel[0].t,-travel[2].t);near(travel[1].t,0);
+  assert.ok(.21*Math.sin(travel[2].t)>.03);
+  assert.deepEqual(apply.call({lever:'seq',seqK:1,R:{}},q),{v:[1,0,0],t:.18});
 });
