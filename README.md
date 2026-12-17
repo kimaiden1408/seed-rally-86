@@ -3,6 +3,10 @@
 Anyone with the link can play every mode: single stages, full rallies, and races against friends. Nobody needs an
 account; each player types a name.
 
+## Build 134
+
+[Halvik 4T · Škoda Fabia WRC 05](src/round134/README.md) rebuilds car 30 with five-door bodywork, separate light chambers, a four-fence wing and two animated shift rings. Compare the [old and new body](src/round134/comparison.jpg), [cockpit controls](src/round134/controls.jpg) and [lighting modes](src/round134/lighting.jpg).
+
 ## Build 133
 
 [Katana 4T · Mitsubishi Lancer WRC04](src/round133/README.md) rebuilds car 29 using the FIA CS2A drawings and period photos. See the [before and after views](src/round133/comparison.jpg), [cockpit and controls](src/round133/controls.jpg) and [night lighting](src/round133/lighting.jpg).

@@ -21145,7 +21145,7 @@ function langButtons() {
     sel.value = I18N.lang; }
 }
 langButtons();
-const SR86_BUILD = '133';
+const SR86_BUILD = '134';
 // ---------- the co-driver's voice: the recorded phrases ----------
 // Every phrase the pace notes use, read by one voice: made with the open Kokoro-82M speech model (Apache 2.0) from an
 // even blend of two of its male voices, read at the model's own pace and then sped up by half with the pitch kept, as
@@ -33233,9 +33233,7 @@ function coach106(id, D) {
     case 'katana_4t':
       paint('e30c20','adb0b4','202226','adb0b4'); wheels(10,'d1d0c8','satory'); break;
     case 'halvik_4t':
-      paint('f0f1ed','249649','222b34'); wheels(12,'e5e5dd','multi');
-      head(0.534,0.73,0.327,0.154,'taper',0.05); set('f2Grille',{w:0.654,h:0.182,vslots:11});
-      duct(0.382,0.806,0.237,'trapz',[-0.24,0.24],0.072); wing(1.317,0.318,0.306); break;
+      paint('f5f6f4','007259','eb201d'); wheels(15,'efece2','satory'); break;
     case 'caspen_4t':
       red(); wheels(12,'ecebe4','multi');
       head(0.584,0.709,0.391,0.175,'sweep',0.114); set('f2Grille',{w:0.719,h:0.097,bars:[-0.021,0.021]});
@@ -33983,7 +33981,8 @@ class RallyCarKit {
         wf = ckBandFaces(zA, zB, PA[7], PA[8], PB[7], PB[8], winPieces[i], winPieces[i].map(q => q.poly), winSide[i], winSide[i + 1]);
       for (let c = 1; c < 10; c++) { // the two halves, sill to stripe edge
         let sink = body, kc = C.base;
-        if(D.brenik131 && c<=6 && (zA+zB)*.5-zOff < -.93)kc=C.band;
+        if(D.halvik134 && c<=6 && (zA+zB)*.5-zOff < -.836)kc=c<=3?C.dark:C.band;
+        else if(D.brenik131 && c<=6 && (zA+zB)*.5-zOff < -.93)kc=C.band;
         else if(id==='ronin_tx'&&c<=6){
           const mid=.5*(zA+zB)-zOff;
           if(mid>.873||mid< -(c<=4?.94:1.16))kc=C.pin;
@@ -34000,7 +33999,8 @@ class RallyCarKit {
           // whose rear end has the pillar's edge on the deck's inner edge)
           if (k === 'deck' && !(D.visorCrown && [PA, PB].some(P => Math.hypot(P[8][0] - P[7][0], P[8][1] - P[7][1]) > 1e-6))) continue;
           if (WIN) { // the band cut by the windows (plain body colour where none reach this section)
-            if (!wf) { body.quad(pA(7, 1), pB(7, 1), pB(8, 1), pA(8, 1), C.base); body.quad(pA(7, -1), pA(8, -1), pB(8, -1), pB(7, -1), C.base); continue; }
+            const skin=D.halvik134 && (zA+zB)*.5 < axles[1][0]+.053 ? C.band : C.base;
+            if (!wf) { body.quad(pA(7, 1), pB(7, 1), pB(8, 1), pA(8, 1), skin); body.quad(pA(7, -1), pA(8, -1), pB(8, -1), pB(7, -1), skin); continue; }
             const at = ([z, y], sd) => { const t = (zA - z) / ((zA - zB) || 1), a = [ckLerp(PA[7][0], PB[7][0], t), ckLerp(PA[7][1], PB[7][1], t)], b = [ckLerp(PA[8][0], PB[8][0], t), ckLerp(PA[8][1], PB[8][1], t)];
               const v = b[1] - a[1] > 1e-9 ? (y - a[1]) / (b[1] - a[1]) : 0; return [sd * ckLerp(a[0], b[0], v), y, z]; };
             // (a window, and its frame, goes whole with the door its middle lies in, or stays whole with the body: a slanted
@@ -34009,7 +34009,7 @@ class RallyCarKit {
             const winPanel = (R, sd) => { if (R.screen) return 0; const d = doors.find(q => q.sd === sd && R.zc < q.zF && R.zc > q.zR);
               if (d) return R.z1 <= d.zF + 0.06 && R.z0 >= d.zR - 0.06 ? d.n : null;
               return doors.some(q => q.sd === sd && R.z1 > q.zR + 0.06 && R.z0 < q.zF - 0.06) ? null : 0; };
-            for (const f of wf) { const s = f.mat === 'glass' ? glass : body, kf = f.mat === 'glass' ? K0 : f.mat === 'black' ? C.black : C.base;
+            for (const f of wf) { const s = f.mat === 'glass' ? glass : body, kf = f.mat === 'glass' ? K0 : f.mat === 'black' ? C.black : skin;
               for (const sd of [1, -1]) { bandPanel = f.piece ? winPanel(f.piece.R, sd) : null;
                 for (const [p, q, r] of f.tris) { const P = at(f.pts[p], sd), Q = at(f.pts[q], sd), R = at(f.pts[r], sd); if (sd > 0) s.tri(R, Q, P, kf); else s.tri(P, Q, R, kf); } } }
             bandPanel = null;
@@ -34028,6 +34028,7 @@ class RallyCarKit {
         else if (c === 9 && (k === 'ws' || k === 'rw')) sink = glass;
         else if (c === 8 && k === 'ws' && D.pillarFace === 'black' && (visorZ == null || zA <= visorZ + 1e-6)) kc = C.black; // (the pillars' black face)
         else if (c === 8 && k === 'ws' && wrapScreen && visorZ != null && zA <= visorZ + 1e-6) sink = glass; // (a windscreen wrapping round: see ckWindows)
+        if(D.halvik134 && zB < axles[1][0]-.03 && c>=8)kc=C.band;
         const kk = sink === glass ? K0 : kc;
         if (c === 9 && openRoof(k, zA, zB)) continue; // (the roof cut away under a high roof: see D.roofOpen)
         if((id==='veloce_hr'||id==='katana_evo'||id==='bastion_rs'||id==='kaiser_3r'||id==='ronin_tx'||id==='hiryu_18t'||D.wrcFloor)&&c===1&&wellOn(zA,zB)&&!kick.some(q=>zA>q.z1&&zB<q.z0)){
@@ -34074,7 +34075,7 @@ class RallyCarKit {
         const n39 = id==='bastion_rs'||id==='kaiser_3r'||id==='ronin_tx'||id==='hiryu_18t'||D.wrcFloor?1:Math.max(1, Math.ceil((zA - zB) / (D.gb107 ? 0.17 : 0.08))), cut = [...new Set([zA, ...kick.flatMap(q => [q.z0, q.z1]).filter(z => z < zA && z > zB), ...Array.from({ length: n39 - 1 }, (_, k) => zA + (zB - zA) * (k + 1) / n39), zB])].sort((x, y) => y - x), on = (Q, Q2, z) => { const t = (zA - z) / ((zA - zB) || 1); return [Q[0] + (Q2[0] - Q[0]) * t, Q[1] + (Q2[1] - Q[1]) * t, z]; };
         for (let j = 0; j < cut.length - 1; j++) { const za = cut[j], zb = cut[j + 1]; if (inKick((za + zb) / 2)) continue; body.quad(on(FA[2], FB[2], za), on(FA[2], FB[2], zb), on(FA[3], FB[3], zb), on(FA[3], FB[3], za), C.dark); } } }
       const topSink = k === 'ws' || k === 'rw' ? glass : body; // centre stripe or glass, straight across
-      if (!openRoof(k, zA, zB)) topSink.quad(pA(10, 1), pB(10, 1), pB(10, -1), pA(10, -1), topSink === glass ? K0 : k === 'roof' ? C.roof : C.hood);
+      if (!openRoof(k, zA, zB)) topSink.quad(pA(10, 1), pB(10, 1), pB(10, -1), pA(10, -1), topSink === glass ? K0 : k === 'roof' ? C.roof : D.halvik134&&zB<axles[1][0]?C.band:C.hood);
     }
     // the recesses over the axles: each one's roof, its walls ahead and behind, and its sides just inside the liners
     // (closing it where the floor outboard of the liners is lower than its roof)
@@ -34092,7 +34093,7 @@ class RallyCarKit {
     for (const [i, front] of [[0, true], [st.length - 1, false]]) { // end caps, fanned from the centre line
       const Pr = prof[i].slice(1, 11), z = st[i], T = tun[i], poly = Pr.concat(Pr.slice().reverse().map(p => [-p[0], p[1]]), [[-T.x, T.up], [-T.x, T.lo], [T.x, T.lo], [T.x, T.up]]), c0 = [0, (Pr[0][1] + Pr[9][1]) / 2, z];
       if (!front && RD && rearP) { ckDoorCap(body, poly, z, RD, C.base, rearP.n, n => { bandPanel = n; }); continue; }
-      for (let k = 0; k < poly.length; k++) { const p = [poly[k][0], poly[k][1], z], q = [poly[(k + 1) % poly.length][0], poly[(k + 1) % poly.length][1], z]; if (front) body.tri(c0, p, q, C.base); else body.tri(c0, q, p, C.base); }
+      for (let k = 0; k < poly.length; k++) { const p = [poly[k][0], poly[k][1], z], q = [poly[(k + 1) % poly.length][0], poly[(k + 1) % poly.length][1], z]; if (front) body.tri(c0, p, q, C.base); else body.tri(c0, q, p, D.halvik134 ? (p[1]>.73?C.band:C.dark) : C.base); }
     }
     body.end(); glass.end();
     if(D.ga113)ends114(body,D,st[0],st[st.length-1]);
@@ -34122,7 +34123,7 @@ class RallyCarKit {
         const round=(D.gb107 || D.worksWRC) && id!=='kaiser_3r' && flareOf(ai)==='round' && X74;
         const arch=round?archPath(z0,ai,D.archSteps+4):path;
         if(id==='kaiser_3r'&&flareOf(ai)==='round')flare125(body,path,z0,ai,xIn,xOut,sd,C.base);
-        else ckFlare(body, arch, D.flareD || 0.1, xIn, xOut, sd, D.brenik131&&ai===1?C.band:id==='ronin_tx'?C.pin:C.base,D.ga113?A116[D.gb107].arch.map(v=>v*.01):D.gb107&&GB108[D.gb107].cheek);
+        else ckFlare(body, arch, D.flareD || 0.1, xIn, xOut, sd, D.halvik134&&ai===1?C.band:D.brenik131&&ai===1?C.band:id==='ronin_tx'?C.pin:C.base,D.ga113?A116[D.gb107].arch.map(v=>v*.01):D.gb107&&GB108[D.gb107].cheek);
         trim.begin('liner', p => [p[0] - sd,p[1],p[2]], false); const ctr = [sd * xl, yL, z0]; const pts = [[z0 + Ra, yL]].concat(path, [[z0 - Ra, yL]]);
         if (ai === 0) { const xq = z => sd * Math.min(xl, wellX(z) + 0.012); // (a front wheel's: in upright strips, each as far in as the tyre needs at full lock)
           for (let k = 0; k < pts.length - 1; k++) { const [za, ya] = pts[k], [zb, yb] = pts[k + 1], n = Math.max(1, Math.ceil(Math.abs(za - zb) / (D.gb107 || D.wrcFloor ? 0.059 : 0.03)));
@@ -34215,7 +34216,7 @@ class RallyCarKit {
     if (!(D.lk && D.lk.num !== 'own'))
     // (the panel laid on the side's own curve, a 4 x 4 grid of pieces each standing 8 mm off it, the digits 4 mm off that)
     { const dz = D.numZ != null ? D.numZ + zOff : wsT - 0.35, dr = lowAt(dz), dy = D.quintel130 ? .554 : D.worksWRC ? .543 : id==='hiryu_18t' ? .62 : id==='ronin_tx' ? .59 : id==='kaiser_3r' ? .628 : id==='sentai_gt4'||id==='bastion_rs' ? .623 : ckLerp(dr.s, dr.b, 0.45), ds = String(num).split('');
-      mir(sd => { const on = (z, y, o) => [sd * (surfX(z, y) + o), y, z];
+      mir(sd => { const on = (z, y, o) => [sd * (surfX(z, y) + o + (D.halvik134?.012:0)), y, z];
         body.begin('panel', [0, dy, dz], false);
         const cols=D.gb107||D.worksWRC?2:4;
         for (let i = 0; i < cols; i++) for (let j = 0; j < 4; j++) { const za = dz - 0.2 + 0.4 / cols * i, zb = za + 0.4 / cols, ya = dy - 0.2 + 0.1 * j, yb = ya + 0.1; body.quad(on(za, ya, 0.008), on(zb, ya, 0.008), on(zb, yb, 0.008), on(za, yb, 0.008), C.white); }
@@ -34433,7 +34434,7 @@ class RallyCarKit {
           const a=(j+0.5)/ns*Math.PI*2, da=r/rH;
           body.quad(pt(xf+0.002,rH-r,a-da),pt(xf+0.002,rH+r,a-da),pt(xf+0.002,rH+r,a+da),pt(xf+0.002,rH-r,a+da),C.dark);
         }
-      }else lkKitRim(body, pt, xf, rHub, rRim, style, ns, C, N, th);
+      }else lkKitRim(body, pt, xf, rHub, rRim, style, ns, C, N, th, D);
       if(style!=='monte'&&style!=='prodrive'&&style!=='nme'&&style!=='bg')for (let k = 0; k < 6; k++) { const t0 = k / 6 * Math.PI * 2, t1 = (k + 1) / 6 * Math.PI * 2; body.tri(pt(xf + 0.006, 0, 0), pt(xf + 0.006, rHub, t0), pt(xf + 0.006, rHub, t1), C.rim); }
       body.end();
     });
@@ -34684,7 +34685,8 @@ class RallyCarKit {
         for (const sd of [1, -1]) for (const [A, B] of legs(F[sd])) for (let k = 0; k <= 200; k++) { const p = [0, 1, 2].map(i => A[i] + (B[i] - A[i]) * k / 200);
           const dy = Math.max(db - p[1], 0, p[1] - dTop), dz = Math.max(dashRear - p[2], 0, p[2] - zF), e = rr * rr - dy * dy - dz * dz;
           if (e > 0 && p[0] - Math.sqrt(e) < hw) hw = p[0] - Math.sqrt(e); }
-        if (D.katana133) katanaDash133(cab,IN,hw,dTop,dashRear,zF,db,floorY,xd,xc,X74);
+        if (D.halvik134) halvikDash134(cab,IN,hw,dTop,dashRear,zF,db,floorY,xd,xc,X74);
+        else if (D.katana133) katanaDash133(cab,IN,hw,dTop,dashRear,zF,db,floorY,xd,xc,X74);
         else if (D.acrobat132) acrobatDash132(cab,IN,hw,dTop,dashRear,zF,db,floorY,xd,xc,X74);
         else if (D.brenik131) brenikDash131(cab,IN,hw,dTop,dashRear,zF,db,floorY,xd,xc,X74);
         else if (D.quintel130) quintelDash130(cab,IN,hw,dTop,dashRear,zF,db,floorY,xd,xc,X74);
@@ -34694,7 +34696,7 @@ class RallyCarKit {
         dash74 = { hw, db, zF }; }
       cab.tag = '';
       if (D.acrobat132) acrobatBoot132(cab,IN,zRA,floorY,X74);
-      else if (D.worksWRC) wrcBoot130(cab,IN,zRA,floorY,X74);
+      else if (D.worksWRC) wrcBoot130(cab,IN,zRA,floorY,X74,D.halvik134?[.035,.341,.15]:IN.face);
       else { const zb = hoopZ - 0.06, yb = Math.max(floorY + 0.04, floorUnder(zb) + 0.01), yt = floorY + 0.66; let w = inW; // the panel behind the seats, standing on the floor (or the arches' hump), inside the body
         while (w > 0.6 && Math.min(inside(w / 2, yt, zb - 0.015), inside(w / 2, yt, zb + 0.015), inside(w / 2, yb, zb - 0.015, true), inside(w / 2, yb, zb + 0.015, true)) < 0.012) w -= 0.01;
         ckBox(cab, [0, (yb + yt) / 2, zb], [w, yt - yb, 0.03], IN.dash);
@@ -34736,13 +34738,13 @@ class RallyCarKit {
       // (a design may place the handbrake's lever: CP.hbAt, its base and top as leverAt's: [x, over the floor, ahead of the
       // seat]; or make it a knob pulled out of the dash's face, CP.hbAt.dash: [across from the driver, down from the dash's top])
       const HA = CP.hbAt, HB = HA && HA.dash ? { kind: 'knob', base: [xd + HA.dash[0], dTop + HA.dash[1], dashRear - 0.004], top: [xd + HA.dash[0], dTop + HA.dash[1], dashRear - 0.05] }
-        : HA ? { kind: CP.columnShift||D.acrobat132||D.katana133?'hyd':'lever', base: [HA[0][0], floorY + HA[0][1], seatZ + HA[0][2]], top: [HA[1][0], floorY + HA[1][1], seatZ + HA[1][2]] }
+        : HA ? { kind: CP.columnShift||D.acrobat132||D.katana133||D.halvik134?'hyd':'lever', base: [HA[0][0], floorY + HA[0][1], seatZ + HA[0][2]], top: [HA[1][0], floorY + HA[1][1], seatZ + HA[1][2]] }
         : S.cls === 'G4' || CP.road ? { kind: 'lever', base: [0.17, floorY + 0.23, seatZ + 0.36], top: [0.17, floorY + 0.37, seatZ + 0.09] } : { kind: 'hyd', base: [Math.min(0.2, xd - 0.185), floorY + 0.2, seatZ + 0.22], top: [Math.min(0.2, xd - 0.185), floorY + 0.52, seatZ + 0.27] };
       const works110 = D.gb107 && (WORKS110[D.gb107]||GAControls113[D.gb107]);
-      const CR = crewBuild({ works110, vireo129: D.vireo129, quintel130: D.quintel130, brenik131: D.brenik131, acrobat132: D.acrobat132, katana133: D.katana133, era: CE, drv: CDR, lever: LEV, xd, xc, eye: [xd, eyeY, seatZ + 0.09], floorY, cabF, zFA, roofY: (x, z) => topAtX(z, x) - 0.012, wheel: { pos: steerAt.pos, tilt: CE.tilt, R: CE.wheel.r, t: CE.wheel.t, dish: CE.wheel.dish, style: D.worksWRC && (!D.lk || !D.lk.wheel || D.lk.wheel==='own') ? 'dish' : CE.wheel.style, flat: !D.worksWRC && !!CE.wheel.flat,
+      const CR = crewBuild({ works110, vireo129: D.vireo129, quintel130: D.quintel130, brenik131: D.brenik131, acrobat132: D.acrobat132, katana133: D.katana133, halvik134: D.halvik134, era: CE, drv: CDR, lever: LEV, xd, xc, eye: [xd, eyeY, seatZ + 0.09], floorY, cabF, zFA, roofY: (x, z) => topAtX(z, x) - 0.012, wheel: { pos: steerAt.pos, tilt: CE.tilt, R: CE.wheel.r, t: CE.wheel.t, dish: CE.wheel.dish, style: D.worksWRC && (!D.lk || !D.lk.wheel || D.lk.wheel==='own') ? 'dish' : CE.wheel.style, flat: !D.worksWRC && !!CE.wheel.flat,
           ga113:D.ga113, bg:D.gb107==='hiryu_18t'||D.vireo129, lean: !!(D.gb107 || D.worksWRC) && !X74, works: !D.lk || !D.lk.wheel || D.lk.wheel==='own' ? CE.wheel.works : null, mark: CE.wheel.mark },
-        leverBase: lvB, leverTop: lvT, hb: HB, feet: works110 ? feet110(works110,floorY,cabF,dashRear) : LEV === 'auto' ? { noClutch: true } : undefined, look: lkCrew(crewLook(S, D.crewLivery ? Object.assign({}, L, D.crewLivery) : L, CE), D.lk), kc: 0.95 + ((S.num || 0) % 7) * 0.012 });
-      crewR = Object.assign(CR, { works110, columnShift: !!CP.columnShift, era: CE, drv: CDR, lever: LEV, leverBase: lvB, leverTop: lvT, hb: HB, xd, xc, wheelR: CE.wheel.r, wheelT: CE.wheel.t });
+        leverBase: lvB, leverTop: lvT, hb: HB, feet: D.halvik134 ? {pedX:[.103,-.021,-.131]} : works110 ? feet110(works110,floorY,cabF,dashRear) : LEV === 'auto' ? { noClutch: true } : undefined, look: lkCrew(crewLook(S, D.crewLivery ? Object.assign({}, L, D.crewLivery) : L, CE), D.lk), kc: 0.95 + ((S.num || 0) % 7) * 0.012 });
+      crewR = Object.assign(CR, { works110, ringShift:!!D.halvik134, columnShift: !!CP.columnShift, era: CE, drv: CDR, lever: LEV, leverBase: lvB, leverTop: lvT, hb: HB, xd, xc, wheelR: CE.wheel.r, wheelT: CE.wheel.t });
       // the seats: a bucket under each of them, the cushion from the seat's base on the floor, the back reclined along
       // theirs with wings for the shoulders and the helmet; clear of the door bars beside them and, where a seat reaches
       // back over a rear wheel arch, of the arch's liner: their outer sides come in where they would meet them (u: across
@@ -36569,6 +36571,7 @@ const LM_PARTS = {
   // posts: { kind, x, w, foot (landmark x), k } supports from the body, in body colour unless k: 'twin' (at ±x), 'center'
   //   (one, w wide), 'outboard' (near the plane's ends), 'stalks' (slim), 'curved' (slim, curving back up to the plane).
   lmWing(c, o) {
+    if (o.halvik134) return halvikWing134(c,o.span);
     if (o.katana133) return katanaWing133(c,o.span);
     if (o.acrobat132) return acrobatWing132(c,o.span);
     if (o.brenik131) return brenikWing131(c,o.span);
@@ -37656,13 +37659,14 @@ const WRC_LANDMARKS = {
     wb: 2.462, track: [1.53, 1.53],                                 // pub. wheelbase; tracks est.
     L: 4.002, W: 1.77, H: 1.429,                                    // pub.
     fo: 0.846, ro: 0.694,                                           // (measured from the drawing)
-    nose: 0.825,
-    cowl: [0.12, 0.975], wsTop: [0.93, 1.395],                      // (from the drawing)
-    peak: [1.5, 1.429], roofEnd: [2.57, 1.385],
-    hatch: 39,
-    belt: [0.868, 0.944], beltK: [[0.48, 0.868], [1, 0.884], [1.5, 0.902], [2, 0.924], [2.42, 0.944]], sill: 0.25, gc: 0.12, // (the belt along the drawing's window line)
-    hw: { nose: 0.593, fa: 0.885, b: 0.823, ra: 0.885, tail: 0.605 },
-    roofHW: 0.57, roofHWK: [[0.93, 0.575], [1.5, 0.57], [2, 0.56], [2.4, 0.545]], beltHW: 0.79,
+    nose: .797,
+    cowl: [.154,.963], wsTop: [.959,1.377],
+    peak: [1.57,1.429], roofEnd: [2.487,1.384],
+    hatch: 40,
+    belt: [.858,.928], beltK: [[.474,.858],[1,.876],[1.443,.892],[2.047,.911],[2.423,.928]],
+    sill: .223, gc: .12,
+    hw: { nose: .536, fa: .885, b: .823, ra: .885, tail: .594 },
+    roofHW: .576, roofHWK: [[.959,.576],[1.57,.609],[2.04,.605],[2.487,.586]], beltHW: .777,
     blister: { out: 0.062, profile: 'round' },
     pub: ['wb', 'L', 'W', 'H', 'hw.fa', 'hw.ra', 'hw.b']
   },
@@ -37787,18 +37791,24 @@ const WRC_SHAPE = {
       { y0:.133,y1:.522,plan:[[0,1],[.41,.959],[.68,.885],[.89,.79],[.96,.627],[1,.25]] }),
     tail: WRC_TAIL({ db:.1,n:2.28,inset:.04,xR:2.852,st:[.14,.286,.59] },
       { y0:.218,y1:.555,plan:[[0,1],[.46,.98],[.72,.909],[.93,.78],[1,.418]] }) },
-  halvik_4t: { doorF: 0.45, visor: 0.356, visorN: 4, mirror: 0.55, xB: 1.44, xC: 2.13, xC2: 0, xD: 2.12, glassBase: 1.06, tailTop: 0.93, bonnetK: 1.1, sb: 0.018, dc: 0.026, rc: 0.03, arch: WRC_ARCH,
-    pillarK: [[0.45, 0.993], [0.55, 1.069], [0.75, 1.2037], [0.93, 1.2948], [1.14, 1.3631]], pillarCurve: 6, // (the pillars' outer edge, a smooth curve through these knots from their feet on into the roof's edge: the drawn pillar's top less its face)
-    windows: [ // (the side windows and pillars traced from the drawing's side view: landmark x, height)
-      { kind: 'black', pts: [[0.47, 0.875], [0.48, 0.905], [0.5199, 0.9654], [0.55, 0.9884], [0.75, 1.13], [0.84, 1.1843], [0.93, 1.2308], [0.9825, 1.2539], [1.035, 1.274], [1.0875, 1.291], [1.14, 1.3048], [1.185, 1.314], [1.4337, 1.322], [1.499, 1.337], [2.063, 1.323], [2.171, 1.31], [2.251, 1.27], [2.302, 1.222], [2.393, 1.108], [2.419, 1.038], [2.406, 0.954], [0.6, 0.873]] }, // the black frame round the side glass, an even band along the pillar and the roof's rail, and the pillars between the panes
-      { pts: [[1.428, 1.3075], [1.185, 1.2987], [1.14, 1.2894], [1.0875, 1.2754], [1.035, 1.2581], [0.9825, 1.2377], [0.93, 1.2142], [0.84, 1.167], [0.75, 1.1122], [0.6375, 1.0347], [0.625, 0.9], [1.354, 0.93]] }, // the front door glass
-      { pts: [[1.556, 1.216], [1.546, 0.94], [2.103, 0.96], [2.114, 0.971], [2.124, 1.202], [2.11, 1.209], [1.761, 1.222]] }, // the rear door glass
-      { pts: [[2.157, 1.283], [2.144, 0.971], [2.389, 0.977], [2.396, 1.054], [2.366, 1.115], [2.248, 1.246], [2.191, 1.283]] }, // the quarter glass behind it
-      { pts: [[0.592, 0.984], [0.545, 0.974], [0.531, 0.947], [0.501, 0.927], [0.491, 0.89], [0.592, 0.886]] } // the small fixed glass ahead of the front door glass
+  // 6Y five-door. SP32_69 window stations with the WRC fenders and sills.
+  halvik_4t: { doorF:.419, visor:.372, visorN:4, mirror:.539, xB:1.461, xC:2.137, xD:2.416,
+    glassBase:1.016, tailTop:.94, bonnetSlope:[.388,.139], sb:.017, dc:.023, rc:.028, arch:WRC_ARCH,
+    pillarK:[[.431,.95],[.579,1.062],[.779,1.189],[.959,1.285],[1.092,1.332],[1.269,1.363]], pillarCurve:6,
+    screenK:[[.431,.009],[.579,.012],[.779,.012]], rscreenK:[[2.585,.01],[2.697,.016],[2.764,.009]],
+    windows:[
+      { kind:'black',pts:[[.47,.859],[.484,.938],[.515,.979],[.579,1.036],[.779,1.161],[.959,1.254],[1.092,1.298],[1.269,1.32],
+        [1.49,1.331],[1.783,1.327],[2.078,1.312],[2.179,1.297],[2.236,1.269],[2.323,1.18],[2.391,1.075],[2.413,1.022],[2.408,.951],
+        [2.391,.925],[2.094,.914],[1.457,.89],[.948,.872]] },
+      { pts:[[.596,.891],[.598,1.018],[.779,1.135],[.963,1.232],[1.094,1.274],[1.273,1.299],[1.439,1.305],
+        [1.389,.916],[.972,.901]] },
+      { pts:[[1.496,.918],[1.552,1.306],[1.789,1.304],[2.089,1.287],[2.118,1.282],[2.106,.94]] },
+      { pts:[[2.144,.942],[2.154,1.272],[2.213,1.251],[2.303,1.159],[2.369,1.057],[2.387,1.004],[2.377,.955],[2.356,.949]] }
     ],
-    // (nose and tail rounded in plan as the drawing's top view has them: the bumpers' plans as width ratios to their faces)
-    nose: WRC_NOSE({ ds: 0.18, y: 0.65, n: 2.8, inset: 0.06 }, { y1: 0.58, n: 4, cap: 0.64, plan: [[0, 1], [0.2, 1], [0.3, 0.981], [0.5, 0.889], [0.85, 0.667], [1, 0.506]] }),
-    tail: WRC_TAIL({ n: 3, inset: 0.04, xR: 2.78 }, { y1: 0.56, n: 4, cap: 0.7, plan: [[0, 0.968], [0.4, 0.857], [0.7, 0.698], [0.85, 0.557], [1, 0.258]] }) },
+    nose: WRC_NOSE({ ds:.118,y:.592,xF:.011,n:2.6,inset:.049,st:[.18,.384,.648] },
+      { y0:.128,y1:.57,plan:[[0,1],[.43,.966],[.68,.893],[.89,.82],[.96,.679],[1,.238]] }),
+    tail: WRC_TAIL({ db:.095,n:2.76,inset:.037,xR:2.718,st:[.17,.353,.64] },
+      { y0:.196,y1:.555,plan:[[0,1],[.47,.974],[.72,.895],[.93,.78],[1,.338]] }) },
   caspen_4t: { doorF: 0.68, visor: 0.24, visorN: 4, mirror: 0.6, xB: 1.77, xC: 1.95, xC2: 0, glassBase: 1.19, tailTop: 1.12, bonnetK: 1.8, sb: 0.024, dc: 0.032, rc: 0.038, arch: WRC_ARCH,
     pillarK: [[0.4, 0.9887], [0.5, 1.0401], [0.6, 1.0917], [0.7, 1.141], [0.8, 1.1852], [0.9, 1.2219], [1.06, 1.2683], [1.3, 1.3166]], pillarCurve: 6, // (the pillars' outer edge, a smooth curve through these knots from their feet on into the roof's edge: the drawn pillar's top less its face)
     screenK: [[0.3, 0.0345], [0.5, 0.0443], [0.7, 0.04], [0.9, 0.021]], // (the screen's middle bowing up to the drawing's outline)
@@ -37901,7 +37911,7 @@ function wrcLens130(c,rear,model=VIREO129){
       const Y=(x,y)=>cut&&cut[0]===y ? y+cut[1]*(x-x0) : y;
       const poly=clipConvex(edge,[[l,Y(l,b)],[r,Y(r,b)],[r,Y(r,t)],[l,Y(l,t)]]);
       return {index,poly:local(poly),uv:[U(l-17),U(r+17),V(Math.min(Y(l,b),Y(r,b))-8),V(Math.max(Y(l,t),Y(r,t))+8)],
-        tint:!rear&&model===LANCER133&&index===2?[.11,.098,.087]:rear?(index===1||cut&&index===2?[1.38,1.23,1.3]:[1.91,1.08,1.16]):[1.36,1.46,1.53]};
+        tint:!rear&&model===FABIA134?[[1.36,1.43,1.53],[.81,.89,.99],[.82,.78,.72]][index]:!rear&&model===LANCER133&&index===2?[.11,.098,.087]:rear?(index===1||cut&&index===2?[1.38,1.23,1.3]:[1.91,1.08,1.16]):[1.36,1.46,1.53]};
     });
     const x=sd*x0*.001,y=y0*.001,w=(xs.at(-1)-xs[0])*.001,h=(ys.at(-1)-ys[0])*.001;
     c.addLamp(rear?'tail':'head',[x,y,base],[0,0,dir],h/2,w,h,
@@ -38263,7 +38273,7 @@ function vireoControls129(g,o,bi,L,lo){
   for(let i=0;i<=4;i++)g.box(cv3.madd(h,a,run*i/4),X,p,a,[.008,.018,.006],metal,.38,pull);
   shaft(h,a,p,[[run-.006,.013,.021],[run+.009,.014],[length,.013],[length+.004,.01]],L.grip,pull,9);
 }
-function wrcBoot130(s,M,z,floor,fine){
+function wrcBoot130(s,M,z,floor,fine,webbing=M.face){
   const y=floor+.206,top=y+.203;
   const metal=[.294,.292,.274];
   ckBox(s,[0,y-.093,z],[.88,.18,.801],M.skin);
@@ -38285,7 +38295,7 @@ function wrcBoot130(s,M,z,floor,fine){
   for(const t of [0,2.094,-2.094]){
     const edge=[.32*Math.sin(t),top+.021,z+.32*Math.cos(t)],end=[.386*Math.sin(t),y,z+.386*Math.cos(t)];
     wrcStrip130(s,'spare restraint',[[0,top+.031,z],edge,end].map(([x,h,b])=>
-      [-1,1].map(i=>[x+i*.021*Math.cos(t),h,b-i*.021*Math.sin(t)])),M.face,[0,y,z]);
+      [-1,1].map(i=>[x+i*.021*Math.cos(t),h,b-i*.021*Math.sin(t)])),webbing,[0,y,z]);
   }
 }
 
@@ -39852,6 +39862,406 @@ function katanaWheel133(g,W,wl,wd,bones,L,lo){
   }
 }
 
+// Fabia WRC 05. Local sections in mm from centre, ground and nearest axle.
+// See src/round134 for SP32_69–71, 6Y shell and WRC 05-specific references.
+const FABIA134 = {
+  head:{
+    origin:[543,667,691],
+    edge:[[366,581],[425,583],[558,597],[646,610],[677,621],[689,635],[696,668],[702,733],
+      [700,741],[658,742],[528,737],[404,729],[391,726],[383,709],[371,653]],
+    xs:[360,400,500,575,625,650,680,707],ys:[575,607,647,692,747],
+    reach:[[759,755,733,703,676,660,641,601],[749,746,724,698,672,657,632,587],
+      [729,727,712,691,666,653,621,574],[703,699,689,673,659,643,600,552],
+      [672,669,664,652,629,608,574,529]],
+    cells:[['csMain','main'],['hdip','head'],['s12ind','none']],
+    cuts:[[0,360,464,574,747],[1,464,628,574,747],[2,628,707,574,747]]
+  },
+  tail:{
+    origin:[669,719,558],
+    edge:[[546,538],[601,539],[674,544],[743,555],[769,563],[777,578],[778,702],[771,786],[759,823],
+      [737,851],[708,870],[674,878],[617,881],[612,879],[604,857],[575,707]],
+    xs:[542,593,627,673,725,755,783],ys:[533,617,711,783,838,886],
+    reach:[[624,615,604,587,554,526,477],[620,610,599,582,545,513,463],
+      [614,601,589,572,535,499,439],[608,595,581,562,523,477,413],
+      [602,588,574,551,512,457,399],[583,568,552,527,488,430,381]],
+    cells:[['tred','tail'],['rev','rev'],['s12ind','none'],['tred','tail'],['tref','none']],
+    cuts:[[0,542,783,795,887],[2,542,783,721,795],[4,542,783,691,721],[1,542,783,623,691],[3,542,783,532,623]],
+    split:[623,.121]
+  }
+};
+// The mainplane curls down into the two cheeks. The centre web supports
+// the bridge over the glass. The four flow fences stop at the upper skin.
+function halvikWing134(c,span){
+  const {body,axles,C,fine}=c,r=axles[1][0],half=span*.5,carbon=[.014,.017,.022];
+  const arc=[[0,1.353,0,.28,.654],[.24,1.351,2,.282,.654],[.462,1.342,5,.293,.65],
+    [.555,1.33,13,.301,.647],[.607,1.31,32,.311,.644],[.634,1.276,62,.323,.632],
+    [half-.013,1.227,83,.331,.609],[half-.013,1.182,90,.332,.574],[.626,1.121,99,.33,.519],
+    [.603,1.044,108,.291,.418],[.589,.978,104,.278,.353]];
+  const side=fine?arc:arc.filter((_,i)=>![1,3,6,8].includes(i));
+  const profile=fine?[[0,0],[.046,.01],[.21,.013],[.65,.01],[1,.006],[1,-.005],[.36,-.017],[.051,-.011],[0,0]]:
+    [[0,0],[.164,.013],[1,.006],[1,-.005],[.19,-.016],[0,0]];
+  const rows=side.slice(1).reverse().map(([x,y,t,b,d])=>[-x,y,-t,b,d]).concat(side).map(([x,y,t,b,d])=>
+    profile.map(([u,h])=>{
+      const v=t*Math.PI/180;
+      return [x+h*Math.sin(v),y+(h+.059*u*u)*Math.cos(v),r-ckLerp(b,d,u)];
+    }));
+  for(const [a,b,k] of [[0,3,C.band],[3,rows.length-4,carbon],[rows.length-4,rows.length-1,C.band]])
+    wrcStrip130(body,'wing arch',rows.slice(a,b+1),k,null);
+  const ss=fine?[-1,-.88,-.6,-.32,0,.32,.6,.88,1]:[-1,-.66,0,.66,1];
+  foil115(body,ss.map(t=>[t*.626,r-.16-.148*t*t,1.133-.052*t*t,.196-.021*t*t,.022,.027]),carbon,fine,'hatch foil');
+  ckPrism(body,[[r-.232,1.147],[r-.322,1.343],[r-.411,1.348],[r-.343,1.154]],-.014,.014,carbon,'wing web');
+  for(const x of [-.462,-.156,.156,.462]){
+    const y=1.353-x*x*.052;
+    ckPrism(body,[[r-.296,y+.006],[r-.37,y+.058],[r-.47,y+.086],[r-.604,y+.091],[r-.65,y+.064],
+      [r-.604,y+.042],[r-.47,y+.015],[r-.37,y+.003]],x-.003,x+.003,carbon,'wing fence');
+  }
+}
+function halvikBumpers134(c){
+  const {body,C,axles,mir,fine}=c,a=axles[0][0],r=axles[1][0];
+  const black=[.004,.005,.007],carbon=[.024,.028,.035],metal=[.361,.381,.396];
+  f2On(c,'bumperF',()=>mir(sd=>{
+    const F=(x,y,d)=>[sd*x*.001,y*.001,a+d*.001];
+    const put=(name,rows,k)=>wrcStrip130(body,name,sd>0?rows:rows.slice().reverse(),k,null);
+    // Two deep apertures with a narrow, full-width red separator.
+    const face=[[0,846],[244,841],[367,835],[394,831],[411,829],[422,827],[465,822],
+      [537,811],[615,796],[708,769],[776,738],[831,685],[863,612],[876,516],[877,407]];
+    const skin=face.map(([x,d],j)=>{
+      const u=Math.min(1,x/422),v=Math.max(0,x-605)/272,v2=Math.max(0,1-Math.abs(x-727)/207);
+      const b=186+([0,0,0,4,18,45][j]||0)+v*24,t=471-([0,0,0,4,12,36][j]||0)+v*39;
+      return [F(x-9*v,122+v*25,d-4),F(x,153+v*25,d),F(x,163+v*25,d),
+        F(x-13*u*(1-v),b,d-8),F(x,332+v*53,d-17),F(x,346+v*53,d-17),
+        F(x,359+v*51+v2*64,d-19),F(x,t,d-26),F(x,518+v*39,d-33),
+        F(x-6*v,553+v*34,d-76),F(x-41*v,560+v*32,d-151)];
+    });
+    put('splitter',skin.map(row=>row.slice(0,3)),carbon);
+    put('bumper',skin.map(row=>row.slice(2,4)),C.pin);
+    put('bumper',skin.map(row=>row.slice(4,6)),C.pin);
+    put('bumper',skin.map(row=>row.slice(7)),C.base);
+    const out=skin.slice(5);
+    put('bumper',out.map(row=>row.slice(3,5)),C.pin);
+    put('bumper',out.map(row=>row.slice(5,7)),C.band);
+    put('bumper',out.map(row=>row.slice(6,8)),C.base);
+    for(const [j,l] of [[3,4],[5,7]]){
+      const rim=skin.slice(0,6).map(row=>[row[j],row[l]]);
+      const core=rim.map(row=>row.map(p=>[p[0]*.977,.33+(p[1]-.33)*.943,p[2]-.046]));
+      put('radiator',core,black);
+      for(let i=0;i<2;i++)put('intake return',rim.map((row,u)=>i?[core[u][i],row[i]]:[row[i],core[u][i]]),carbon);
+      put('inlet end',[core.at(-1),rim.at(-1)],carbon);
+      if(fine)for(let t=1;t<6;t++)put('cooler fin',core.map(([b,h])=>{
+        const [x,y,z]=b.map((u,i)=>ckLerp(u,h[i],t/6));
+        return [[x,y,z+.002],[x,y+.003,z+.002]];
+      }),[.028,.036,.043]);
+    }
+    const n=f2V.norm([.15*sd,.061,1]),{ax,ay}=f2LensAxes(n);
+    const p=F(501,353,810);
+    for(const [rad,d,k] of [[.059,0,carbon],[.05,.004,black]])
+      f2Panel(body,f2V.add(p,f2V.mul(n,d)),ax,ay,n,f2Ring(rad,fine?16:10),k,'brake duct');
+    if(c.night)f2Lamp(c,'fog',f2V.add(p,f2V.mul(n,.007)),n,.083,.083,C.fog,{flat:true,round:true,r:.0415,rim:.005,depth:.014});
+    else c.addLamp('fog',p,n,.0415,0,0,{ax,ay,shield119:true});
+    // Fold under the lamp and back into the flare.
+    put('fender return',[
+      [F(574,536,645),F(577,595,598),F(596,694,538)],
+      [F(697,548,688),F(711,601,581),F(728,708,434)],
+      [F(775,554,623),F(775,618,529),F(781,716,409)],
+      [F(836,561,547),F(827,626,466),F(814,712,364)],
+      [F(865,563,427),F(854,623,386),F(827,692,298)]
+    ],C.base);
+  }));
+  f2On(c,'bumperR',()=>mir(sd=>{
+    const B=(x,y,d)=>[sd*x*.001,y*.001,r-d*.001];
+    const put=(name,rows,k)=>wrcStrip130(body,name,sd<0?rows:rows.slice().reverse(),k,null);
+    const face=[[0,694],[146,692],[222,689],[244,688],[269,687],[311,684],[353,680],[378,678],[403,674],
+      [539,657],[668,635],[754,606],[809,573],[852,515],[871,461],[873,406]];
+    const paint=[.061,.066,.076];
+    const skin=face.map(([x,d],i)=>{
+      const cut=sd>0?([0,0,0,103,144,157,144,103][i]||0):0,v=Math.max(0,x-653)/220;
+      return [B(x-16*v,195+cut+37*v,d-62),B(x-8*v,218+cut+27*v,d-28),B(x,297+cut*.65+12*v,d-9),
+        B(x,453+11*v,d),B(x,497+19*v,d-7),B(x,520+25*v,d-27),B(x-24*v,535+29*v,d-105)];
+    });
+    put('bumper',skin,paint);
+    put('bumper bead',skin.map(row=>{
+      const [x,y,z]=row[4];
+      return [[x,y,z-.001],[x,y+.006,z-.004],[x,y+.009,z+.004]];
+    }),carbon);
+    if(sd>0){
+      put('exhaust return',skin.slice(2,9).map(([p])=>[p,[p[0],p[1],p[2]+.11]]),carbon);
+      for(const [radius,k,d] of [[.07,black,639],[.061,metal,645],[.052,black,646]])
+        f2Panel(body,B(311,293,d),[1,0,0],[0,1,0],[0,0,-1],f2Ring(radius,14),k,'tailpipe surround');
+    }else{
+      const centre=B(512,353,666);
+      f2Panel(body,centre,[1,0,.15],[0,1,0],[.15,0,-1],f2Ring(.064,12).map(([u,v])=>[u,v*.58]),black,'tow recess');
+      ckCyl(body,B(512,328,669),B(512,377,669),.008,C.pin,6,true);
+    }
+  }));
+}
+CK_PARTS.halvikPod134=c=>{
+  const {body,axles,topAtX,mir,C}=c,A=axles[0][0],black=[.009,.01,.015];
+  mir(sd=>{
+    const rows=[[0,.876],[.126,.891],[.212,.854],[.264,.785],[.349,.776],[.414,.739],[.461,.635]].map(([x,y])=>{
+      const z=A+.792-x*x*.408,b=z-.398;
+      return [[sd*x,.549,z-.054],[sd*x,y-.068,z],[sd*x,y,z-.098],
+        [sd*x*.95,Math.max(topAtX(b+.127,x)+.014,y-.052),b+.127],[sd*x*.94,topAtX(b,x)-.009,b]];
+    });
+    wrcStrip130(body,'lamp pod',sd>0?rows:rows.reverse(),C.base,null);
+    for(const [x,h,d,r,angle] of [[.124,.765,.867,.106,.045],[.34,.658,.817,.103,.215]]){
+      const n=f2V.norm([sd*angle,.013,1]),p=[sd*x,h,A+d];
+      ckCyl(body,f2V.sub(p,f2V.mul(n,.204)),f2V.sub(p,f2V.mul(n,.003)),r+.013,black,14,false);
+      f2Lamp(c,'aux',p,n,2*r,2*r,C.lamp,{round:true,flat:true,r,rim:.009,depth:.021});
+    }
+  });
+};
+CK_PARTS.halvik134=c=>{
+  halvikBumpers134(c);
+  wrcLens130(c,false,FABIA134);
+  wrcLens130(c,true,FABIA134);
+  halvikPanels134(c);
+};
+
+function halvikPanels134(c){
+  const {body,axles,topAtX,surfX,C,mir,fine}=c;
+  const a=axles[0][0],r=axles[1][0],dark=[.005,.006,.009],grey=[.04,.044,.055],alloy=[.626,.648,.687];
+  const front=[0,.36,a],rear=[0,.55,r],side=[0,.52,a-1.18],below=[0,0,a];
+  const strip=(name,rows,k,ref=front)=>wrcStrip130(body,name,rows,k,ref);
+  const panel=(name,p,w,h,k,n=-1,ch=.004)=>f2Panel(body,p,[1,0,0],[0,1,0],[0,0,n],f2Oct(w,h,ch),k,name);
+  mir(sd=>{
+    const F=(x,y,d)=>[sd*x*.001,y*.001,a+d*.001];
+    const H=(x,d,h=5)=>[sd*x*.001,topAtX(a+d*.001,x*.001)+h*.001,a+d*.001];
+    const B=(x,y,d)=>[sd*x*.001,y*.001,r-d*.001];
+    const P=(z,y,e=.005)=>[sd*(surfX(a-z,y)+e),y,a-z];
+    // The chrome frame follows the rolled leading edge of the bonnet.
+    const grille=[[0,588,748],[109,589,746],[249,591,739],[292,593,736],[308,598,734],[319,613,731],[324,654,726],[327,704,718]];
+    const row=(x,y,e)=>F(x,y,766-(y-580)*.534-x*x*.000077+e);
+    const grid=(name,outline,k)=>wrcStrip130(body,name,(sd>0?grille:grille.slice().reverse()).map(([x,b,t])=>outline.map(([u,z,e])=>
+      row(x*(1+z*.003),ckLerp(b,t,u),e))),k,null);
+    grid('grille surround',[[-.14,21,-7],[-.096,18,4],[.46,20,6],[1.097,19,6],[1.159,25,-9]],C.base);
+    grid('grille chrome',[[-.059,12,5],[-.039,10,12],[.5,10,13],[1.046,10,13],[1.079,12,5]],alloy);
+    wrcStrip130(c.trim,'grille',grille.map(([x,b,t])=>[row(x,b,18),row(x,t,18)]),c.K0,front);
+    for(let x=11;x<322;x+=22){
+      const b=588+x*.011+Math.max(0,x-287)*.78,t=749-x*.053;
+      strip('grille vane',[x-3,x+3].map(u=>[row(u-6,b+3,22),row(u,t-3,22)]),[.062,.072,.082]);
+    }
+    strip('bonnet shut',[[349,744,681],[416,743,684],[518,747,675],[618,754,642],[683,756,577],[715,754,520]]
+      .map(([x,y,d])=>[F(x,y,d),F(x,y+4,d-1)]),grey);
+    strip('bonnet joint',[[678,-153],[683,-54],[688,82],[696,198],[704,331],[704,427],[694,517]].map(([x,d])=>[H(x,d),H(x+5,d)]),grey,below);
+    strip('bonnet flute',[[134,-138],[186,0],[225,195],[248,381],[264,563],[268,632]]
+      .map(([x,d])=>[H(x-16,d,3),H(x,d,14),H(x+22,d,2)]),C.base,below);
+    const vent=[[172,106,226],[195,103,231],[306,102,238],[386,106,242],[403,115,241]];
+    strip('extractor',vent.map(([x,b,t])=>[H(x,b,16),H(x,t,17)]),dark,below);
+    strip('extractor lip',(sd>0?vent.slice().reverse():vent).map(([x,b,t])=>[H(x,t-6,17),H(x,t,27),H(x,t+28,5)]),C.base,null);
+    if(fine)for(let i=1;i<6;i++)strip('screen wire',vent.map(([x,b,t])=>{
+      const d=ckLerp(b,t,i/6);
+      return [H(x,d,19),H(x,d+3,19)];
+    }),grey,below);
+    ckCyl(body,H(446,458,2),H(446,458,14),.026,alloy,8,true);
+    ckBox(body,H(446,458,16),[.042,.004,.008],dark);
+    const swath=(name,stations,col,e=.007)=>strip(name,stations.map(([z,b,t])=>
+      [b,.61*b+.39*t,.25*b+.75*t,t].map(y=>P(z,y,e))),col,side);
+    // 2005 green rear quarters, white dart and red front kick.
+    swath('door field',[[.423,.503,.536],[.477,.279,.601],[.589,.235,.637],[1.108,.235,.715],[1.284,.234,.784],
+      [1.413,.232,.867],[1.526,.231,.734],[1.679,.23,.512],[1.693,.229,.489],[1.713,.231,.898],[1.907,.238,.903],
+      [1.996,.354,.908],[2.051,.531,.91],[2.173,.686,.915],[2.297,.742,.919],[2.457,.762,.925]],C.band);
+    swath('door red',[[.493,.257,.554],[.569,.235,.583],[.758,.232,.614],[1.051,.231,.665],[1.134,.23,.681],
+      [1.286,.23,.526],[1.478,.229,.245]],C.pin,.011);
+    strip('door stripe',[[.482,.608],[.768,.661],[1.108,.715],[1.284,.784],[1.413,.867],[1.693,.489],[1.713,.898]]
+      .map(([z,h])=>[P(z,h,.011),P(z,h+.012,.011)]),grey,side);
+    strip('rear accent',[[1.445,.231,.238],[1.6,.225,.278],[1.912,.234,.353],[2.003,.27,.383],
+      [2.034,.438,.463],[2.096,.588,.624],[2.212,.684,.704],[2.344,.739,.756],[2.469,.753,.764],
+      [2.628,.711,.742],[2.77,.603,.698],[2.891,.432,.661]]
+      .map(([z,b,t])=>[P(z,b,.014),P(z,t,.013)]),grey,side);
+    // White works lettering. Lay the strokes against the door curvature
+    // so the marks share the body's material, even at the rear shoulder.
+    const letters=[
+      [[0,0,0,1],[.73,0,.73,1],[0,.51,.73,.51]],
+      [[0,0,.32,1],[.32,1,.46,1],[.46,1,.795,0],[.13,.32,.65,.32]],
+      [[0,0,0,1],[0,0,.635,0]],
+      [[0,1,.355,0],[.355,0,.461,0],[.461,0,.79,1]],
+      [[.19,0,.19,1]],
+      [[0,0,0,1],[0,.36,.67,1],[.265,.607,.704,0]]
+    ];
+    const decal=(u,v)=>P(1.939+sd*(u-2.68)*.074,.612+.084*v+sd*(u-2.68)*.032,.014);
+    for(let j=0;j<letters.length;j++)for(const [x,y,u,v] of letters[j]){
+      const a=.093/Math.hypot(u-x,v-y),i=(v-y)*a,b=(x-u)*a;
+      const q=j+[0,.009,.083,-.029,-.061,-.33][j];
+      strip('door lettering',[[decal(q+x-i,y-b),decal(q+x+i,y+b)],
+        [decal(q+u-i,v-b),decal(q+u+i,v+b)]],C.white,side);
+    }
+    const seam=points=>strip('door shut',points.map(([z,y],i)=>{
+      const [u,b]=points[Math.max(i-1,0)],[v,t]=points[Math.min(i+1,points.length-1)],e=.005/Math.hypot(v-u,t-b);
+      return [P(z,y,.016),P(z+(b-t)*e,y+(v-u)*e,.016)];
+    }),grey,side);
+    seam([[.454,.905],[.421,.846],[.406,.762],[.415,.608],[.43,.436],[.459,.29],[.502,.235],[1.418,.235],[1.899,.235],
+      [1.984,.26],[2.038,.326],[2.149,.486],[2.287,.644],[2.409,.786],[2.459,.866],[2.467,.928]]);
+    seam([[1.413,.234],[1.415,.495],[1.421,.708],[1.441,.894]]);
+    for(const [s,h] of [[1.298,.787],[2.237,.825]]){
+      const cup=[[-.083,-.006,.014],[-.063,-.026,.033],[-.034,-.044,.047],[.028,-.044,.047],[.064,-.025,.031],[.08,-.006,.012]];
+      strip('handle cup',cup.map(([q,b,t])=>[P(s+q,h+b,.018),P(s+q,h+t,.017)]),s>2?dark:[.306,.319,.332],side);
+      strip('door pull',[-.108,-.094,-.065,.077,.097,.106].map(u=>{
+        const q=sd*u,e=Math.abs(q)>.102?.018:.039;
+        return [P(s+q,h-.014,e-.007),P(s+q,h-.007,e),P(s+q,h+.013,e),P(s+q,h+.019,e-.01)];
+      }),s>2?C.band:C.base,null);
+    }
+    strip('sill return',[.464,.605,.928,1.404,1.884,2.001].map(z=>[P(z,.194,.008),P(z,.203,.026),P(z,.227,.016)]),C.base,side);
+    const header=[0,.175,.354,.481,.538].map(x=>[H(1000*x,-821,4),H(1000*x,-904,5),H(1000*x,-952,4)]);
+    wrcStrip130(c.trim,'sun strip',header,c.K0,below);
+    // Hatch crease, inset plate well and the belt below the rear window.
+    const lid=[[538,538,620],[619,552,614],[713,568,609],[776,584,605],[851,598,598],[879,605,581],
+      [908,609,549],[938,613,524],[967,637,425],[1009,659,333]];
+    const area=lid.slice(0,4).map(([y,x,d])=>[B(0,y,608),B(295,y,608),B(421,y,609),B(x,y,d+2)]);
+    strip('hatch field',area,grey,rear);
+    strip('hatch belt',[[0,620],[300,619],[409,618],[494,614],[584,610]].map(([x,d])=>
+      [B(x,765,d),B(x,809,d-1),B(x,878,d-9)]),C.band,rear);
+    strip('hatch seam',lid.map(([y,x,d])=>[B(x-3,y,d+2),B(x+3,y,d+1)]),dark,rear);
+    strip('registration well',[[0,606,776],[241,606,776],[277,609,776],[294,619,776],[317,676,775],[325,755,774]]
+      .map(([x,b,t])=>[B(x,b,613),B(x,t,613)]),dark,rear);
+    strip('hatch lip',[0,304,416,484,584].map(x=>{
+      const d=x<484?615:x<584?614:610;
+      return [B(x,773,d),B(x,785,d+6),B(x,798,d)];
+    }),C.band,rear);
+    ckCyl(body,B(448,596,603),B(448,596,623),.02,alloy,7,true);
+    ckBox(body,B(448,597,625),[.035,.006,.006],grey);
+  });
+  for(const dir of [1,-1]){
+    const badge=(rad,e,k)=>f2Panel(body,[0,dir>0?.724:.859,dir>0?a+.72+e:r-.626-e],
+      [1,0,0],[0,1,dir>0?-.521:0],[0,0,dir],f2Ring(rad,14),k,'badge');
+    badge(.044,0,alloy);badge(.039,.002,dark);badge(.029,.004,C.band);
+    for(const [w,h,v,u] of [[.009,.037,0,-.013],[.009,.037,0,.013],[.019,.008,0,0]])
+      panel('badge detail',[u,(dir>0?.724:.859)+v,dir>0?a+.732-v*.521:r-.632],w,h,alloy,dir,.002);
+  }
+  const vent=a-1.045;
+  const crown=topAtX(vent,.411);
+  ckBox(body,[-.411,crown+.008,vent],[.083,.043,.118],C.base);
+  panel('roof vent',[-.411,crown+.011,vent+.061],.064,.028,dark,1);
+  for(const [x,d,h] of [[.042,1.371,.101],[-.045,1.682,.294],[.014,2.162,.137]]){
+    const z=a-d,y=topAtX(z,x);
+    ckCyl(body,[x,y-.007,z],[x,y+.019,z],.014,dark,6,true);
+    ckCyl(body,[x,y+.016,z],[x,y+h,z-.013],.002,dark,4,false);
+  }
+  for(const [y,z,dir,w,h] of [[.529,a+.813,1,.278,.05],[.695,r-.617,-1,.525,.112]]){
+    panel('plate surround',[0,y,z],w+.015,h+.011,dark,dir);
+    panel('plate',[0,y,z+.003*dir],w,h,C.white,dir);
+    panel('country band',[-dir*(w*.5-h*.148),y,z+.004*dir],h*.27,h,[.005,.079,.433],dir,0);
+    if(fine)for(let i=0;i<6;i++)for(const j of CK_SEG7['003005'[i]]){
+      const [u,v,f]=({a:[0,2,1],b:[1,1],c:[1,-1],d:[0,-2,1],e:[-1,-1],f:[-1,1],g:[0,0,1]})[j],e=h*.155;
+      panel('registration',[(3.86*(i-2.5)+u+.36)*e*dir,y+v*e,z+.005*dir],e*(f?2:.48),e*(f?.48:1.7),dark,dir,0);
+    }
+  }
+}
+
+// The 6Y has separate hoods for the driver, gear repeater and navigator.
+// All three sit on a common deep flocked panel ahead of the switch bank.
+function halvikDash134(s,M,hw,y,z,front,bottom,floor,xd,xc,fine){
+  const ctr=[0,(y+bottom)*.5,(front+z)*.5],carbon=[.014,.015,.02],matte=[.047,.049,.056],
+    alloy=[.52,.54,.573],red=[.812,.022,.01],blue=[.013,.117,.556],black=[.003,.004,.006];
+  const plate=(x,h,d,w,b,k,r=0)=>f2Panel(s,[x,h,d],[1,0,0],[0,1,0],[0,0,-1],f2Oct(w,b,r),k,'instrument');
+  const pad=[-1,-.934,-.763,-.517,-.344,-.191,0,.28,.54,.758,.936,1].map(v=>{
+    const x=v*hw,d=z+.044*v**4,t=y-.049*v**6;
+    return [[x,bottom+.037,front],[x,bottom+.017,d+.113],[x,bottom,d+.056],[x,t-.154,d+.013],
+      [x,t-.128,d],[x,t-.09,d+.005],[x,t-.022,d+.039],[x,t+.001,d+.123],[x,t-.002,front-.061],[x,t-.04,front]];
+  });
+  wrcStrip130(s,'fascia',pad.slice().reverse(),M.dash,null);
+  for(const row of [pad[0],pad.at(-1)]){
+    s.begin('fascia end',ctr,false);
+    const c=[row[0][0],(y+bottom)*.5,front-.087];
+    for(let i=0;i<row.length;i++)s.tri(c,row[i],row[(i+1)%row.length],M.dash);
+    s.end();
+  }
+  const crown=[[-1,0],[-.967,.49],[-.89,.77],[-.76,.921],[-.52,.984],[0,1],[.54,.98],[.81,.915],[.94,.773],[.987,.471],[1,0]];
+  for(const [x,w,b,h,d] of [[xd,.197,y-.136,.211,z-.107],[xc,.128,y-.112,.148,z-.072],[0,.079,y+.001,.071,z+.046]]){
+    const hood=crown.map(([u,v])=>{
+      const t=b+h*v,e=d+.014*u*u;
+      return [[x+(w-.012)*u,t-.012,e],[x+w*u,t,e-.002],[x+w*u,t+.004,e+.051],
+        [x+w*u,y+.51*(t-y),e+.189],[x+.98*w*u,y-.033,e+.26]];
+    });
+    wrcStrip130(s,'binnacle',hood.slice().reverse(),matte,null);
+    wrcStrip130(s,'visor lining',hood.slice().reverse().map(([p])=>[[p[0],p[1]-.008,d+.075],p]),black,null);
+    wrcStrip130(s,'instrument well',hood.map(([p])=>[[p[0],b-.02,d+.061],[p[0],p[1],d+.061]]),black,ctr);
+    if(x===xd)continue;
+    plate(x,b+.46*h,d+.037,1.38*w,.65*h,carbon,.005);
+    plate(x,b+.46*h,d+.035,1.23*w,.575*h,x?[.04,.045,.05]:[.18,.008,.01],.004);
+  }
+  // Trip computer with its pair of windows and membrane keypad.
+  const hy=y-.161;
+  ckBox(s,[xc,hy,z-.019],[.334,.092,.123],carbon);
+  plate(xc,hy,z-.083,.251,.06,matte,.006);
+  for(let i=0;i<2;i++)plate(xc+.088-i*.059,hy,z-.085,.053,.036,[.139,.014,.016],.002);
+  if(fine)for(let i=0;i<6;i++)for(let j=-1;j<=1;j++)plate(xc-.019-i*.018,hy+.015*j,z-.086,.014,.011,alloy);
+  const height=y-floor;
+  const bank=[[.143,.087,.211],[height-.295,.118,.198],[height-.14,.135,.147],[height-.039,.132,.052],[height-.009,.105,-.073]];
+  const pt=(x,b,d)=>[x,floor+b,z-d];
+  const rows=bank.map(([h,w,d])=>[pt(-w,h,d-.187),pt(-w,h,d-.013),pt(-w+.012,h,d),pt(w-.012,h,d),pt(w,h,d-.013),pt(w,h,d-.187)]);
+  wrcStrip130(s,'switch deck',rows,carbon,null);
+  const face=(j,u,x,depth,r,k)=>{
+    const [b,,d]=bank[j],[t,,f]=bank[j+1],n=f2V.norm([0,d-f,b-t]),ay=[0,-n[2],n[1]];
+    const q=pt(x,ckLerp(b,t,u),ckLerp(d,f,u));
+    f2Panel(s,cv3.madd(q,n,depth),[1,0,0],ay,n,f2Ring(r,r>.02?11:6),k,'switch face');
+  };
+  face(2,.46,0,.003,.041,alloy);face(2,.46,0,.005,.036,black);
+  face(2,.46,0,.007,.032,[.62,.704,.657]);
+  if(fine){
+    for(let i=0;i<=10;i++){
+      const u=i*Math.PI*.148-.755;
+      face(2,.46+.247*Math.sin(u),.025*Math.cos(u),.009,.0022,i<2?red:black);
+    }
+    for(let i=0;i<7;i++)face(2,.46+.019*i,-.0023*i,.01,.0022,red);
+  }
+  face(2,.46,0,.012,.004,black);
+  for(let i=0;i<6;i++)for(let j=0;j<4;j++){
+    const x=(i-2.5)*.036,v=.16+j*.223;
+    face(1,v,x,.004,j===2?.015:.011,alloy);
+    if(fine)face(1,v,x,.006,j===2?.012:.008,i===0&&j===1?red:i===5&&j===2?blue:carbon);
+  }
+  for(const x of [-.076,.076])ckBox(s,[x,floor+.235,z-.218],[.04,.054,.032],x<0?red:blue);
+  ckBox(s,[xd,floor+.184,front+.11],[.446,.336,.029],M.floor);
+  ckCyl(s,[xd-.164,floor+.33,front+.026],[xd+.164,floor+.33,front+.026],.015,alloy,8,true);
+}
+function halvikControls134(g,o,bi,L,lo){
+  const X=[1,0,0],Y=[0,1,0],Z=[0,0,1],fix=[[bi.Fix,1]],brake=[[bi.HB,1]];
+  const black=[.016,.017,.022],metal=[.49,.514,.539],bronze=[.375,.261,.152];
+  const h=o.hb.base,u=o.hb.top,a=cv3.norm(cv3.sub(u,h)),bl=cv3.len(cv3.sub(u,h));
+  const tube=(base,dir,axis,profile,bones,k)=>g.loft(profile.map(([q,r,w])=>({
+    c:cv3.madd(base,dir,q),X:axis,Y:cv3.cross(dir,axis),rx:r,ry:w||r,rh:.34,w:bones,k})),lo?5:8,true,true);
+  g.box(cv3.add(h,[-.019,-.024,.064]),X,Y,Z,[.074,.031,.191],black,.31,fix);
+  for(const sd of [-1,1])g.box(cv3.add(h,[sd*.019,.019,.036]),X,Y,Z,[.005,.034,.067],metal,.33,fix);
+  tube(h,a,X,[[0,.013,.019],[.063,.009,.014],[bl-.113,.008,.01]],brake,metal);
+  tube(h,a,X,[[bl-.129,.012],[bl-.124,.016],[bl-.007,.017],[bl+.002,.013]],brake,black);
+  tube(h,X,Y,[[-.034,.009],[.034,.009]],fix,black);
+  tube(cv3.add(h,[0,.029,.015]),Z,X,[[0,.008],[.07,.008],[.082,.019],[.212,.019]],fix,metal);
+  // Standby sequential selector forward of the hydraulic lever.
+  const b=cv3.add(h,[.071,.012,.199]),axis=cv3.norm([0,1,.154]);
+  tube(b,axis,X,[[0,.025],[.058,.016],[.228,.009]],fix,bronze);
+  tube(b,axis,X,[[.214,.018],[.22,.022],[.266,.022],[.271,.017]],fix,[.79,.755,.694]);
+  tube(cv3.add(b,[0,.022,0]),Z,X,[[0,.012],[.26,.01]],fix,bronze);
+}
+function halvikWheel134(g,W,wl,wd,bones,L,lo){
+  const X=wd([1,0,0]),Y=wd([0,1,0]),t=W.dish,carbon=[.012,.014,.018];
+  for(const angle of [.049,Math.PI-.049,-Math.PI/2]){
+    const x=Math.cos(angle),y=Math.sin(angle),axis=wd([-y,x,0]),side=wd(cv3.norm([x*t,y*t,W.R]));
+    g.loft([[.021,.033],[.058,.024],[W.R*.68,.019],[W.R-.008,.023]].map(([d,w])=>({
+      c:wl(x*d,y*d,t*(1-d/W.R)),X:axis,Y:side,rx:w,ry:.004,sq:.89,rh:.34,w:bones,k:carbon})),6,false,false);
+  }
+  for(const s of [-1,1]){
+    const h=s>0?.018:-.012;
+    g.loft([0,-.007].map(v=>({c:wl(s*.131,h,v),X,Y,rx:.008,ry:.008,rh:.34,w:bones,k:s>0?L.btnB:L.btnR})),6,false,true);
+  }
+  g.loft([t+.043,t+.09].map(d=>({c:wl(0,0,d),X,Y,rx:.031,ry:.031,rh:.35,w:bones,k:[.74,.312,.014]})),9,false,false);
+}
+// Concentric red and green selectors travel along the steering column.
+function halvikRing134(g,W,wl,wd,sd,bones,lo){
+  const k=sd>0?[.695,.016,.022]:[.007,.274,.175],z=sd>0?W.dish+.028:-.039;
+  const count=lo?14:24,r=sd>0?.121:.108;
+  const X=wd([1,0,0]),Y=wd([0,1,0]),Z=wd([0,0,-1]);
+  g.loft(Array.from({length:count+1},(_,i)=>{
+    const t=Math.PI*2*i/count,x=Math.cos(t),y=Math.sin(t);
+    return {c:wl(x*r,y*r,z),X:wd([x,y,0]),Y:Z,rx:.006,ry:.003,sq:.83,rh:.34,w:bones,k};
+  }),lo?4:6,false,false);
+  for(let j=0;j<3;j++){
+    const t=j*2*Math.PI/3-Math.PI*.5,x=Math.cos(t),y=Math.sin(t);
+    g.loft([[.017,.013],[r,.008]].map(([u,b])=>({c:wl(x*u,y*u,z),X:wd([-y,x,0]),Y:wd([0,0,1]),
+      rx:b,ry:.003,sq:.88,rh:.34,w:bones,k})),4,false,false);
+  }
+  g.loft([z+.006,z-.006].map(d=>({c:wl(0,0,d),X,Y,rx:.025,ry:.025,rh:.36,w:bones,k})),9,true,true);
+}
+
 const WRC_STYLE = {
   vireo_4t: L => ({ name: 'Vireo 4T', vireo129: true, worksWRC: true, noAntenna: true, noFiller: true, numZ: rz(L,.872), layout: 'Three-door hatchback, front transverse turbo four, four-wheel drive',
     flare: 'round', archSteps: 10, rim: ['monte', 16, '#f0f0ed'],
@@ -39892,19 +40302,14 @@ const WRC_STYLE = {
     frame:'black', mudflaps:WRC_FLAPS(), pillarFace:'body', winEdge:'full', visorCrown:true, glIn:.046,
     aero:[['katana133',{}],['lmWing',{katana133:true,span:1.333}],['katanaPod133',{night:true}],
       ['sideSkirts',{color:'base',h:.04,drop:.035,out:.018}],['wideFenderBlisters',{}]] }),
-  halvik_4t: L => ({ name: 'Halvik 4T', layout: 'Five-door hatchback, front transverse turbo four, four-wheel drive', flare: 'round', archSeg: 4, rim: ['spokes', 10, '#a9aeb4'],
-    livery: { base: '#b5482a', band: '#efe9da', pin: '#2b2e33', roof: '#efe9da', hood: '#b5482a' }, frame: 'black', mudflaps: WRC_FLAPS('white'),
-    pillarFace: 'body', winEdge: 'full', visorCrown: true, mirrorOut: 0.03, // (the pillars body colour above the windows' black surround, as drawn)
-    aero: [['f2Bumpers', {}], ['f2Splitter', { out: 0.02 }],
-      ['f2Openings', { items: [{ x: 0, y: 0.4, w: 0.8, h: 0.3, ch: 0.04, bars: [0.43] }] }],
-      ['f2HeadLamps', { x: 0.5, y: 0.73, w: 0.32, h: 0.15, shape: 'taper', sk: 0.03, fwd: 0.15, bend: true }], ['f2Grille', { y: 0.7, w: 0.62, h: 0.16, ch: 0.02 }], ['f2FogLamps', { x: 0.53, y: 0.46, r: 0.045 }],
-      ['f2TailLamps', { x: 0.68, y: 0.78, w: 0.15, h: 0.34, shape: 'soft', sk: 0.03, wrap: 0.6 }], ['f2RearLamps', { x: 0.38, y: 0.38, w: 0.1, h: 0.045 }],
-      ['f2Openings', { front: false, items: [{ x: 0, y: 0.28, w: 0.72, h: 0.08, ch: 0.02 }] }], ['f2Plates', { rear: { y: 0.76 }, tow: { x: 0.3, y: 0.25 } }], ['f2BonnetPlate', { at: 0.3 }],
-      // two big vents in the bonnet behind the headlamps; a low roof scoop; a steeply raked wing over the hatch on plates
-      // along its slope, its ends coming down at the sides
-      ['louvres', { panels: [{ x: 0.25, z: rz(L, -0.49), w: 0.2, len: 0.22, n: 4 }, { x: -0.25, z: rz(L, -0.49), w: 0.2, len: 0.22, n: 4 }], sunken: true }],
-      ['roofScoopAir', { at: 0.08, w: 0.34, h: 0.04, len: 0.3 }], ['lmWing', { x: 2.66, y: 1.22, span: 1.2, chord: 0.36, ang: 0.42, th: 0.04, k: 'dark', plates: { kind: 'rake', h: 0.16, d: 0.85 } }],
-      ['sideSkirts', {}], ['wideFenderBlisters', {}]] }),
+  halvik_4t: L => ({ name:'Halvik 4T', halvik134:true, worksWRC:true, wrcFloor:true, noAntenna:true, noFiller:true, noRearWiper:true, numZ:rz(L,.912),
+    layout:'Five-door hatchback, front transverse turbo four, four-wheel drive',
+    exhaust:{x:.311,y:.293,tip:.077,r:.05},
+    flare:'round', archSteps:10, rim:['satory',15,'#efece2'],
+    livery:{base:'#f5f6f4',band:'#007259',pin:'#eb201d',roof:'#f5f6f4',hood:'#f5f6f4'},
+    frame:'black', mudflaps:WRC_FLAPS(), pillarFace:'body', winEdge:'full', visorCrown:true, glIn:.044,
+    aero:[['halvik134',{}],['lmWing',{halvik134:true,span:1.312}],['halvikPod134',{night:true}],
+      ['roofScoopAir',{at:.065,w:.339,h:.059,len:.287}],['sideSkirts',{color:'base',h:.039,drop:.032,out:.018}],['wideFenderBlisters',{}]] }),
   caspen_4t: L => ({ name: 'Caspen 4T', layout: 'Three-door coupe, front transverse turbo four, four-wheel drive', flare: 'round', archSeg: 4, rim: ['spokes', 6, '#e6e4dd'],
     livery: { base: '#1f2d3d', band: '#f28c28', pin: '#f2efe6', roof: '#1f2d3d', hood: '#1f2d3d' }, frame: 'black', mudflaps: WRC_FLAPS('band'),
     pillarFace: 'body', winEdge: 'full', visorCrown: true, mirrorOut: 0.12, // (the pillars body colour above the windows' black surround, as drawn)
@@ -39939,6 +40344,10 @@ for (const S of CARS_WRC) { const L = WRC_LANDMARKS[S.id]; if (L) { Object.assig
 function wrcDesign(id) {
   const L = WRC_LANDMARKS[id], SH = WRC_SHAPE[id], S = CARS_WRC.find(c => c.id === id), st = WRC_STYLE[id](L);
   const cockpit = Object.assign(WRC_COCKPIT(S), { seatZ: rz(L, f2SeatX(L, SH)) });
+  if (st.halvik134) Object.assign(cockpit, {
+    screen: 'lcd', fia: true, inner: { dash: '#303237', cage: '#e6e7e4', floor: '#505258' },
+    hbAt: [[.039,.182,.251],[.039,.514,.299]]
+  });
   if (st.katana133) Object.assign(cockpit, {
     screen: 'lcd', fia: true, inner: { dash: '#343439', cage: '#c6c8c9', floor: '#70737a' },
     leverAt: [[.136,.171,.413],[.136,.549,.461]], hbAt: [[.031,.171,.235],[.031,.459,.281]]
@@ -43710,7 +44119,7 @@ const lkRimFin = L => (L && LK_RIMFIN[L.rimC]) || LK_RIMFIN.own;
 // the kit's plain wheel in a look's design (style, ns as LK_RIM's): a dark dish behind, the spokes - or a dish's face and
 // its holes - in the rim's colour, a lip round the edge (the detailed wheels: see wvRimGeo). pt(x, r, angle): a point
 // on the wheel's face, xf out from its middle; th(k) the k-th of its N steps round
-function lkKitRim(body, pt, xf, rHub, rRim, style, ns, C, N, th) {
+function lkKitRim(body, pt, xf, rHub, rRim, style, ns, C, N, th, D) {
   const n = ns || 6, rS = rRim - 0.012, ring = (r0, r1, x, k) => { for (let q = 0; q < N; q++) body.quad(pt(x, r0, th(q)), pt(x, r1, th(q)), pt(x, r1, th(q + 1)), pt(x, r0, th(q + 1)), k); };
   // A solid wheel centre already hides the backing plate. Fan it to the
   // hub under the raised cap, keeping the outer lip and vent positions.
@@ -43779,7 +44188,7 @@ function lkKitRim(body, pt, xf, rHub, rRim, style, ns, C, N, th) {
       body.tri(pt(xf+.006,0,0),q(i,.076,.008),q(i+1,.076,.008),C.rim);
       body.quad(q(i-.32,.072,.008),q(i-.115,rS+.002,.01),q(i+.115,rS+.002,.01),q(i+.32,.072,.008),C.rim);
     }
-    const studs=n===10?5:4;
+    const studs=n===10||D.halvik134?5:4;
     for(let i=0;i<studs;i++){
       const a=(i+.5)*n/studs,w=n*.041;
       body.quad(q(a-w,.041,.011),q(a-w*.66,.062,.011),q(a+w*.66,.062,.011),q(a+w,.041,.011),C.dark);
@@ -57832,7 +58241,8 @@ function crewControls(g, R0, o, bi, L) {
   // the hub boss on the column, its horn button
   const hubZ = W.dish;
   g.loft([[hubZ + 0.06, 0.03], [hubZ + 0.012, 0.033], [hubZ - 0.004, 0.036], [hubZ - 0.012, 0.03]].map(([z, r]) => ({ c: wl(0, 0, z), X: wd([1, 0, 0]), Y: wd([0, 1, 0]), rx: r, ry: r, rh: 0.5, w: Wb, k: L.hub })), lo ? 6 : 12, true, true);
-  if (o.katana133 && W.style==='dish') katanaWheel133(g,W,wl,wd,Wb,L,lo);
+  if (o.halvik134 && W.style==='dish') halvikWheel134(g,W,wl,wd,Wb,L,lo);
+  else if (o.katana133 && W.style==='dish') katanaWheel133(g,W,wl,wd,Wb,L,lo);
   else if (o.acrobat132 && W.style==='dish') acrobatWheel132(g,W,wl,wd,Wb,L,lo);
   else if (o.brenik131 && W.style==='dish') brenikWheel131(g,W,wl,wd,Wb,L,lo);
   else if (o.quintel130 && W.style==='dish') quintelWheel130(g,W,wl,wd,Wb,L,lo);
@@ -57860,7 +58270,8 @@ function crewControls(g, R0, o, bi, L) {
   }
   // shift paddles behind the rim (bones of their own on the wheel's)
   if (o.lever === 'paddle') for (const sd of [1, -1]) { const s = sd > 0 ? 'L' : 'R', pb = [[bi['Paddle' + s], 1]], c = wl(sd * 0.095, 0.072, W.t + 0.02);
-    if(o.acrobat132){
+    if(o.halvik134)halvikRing134(g,W,wl,wd,sd,pb,lo);
+    else if(o.acrobat132){
       const X=wd([sd,0,0]),Y=wd([0,0,-sd]);
       g.loft([[-.062,.018,.097],[-.011,.024,.106],[.039,.023,.108],[.079,.016,.099]].map(([h,w,x])=>({
         c:wl(sd*x,h,W.t+.037),X,Y,rx:w,ry:.0034,sq:.88,rh:.36,w:pb,k:L.carbon
@@ -57869,7 +58280,8 @@ function crewControls(g, R0, o, bi, L) {
     }else g.box(c, wd(cv3.norm([0.4, -0.9, 0])), wd(cv3.norm([0.9 * sd, 0.4 * sd, 0])), wd([0, 0, 1]), [0.034, 0.019, 0.0035], L.carbon, 0.35, pb); }
   // the column's end into the boss (the column itself is the cabin's)
   if (o.works110) return controls110(g,o,bi,L,lo);
-  if (o.katana133) katanaControls133(g,o,bi,L,lo);
+  if (o.halvik134) halvikControls134(g,o,bi,L,lo);
+  else if (o.katana133) katanaControls133(g,o,bi,L,lo);
   else if (o.acrobat132) acrobatControls132(g,o,bi,L,lo);
   else if (o.brenik131) brenikControls131(g,o,bi,L,lo);
   else if (o.quintel130) quintelControls130(g,o,bi,L,lo);
@@ -57889,7 +58301,7 @@ function crewControls(g, R0, o, bi, L) {
     } }
   // ---- the handbrake: a tall hydraulic lever beside the driver's knee, or (the 1970s) a lever lying back along the
   // tunnel, its button at the end ----
-  if (!o.vireo129 && !o.quintel130 && !o.brenik131 && !o.acrobat132 && !o.katana133 && o.hb.kind !== 'none') { const hb = o.hb, hbB = [[bi.HB, 1]], d = cv3.norm(cv3.sub(hb.top, hb.base)), x = cv3.norm(cv3.cross(d, [1, 0, 0])), y = cv3.cross(d, x), L1 = cv3.len(cv3.sub(hb.top, hb.base));
+  if (!o.vireo129 && !o.quintel130 && !o.brenik131 && !o.acrobat132 && !o.katana133 && !o.halvik134 && o.hb.kind !== 'none') { const hb = o.hb, hbB = [[bi.HB, 1]], d = cv3.norm(cv3.sub(hb.top, hb.base)), x = cv3.norm(cv3.cross(d, [1, 0, 0])), y = cv3.cross(d, x), L1 = cv3.len(cv3.sub(hb.top, hb.base));
     if (hb.kind === 'knob') { g.loft([[0, 0.006], [L1 - 0.012, 0.006]].map(([t, r]) => ({ c: cv3.madd(hb.base, d, t), X: x, Y: y, rx: r, ry: r, rh: 0.3, w: hbB, k: L.shaft })), 6, false, false);
       g.loft([[L1 - 0.016, 0.012], [L1 - 0.01, 0.021], [L1 + 0.002, 0.021], [L1 + 0.006, 0.015]].map(([t, r]) => ({ c: cv3.madd(hb.base, d, t), X: x, Y: y, rx: r, ry: r, rh: 0.6, w: hbB, k: L.knob })), lo ? 8 : 12, false, true); }
     else { g.box(cv3.add(hb.base, [0, -0.01, 0]), [1, 0, 0], [0, 1, 0], [0, 0, 1], hb.kind === 'hyd' ? [0.028, 0.03, 0.05] : [0.03, 0.02, 0.06], L.hub, 0.5, [[bi.Fix, 1]]);
@@ -57910,7 +58322,7 @@ function crewControls(g, R0, o, bi, L) {
       return;
     }
     g.box(pad, [1, 0, 0], pd.Y, pd.N, [i === 2 ? 0.023 : 0.034, i === 2 ? 0.05 : 0.036, 0.005], L.pedal, 0.35, pb);
-    if((W.works || o.vireo129 || o.quintel130 || o.brenik131 || o.acrobat132) && !lo && W.works!=='pad') {
+    if((W.works || o.vireo129 || o.quintel130 || o.brenik131 || o.acrobat132 || o.halvik134) && !lo && W.works!=='pad') {
       const at=(x,y)=>cv3.at(pad,[1,0,0],pd.Y,pd.N,x,y,0.0058);
       for(let col=-1;col<=1;col++)for(let row=-1;row<=1;row++){
         const face=[];
@@ -58077,7 +58489,7 @@ function crewBuild(o) {
   // ---- the bones ----
   const bones = [], bi = {}, add = (name, parent, at) => { bi[name] = bones.length; bones.push({ name, parent, at }); };
   add('Fix', null, [0, 0, 0]); add('Wheel', 'WHEEL', W.pos);
-  if (o.lever === 'paddle') for (const sd of [1, -1]) add('Paddle' + (sd > 0 ? 'L' : 'R'), 'Wheel', [sd * 0.06, 0.04, W.t + 0.02]); // (in the wheel's frame)
+  if (o.lever === 'paddle') for (const sd of [1, -1]) add('Paddle' + (sd > 0 ? 'L' : 'R'), 'Wheel', o.halvik134 ? [0,0,0] : [sd * 0.06, 0.04, W.t + 0.02]); // (in the wheel's frame)
   add('Lever', null, o.leverBase || [0, 0, 0]); add('HB', null, o.hb.base);
   pedals.forEach((p, i) => add('Pedal' + i, null, p.hinge));
   for (const P of o.solo ? ['D'] : ['D', 'C']) { const J = people[P];
@@ -58134,7 +58546,7 @@ function crewLook(S, L, E) {
     suit: base, band, pin, glove: col('#1d1d20'), gloveB: band, palm: col('#4a4a4e'), boot: col('#151516'), sole: col('#38383a'), lining: col('#1d1d1f'),
     collar: modern ? band : style === 1 ? mix(base, [0, 0, 0], 0.25) : base, collarT: modern ? pin : band, epaul: band,
     white: col('#f1eee8'), mouth: col('#3c1515'), teeth: col('#ebe6da'), mic: col('#161616'), hansK: col('#25272b'), tether: col('#1f1f22'), buckle: col('#b9bdc3'), metal: col('#a9adb3'),
-    belt: col(pick(['#c3202e', '#2350b5', '#1b1b1d', '#c3202e', '#d8a020'], 5)), cover: col(pick(['#1f3a6b', '#1b1b1e', '#7a1c1c', '#1d4d32'], 13)), paper: col('#f5f3ec'), ink: col('#2b2c44'), spiral: col('#a0a4aa'),
+    belt: S.id==='halvik_4t'?col('#5ba13a'):col(pick(['#c3202e', '#2350b5', '#1b1b1d', '#c3202e', '#d8a020'], 5)), cover: col(pick(['#1f3a6b', '#1b1b1e', '#7a1c1c', '#1d4d32'], 13)), paper: col('#f5f3ec'), ink: col('#2b2c44'), spiral: col('#a0a4aa'),
     mark: col('#f2c014'), wood: col('#7c4b25'), woodD: col('#55311a'), rim: col('#1b1b1d'), hub: col('#1e1e21'), carbon: col('#27292d'), spoke: E.wheel.style === 'classic' ? col('#c9ccd1') : col('#202023'),
     btnR: col('#d4252b'), btnY: col('#f2c014'), btnB: col('#2b62d8'), btnG: col('#2aa84a'), btnW: col('#eeeeee'), dial: col('#3a3c40'),
     gaiter: col('#151517'), shaft: col('#9ea3a9'), knob: E.wheel.style === 'classic' ? col('#5b351a') : col('#18181a'), knobR: E.wheel.style === 'classic' ? 0.3 : 0.55, grip: col('#18181a'), pedal: col('#a2a7ad'),
@@ -58712,7 +59124,11 @@ Object.assign(CrewAnim.prototype, {
     this.hbQ(b('HB').quaternion);
     if (R.hb.kind === 'knob') { const hb = R.hb, d = cv3.norm(cv3.sub(hb.top, hb.base)), k = 0.03 * this.hbK; b('HB').position.set(hb.base[0] + d[0] * k, hb.base[1] + d[1] * k, hb.base[2] + d[2] * k); }
     for (let i = 0; i < 3; i++) b('Pedal' + i).rotation.x = this.ped[i] * (R.pedals[i].angle || -0.28);
-    if (this.lever === 'paddle') for (const k of ['L', 'R']) { const pb = b('Paddle' + k); if (pb) pb.rotation.x = -(this.paddle[k] > 0 ? Math.sin(Math.PI * this.paddle[k] / 0.17) : 0) * 0.3; }
+    if (this.lever === 'paddle') for (const k of ['L', 'R']) { const pb = b('Paddle' + k); if (pb) {
+      const stroke=this.paddle[k]>0?Math.sin(Math.PI*this.paddle[k]/.17):0;
+      if(R.ringShift)pb.position.z=(k==='L'?-.008:.008)*stroke;
+      else pb.rotation.x=-stroke*.3;
+    } }
     // ---- the driver's own view: the head left out ----
     const sc = s.cockpit ? 1e-3 : 1; b('DNeck').scale.set(sc, sc, sc);
   }
@@ -63261,9 +63677,9 @@ const WheelViz = {
       const Bw = clamp((sh.rw || 7) * 0.0254, 0.04, sec - 0.02), cd = fam === 'tarmac' || fam === 'slick' || fam === 'groove' || WV64_FLAT[fam] ? 0.002 : fam === 'snow' || fam === 'mt' || fam === 'xc' ? 0.006 : fam === 'smooth' || fam === 'rib' || fam === 'block' ? 0.007 : 0.004;
       const N = typeof Gfx !== 'undefined' && Gfx.level === 'low' ? 32 : 48, dm = { R0, rb, Bw, sec, tw, td, cd, fam, studs: sh.studs || 0, sh: sh.sh || 0, N }, key = Object.values(dm).map(v => typeof v === 'number' ? v.toFixed(4) : v).join(':');
       const style = D.rim ? D.rim[0] : 'spokes', ns = D.rim ? D.rim[1] : 6, rc = new THREE.Color(D.rim ? D.rim[2] : '#c6cacf'), et = MechParts.hubET(D, S, ax === 0), hubR = style==='bg'?.07:style==='nme'?.067:style==='satory'?.064:style==='monte'?.064:style==='cp9a'?.058:style==='prodrive'?.072:style==='evo'?.063:clamp((D.hubR || 0.06) + 0.012, 0.06, 0.1);
-      const rkey = [rb, Bw, style, ns, rc.getHexString(), et, hubR, style==='satory'&&ns===10?5:style==='satory'||style==='monte'||style==='nme'?4:style==='evo'||style==='cp9a'||style==='prodrive'||style==='bg'?5:sh.rimIn <= 14 ? 4 : 5, N, D.lk && D.lk.lip ? 'lip' : ''].join(':');
+      const rkey = [rb, Bw, style, ns, rc.getHexString(), et, hubR, style==='satory'&&(ns===10||D.halvik134)?5:style==='satory'||style==='monte'||style==='nme'?4:style==='evo'||style==='cp9a'||style==='prodrive'||style==='bg'?5:sh.rimIn <= 14 ? 4 : 5, N, D.lk && D.lk.lip ? 'lip' : ''].join(':');
       let tg = this.geo.get('t' + key); if (!tg) { tg = wvTyreGeo(dm); this.geo.set('t' + key, tg); }
-      let rg = this.geo.get('r' + rkey); if (!rg) { rg = wvRimGeo({ rb, Bw, style, ns, col: rc, xh: clamp(et - 0.01, -0.02, Bw / 2 - 0.035), hubR, nuts: style==='satory'&&ns===10?5:style==='satory'||style==='monte'||style==='nme'?4:style==='evo'||style==='cp9a'||style==='prodrive'||style==='bg'?5:sh.rimIn <= 14 ? 4 : 5, N, lip: !!(D.lk && D.lk.lip) }); this.geo.set('r' + rkey, rg); }
+      let rg = this.geo.get('r' + rkey); if (!rg) { rg = wvRimGeo({ rb, Bw, style, ns, col: rc, xh: clamp(et - 0.01, -0.02, Bw / 2 - 0.035), hubR, nuts: style==='satory'&&(ns===10||D.halvik134)?5:style==='satory'||style==='monte'||style==='nme'?4:style==='evo'||style==='cp9a'||style==='prodrive'||style==='bg'?5:sh.rimIn <= 14 ? 4 : 5, N, lip: !!(D.lk && D.lk.lip) }); this.geo.set('r' + rkey, rg); }
       const band = sh.rub && typeof TY61_RUB !== 'undefined' && TY61_RUB[sh.rub] ? TY61_RUB[sh.rub].band || '' : '', tkey = fam + ':' + sh.dim + ':' + sd + ':' + band; let tx = this.tex.get(tkey); if (!tx) { tx = wvTex(fam, sh.dim || '', sd < 0, band); this.tex.set(tkey, tx); } // (round 64: its compound's band)
       // (its materials: its own, for its own shape and look)
       const uT = { uG: { value: new THREE.Vector4(0, 1, 0, 9) }, uW: { value: new THREE.Vector4(R0, rb, td, H) }, uS: { value: new THREE.Vector4() }, uWa: { value: new THREE.Vector4() }, uWb: { value: 0 }, uRe: { value: R0 }, uMir: { value: sd < 0 ? 1 : 0 }, uD: { value: new THREE.Vector4(0.5, 0.45, 0.4, 0) }, uGl: { value: 0 } };

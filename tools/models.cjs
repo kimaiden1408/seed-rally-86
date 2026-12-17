@@ -534,7 +534,7 @@ function prepare({level,night,images,render,groupB,groupA,wrc,detail,damage,body
           landmarks:check.landmarks,aux:summary.lamps.filter(k=>k==='aux').length};
         if(!check.landmarks?.length || check.landmarks.some(l=> !Number.isFinite(l.measured)||!l.ok))
           throw Error(id+' WRC landmark deviation '+JSON.stringify(check.landmarks?.filter(p=>!p.ok)));
-        if(id==='vireo_4t'||id==='quintel_4t'||id==='brenik_4t'||id==='acrobat_4t'||id==='katana_4t'){
+        if(id==='vireo_4t'||id==='quintel_4t'||id==='brenik_4t'||id==='acrobat_4t'||id==='katana_4t'||id==='halvik_4t'){
           const body=r.root.getObjectByName('BodyMesh').geometry;
           const parts=body.userData.gb.parts, pos=body.attributes.position;
           const extent=(kind,k)=>{
@@ -553,7 +553,49 @@ function prepare({level,night,images,render,groupB,groupA,wrc,detail,damage,body
           const lamps=r.lamps,signals=lampSegments(lamps);
           const n=group=>signals.filter(p=>p.g===LAMP_KIND[group]).length;
           const R=r.crewRig.R;
-          if(id==='katana_4t'){
+          if(id==='halvik_4t'){
+            const wing=extent('wing arch',0),foil=extent('hatch foil',0),vents=extent('extractor',0);
+            const circuits=['head','main','fog','aux','tail','rev'].map(n);
+            if(Math.abs(wing-1312)>1||foil!==1252||vents!==806||mouth[0]!==844||mouth[1]!==285||
+                count('door pull')!==4||count('wing fence')!==4||count('wing web')!==1||
+                count('extractor')!==2||count('lamp pod')!==(night?2:0))
+              throw Error(id+' WRC 05 fittings '+[wing,foil,vents,...mouth]);
+            if(circuits.join()!==[2,2,2,night?4:0,4,2].join()||
+               lamps.filter(l=>l.kind==='fog').some(l=>!!l.shield119===night))
+              throw Error(id+' WRC 05 lighting '+circuits);
+            if(!R.ringShift||R.lever!=='paddle'||R.hb.kind!=='hyd'||R.pedals.length!==3||
+               R.hb.top[1]-R.hb.base[1]<.32||r.wipePlans.length!==2||r.wipePlans.some(w=>w.rear)||
+               cockpit.userData.gb.parts.filter(p=>p.kind==='switch deck').length!==1||
+               cockpit.userData.gb.parts.filter(p=>p.kind==='spare restraint').length!==3)
+              throw Error(id+' WRC 05 rings, pedals, handbrake or wipers');
+            summary.wrc.halvik={wingMM:wing,bridgeMM:foil,spanOfVentsMM:vents,mouthMM:mouth,
+              handbrakeMM:[R.hb.base,R.hb.top].map(p=>p.map(u=>Math.round(u*1000))),circuits};
+            if(!images&&!damage){
+              const anim=new CrewAnim(r,s);
+              const state={...crewDrive(r,{u:12,gear:1,rpm:3950},s,false,false),mode:'run',auto:false};
+              const peak=[0,0,0,0,0,0];
+              const run=(frames,input)=>{
+                Object.assign(state,input);
+                for(let j=0;j<frames;j++){
+                  anim.update(1/60,state);
+                  const pose=[...anim.ped,-anim.b('HB').rotation.x,
+                    -anim.b('PaddleL').position.z*1000,anim.b('PaddleR').position.z*1000];
+                  for(let i=0;i<6;i++)peak[i]=Math.max(peak[i],pose[i]);
+                }
+              };
+              run(28,{mode:'grid',speed:0});
+              run(24,{mode:'run',speed:12,thr:1});
+              run(40,{gear:2,thr:0});
+              run(50,{gear:1,hb:true,brk:1});
+              run(50,{hb:false,brk:0,gear:0,speed:0});
+              if(!peak.every((v,i)=>Number.isFinite(v)&&v>(i<3?.72:i===3?.18:7.8))||
+                  ['PaddleL','PaddleR'].some(k=>Math.abs(anim.b(k).position.z)>.0001)||Math.abs(anim.b('HB').rotation.x)>.01)
+                throw Error(id+' WRC 05 pedal, handbrake or ring travel '+peak);
+              summary.wrc.halvik.peakPedals=peak.slice(0,3).map(v=>+v.toFixed(3));
+              summary.wrc.halvik.peakBrakeRadians=+peak[3].toFixed(3);
+              summary.wrc.halvik.peakRingMM=peak.slice(4).map(v=>+v.toFixed(3));
+            }
+          }else if(id==='katana_4t'){
             const arch=extent('wing arch',0),blade=extent('lower foil',0),vent=extent('extractor',0);
             const circuits=['head','main','fog','aux','tail','rev'].map(n);
             if(arch!==1333||blade!==1309||vent!==864||Math.abs(mouth[0]-1150.5)>.51||mouth[1]!==212||

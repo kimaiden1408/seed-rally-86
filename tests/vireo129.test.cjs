@@ -10,7 +10,7 @@ function block(a,b){
   return html.slice(i,j);
 }
 // Exercise the shipped lamp builder without rendering or loading Three.
-const {lens,shape,quintel,brenik,acrobat,katana,at}=new Function([
+const {lens,shape,quintel,brenik,acrobat,katana,halvik,at}=new Function([
   block('function clipConvex(', 'const LAMP_K ='),
   block('function f2BendAt(', 'function f2BendShift('),
   block('function f2Offset(', 'function f2LensAxes('),
@@ -19,8 +19,9 @@ const {lens,shape,quintel,brenik,acrobat,katana,at}=new Function([
   block('const XSARA130 =','function quintelBumpers130('),
   block('const FOCUS131 =','function brenikBumpers131('),
   block('const LANCER133 =','function katanaBumpers133('),
+  block('const FABIA134 =','function halvikWing134('),
   block('const IMPREZA132 =','function acrobatBumpers132('),
-  'return {lens:wrcLens130,shape:VIREO129,quintel:XSARA130,brenik:FOCUS131,acrobat:IMPREZA132,katana:LANCER133,at:f2BendAt}'
+  'return {lens:wrcLens130,shape:VIREO129,quintel:XSARA130,brenik:FOCUS131,acrobat:IMPREZA132,katana:LANCER133,halvik:FABIA134,at:f2BendAt}'
 ].join('\n'))();
 function area(q){
   return .5*Math.abs(q.reduce((sum,[x,y],i)=>{
@@ -35,6 +36,7 @@ for (const [name,model,expectedTail,minWrap] of [
   ['206 WRC',shape,['tail','rev','tail','none'],.28],
   ['Xsara WRC',quintel,['tail','rev','rfog','none'],.21],
   ['Lancer WRC 04',katana,['tail','rev','none'],.31],
+  ['Fabia WRC 05',halvik,['tail','rev','none','tail','none'],.17],
   ['Impreza WRC 06',acrobat,['tail','rev','none'],.34],
   ['Focus WRC 00',brenik,['tail','none','none'],.32]
 ]) for (const kind of ['head','tail']){
@@ -137,4 +139,18 @@ test('Lancer 14/03 WR bumper and bonnet projected openings',()=>{
   const points=vent.map(([x,b])=>[x,b]).concat(vent.slice().reverse().map(([x,,t])=>[x,t]));
   near(2*vent.at(-1)[0],864);
   near(2*area(points)/100,745,.5);
+});
+
+test('Fabia rear clear strips have a red separator and a rising lower edge',()=>{
+  const lamps=[];
+  lens({axles:[[1.059],[-1.403]],mir,headF:[],occupyF:noop,occupyR:noop,body:sink,
+    addLamp:(id,p,n,r,w,h,opts)=>lamps.push({p,...opts})},true,halvik);
+  for(const lamp of lamps){
+    const [top,indicator,band,reverse,bottom]=lamp.facets;
+    assert.deepEqual([top,indicator,band,reverse,bottom].map(f=>lamp.cells[f.index][1]),['tail','none','none','rev','tail']);
+    const cut=q=>q[1]+lamp.p[1]-.623-Math.sign(lamp.p[0])*.121*q[0];
+    assert.ok(reverse.poly.every(q=>cut(q)>-1e-8));
+    assert.ok(bottom.poly.every(q=>cut(q)<1e-8));
+    assert.equal(bottom.poly.filter(q=>Math.abs(cut(q))<1e-8).length,2);
+  }
 });
