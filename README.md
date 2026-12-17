@@ -3,6 +3,10 @@
 Anyone with the link can play every mode: single stages, full rallies, and races against friends. Nobody needs an
 account; each player types a name.
 
+## Build 124
+
+[Compare the Bastion RS with Build 123](src/round124/README.md). The 1993 Escort RS Cosworth revision uses Ford’s Group A dimensions, a two-level hatch spoiler, round competition lamps, vented wheels and a revised cockpit. Inspect the [day and night lighting](src/round124/lighting.jpg) and [four-lamp night kit](src/round124/night.jpg).
+
 ## Build 123
 
 [Compare the revised Katana Evo and Acrobat 2T lamps](src/round123/README.md). The Evo V has tapered headlights and amber corners. The Impreza 555 has curved headlights, clear corners and wraparound rear lamps with inset reversing lenses. The gallery includes [straight-on views](src/round123/elevations.jpg), switch checks and measured rendering costs.

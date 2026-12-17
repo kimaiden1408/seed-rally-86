@@ -65,7 +65,9 @@ function checkLoop(points,id) {
 }
 
 for(const s of cars)test(s.name+' fits its own reference envelope and keeps the lamp and window cuts separate',()=>{
-  const id=s.id, ref=sources.find(x=>x.id===id).targetMM, mm=x=>Math.round(1000*x);
+  const id=s.id, archived=sources.find(x=>x.id===id).targetMM, mm=x=>Math.round(1000*x);
+  // Preserve the archived road-car dimensions and use A-5466 for the works Escort.
+  const ref=id==='bastion_rs'?{...archived,width:1742,wheelbase:2551}:archived;
   const d=fit(s), roof=d.ribs.filter(r=>r.r!=null);
   const heights=roof.map(r=>r.r+(r.rc||0)+.02);
   assert.equal(mm(s.wb),ref.wheelbase);
@@ -255,4 +257,28 @@ test('GC8 reverse window is enclosed by amber and the outer red tip follows the 
   }
   for(const [x,y] of [[448,834],[769,812],[800,745]])assert.equal(at(x,y).g,LAMP_KIND.tail);
   assert.ok(Math.min(...panels.flatMap(p=>p.path.map(q=>q[2])))< -145);
+});
+
+test('Group A Escort has the A-5466 splitter, wheel arches and two-level hatch spoiler',()=>{
+  const s=cars.find(c=>c.id==='bastion_rs'),d=fit(s);
+  const mm=x=>Math.round(x*1000);
+  assert.deepEqual(d.flareHW.map(w=>mm(2*w)),[1735,1742]);
+  assert.deepEqual([d.ribs[0].z,-d.ribs.at(-1).z].map(z=>mm(z+.09-s.wb/2)),[807,853]);
+  assert.equal(d.doors,3);
+  assert.deepEqual(d.rim.slice(0,2),['monte',20]);
+  const wing=d.aero.find(([k])=>k==='whaleTail')[1];
+  assert.ok(wing.tiers===2&&wing.y>1.26&&wing.lower.z<wing.z-wing.back);
+  const panes=d.windows.filter(w=>w.kind==='glass');
+  assert.equal(panes.length,2);
+  for(const [z,y] of panes[0].pts)if(z>.12)
+    assert.ok(y<.961+(.779-z)*.54,'front glass crosses the A-pillar');
+  assert.ok(Math.min(...panes[1].pts.map(q=>q[0]))< -1.4);
+});
+
+test('Escort reverse, indicator and passive centre reflector stay separate from both brake cells',()=>{
+  const sample=(u,v)=>lens113.bastion_rs.find(([,,l,r,b,t])=>l<=u&&u<r&&b<=v&&v<t).slice(0,2);
+  for(const x of [.13,.85])assert.deepEqual(sample(x,.3),['tred','tail']);
+  assert.deepEqual(sample(.5,.3),['tref','none']);
+  assert.deepEqual(sample(.18,.74),['rev','rev']);
+  assert.deepEqual(sample(.7,.74),['tamb','none']);
 });

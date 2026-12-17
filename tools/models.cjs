@@ -287,8 +287,8 @@ function prepare({level,night,images,render,groupB,groupA,wrc,detail,damage,body
           if(summary.lengthMM!==4410||summary.widthMM!==1745||summary.roofMM!==1300||
              Math.round(summary.wheelbase*1000)!==2525)throw Error(id+' ST185 envelope');
         }
-        if(id==='veloce_hr'||id==='katana_evo'){
-          // A-5448 and A-5585 §202–209. Read both axle stations on the built
+        if(id==='veloce_hr'||id==='katana_evo'||id==='bastion_rs'){
+          // A-5448, A-5585 and A-5466 §202–209. Read both axle stations on the built
           // lips so an accidentally uniform flare width is caught.
           const g=r.root.getObjectByName('BodyMesh').geometry;
           const axles=[W[0].z,W[2].z],mm=x=>Math.round(x*1000);
@@ -309,14 +309,25 @@ function prepare({level,night,images,render,groupB,groupA,wrc,detail,damage,body
           const overhangMM=[mm(size.max.z-axles[0]),mm(axles[1]-size.min.z)];
           const values=[summary.lengthMM,summary.widthMM,summary.roofMM,mm(summary.wheelbase),...flareWidthMM,...overhangMM];
           const cp9a=id==='katana_evo';
-          const expected=cp9a?'4350/1770/1415/2510/1755/1770/890/950':'3900/1770/1360/2480/1770/1735/765/655';
+          const expected=id==='bastion_rs'?'4211/1742/1405/2551/1735/1742/807/853':
+            cp9a?'4350/1770/1415/2510/1755/1770/890/950':'3900/1770/1360/2480/1770/1735/765/655';
           if(values.join('/')!==expected)throw Error(id+' body envelope '+values);
           const fog=r.lamps.filter(l=>l.kind==='fog');
           const locations=lamps=>lamps.map(l=>l.p.map(mm));
           const count=(geom,kind)=>geom.userData.gb.parts.filter(p=>p.kind===kind).length;
           const trim=r.root.getObjectByName('TrimMesh').geometry;
           const measured={flareWidthMM,overhangMM,headMM:locations(heads),fogMM:locations(fog),tailMM:locations(tails)};
-          if(cp9a){
+          if(id==='bastion_rs'){
+            if(heads.length!==2||heads.some(l=>l.w||mm(l.r)!==62||Math.abs(l.p[0])<.64)||
+                fog.length!==2||fog.some(l=>!l._fv?.length||!!l.shield119===night||Math.abs(l.p[0])>.52)||
+                tails.some(l=>!l.cells.some(c=>c[1]==='rev'&&c[4]>.5))||
+                r.lamps.filter(l=>l.kind==='aux').length!==(night?4:0))throw Error(id+' Escort lamp kit');
+            for(const [part,n] of [['bonnet vent',2],['roof vent',2],['mirror shell',2],
+              ['hatch return',1],['splitter',1]])if(count(g,part)!==n)throw Error(id+' '+part);
+            const tips=summary.works.plumbing.outletsMM;
+            if(tips.length!==1||tips[0][0]!==649||tips[0][1]!==292)throw Error(id+' exhaust tip');
+            summary.escort={...measured,covered:!night,outletMM:tips[0]};
+          }else if(cp9a){
             const stop=r.lamps.filter(l=>l.kind==='stop');
             const lights=faces.attributes.aL;
             if(fog.length!==2||fog.some(l=>l.w||!l._fv?.length||!!l.shield119===night||
