@@ -597,9 +597,13 @@ function prepare({level,night,images,render,groupB,groupA,wrc,detail,damage,body
           const dash=cockpit.userData.gb.parts.map(p=>p.kind);
           const lampRow=r.lamps.filter(l=>l.kind==='aux').map(l=>mm(l.p));
           report.xsara={bodyWidthAtAxlesMM:axleWidths,cheekEnvelopeMM:cheeks,inletMM:extent('inlet lip',0),
-            ventLengthMM:extent('extractor',2),lampRowMM:lampRow};
+            ventLengthMM:extent('extractor',2),ventSpanMM:extent('extractor',0),
+            returnWidthMM:extent('wing return',0),lampRowMM:lampRow};
           if(axleWidths.join()!=='1848,1855'||cheeks.join()!=='1095,167,167'||foil[2]!==167||
               report.xsara.inletMM!==780||report.xsara.ventLengthMM!==245||count('extractor')!==2||
+              report.xsara.ventSpanMM!==1133||report.xsara.returnWidthMM!==1083||
+              count('windscreen seal')!==2||count('screen seal')!==4||count('plate lip')!==2||
+              count('foil mount')!==2||count('exhaust tunnel')!==1||count('exhaust collar')!==1||
               count('brake duct')!==(night?0:2)||count('inlet cover')!==(night?0:2)||
               count('bright strip')!==2||count('hatch catch')!==4||count('bonnet pin')!==2||
               count('filler neck')!==1||signals.filter(p=>p.g===LAMP_KIND.stop).length!==1||

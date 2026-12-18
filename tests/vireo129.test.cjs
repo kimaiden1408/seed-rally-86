@@ -356,3 +356,33 @@ test('Corvid corner lenses follow the front wings and keep both rear discs insid
     }));
   }
 });
+
+test('Quintel door glass and rising quarter window fit between the sloping pillars',()=>{
+  const {shape,windows:[seal,door,quarter],landmarks:l}=kits.quintel_20;
+  const span=p=>[Math.min(...p.map(v=>v[0])),Math.max(...p.map(v=>v[0]))];
+  const [front,back]=span(seal),[d0,d1]=span(door),[q0,q1]=span(quarter);
+  assert.ok(l.cowl[0]<front&&front<d0&&d1<=shape.xB&&shape.xB<q0&&q1<back);
+  assert.ok(quarter.find(p=>p[0]===q1)[1]>quarter[0][1]+.07);
+  const [end,y]=l.roofEnd,foot=end+(y-shape.glassBase)*Math.tan(l.hatch*Math.PI/180);
+  assert.ok(end<q1&&back<foot&&foot<shape.deckEnd[0]);
+  for(const [knots,a,b] of [[shape.screenK,l.cowl[0],l.wsTop[0]],[shape.rscreenK,end,foot]]){
+    assert.ok(knots.length&&knots.every(([u,rise])=>a<u&&u<b&&rise>0));
+  }
+});
+
+test('Quintel lens outlines are convex and the hatch clears the inner tail lamp edge',()=>{
+  const {head,tail,shut}=kits.quintel_20;
+  for(const {edge} of [head,tail]){
+    for(const [i,[x,y]] of edge.entries()){
+      const [a,b]=edge[(i+1)%edge.length],[c,d]=edge[(i+2)%edge.length];
+      assert.ok((a-x)*(d-y)>(b-y)*(c-x));
+    }
+  }
+  const nearHatch=tail.edge.filter(([x])=>x<570);
+  for(const [x,y] of nearHatch){
+    const i=shut.findIndex(p=>p[1]>=y);
+    assert.ok(i>0);
+    const [a,b]=shut[i-1],[c,d]=shut[i];
+    assert.ok(x>a+(c-a)*(y-b)/(d-b)+5);
+  }
+});
