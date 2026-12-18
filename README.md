@@ -3,6 +3,10 @@
 Anyone with the link can play every mode: single stages, full rallies, and races against friends. Nobody needs an
 account; each player types a name.
 
+## Build 142
+
+[Quintel 2.0 · Citroën Xsara Kit Car](src/round142/README.md) corrects the tarmac silhouette of F2 car 19 using a [19-point photo trace](src/round142/profile.png). [Compare the two builds](src/round142/comparison.jpg).
+
 ## Build 141
 
 [Quintel 2.0 · Citroën Xsara Kit Car](src/round141/README.md) refines the 1999 exterior of F2 car 19, including the roofline, glazing, lamps, liftback, wing and bumpers. [Compare the two builds](src/round141/comparison.jpg).

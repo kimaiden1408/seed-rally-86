@@ -599,6 +599,36 @@ function prepare({level,night,images,render,groupB,groupA,wrc,detail,damage,body
           report.xsara={bodyWidthAtAxlesMM:axleWidths,cheekEnvelopeMM:cheeks,inletMM:extent('inlet lip',0),
             ventLengthMM:extent('extractor',2),ventSpanMM:extent('extractor',0),
             returnWidthMM:extent('wing return',0),lampRowMM:lampRow};
+          // WRCWings, KC-vs-T4-letters.jpg, 1418 px upper image facing left.
+          // Independent of the design landmarks. Subtract the measured hub
+          // height from the mesh, then sample the upper shell and glazing.
+          const trace=[[150,280],[215,263],[280,250],[349,238],[423,223],[484,189],
+            [560,145],[627,108],[676,93],[735,84],[804,81],[869,80],[968,83],
+            [1057,91],[1111,102],[1161,123],[1213,149],[1264,175],[1300,190]];
+          const frontHub=r.wheels[0].piv.position,mmPerPixel=2555/(1187-349);
+          const samples=trace.map(([x,y])=>[Math.round((x-349)*mmPerPixel),Math.round((403-y)*mmPerPixel),-Infinity]);
+          for(const name of ['BodyMesh','GlassMesh']){
+            const g=r.root.getObjectByName(name).geometry,p=g.attributes.position;
+            for(const part of g.userData.gb.parts){
+              if(part.kind!=='shell'&&part.kind!=='glass')continue;
+              for(let i=part.start*3;i<part.end*3;i++){
+                const j=i%3===2?i-2:i+1;
+                const a=frontHub.z-p.getZ(i), b=frontHub.z-p.getZ(j);
+                const y=p.getY(i),h=p.getY(j);
+                for(const sample of samples){
+                  const x=sample[0]*.001;
+                  if(x<Math.min(a,b)||x>Math.max(a,b))continue;
+                  const top=a===b?Math.max(y,h):y+(h-y)*(x-a)/(b-a);
+                  sample[2]=Math.max(sample[2],Math.round((top-frontHub.y)*1000));
+                }
+              }
+            }
+          }
+          const errors=samples.map(([,y,h])=>Math.abs(y-h));
+          const mean=errors.reduce((a,b)=>a+b,0)/errors.length,max=Math.max(...errors);
+          report.xsara.profile={samplesMM:samples,meanAbsMM:+mean.toFixed(2),maxAbsMM:max};
+          if(!Number.isFinite(mean)||mean>15||max>32)
+            throw Error('Quintel 2.0 upper contour '+JSON.stringify(samples));
           if(axleWidths.join()!=='1848,1855'||cheeks.join()!=='1095,167,167'||foil[2]!==167||
               report.xsara.inletMM!==780||report.xsara.ventLengthMM!==245||count('extractor')!==2||
               report.xsara.ventSpanMM!==1133||report.xsara.returnWidthMM!==1083||

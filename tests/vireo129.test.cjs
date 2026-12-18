@@ -386,3 +386,25 @@ test('Quintel lens outlines are convex and the hatch clears the inner tail lamp 
     assert.ok(x>a+(c-a)*(y-b)/(d-b)+5);
   }
 });
+
+test('Quintel tarmac shell keeps the low crown and curved screens between the axles',()=>{
+  const {landmarks:l,shape:s,windows:[frame],door}=kits.quintel_20;
+  const [top,height]=l.peak,[end,h]=l.roofEnd;
+  assert.ok(1.25<height&&height<1.33);
+  assert.ok(l.cowl[0]<s.visor&&s.visor<l.wsTop[0]);
+  assert.ok(l.wsTop[0]<top&&top<end&&end<2.555);
+  assert.ok(height-l.wsTop[1]<.07&&height-h<.06);
+  assert.ok(s.visor<=door[0][0]&&door[0][0]<Math.min(...frame.map(([u])=>u)));
+  assert.ok(Math.max(...frame.map(([u])=>u))<2.6);
+  assert.ok(s.arch.cyR<s.arch.cy);
+});
+
+test('Quintel screen and hatch slopes remain smooth between their measured endpoints',()=>{
+  const {landmarks:l,shape:s}=kits.quintel_20;
+  const base=[l.roofEnd[0]+(l.roofEnd[1]-s.glassBase)*Math.tan(l.hatch*Math.PI/180),s.glassBase];
+  for(const [[a,b],[c,d],knots] of [[l.cowl,l.wsTop,s.screenK],[l.roofEnd,base,s.rscreenK]]){
+    const points=[[a,b],...knots.map(([x,dy])=>[x,b+(x-a)*(d-b)/(c-a)+dy]),[c,d]];
+    const slopes=points.slice(1).map(([x,y],i)=>(y-points[i][1])/(x-points[i][0]));
+    assert.ok(slopes.every((m,i)=>m*(d-b)>0&&(!i||m<slopes[i-1])));
+  }
+});

@@ -11893,7 +11893,7 @@ const CARS_F2 = [
     tq: [[1000, 125], [3000, 182], [4500, 229], [5900, 253], [7000, 248], [8000, 236], [8400, 229], [8800, 214]],
     gears: [2.833, 2.267, 1.867, 1.579, 1.381, 1.217], final: 4.583, len: 3.932, width: 1.835, tyres: [225, 225], aero: [0.77, 0.1, 0.4],
     note: 'Short wheelbase and a long-stroke engine with a strong middle: it turns in sharply and pulls well out of slow corners, but it is light at the rear over fast crests.' }, { hcg: 0.525, arbR: 0.22 }),
-  // three-door coupe-hatch: 4.167 m, wheelbase 2.555 m, 1.855 m, 1.391 m tall, 960 kg; 1,993 cc (88 x 81.9 mm), 285 hp at
+  // three-door liftback: 4.175 m, wheelbase 2.555 m, 1.855 m, estimated 1.305 m tarmac height, 960 kg; 1,993 cc (88 x 81.9 mm), 285 hp at
   // 8,750 rpm, 255 Nm at 7,500, cut at 9,300; six-speed sequential (3.000 ... 1.315), 4.428 final drive; an
   // electronically controlled multi-plate front differential. Tracks est. (the published 1.647 m would put the tyres
   // outside the arches).
@@ -21145,7 +21145,7 @@ function langButtons() {
     sel.value = I18N.lang; }
 }
 langButtons();
-const SR86_BUILD = '141';
+const SR86_BUILD = '142';
 // ---------- the co-driver's voice: the recorded phrases ----------
 // Every phrase the pace notes use, read by one voice: made with the open Kokoro-82M speech model (Apache 2.0) from an
 // even blend of two of its male voices, read at the model's own pace and then sped up by half with the pitch kept, as
@@ -34267,7 +34267,7 @@ class RallyCarKit {
     const wsT = wsInfo ? wsInfo.zTop : 0, wsB = wsInfo ? wsInfo.zBase : 0.5;
     if (!(D.lk && D.lk.num !== 'own'))
     // (the panel laid on the side's own curve, a 4 x 4 grid of pieces each standing 8 mm off it, the digits 4 mm off that)
-    { const dz = D.numZ != null ? D.numZ + zOff : wsT - 0.35, dr = lowAt(dz), dy = D.f2kit?.corvid138 ? .581 : D.quintel130 ? .554 : D.worksWRC ? .543 : id==='hiryu_18t' ? .62 : id==='ronin_tx' ? .59 : id==='kaiser_3r' ? .628 : id==='sentai_gt4'||id==='bastion_rs' ? .623 : ckLerp(dr.s, dr.b, 0.45), ds = String(num).split('');
+    { const dz = D.numZ != null ? D.numZ + zOff : wsT - 0.35, dr = lowAt(dz), dy = D.f2kit?.xsara139 ? .508 : D.f2kit?.corvid138 ? .581 : D.quintel130 ? .554 : D.worksWRC ? .543 : id==='hiryu_18t' ? .62 : id==='ronin_tx' ? .59 : id==='kaiser_3r' ? .628 : id==='sentai_gt4'||id==='bastion_rs' ? .623 : ckLerp(dr.s, dr.b, 0.45), ds = String(num).split('');
       mir(sd => { const on = (z, y, o) => [sd * (surfX(z, y) + o + (D.f2kit?.011:D.halvik134?.012:0)), y, z];
         body.begin('panel', [0, dy, dz], false);
         const cols=D.gb107||D.worksWRC?2:4;
@@ -37366,13 +37366,10 @@ const F2_LANDMARKS = {
   // three-door coupe-hatch: the biggest of them, an arched roof, a long sloping rear glass and a short trunk lid carrying the wing
   quintel_20: {
     wb: 2.555, track: [1.62, 1.6],                                  // pub. wheelbase; tracks est.
-    L: 4.175, W: 1.855, H: 1.391,                                   // A-5583 length and width, estimated rally height
+    L: 4.175, W: 1.855, H: 1.305,                                   // A-5583 length and width, estimated rally height
     fo: 0.86, ro: 0.76,                                           // pub.
-    nose: 0.66,
-    cowl: [0.4439, 0.91], wsTop: [1.1161, 1.33],
-    peak: [1.6666, 1.391], roofEnd: [2.1827, 1.33],
-    hatch: 63.5,
-    belt: 0.88, sill: 0.21, gc: 0.08,
+    // The tarmac profile and glass come from KIT136 via kitGlass136.
+    sill: 0.21, gc: 0.08,
     hw: { nose: 0.64, fa: 0.924, b: 0.8455, ra: 0.9275, tail: 0.7 }, // 03/01 VK front and rear, estimated B pillar
     roofHW: 0.58, beltHW: 0.825,
     blister: { out: 0.0785, profile: 'round' },
@@ -37475,7 +37472,7 @@ const F2_SHAPE = {
   corvid_f2: { xB: 1.82, xC: 1.8726, xC2: 1.9476, glassBase: 0.98, deckEnd: [2.93, 0.965], tailTop: 0.9, bonnetK: 1.4, sb: 0.022, dc: 0.03, rc: 0.035,
     nose: { db: 0.1, ds: 0.16, y: 0.5, xF: 0.0, n: 2.2, inset: 0.08, bumper: { y0: 0.14, y1: 0.47, n: 3.6, cap: 0.58 } },
     tail: { db: 0.1, xR: 2.64, n: 2.4, inset: 0.06, bumper: { y0: 0.2, y1: 0.5, n: 3.4, cap: 0.64 } } },
-  quintel_20: { xB: 1.76, xC: 1.9692, xC2: 2.1435, glassBase: 0.95, tailTop: 0.92, bonnetK: 1.5, sb: 0.024, dc: 0.032, rc: 0.038,
+  quintel_20: {
     nose: { db: 0.1, ds: 0.17, y: 0.51, xF: 0.05, n: 2.3, inset: 0.08, bumper: { y0: 0.15, y1: 0.48, n: 3.8, cap: 0.6 } },
     tail: { db: 0.1, xR: 2.7, n: 2.3, inset: 0.07, bumper: { y0: 0.2, y1: 0.49, n: 3.4, cap: 0.62 } } },
   sorrel_ve: { xB: 1.78, xC: 2.2268, glassBase: 0.95, tailTop: 0.75, bonnetK: 1.6, sb: 0.02, dc: 0.026, rc: 0.032,
@@ -37591,46 +37588,47 @@ const KIT136 = {
   quintel_20: {
     // A-5583, 03/01 VK. Phase 1 body with the 1999 Catalunya colours.
     xsara139:true,name:'Quintel 2.0',layout:'Three-door liftback',
-    paint:['d92321','f6f6ef','ffcf16','f6f6ef','d92321'],number:.895,
-    spokes:18,nuts:5,pipe:[429,196,88,39],mirror:'pin',
-    radio:[[0,1.534,.287],[0,2.005,.243]],scoop:[.037,.306,.043,.251],
+    paint:['d92321','f6f6ef','ffcf16','f6f6ef','d92321'],number:.94,
+    spokes:18,nuts:5,pipe:[429,192,93,39],mirror:'pin',
+    radio:[[0,1.597,.287],[0,2.099,.243]],scoop:[.046,.306,.039,.233],
     dash:'303238',cage:'e7e9ec',wheel:0,turrets:true,knob:true,boxDepth:.154,
     controls:[.117,.465,.411,.411,.213],pedals:[.107,-.017,-.122],
-    // Side elevation in metres from the front axle. The lower edge of
-    // the quarter light turns up into the C-pillar over the rear hub.
-    landmarks:{nose:.612,cowl:[.343,.901],wsTop:[1.105,1.328],peak:[1.664,1.391],
-      roofEnd:[2.151,1.328],hatch:65.45,belt:[.827,.941],roofHW:.614,
-      beltK:[[.343,.827],[1.105,.849],[1.664,.876],[2.151,.917],[2.92,.948]],
-      roofHWK:[[1.105,.561],[1.36,.603],[1.664,.614],[1.95,.602],[2.151,.58]]},
-    shape:{xB:1.664,xC:1.94,xC2:null,visor:.183,visorN:3,glassBase:.976,
-      deckEnd:[3.108,.939],tailTop:.885,bonnetSlope:[.438,.136],dc:.029,rc:.037,sb:.023,
-      arch:{r:.362,cy:.318,cyR:.325},screenK:[[.787,.017]],rscreenK:[[2.555,.018]]},
-    nose:{db:.099,ds:.123,y:.454,n:2.41,inset:.044,xF:.019,st:[.234]},
-    rear:{db:.082,n:2.58,inset:.043,xR:2.646,st:[.358],floorRise:.115,floorLead:.128},
+    // Catalunya tarmac profile. Stations in metres aft of the front hub.
+    // Photo estimates use the hub line as datum and exclude the roof scoop.
+    landmarks:{nose:.659,cowl:[.254,.864],wsTop:[.947,1.247],peak:[1.568,1.305],
+      roofEnd:[2.188,1.256],hatch:66.7,belt:[.763,.869],roofHW:.625,
+      beltK:[[.254,.767],[.947,.77],[1.664,.803],[2.188,.852],[2.882,.873]],
+      roofHWK:[[.947,.552],[1.251,.603],[1.568,.625],[1.98,.616],[2.188,.59]]},
+    shape:{xB:1.664,xC:1.888,visor:.448,visorN:2,glassBase:.957,
+      deckEnd:[3.072,.929],tailTop:.89,bonnetSlope:[.385,.151],dc:.031,rc:.025,sb:.021,
+      arch:{r:.365,cy:.303,cyR:.286},screenK:[[.68,.013],[.84,.017]],
+      rscreenK:[[2.414,.032],[2.612,.023]]},
+    nose:{db:.099,ds:.126,y:.454,n:2.47,inset:.042,xF:.026,st:[.25]},
+    rear:{db:.082,n:2.72,inset:.044,xR:2.685,st:[.42],floorRise:.117,floorLead:.12},
     windows:[
-      [[.483,.857],[.509,.917],[.613,.996],[.905,1.17],[1.115,1.277],[1.207,1.307],[1.347,1.323],[1.566,1.328],[1.781,1.314],[1.957,1.284],[2.112,1.239],[2.317,1.163],[2.545,1.07],[2.624,1.025],[2.642,.998],[2.628,.979],[2.572,.967],[2.141,.925],[1.665,.89],[.977,.861]],
-      [[.629,.894],[.659,.984],[.949,1.153],[1.122,1.244],[1.219,1.278],[1.373,1.296],[1.663,1.296],[1.574,.91],[1.164,.892],[.713,.882]],
-      [[1.704,.912],[1.787,1.279],[1.937,1.257],[2.106,1.209],[2.278,1.144],[2.463,1.063],[2.535,1.02],[2.542,1.005],[2.521,.994],[2.246,.968],[1.927,.939]]],
-    door:[[.492,.858],[.443,.748],[.425,.604],[.439,.332],[.479,.263],[.544,.237],[1.45,.232],[1.535,.257],[1.59,.399],[1.65,.718],[1.664,.892]],handle:[1.465,.755],
+      [[.511,.824],[.557,.889],[.702,1.001],[.879,1.116],[1.025,1.19],[1.119,1.221],[1.275,1.245],[1.44,1.253],[1.651,1.251],[1.901,1.233],[2.05,1.206],[2.163,1.172],[2.319,1.107],[2.453,1.035],[2.538,.976],[2.558,.949],[2.546,.932],[2.473,.916],[2.208,.877],[1.651,.827],[1.043,.803],[.598,.799],[.532,.802]],
+      [[.616,.84],[.659,.917],[.91,1.086],[1.035,1.151],[1.142,1.191],[1.317,1.222],[1.657,1.222],[1.57,.837],[1.144,.827],[.692,.822]],
+      [[1.709,.847],[1.796,1.21],[1.929,1.192],[2.049,1.164],[2.186,1.117],[2.324,1.05],[2.436,.98],[2.448,.959],[2.43,.94],[2.325,.922],[2.067,.879]]],
+    door:[[.448,.808],[.432,.733],[.409,.594],[.424,.331],[.472,.249],[.539,.219],[1.443,.228],[1.524,.29],[1.584,.427],[1.649,.697],[1.664,.825]],handle:[1.481,.675],
     head:{main:'krBeam',dip:'krBeam',indicator:'krClear',
       edge:[[258,461],[377,459],[561,464],[693,473],[739,484],[776,509],[792,541],[788,563],[764,579],[710,590],[595,594],[459,585],[383,572],[338,550],[292,508]],
-      cut:[405,669],grid:[[255,414,568,664,740,795],[[788,777,752,714,660,558],[760,744,720,687,637,529],[708,695,663,627,564,469]]],
+      cut:[405,669],grid:[[255,414,568,664,721,759,795],[[788,777,752,718,681,631,563],[760,744,720,692,665,613,541],[716,705,679,661,641,577,491]]],
       tint:[[.61,.688,.798],[.792,.897,1.044],[.69,.731,.765]]},
     tail:{upper:'tred',indicator:'s12ind',
       edge:[[469,598],[558,602],[687,612],[766,632],[815,663],[839,716],[839,758],[821,789],[780,806],[715,813],[564,814],[536,802],[512,765],[488,686]],
-      cut:[708,761,672],split:[708,.076],grid:[[466,561,654,718,773,815,842],[[717,714,706,672,617,564,497],[711,708,701,664,605,540,455],[703,700,691,647,579,498,399]]],
+      cut:[708,761,672],split:[708,.076],grid:[[466,561,654,718,773,815,842],[[713,708,696,668,615,556,502],[707,704,694,663,607,545,489],[703,700,691,647,579,518,464]]],
       tint:[[2.87,1.3,1.24],[.89,.903,.945],[.561,.533,.543],[2.76,.941,.87]]},
     front:[91,446,316],plan:[[0,860,156,276],[198,855,156,276],[283,845,156,276],
       [307,843,159,276,8],[324,840,166,276,21],[343,837,182,276,30],[355,833,201,276,35],
       [403,828,193,278,26],[548,805,176,281,14],[637,785,177,282,7],
       [719,753,179,285],[789,707,181,291],[847,635,185,295],[881,537,191,302],[896,379,197,312]],
     fog:[555,224,810,68,.208],tow:[-367,218,829],
-    valance:[194,548,388,760,899],
-    seam:[[284,664],[371,565],[456,418],[514,264],[563,82],[611,-101],[651,-291]],
+    valance:[189,521,347,760,899],
+    seam:[[284,664],[371,565],[456,418],[514,264],[563,82],[611,-101],[651,-221]],
     // Each row is longitudinal station, inner edge, outer edge in mm.
     inlet:[[-41,510,530],[-33,429,549],[-26,395,556],[-14,379,563],[6,369,566.5],
       [44,366.5,559],[117,368,545],[146,374,539],[161,386,536],[191,451,524],[203,482,508],[204,492,502]],
-    shut:[[0,568,716],[271,568,712],[383,571,704],[439,585,697],[487,742,690],[525,814,679],[572,883,619],[615,923,506]],
+    shut:[[0,568,714],[271,568,710],[383,571,702],[439,585,697],[487,742,690],[525,814,679],[572,883,619],[615,923,506]],
     plate:[685,'558319',707],fields:[],wing:[1095,167,167]
   },
   sorrel_ve: {
@@ -38816,9 +38814,9 @@ function xsaraBumper139(c,K){
       const [lo,h,m]=K.front;
       const skin=K.plan.map(([x,d,b,t,u=0])=>{
         const v=Math.max(0,(x-607)/290);
-        return [F(x-9*v,lo+29*v,d-1),F(x,lo+18+28*v,d),F(x,lo+25+25*v,d-15),
-          F(x,b,d-29),F(x+u,t,d-29),F(x+u,m-22+18*v,d-17),F(x+u,m+5+19*v,d-8),
-          F(x+u,m+25+18*v,d-8),F(x+u,h-33+31*v,d-15),F(x+u,h+27*v,d-49),
+        return [F(x-9*v,lo+29*v,d-1),F(x,lo+18+28*v,d),F(x,lo+44+25*v,d-37),
+          F(x,b,d-40),F(x+u,t,d-44),F(x+u,m-22+18*v,d-25),F(x+u,m+5+19*v,d),
+          F(x+u,m+25+18*v,d),F(x+u,h-33+31*v,d-6),F(x+u,h+27*v,d-49),
           F(x-14*v,h+13+34*v,d-119)];
       });
       const part=(name,i,j,k,l=0)=>strip(name,skin.slice(l).map(p=>p.slice(i,j+1)),k);
@@ -38829,7 +38827,7 @@ function xsaraBumper139(c,K){
       part('bumper bead',7,9,C.base);
       part('bumper',9,10,C.base);
       const throat=skin.slice(0,7).map(row=>row.slice(3,5));
-      worksCore135(c,strip,throat,.216,.036,false,3);
+      worksCore135(c,strip,throat,.216,.023,false,3);
       strip('inlet lip',throat.map(([p,q])=>[q,[q[0],q[1]+.005,q[2]+.004]]),lip);
       strip('bumper seam',skin.filter((_,i)=>i===0||i>=6).map(q=>[q[9],[q[9][0],q[9][1]+.006,q[9][2]-.008]]),lip);
       // Small rounded trapezoids wrap onto the corners. The covers share
@@ -38853,7 +38851,7 @@ function xsaraBumper139(c,K){
         ckCyl(body,F(tx,ty,tz),F(tx-24,ty-42,tz+14),.008,[.79,.077,.013],6,true);
       }
     });
-    worksNumber135(c,[[.373,a+.858,1,.412,.092,C.white]],K.plate[1]);
+    worksNumber135(c,[[.373,a+.862,1,.412,.092,C.white]],K.plate[1]);
   });
 }
 
@@ -38872,30 +38870,30 @@ function xsaraRear141(c,K){
     f2On(c,'bumperR',()=>{
       const lower=q.slice();
       lower.splice(2,0,...cross);
-      const bead=([x,z,v])=>P(x,m+v-18,z-4);
-      const foot=lower.map(([x,z,v,t=0])=>[P(x-v,l+v+t+12,z-76),P(x-.5*v,l+v+t,z-37),
-        P(x,l+v+t+19,z-24),P(x,l+v+82+t*.65,z-9),bead([x,z,v])]);
+      const bead=([x,z,v])=>P(x,m+v-18,z-27);
+      const foot=lower.map(([x,z,v,t=0])=>[P(x-v,l+v+t+10,z-125),P(x-.5*v,l+v+t,z-94),
+        P(x,l+v+t+26,z-56),P(x,l+v+99+t*.56,z-34),bead([x,z,v])]);
       put('bumper',foot,C.base);
       if(notch.length)put('exhaust tunnel',foot.slice(2,2+notch.length).map(([p,b])=>
         [[p[0],p[1],p[2]+.039],[b[0],b[1]-.003,b[2]]]),ink);
-      put('bumper seam',lower.map(p=>[bead(p),P(p[0],m+p[2]-12,p[1]-2)]),[.297,.007,.006]);
-      put('bumper',q.map(([x,z,v])=>[P(x,m+v-12,z-2),P(x,m+v+3,z),P(x,m+v+62,z-2),
-        P(x-.34*v,h+v-21,z-12),P(x-.46*v,h+v,z-26),P(x-v,h+v+8,z-69)]),C.base);
-      put('bumper bead',q.map(([x,z,v])=>[P(x-.46*v,h+v,z-24),P(x-.51*v,h+v+6,z-31)]),[.231,.006,.008]);
+      put('bumper seam',lower.map(p=>[bead(p),P(p[0],m+p[2]-12,p[1]-9)]),[.297,.007,.006]);
+      put('bumper',q.map(([x,z,v])=>[P(x,m+v-12,z-9),P(x,m+v+12,z),P(x,m+v+76,z-6),
+        P(x-.34*v,h+v-21,z-19),P(x-.46*v,h+v,z-32),P(x-v,h+v+8,z-69)]),C.base);
+      put('bumper bead',q.map(([x,z,v])=>[P(x-.46*v,h+v,z-31),P(x-.51*v,h+v+6,z-39)]),[.231,.006,.008]);
       if(notch.length){
         // Dark cavity inside the rolled tailpipe. The shell continues
         // behind the silencer so its paint cannot serve as the bore.
         f2Panel(body,P(pipe,py,704),[1,0,0],[0,1,0],[0,0,-1],f2Ring(rad*.001,12),ink,'exhaust collar');
       }
     });
-    put('rear apron',q.map(([x,z,v])=>[P(x-.5*v,h+v,z-34),P(x-v,572+v,z-42),
+    put('rear apron',q.map(([x,z,v])=>[P(x-.5*v,h+v,z-39),P(x-v,572+v,z-42),
       P(x-1.8*v,602+v*2,z-40)]),C.base);
   });
 }
 
 function xsaraWing139(c,K){
   const {body,axles,C,fine,topAtX}=c,r=axles[1][0],[span,chord,rise]=K.wing;
-  const ink=[.009,.011,.014],grey=[.033,.037,.042],half=span*.0005,lead=r-.451;
+  const ink=[.009,.011,.014],grey=[.033,.037,.042],half=span*.0005,lead=r-.54;
   // A constant section across the span needs just the two outer rings.
   foil115(body,[-half,half].map(x=>[x,lead,1.054,chord*.001,.021,.021]),grey,fine,'kit foil');
   const tip=[[0,142],[6,149],[chord-7,rise],[chord,rise-5],[chord-3,13],
@@ -38903,11 +38901,11 @@ function xsaraWing139(c,K){
   const rail=[-half+.006,half-.006].map(x=>[[x,1.084,lead-.163],[x,1.108,lead-.167],[x,1.108,lead-.161],[x,1.085,lead-.158]]);
   wrcStrip130(body,'wing return',rail.reverse(),ink,null);
   for(const sd of [-1,1]){
-    const mid=sd*(half-.004),x=sd*.198,base=topAtX(r-.456,x);
+    const mid=sd*(half-.004),x=sd*.198,base=topAtX(r-.506,x);
     ckPrism(body,tip.map(([v,y])=>[lead-.001*v,.945+.001*y]),mid-.004,mid+.004,ink,'foil cheek');
-    ckPrism(body,[[r-.434,base-.003],[r-.474,base-.012],[r-.595,1.079],[r-.461,1.064]],
+    ckPrism(body,[[r-.483,base-.003],[r-.531,base-.012],[r-.674,1.079],[r-.559,1.064]],
       x-.007,x+.007,grey,'foil mount');
-    ckCyl(body,[x,base-.011,r-.457],[x,base+.05,r-.473],.011,[.39,.417,.453],6,false);
+    ckCyl(body,[x,base-.011,r-.497],[x,base+.05,r-.534],.011,[.39,.417,.453],6,false);
     if(fine){
       const tab=(a,b,h,H,k,d)=>wrcStrip130(body,'wing panel',[a,b].map(v=>
         [[sd*(half+d),h,lead-v],[sd*(half+d),H,lead-v]]),k,[0,.99,lead-.09]);
@@ -38937,12 +38935,12 @@ function xsaraMirror139(body,trim,C,black,sd,z,x,y){
 }
 
 // Paint the A and C pillars on the shell vertices, avoiding extra surfaces.
-function xsaraPillars139(body,C){
+function xsaraPillars139(body,C,rearAxle){
   const pos=body.p,col=body.c,amber=[.975,.327,.009];
   for(const p of body.parts)if(p.kind==='shell')for(let i=p.start*9;i<p.end*9;i+=3){
     const y=pos[i+1];
-    if(y<.927||Math.abs(pos[i])<.47||col[i]!==C.base[0]||col[i+1]!==C.base[1])continue;
-    const t=Math.max(0,Math.min(2,(y-.927)*5.52));
+    if(pos[i+2]<rearAxle-.274||y<.882||Math.abs(pos[i])<.47||col[i]!==C.base[0]||col[i+1]!==C.base[1])continue;
+    const t=Math.max(0,Math.min(2,(y-.882)*5.43));
     const a=t<1?C.base:amber,b=t<1?amber:C.roof;
     for(let j=0;j<3;j++)col[i+j]=ckLerp(a[j],b[j],t<1?t:t-1);
   }
@@ -38953,7 +38951,7 @@ function xsaraPanels139(c,K){
   const black=[.005,.007,.01],carbon=[.023,.027,.032],steel=[.583,.624,.643],rubber=[.081,.073,.067];
   const strip=(name,rows,k,ref)=>wrcStrip130(body,name,rows,k,ref);
   const front=[0,.45,a],under=[0,.025,a],rear=[0,.647,r],side=p=>[0,p[1],p[2]];
-  xsaraPillars139(body,C);
+  xsaraPillars139(body,C,r);
   mir(sd=>{
     const F=(x,y,d)=>[sd*x*.001,y*.001,a+d*.001],B=(x,y,d)=>[sd*x*.001,y*.001,r-d*.001];
     const P=(u,y,e)=>[sd*(surfX(a-u,y)+e),y,a-u];
@@ -38974,15 +38972,17 @@ function xsaraPanels139(c,K){
     }
     const line=[[0,808],[245,792],[401,779],[552,758],[675,708],[743,654],[799,557],[836,469]];
     strip('lamp sill',line.map(([x,d],i)=>[F(x,431+i*2,d+10),F(x,457+i*1.7,d),F(x,469+i*2,d-27)]),C.base,front);
-    strip('bonnet brow',grille.map(([x,u,d])=>[F(u,559,d-66),F(u,593,d-121),H(u,584,3)]),C.base,front);
+    strip('bonnet brow',grille.map(([x,u,d])=>[F(u,559,d-66),F(u,615,d-108),H(u,615,3)]),C.base,front);
     // Run the sunstrip and the two thin seals on the bowed glass itself.
-    const frame=[526,787,971,1105].map(u=>{
+    const frame=[K.shape.visor,...K.shape.screenK.map(p=>p[0]),K.landmarks.wsTop[0]].map(station=>{
+      const u=1000*station;
       const w=c.profileAt(a-u*.001)[9][0]*1000;
       return [H(w-11,-u,7),H(w+5,-u,6)];
     });
     strip('windscreen seal',frame,black,under);
-    strip('sunstrip',[0,190,399,522].map(x=>[H(x,-1105,7),H(x*1.073,-972,7)]),black,under);
-    if(fine)xsaraLettering139(body,(u,v)=>H(sd*(u-.5)*492,-997-v*86,11),under,C.band);
+    const header=-1000*K.landmarks.wsTop[0];
+    strip('sunstrip',[0,190,397,510].map(x=>[H(x,header,7),H(x*1.078,header+112,10)]),black,under);
+    if(fine)xsaraLettering139(body,(u,v)=>H(sd*(u-.5)*492,header+95-v*77,13),under,C.band);
     // Slender bevelled hood ribs continue into the shoulder.
     if(fine)strip('bonnet rib',K.seam.map(([x,d],i)=>[H(x-26,d,4),H(x-8,d,i===0?7:11),H(x-4,d,6)]),C.base,under);
     const vent=K.inlet;
@@ -39011,20 +39011,20 @@ function xsaraPanels139(c,K){
       }
     }
     // Shallow stamped swage and the sill return between the two blisters.
-    const lower=[[.404,.431],[.522,.429],[.896,.422],[1.465,.422],[1.816,.429],[2.031,.443],[2.159,.456]];
-    for(const span of [lower.slice(0,2).concat([[K.number-.2,.422]]),[[K.number+.2,.422],...lower.slice(3)]]){
+    const lower=[[.453,.408],[.521,.404],[.94,.398],[1.465,.409],[1.816,.419],[2.006,.425],[2.093,.426]];
+    for(const span of [lower.slice(0,2).concat([[K.number-.2,.399]]),[[K.number+.2,.402],...lower.slice(3)]]){
       strip('side moulding',span.map(([u,y])=>[P(u,y-.045,.001),P(u,y-.028,.012),P(u,y+.017,.012),P(u,y+.027,.002)]),C.base,side);
     }
     strip('sill crease',lower.filter((_,i)=>i!==2&&i!==5).map(([u])=>[P(u,.229,.003),P(u,.21,.019),P(u,.149,.009)]),C.base,side);
-    for(const [y,h,k] of [[.744,.044,[.012,.073,.319]],[.297,.046,C.pin]])
+    for(const [y,h,k] of [[.708,.044,[.012,.073,.319]],[.262,.046,C.pin]])
       strip('number edge',[-.2,0,.2].map(u=>[P(K.number+u,y,.011),P(K.number+u,y+h,.011)]),k,side);
     const key=(u,y,w,k,e,n)=>f2Panel(body,P(u,y,e),[0,0,-sd],[-sd*.129,.992,0],[sd,.11,0],f2Ring(w,fine?12:8),k,n);
-    key(1.49,.681,.013,steel,.011,'door lock');
-    if(fine)xsaraLettering139(body,(u,v)=>P(2.22+sd*(u-.5)*.987,.727+.107*v+.071*sd*(u-.5),.018),side,C.band);
+    key(1.498,.606,.013,steel,.011,'door lock');
+    if(fine)xsaraLettering139(body,(u,v)=>P(2.218+sd*(u-.5)*.992,.659+.106*v+.06*sd*(u-.5),.017),side,C.band);
     if(sd<0){
-      key(1.903,.581,.057,carbon,.013,'filler neck');
-      key(1.903,.581,.046,steel,.017,'filler cap');
-      key(1.903,.581,.026,rubber,.02,'fuel valve');
+      key(1.937,.528,.057,carbon,.013,'filler neck');
+      key(1.937,.528,.046,steel,.017,'filler cap');
+      key(1.937,.528,.026,rubber,.02,'fuel valve');
     }
     // The edge of the hatch passes inside the light. The central plate
     // recess and two quick releases sit above the bumper's curved bead.
@@ -39034,15 +39034,17 @@ function xsaraPanels139(c,K){
     put('plate lip',boot.map(([x,d,b,t])=>[B(x,t-9,d+5),B(x,t,d+30)]),[.112,.004,.006]);
     put('hatch handle',boot.map(([x,d,b,t])=>[B(x,t,d+31),B(x,t+15,d+30),B(x,t+23,d+13)]),C.base);
     const rim=[[0,701],[257,697],[428,691],[572,677],[665,649],[741,590],[801,501]];
-    put('rear lip',rim.map(([x,d],i)=>[B(x,811+i*2,d-8),B(x,834+i*2,d+3),B(x,862+i*2,d+1),
+    put('rear lip',rim.map(([x,d],i)=>[B(x,811+i*2,d-8),B(x,834+i*2,d+3),B(x,869+i*2,d+1),
       rearTop(x,d-59,4)]),C.base);
     // Separate the rubber screen surround from the painted tailgate.
-    const glass=[-402,-219,-16,202,307,353].map(d=>{
+    const hatchTop=K.landmarks.roofEnd[0];
+    const glass=[hatchTop,...K.shape.rscreenK.map(p=>p[0]),2.772,2.885].map(station=>{
+      const d=(station-c.D.landmarks.wb)*1000;
       const w=c.profileAt(r-d*.001)[9][0]*1000;
       return [rearTop(w-21,d,7),rearTop(w+6,d,7)];
     });
     strip('screen seal',glass,black,rear);
-    strip('screen seal',[[0,359],[190,359],[459,356],[648,341]].map(([x,d])=>
+    strip('screen seal',[[0,334],[190,334],[459,331],[685,320]].map(([x,d])=>
       [rearTop(x,d-22,8),rearTop(x,d,8)]),black,rear);
     const latch=(y,off,w,k)=>f2Panel(body,B(397,y,701+off),[sd,0,.06],[0,1,-.017],[sd*.062,0,-1],
       f2Ring(w,8),k,'hatch catch');
@@ -39051,10 +39053,10 @@ function xsaraPanels139(c,K){
     if(fine)ckCyl(body,B(397,649,706),B(401,684,708),.004,steel,5,false);
   });
   if(fine)f2On(c,'bumperR',()=>xsaraLettering139(body,(u,v)=>{
-    const x=.82*(.5-u);return [x,.425+v*.085,r-.769+x*x*.079];
+    const x=.82*(.5-u);return [x,.386+v*.085,r-.769+x*x*.079];
   },rear,C.band));
-  ckBox(body,[0,.769,r-.732],[.038,.023,.023],carbon);
-  f2Lamp(c,'tail',[0,.852,r-.71],[0,0,-1],.245,.022,C.tail,
+  ckBox(body,[0,.769,r-.724],[.038,.023,.023],carbon);
+  f2Lamp(c,'tail',[0,.852,r-.704],[0,0,-1],.245,.022,C.tail,
     {flat:true,rim:.004,depth:.034,shape:'soft',rec:{cells:[['tred','stop',0,1,0,1]]}});
 }
 
