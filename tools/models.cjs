@@ -762,8 +762,34 @@ function prepare({level,night,images,render,groupB,groupA,wrc,detail,damage,body
           if(night&&row.some(([x,y])=>Math.abs(y-(Math.abs(x)<200?754:751))>7))
             throw Error('Linnet 20V lamp alignment '+JSON.stringify(row));
         }
-        if(count('door pull')!==2||count('lamp pod')!==(night?2:0)||foil[0]!==span||
-            s.num===24&&(foil.join()!=='1000,85,170'||extent('extractor',0)!==660))
+        if(s.num===24){
+          // N15 three-door side photograph, 1024 x 672. Reject the aerial
+          // and the area hidden by the road spoiler at the top of the hatch.
+          const trace=[[82,386],[111,375],[150,367],[192,360],[240,353],[280,348],[311,344],[327,335],
+            [347,324],[371,311],[396,297],[422,283],[447,270],[469,262],[491,259],[529,256],
+            [555,254],[603,253],[640,253],[691,254],[734,256],[780,259],
+            [810,261],[831,262],[847,265],[906,301],[916,311],[927,323]];
+          const samples=trace.map(([x,y])=>{
+            const t=(x-240)/570;
+            return [Math.round(t*2535),Math.round((490+3*t-y)*1050/239),-Infinity];
+          });
+          const row=r.lamps.filter(l=>l.kind==='aux').map(l=>mm(l.p));
+          const dash=cockpit.userData.gb.parts.map(p=>p.kind);
+          const almera=report.almera={profile:sampleProfile(samples,10,24),lampRowMM:row,
+            grilleMM:extent('grille',0),bridgeMM:extent('inlet bridge',0),
+            ventMM:extent('extractor',0),tipMM:mm(r.exhaust.tips[0])};
+          if(almera.grilleMM!==654||almera.bridgeMM!==832||almera.ventMM!==660||
+              foil.join()!=='1000,85,170'||count('foil mount')!==2||count('mirror shell')!==2||
+              count('grille')!==2||count('grille blade')!==4||count('brake duct')!==2||
+              count('lamp split')!==2||count('badge ring')!==2||count('bonnet pin')!==2||
+              !['binnacle','trip computer','navigator hood','switch panel','air vent',
+                'fuse panel','centre stack'].every(k=>dash.includes(k))||
+              almera.tipMM[0]!==-463||almera.tipMM[1]!==181)
+            throw Error('Rhodon KX equipment '+JSON.stringify(almera)+' '+[...new Set(dash)]);
+          if(night&&row.some(([x,y])=>Math.abs(y-(Math.abs(x)<200?841:817))>7))
+            throw Error('Rhodon KX lamp alignment '+JSON.stringify(row));
+        }
+        if(count('door pull')!==2||count('lamp pod')!==(night?2:0)||foil[0]!==span)
           throw Error(id+' F2 doors, pod or spoiler '+[count('door pull'),count('lamp pod'),foil]);
         if(circuits.join()!==[2,2,2,night?4:0,4,2].join())throw Error(id+' F2 lamps '+circuits);
         if(R.lever!=='seq'||R.hb.kind!=='hyd'||R.pedals.length!==3||

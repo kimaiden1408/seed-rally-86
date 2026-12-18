@@ -606,3 +606,39 @@ test('Linnet 20V has a smoked upper band over the full red rear lens',()=>{
     assert.deepEqual(l.cells[outer.index],['tred','tail']);
   }
 });
+
+test('Rhodon KX preserves the 02/01 VK widths, rear spoiler and front duct geometry',()=>{
+  const {fo,wb,ro,L,W,hw}=new Function(block('const F2_LANDMARKS =','const F2_SHAPE =')+
+    '\nreturn F2_LANDMARKS.rhodon_kx;')();
+  const k=kits.rhodon_kx;
+  near(fo+wb+ro,L);near(wb,2.535);near(L,4.12);
+  near(W,1.847);near(hw.fa*2,W);near(hw.ra*2,W);
+  const [span,,,chord,rise]=k.wing;
+  assert.deepEqual([span,chord,rise],[1000,170,85]);
+  assert.deepEqual(k.extractor,{at:227,opening:128,overall:180,wide:660,narrow:600});
+  for(const section of [k.plan.slice(0,5),k.plan.slice(6,10)]){
+    const top=section.map(([x,,,,dx=0])=>x+dx);
+    assert.ok(top.every((u,i)=>i===0||u>top[i-1]));
+  }
+  assert.ok(k.plan[6][0]<k.fog[0]&&k.fog[0]<k.plan[9][0]);
+});
+
+test('Rhodon KX separates the hatch lamp, lower reverse strip, turn signal and outer stop lamp',()=>{
+  const k=kits.rhodon_kx,axles=[[1.2675],[-1.2675]],lamps=[];
+  const tail=fold({axles,zr:-2.0225},true,k.tail);
+  lens({axles,mir,headF:[],occupyF:noop,occupyR:noop,body:sink,
+    addLamp:(id,p,n,r,w,h,opts)=>lamps.push({p,...opts})},true,{tail});
+  assert.equal(lamps.length,2);
+  for(const l of lamps){
+    const [inside,reverse,turn,outside]=l.facets;
+    const X=q=>Math.sign(l.p[0])*(q[0]+l.p[0]),Y=q=>q[1]+l.p[1];
+    near(Math.max(...inside.poly.map(X)),.558);
+    near(Math.min(...reverse.poly.map(X)),.558);
+    near(Math.max(...reverse.poly.map(X)),.633);
+    near(Math.min(...outside.poly.map(X)),.633);
+    near(Math.max(...reverse.poly.map(Y)),.717);
+    near(Math.min(...turn.poly.map(Y)),.717);
+    assert.deepEqual(l.cells[turn.index],['tamb','none']);
+    assert.deepEqual(l.cells[outside.index],['tred','tail']);
+  }
+});

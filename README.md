@@ -3,6 +3,10 @@
 Anyone with the link can play every mode: single stages, full rallies, and races against friends. Nobody needs an
 account; each player types a name.
 
+## Build 148
+
+[Rhodon KX · Nissan Almera GTi N15 Kit Car](src/round148/README.md) completes the eight F2 cars. Compare the [five angles](src/round148/comparison.jpg), [cockpit](src/round148/cockpit.jpg), [profile](src/round148/profile.png) and [full F2 gallery](src/round148/F2.jpg).
+
 ## Build 147
 
 [Linnet 20V · Opel Astra F GSi 16V](src/round147/README.md) gives F2 car 23 its 2,517 mm wheelbase, 1995 panels, rally dashboard and working analogue instruments. See the [five-angle comparison](src/round147/comparison.jpg), [profile check](src/round147/profile.png) and [cockpit](src/round147/cockpit.jpg).
