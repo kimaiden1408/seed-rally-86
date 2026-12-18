@@ -485,11 +485,11 @@ test('Pavane 2S rear lens has a rising clear insert and red outboard return',()=
   for(const l of lamps){
     const [red,reverse,indicator,outer]=l.facets;
     const X=p=>Math.abs(l.p[0]+p[0]);
-    const dy=p=>l.p[1]+p[1]-.781-.193*(X(p)-.580);
+    const dy=p=>l.p[1]+p[1]-.785-.169*(X(p)-.583);
     assert.ok(red.poly.every(p=>dy(p)<=1e-7));
     assert.ok([reverse,indicator,outer].every(q=>q.poly.every(p=>dy(p)>=-1e-7)));
-    near(Math.max(...reverse.poly.map(X)),.598);
-    near(Math.min(...outer.poly.map(X)),.745);
+    near(Math.max(...reverse.poly.map(X)),.594);
+    near(Math.min(...outer.poly.map(X)),.711);
     assert.equal(l.cells[outer.index][1],'tail');
   }
 });
@@ -505,6 +505,25 @@ test('Pavane 2S keeps the RD roof, projecting boot and wraparound light grids',(
     for(const row of rows){
       assert.equal(row.length,xs.length);
       assert.ok(row.every((v,i)=>!i||v<row[i-1]));
+    }
+  }
+});
+
+test('Pavane 2S lenses retain the RD face size, spacing and side projection',()=>{
+  const k=kits.pavane_2s;
+  for(const [part,xMin,width,height,wrap] of [[k.head,360,395,130,209],[k.tail,371,424,157,164]]){
+    const {edge,grid:[us,d]}=part;
+    const X=edge.map(p=>p[0]),Y=edge.map(p=>p[1]);
+    const min=Math.min(...Y),max=Math.max(...Y),vs=[min-3,Math.round((min+max)/2),max+3];
+    assert.equal(Math.min(...X),xMin);
+    assert.equal(Math.max(...X)-xMin,width);
+    assert.equal(max-min,height);
+    const Z=edge.map(([x,y])=>at({us,vs,d},x,y));
+    near(Math.max(...Z)-Math.min(...Z),wrap,1);
+    // All reflector masks are clipped against this convex boundary.
+    for(let i=0;i<edge.length;i++){
+      const [x,y]=edge[i],[u,v]=edge[(i+1)%edge.length],[s,t]=edge[(i+2)%edge.length];
+      assert.ok((u-x)*(t-v)>(v-y)*(s-u));
     }
   }
 });

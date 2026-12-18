@@ -211,8 +211,8 @@ function rallyLights({id,night}){
       // distinguishes the yellow fog lamp from its amber daylight tint.
       // Sample both filaments within each Ibiza reflector independently.
       const crops=coupe?(front?
-        [['head',0,.016,0],['high',-.138,-.036,0],['fog',0,.018,1],['aux',0,.033,0],['corner',.153,0,1]]:
-        [['tail',-.028,-.043,0],['reverse',-.072,.026,2],['indicator',.082,.066,0]]):ibiza?(front?
+        [['head',-.006,.008,0],['high',-.135,-.031,0],['fog',0,.018,1],['aux',0,.033,0],['corner',.119,.011,1]]:
+        [['tail',-.027,-.034,0],['reverse',-.065,.021,2],['indicator',.069,.049,0]]):ibiza?(front?
         [['head',0,.03,0],['high',0,-.033,0],['fog',0,.03,1],['aux',0,.033,0],['corner',.137,0,1]]:
         [['tail',.042,-.039,0],['reverse',-.107,.017,2],['indicator',.083,.025,0]]):
         front?[['head',0,0,0],['fog',0,bg?.028:0,bg?1:0],...(night?[['aux',0,bg?.026:0,0]]:[]),...(delta||e30?[]:[['corner',bg?.224:n14?.228:escort?.116:.203,0,0]])]:

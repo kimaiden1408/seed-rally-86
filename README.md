@@ -3,6 +3,10 @@
 Anyone with the link can play every mode: single stages, full rallies, and races against friends. Nobody needs an
 account; each player types a name.
 
+## Build 145
+
+[Pavane 2S lighting](src/round145/README.md) resizes the front and rear lenses, shortens their wrap around the wings and aligns the surrounding panels. [Compare Build 144 and 145](src/round145/lamps.jpg).
+
 ## Build 144
 
 [Pavane 2S · Hyundai Coupé Kit Car Evo 2](src/round144/README.md) updates F2 car 21 with the RD body, FIA 09/02 VK openings, swept lights, wing and rally cockpit. See the [24-point profile check](src/round144/profile.png) and [five-angle comparison](src/round144/comparison.jpg).

@@ -686,7 +686,19 @@ function prepare({level,night,images,render,groupB,groupA,wrc,detail,damage,body
           });
           const row=r.lamps.filter(l=>l.kind==='aux').map(l=>mm(l.p));
           const dash=cockpit.userData.gb.parts.map(p=>p.kind);
-          const coupe=report.coupe={profile:sampleProfile(samples,10,22),lampRowMM:row,
+          // Measure the assembled facets, excluding the gasket and UV padding.
+          const lenses=r.lamps.filter(l=>l.kind==='head'||l.kind==='tail').map(l=>{
+            const points=l.facets.flatMap(f=>f.poly);
+            const x=points.map(([u])=>Math.abs(l.p[0]+u)),y=points.map(([,v])=>l.p[1]+v);
+            const z=points.map(([u,v])=>f2BendAt(l.bend,u,v));
+            const span=a=>Math.max(...a)-Math.min(...a);
+            const box=mm([Math.min(...x),span(x),span(y),span(z)]);
+            const expected=l.kind==='head'?[360,395,130,209]:[371,424,157,164];
+            if(box.some((n,i)=>Math.abs(n-expected[i])>1))throw Error('Pavane '+l.kind+' lens '+box);
+            return {kind:l.kind,side:Math.sign(l.p[0]),innerMM:box[0],widthMM:box[1],heightMM:box[2],wrapMM:box[3]};
+          });
+          if(lenses.length!==4)throw Error('Pavane lamp housings');
+          const coupe=report.coupe={profile:sampleProfile(samples,10,22),lampRowMM:row,lenses,
             lowerInletMM:extent('bonnet inlet',0),extractorMM:extent('extractor',0),
             coolingMouthMM:extent('radiator lip',0),brakeDuctPairMM:extent('brake duct',0),
             upperPairMM:extent('upper intake',0),wingEndMM:[0,1,2].map(i=>extent('foil cheek',i))};
