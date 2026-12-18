@@ -570,3 +570,39 @@ test('Torvo 20 rear lens splits at the hatch and places clear and amber below th
     assert.deepEqual(l.cells[outer.index],['tred','tail']);
   }
 });
+
+test('Linnet 20V fits the A-5452 axle, door and overhang measurements',()=>{
+  const {fo,ro,wb,L,W,hw}=new Function(block('const F2_LANDMARKS =','const F2_SHAPE =')+
+    '\nreturn F2_LANDMARKS.linnet_20v;')();
+  near(fo+wb+ro,L);
+  assert.deepEqual([fo,wb,ro,L,W],[.81,2.517,.759,4.086,1.688]);
+  near(2*hw.fa,1.653);
+  near(2*hw.ra,1.677);
+  near(2*hw.b,W);
+  const {shape,handle,door,wing,plan,valance}=kits.linnet_20v;
+  assert.ok(shape.xB>handle[0]&&door[0][0]>shape.arch.r);
+  assert.equal(wing,undefined);
+  near(plan[0][1]*.001,fo);
+  near(valance[3]*.001,ro);
+});
+
+test('Linnet 20V has a smoked upper band over the full red rear lens',()=>{
+  const k=kits.linnet_20v;
+  const axles=[[1.2585],[-1.2585]];
+  const spec=fold({axles,zr:-2.0175},true,k.tail),lamps=[];
+  lens({axles,mir,headF:[],occupyF:noop,occupyR:noop,body:sink,
+    addLamp:(id,p,n,r,w,h,opts)=>lamps.push({p,...opts})},true,{tail:spec});
+  assert.equal(lamps.length,2);
+  for(const l of lamps){
+    const [red,reverse,indicator,outer]=l.facets;
+    const X=p=>Math.abs(l.p[0]+p[0]),Y=p=>l.p[1]+p[1];
+    near(Math.max(...red.poly.map(X)),.712);
+    near(Math.min(...outer.poly.map(X)),.712);
+    near(Math.max(...reverse.poly.map(X)),.641);
+    near(Math.min(...indicator.poly.map(X)),.641);
+    for(const f of [red,outer])near(Math.max(...f.poly.map(Y)),.742);
+    for(const f of [reverse,indicator])near(Math.min(...f.poly.map(Y)),.742);
+    assert.deepEqual(l.cells[indicator.index],['tamb','none']);
+    assert.deepEqual(l.cells[outer.index],['tred','tail']);
+  }
+});

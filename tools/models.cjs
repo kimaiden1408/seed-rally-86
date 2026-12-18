@@ -737,6 +737,31 @@ function prepare({level,night,images,render,groupB,groupA,wrc,detail,damage,body
           if(night&&row.some(([x,y])=>Math.abs(y-(Math.abs(x)<200?763:745))>8))
             throw Error('Torvo 20 lamp alignment '+JSON.stringify(row));
         }
+        if(s.num===23){
+          // AUTO ZEITUNG GSi 16V side view at 980 x 590. The hubs at
+          // (198,392) and (790,389) establish pitch and fore-aft scale.
+          const trace=[[57,303],[75,296],[108,285],[144,275],[175,267],[198,263],[231,257],[259,251],
+            [291,247],[314,244],[340,222],[372,197],[406,171],[436,152],[460,145],[500,140],[548,138],[600,137],
+            [680,138],[741,141],[771,144],[795,151],[823,164],[850,181],[879,196],[907,216],[924,227]];
+          const samples=trace.map(([x,y])=>{
+            const t=(x-198)/592;
+            return [Math.round(t*2517),Math.round((392-3*t-y)*1084/253),-Infinity];
+          });
+          const row=r.lamps.filter(l=>l.kind==='aux').map(l=>mm(l.p));
+          const dash=cockpit.userData.gb.parts.map(p=>p.kind);
+          const astra=report.astra={profile:sampleProfile(samples,10,24),lampRowMM:row,
+            grilleMM:extent('grille',0),mouthMM:extent('inlet bridge',0),hatchLipMM:extent('hatch lip',0),
+            reflectorMM:extent('reflector panel',0),tipMM:mm(r.exhaust.tips[0])};
+          if(astra.grilleMM!==666||astra.mouthMM!==1168||astra.hatchLipMM!==1184||
+             astra.reflectorMM!==1084||count('mirror shell')!==2||count('duct web')!==6||
+             count('badge ring')!==2||count('bonnet gap')!==2||count('foil mount')!==0||
+             r.speedo!==300||r.I.g35?.map(g=>g.dial).join()!=='3,9'||
+             !['binnacle','glovebox','trip computer','navigator tray','air vent','switch panel',
+               'heater dial','spare restraint'].every(k=>dash.includes(k)))
+             throw Error('Linnet 20V equipment '+JSON.stringify(astra)+' '+[...new Set(dash)]+' '+r.speedo+' '+r.I.g35?.map(g=>g.dial));
+          if(night&&row.some(([x,y])=>Math.abs(y-(Math.abs(x)<200?754:751))>7))
+            throw Error('Linnet 20V lamp alignment '+JSON.stringify(row));
+        }
         if(count('door pull')!==2||count('lamp pod')!==(night?2:0)||foil[0]!==span||
             s.num===24&&(foil.join()!=='1000,85,170'||extent('extractor',0)!==660))
           throw Error(id+' F2 doors, pod or spoiler '+[count('door pull'),count('lamp pod'),foil]);

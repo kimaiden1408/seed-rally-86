@@ -164,7 +164,7 @@ function check(level) {
 // Render direct front and rear views with the stock fog switch, reverse
 // gear and brake inputs. Measure the lit pixels, not just the uniforms.
 function rallyLights({id,night}){
-  const ibiza=id==='sorrel_ve',coupe=id==='pavane_2s',maxi=id==='torvo_20';
+  const ibiza=id==='sorrel_ve',coupe=id==='pavane_2s',maxi=id==='torvo_20',astra=id==='linnet_20v';
   const delta=id==='veloce_hr',cp9a=id==='katana_evo',escort=id==='bastion_rs',e30=id==='kaiser_3r',n14=id==='ronin_tx',bg=id==='hiryu_18t';
   const T=THREE, lights=CarLights, scene=new T.Scene();
   const r=buildCarMesh(carById(id),false,night);
@@ -210,7 +210,9 @@ function rallyLights({id,night}){
       // Sample above the hot centre of the BG8Z reflectors. Green
       // distinguishes the yellow fog lamp from its amber daylight tint.
       // Sample both filaments within each Ibiza reflector independently.
-      const crops=maxi?(front?
+      const crops=astra?(front?
+        [['head',.014,.017,0],['high',-.126,-.023,0],['fog',0,.013,1],['aux',0,.032,0],['corner',.145,-.005,1]]:
+        [['tail',-.041,-.031,0],['outer',.078,-.046,0],['reverse',-.075,.052,2],['indicator',.049,.049,0]]):maxi?(front?
         [['head',.016,.011,0],['high',-.106,-.003,0],['fog',0,.018,1],['aux',0,.032,0],['corner',.116,0,1]]:
         [['tail',-.131,.007,0],['outer',.059,.039,0],['reverse',.008,-.049,2],['indicator',.136,-.05,0]]):coupe?(front?
         [['head',-.006,.008,0],['high',-.135,-.031,0],['fog',0,.018,1],['aux',0,.033,0],['corner',.119,.011,1]]:
@@ -236,7 +238,7 @@ function rallyLights({id,night}){
       }
       return values;
     };
-    const off={...shot(true,0,maxi?'22   Torvo 20   /   Lights off':coupe?'21   Pavane 2S   /   Lights off':ibiza?'20   Sorrel VE   /   Lights off':bg?'16    Hiryu 18T    /    '+(night?'Night kit':'Lamps off'):night?'15    Ronin TX    /    Night kit':n14?'15    Ronin TX    /    Lamps off':e30?'14    Kaiser 3R    /    Lamps off':escort?'13    Bastion RS    /    Day covers':delta?'09    Veloce HR     /     Lamps off':cp9a?'12    Katana Evo    /    Day covers':'11    Acrobat 2T     /     Day covers'),...shot(false,0,'Rear lamps off')};
+    const off={...shot(true,0,astra?'23    Linnet 20V    /    Lights off':maxi?'22   Torvo 20   /   Lights off':coupe?'21   Pavane 2S   /   Lights off':ibiza?'20   Sorrel VE   /   Lights off':bg?'16    Hiryu 18T    /    '+(night?'Night kit':'Lamps off'):night?'15    Ronin TX    /    Night kit':n14?'15    Ronin TX    /    Lamps off':e30?'14    Kaiser 3R    /    Lamps off':escort?'13    Bastion RS    /    Day covers':delta?'09    Veloce HR     /     Lamps off':cp9a?'12    Katana Evo    /    Day covers':'11    Acrobat 2T     /     Day covers'),...shot(false,0,'Rear lamps off')};
     const states={
       dip:shot(true,1,'Dipped beam',{mode:'dip'}),
       fog:shot(true,2,'Fog lamps and sidelights',{fog:true}),
@@ -316,7 +318,7 @@ function groupAWheels(id){
       fs.writeFileSync(file,Buffer.from(image,'base64'));
       console.log(JSON.stringify({wheels,id}));
     }
-    for(const [id,file,night=false] of [['acrobat_2t',process.env.GC8_LIGHTS],['veloce_hr',process.env.DELTA_LIGHTS],['katana_evo',process.env.CP9A_LIGHTS],['bastion_rs',process.env.RS_LIGHTS],['kaiser_3r',process.env.E30_LIGHTS],['ronin_tx',process.env.N14_BAR,true],['ronin_tx',process.env.N14_LIGHTS],['hiryu_18t',process.env.BG_BAR,true],['hiryu_18t',process.env.BG_LIGHTS],['sorrel_ve',process.env.IBIZA_LIGHTS,true],['pavane_2s',process.env.PAVANE_LIGHTS,true],['torvo_20',process.env.TORVO_LIGHTS,true]]){
+    for(const [id,file,night=false] of [['acrobat_2t',process.env.GC8_LIGHTS],['veloce_hr',process.env.DELTA_LIGHTS],['katana_evo',process.env.CP9A_LIGHTS],['bastion_rs',process.env.RS_LIGHTS],['kaiser_3r',process.env.E30_LIGHTS],['ronin_tx',process.env.N14_BAR,true],['ronin_tx',process.env.N14_LIGHTS],['hiryu_18t',process.env.BG_BAR,true],['hiryu_18t',process.env.BG_LIGHTS],['sorrel_ve',process.env.IBIZA_LIGHTS,true],['pavane_2s',process.env.PAVANE_LIGHTS,true],['torvo_20',process.env.TORVO_LIGHTS,true],['linnet_20v',process.env.LINNET_LIGHTS,true]]){
       if(!file)continue;
       const {off,states,image}=await p.evaluate(rallyLights,{id,night});
       fs.writeFileSync(file,Buffer.from(image,'base64'));
@@ -325,7 +327,7 @@ function groupAWheels(id){
       const lit={dip:['head'],fog:['fog'],dippedFog:['head','fog'],both:delta||id==='kaiser_3r'?['head','inner','fog']:['head','fog'],
         side:delta?['tail','upper']:['tail'],brake:delta?['tail','upper']:['tail','stop'],reverse:['reverse']};
       if(id==='bastion_rs'||id==='kaiser_3r'||id==='ronin_tx'||id==='hiryu_18t')lit.side=lit.brake=['tail','outer'];
-      if(id==='torvo_20'){
+      if(id==='torvo_20'||id==='linnet_20v'){
         lit.both.push('high');
         lit.side=lit.brake=['tail','outer'];
       }
