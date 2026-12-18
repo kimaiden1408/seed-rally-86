@@ -463,3 +463,48 @@ test('Sorrel E2 aperture sections and controls clear their neighbours',()=>{
   assert.ok(x-.023>.065&&z-b>.065&&y-h<.06);
   assert.ok(pedals[0]-pedals[1]>.1&&pedals[1]-pedals[2]>.1);
 });
+
+test('Pavane 2S follows the A-5571 09/02 VK cooling apertures',()=>{
+  const {slots,plan,front}=kits.pavane_2s;
+  const [[w,d,a],[v,z,b]]=slots;
+  assert.deepEqual([2*w,a,2*v,b,d-z],[500,60,640,50,375]);
+  assert.equal((2*w*a+2*v*b)/100,620);
+  assert.equal(2*(plan[8][0]+plan[8][4]),638);
+  assert.equal(plan[0][3]-plan[0][2],90);
+  assert.equal(plan[4][0]-plan[1][0],150);
+  assert.equal(plan[17][0]-plan[11][0],225);
+  assert.ok(front[0]<plan[0][2]-50);
+});
+
+test('Pavane 2S rear lens has a rising clear insert and red outboard return',()=>{
+  const k=kits.pavane_2s;
+  const spec=fold({axles:[[1.2],[-1.275]],zr:-2.167},true,k.tail);
+  const lamps=[];
+  lens({axles:[[1.2],[-1.275]],mir,headF:[],occupyF:noop,occupyR:noop,body:sink,
+    addLamp:(id,p,n,r,w,h,opts)=>lamps.push({p,...opts})},true,{tail:spec});
+  for(const l of lamps){
+    const [red,reverse,indicator,outer]=l.facets;
+    const X=p=>Math.abs(l.p[0]+p[0]);
+    const dy=p=>l.p[1]+p[1]-.781-.193*(X(p)-.580);
+    assert.ok(red.poly.every(p=>dy(p)<=1e-7));
+    assert.ok([reverse,indicator,outer].every(q=>q.poly.every(p=>dy(p)>=-1e-7)));
+    near(Math.max(...reverse.poly.map(X)),.598);
+    near(Math.min(...outer.poly.map(X)),.745);
+    assert.equal(l.cells[outer.index][1],'tail');
+  }
+});
+
+test('Pavane 2S keeps the RD roof, projecting boot and wraparound light grids',()=>{
+  const k=kits.pavane_2s;
+  const [x,h]=k.landmarks.roofEnd,[u,y]=k.shape.deck;
+  near(k.landmarks.peak[1],1.313);
+  assert.ok(Math.abs(Math.atan2(u-x,h-y)*180/Math.PI-k.landmarks.hatch)<.1);
+  assert.ok(k.shape.deckEnd[0]>u&&k.shape.deckEnd[1]<y);
+  for(const {grid:[xs,rows],edge} of [k.head,k.tail]){
+    assert.ok(edge.every(([x])=>xs[0]<x&&x<xs.at(-1)));
+    for(const row of rows){
+      assert.equal(row.length,xs.length);
+      assert.ok(row.every((v,i)=>!i||v<row[i-1]));
+    }
+  }
+});

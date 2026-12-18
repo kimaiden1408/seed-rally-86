@@ -674,6 +674,33 @@ function prepare({level,night,images,render,groupB,groupA,wrc,detail,damage,body
           if(night&&lampRow.some(([x,y])=>Math.abs(y-(Math.abs(x)<200?757:726))>8))
             throw Error('Sorrel VE lamp alignment '+JSON.stringify(lampRow));
         }
+        if(s.num===21){
+          // RD FX brochure side view, 1600 x 1101 scan cropped at (50,542).
+          // Use the hub line as the datum, then match the roof height.
+          const trace=[[1252,226],[1220,210],[1180,197],[1120,183],[1059,171],[1005,163],[958,156],[907,143],
+            [850,116],[790,87],[735,61],[705,50],[668,42],[607,37],[531,34],[478,35],[427,40],[389,49],
+            [348,61],[303,75],[251,94],[193,115],[172,126],[127,134]];
+          const samples=trace.map(([x,y])=>{
+            const t=(1059-x)/785;
+            return [Math.round(t*2475),Math.round((361-4*t-y)*1003/324),-Infinity];
+          });
+          const row=r.lamps.filter(l=>l.kind==='aux').map(l=>mm(l.p));
+          const dash=cockpit.userData.gb.parts.map(p=>p.kind);
+          const coupe=report.coupe={profile:sampleProfile(samples,10,22),lampRowMM:row,
+            lowerInletMM:extent('bonnet inlet',0),extractorMM:extent('extractor',0),
+            coolingMouthMM:extent('radiator lip',0),brakeDuctPairMM:extent('brake duct',0),
+            upperPairMM:extent('upper intake',0),wingEndMM:[0,1,2].map(i=>extent('foil cheek',i))};
+          if(coupe.lowerInletMM!==500||coupe.extractorMM!==640||coupe.coolingMouthMM!==638||
+              coupe.brakeDuctPairMM!==1440||coupe.upperPairMM!==432||coupe.wingEndMM.join()!=='1477,112,228'||
+              count('foil mount')!==2||count('brake duct')!==2||count('bumper extension')!==2||
+              count('inlet divider')!==2||count('upper intake')!==2||count('bonnet pin')!==2||
+              count('quarter lettering')!==2||count('mirror shell')!==2||count('door scallop')!==4||count('exhaust tunnel')!==1||
+              !['instrument bezel','trip computer','centre stack','switch panel','navigator panel','intercom',
+                'air vent'].every(k=>dash.includes(k)))
+            throw Error('Pavane 2S equipment '+JSON.stringify(coupe));
+          if(night&&row.some(([x,y])=>Math.abs(y-(Math.abs(x)<200?817:803))>8))
+            throw Error('Pavane 2S lamp alignment '+JSON.stringify(row));
+        }
         if(count('door pull')!==2||count('lamp pod')!==(night?2:0)||foil[0]!==span||
             s.num===24&&(foil.join()!=='1000,85,170'||extent('extractor',0)!==660))
           throw Error(id+' F2 doors, pod or spoiler '+[count('door pull'),count('lamp pod'),foil]);
