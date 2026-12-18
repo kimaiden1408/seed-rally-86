@@ -537,7 +537,7 @@ function prepare({level,night,images,render,groupB,groupA,wrc,detail,damage,body
         if(summary.shell.nonManifoldEdges||summary.shell.windingConflicts||!summary.shell.outward||
             summary.shell.boundaryEdges>(level==='high'?21:24))
           throw Error(id+' F2 shell '+JSON.stringify(summary.shell));
-        const series=[1000,1100,1095,1000,1477,1320,0,1000],span=series[s.num-17];
+        const series=[1000,1100,1095,1000,1477,1000,0,1000],span=series[s.num-17];
         const body=r.root.getObjectByName('BodyMesh').geometry;
         const parts=body.userData.gb.parts, pos=body.attributes.position;
         const extent=(kind,k)=>{
@@ -712,6 +712,30 @@ function prepare({level,night,images,render,groupB,groupA,wrc,detail,damage,body
             throw Error('Pavane 2S equipment '+JSON.stringify(coupe));
           if(night&&row.some(([x,y])=>Math.abs(y-(Math.abs(x)<200?817:803))>8))
             throw Error('Pavane 2S lamp alignment '+JSON.stringify(row));
+        }
+        if(s.num===22){
+          // GSE P2 FMC, P2FMC-6.jpeg at 1440 x 960, crop origin (65,309).
+          // Normalize to the two hubs and the 1035 mm hub-to-roof height.
+          const trace=[[112,231],[145,214],[185,201],[235,190],[276,182],[332,176],[389,172],[415,159],[458,131],[504,104],
+            [548,76],[585,54],[629,43],[683,38],[741,35],[813,33],[869,33],
+            [915,35],[954,39],[987,47],[1024,57],[1065,73],[1106,91],[1143,109],[1177,128]];
+          const samples=trace.map(([x,y])=>{
+            const t=(x-276)/753;
+            return [Math.round(t*2525),Math.round((355-3*t-y)*1035/320),-Infinity];
+          });
+          const row=r.lamps.filter(l=>l.kind==='aux').map(l=>mm(l.p));
+          const dash=cockpit.userData.gb.parts.map(p=>p.kind);
+          const maxi=report.maxi={profile:sampleProfile(samples,10,24),lampRowMM:row,
+            wingEndMM:[0,1,2].map(i=>extent('foil cheek',i)),mouthMM:extent('radiator lip',0),
+            ductPairMM:extent('brake duct',0),grilleMM:extent('grille',0),tipMM:mm(r.exhaust.tips[0])};
+          if(maxi.wingEndMM.join()!=='1000,143,214'||maxi.mouthMM!==792||maxi.ductPairMM!==1378||
+              maxi.grilleMM!==870||count('foil mount')!==2||count('mirror shell')!==2||
+              count('bonnet louvre')!==8||count('corner vent')!==6||count('brake duct')!==2||
+              !['gauge bezel','switch panel','navigator panel','trip computer','spare restraint',
+                'harness webbing'].every(k=>dash.includes(k))||maxi.tipMM[0]!==-899||maxi.tipMM[1]!==161)
+            throw Error('Torvo 20 equipment '+JSON.stringify(maxi)+' '+[...new Set(dash)]);
+          if(night&&row.some(([x,y])=>Math.abs(y-(Math.abs(x)<200?763:745))>8))
+            throw Error('Torvo 20 lamp alignment '+JSON.stringify(row));
         }
         if(count('door pull')!==2||count('lamp pod')!==(night?2:0)||foil[0]!==span||
             s.num===24&&(foil.join()!=='1000,85,170'||extent('extractor',0)!==660))

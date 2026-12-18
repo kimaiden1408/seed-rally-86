@@ -527,3 +527,46 @@ test('Pavane 2S lenses retain the RD face size, spacing and side projection',()=
     }
   }
 });
+
+test('Torvo 20 keeps the Maxi fascia, wheel openings and hatch wing',()=>{
+  const {plan,wing,pipe,shape,landmarks,door,handle,head,tail}=kits.torvo_20;
+  assert.deepEqual(wing,[1000,214,143]);
+  assert.equal(2*plan[6][0],792);
+  assert.equal(plan[12][0]-plan[7][0],226);
+  assert.ok(plan[7][0]>plan[6][0]&&plan[12][0]<plan[14][0]);
+  assert.deepEqual(pipe,[-899,161,0,39]);
+  near(landmarks.peak[1],1.345);
+  assert.ok(door[0][0]>shape.arch.r&&handle[0]<shape.xB);
+  for(const [lamp,inner,width,height] of [[head,469,321,132],[tail,373,433,176]]){
+    const xs=lamp.edge.map(p=>p[0]),ys=lamp.edge.map(p=>p[1]);
+    assert.equal(Math.min(...xs),inner);
+    assert.equal(Math.max(...xs)-inner,width);
+    assert.equal(Math.max(...ys)-Math.min(...ys),height);
+    const [grid,depth]=lamp.grid;
+    assert.ok(grid[0]<inner&&grid.at(-1)>inner+width);
+    for(const row of depth){
+      assert.equal(row.length,grid.length);
+      assert.ok(row.every((v,i)=>i===0||v<row[i-1]));
+    }
+  }
+});
+
+test('Torvo 20 rear lens splits at the hatch and places clear and amber below the outer red',()=>{
+  const spec=fold({axles:[[1.2625],[-1.2625]],zr:-2.1055},true,kits.torvo_20.tail);
+  const lamps=[];
+  lens({axles:[[1.2625],[-1.2625]],mir,headF:[],occupyF:noop,occupyR:noop,body:sink,
+    addLamp:(id,p,n,r,w,h,opts)=>lamps.push({p,...opts})},true,{tail:spec});
+  assert.equal(lamps.length,2);
+  for(const l of lamps){
+    const [hatch,reverse,indicator,outer]=l.facets;
+    const X=p=>Math.abs(l.p[0]+p[0]),Y=p=>l.p[1]+p[1];
+    near(Math.max(...hatch.poly.map(X)),.527);
+    near(Math.min(...reverse.poly.map(X)),.527);
+    near(Math.max(...reverse.poly.map(X)),.674);
+    near(Math.min(...indicator.poly.map(X)),.674);
+    near(Math.min(...outer.poly.map(Y)),.757);
+    for(const cell of [reverse,indicator])near(Math.max(...cell.poly.map(Y)),.757);
+    assert.deepEqual(l.cells[hatch.index],['tround','tail']);
+    assert.deepEqual(l.cells[outer.index],['tred','tail']);
+  }
+});
