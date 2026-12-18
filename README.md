@@ -3,6 +3,10 @@
 Anyone with the link can play every mode: single stages, full rallies, and races against friends. Nobody needs an
 account; each player types a name.
 
+## Build 143
+
+[Sorrel VE · SEAT Ibiza Kit Car Evo 2](src/round143/README.md) rebuilds F2 car 20 with the 1998 tarmac bodywork, lamp assemblies, cockpit and controls. See the [21-point profile comparison](src/round143/profile.png). [Compare the two builds](src/round143/comparison.jpg).
+
 ## Build 142
 
 [Quintel 2.0 · Citroën Xsara Kit Car](src/round142/README.md) corrects the tarmac silhouette of F2 car 19 using a [19-point photo trace](src/round142/profile.png). [Compare the two builds](src/round142/comparison.jpg).

@@ -537,7 +537,7 @@ function prepare({level,night,images,render,groupB,groupA,wrc,detail,damage,body
         if(summary.shell.nonManifoldEdges||summary.shell.windingConflicts||!summary.shell.outward||
             summary.shell.boundaryEdges>(level==='high'?21:24))
           throw Error(id+' F2 shell '+JSON.stringify(summary.shell));
-        const series=[1000,1100,1095,1252,1477,1320,0,1000],span=series[s.num-17];
+        const series=[1000,1100,1095,1000,1477,1320,0,1000],span=series[s.num-17];
         const body=r.root.getObjectByName('BodyMesh').geometry;
         const parts=body.userData.gb.parts, pos=body.attributes.position;
         const extent=(kind,k)=>{
@@ -557,6 +557,33 @@ function prepare({level,night,images,render,groupB,groupA,wrc,detail,damage,body
         const mm=p=>p.map(v=>Math.round(v*1000));
         const report=summary.kit={num:s.num,landmarks:check.landmarks,circuits,foilMM:foil,
           handbrakeMM:[R.hb.base,R.hb.top].map(mm),selectorMM:[R.leverBase,R.leverTop].map(mm)};
+        // Intersect the actual painted shell and glazing with each vertical
+        // sampling plane. Wing, scoop, trim and aerials are excluded.
+        const sampleProfile=(samples,meanLimit,maxLimit)=>{
+          const frontHub=r.wheels[0].piv.position;
+          for(const name of ['BodyMesh','GlassMesh']){
+            const g=r.root.getObjectByName(name).geometry,p=g.attributes.position;
+            for(const part of g.userData.gb.parts){
+              if(part.kind!=='shell'&&part.kind!=='glass')continue;
+              for(let i=part.start*3;i<part.end*3;i++){
+                const j=i%3===2?i-2:i+1;
+                const a=frontHub.z-p.getZ(i), b=frontHub.z-p.getZ(j);
+                const y=p.getY(i),h=p.getY(j);
+                for(const sample of samples){
+                  const x=sample[0]*.001;
+                  if(x<Math.min(a,b)||x>Math.max(a,b))continue;
+                  const top=a===b?Math.max(y,h):y+(h-y)*(x-a)/(b-a);
+                  sample[2]=Math.max(sample[2],Math.round((top-frontHub.y)*1000));
+                }
+              }
+            }
+          }
+          const errors=samples.map(([,y,h])=>Math.abs(y-h));
+          const mean=errors.reduce((a,b)=>a+b,0)/errors.length,max=Math.max(...errors);
+          if(!Number.isFinite(mean)||mean>meanLimit||max>maxLimit)
+            throw Error(id+' upper contour '+JSON.stringify(samples));
+          return {samplesMM:samples,meanAbsMM:+mean.toFixed(2),maxAbsMM:max};
+        };
         if(s.num===17){
           const cheeks=[0,1,2].map(i=>extent('foil cheek',i));
           const lampRow=r.lamps.filter(l=>l.kind==='aux').map(l=>mm(l.p));
@@ -605,30 +632,9 @@ function prepare({level,night,images,render,groupB,groupA,wrc,detail,damage,body
           const trace=[[150,280],[215,263],[280,250],[349,238],[423,223],[484,189],
             [560,145],[627,108],[676,93],[735,84],[804,81],[869,80],[968,83],
             [1057,91],[1111,102],[1161,123],[1213,149],[1264,175],[1300,190]];
-          const frontHub=r.wheels[0].piv.position,mmPerPixel=2555/(1187-349);
+          const mmPerPixel=2555/(1187-349);
           const samples=trace.map(([x,y])=>[Math.round((x-349)*mmPerPixel),Math.round((403-y)*mmPerPixel),-Infinity]);
-          for(const name of ['BodyMesh','GlassMesh']){
-            const g=r.root.getObjectByName(name).geometry,p=g.attributes.position;
-            for(const part of g.userData.gb.parts){
-              if(part.kind!=='shell'&&part.kind!=='glass')continue;
-              for(let i=part.start*3;i<part.end*3;i++){
-                const j=i%3===2?i-2:i+1;
-                const a=frontHub.z-p.getZ(i), b=frontHub.z-p.getZ(j);
-                const y=p.getY(i),h=p.getY(j);
-                for(const sample of samples){
-                  const x=sample[0]*.001;
-                  if(x<Math.min(a,b)||x>Math.max(a,b))continue;
-                  const top=a===b?Math.max(y,h):y+(h-y)*(x-a)/(b-a);
-                  sample[2]=Math.max(sample[2],Math.round((top-frontHub.y)*1000));
-                }
-              }
-            }
-          }
-          const errors=samples.map(([,y,h])=>Math.abs(y-h));
-          const mean=errors.reduce((a,b)=>a+b,0)/errors.length,max=Math.max(...errors);
-          report.xsara.profile={samplesMM:samples,meanAbsMM:+mean.toFixed(2),maxAbsMM:max};
-          if(!Number.isFinite(mean)||mean>15||max>32)
-            throw Error('Quintel 2.0 upper contour '+JSON.stringify(samples));
+          report.xsara.profile=sampleProfile(samples,15,32);
           if(axleWidths.join()!=='1848,1855'||cheeks.join()!=='1095,167,167'||foil[2]!==167||
               report.xsara.inletMM!==780||report.xsara.ventLengthMM!==245||count('extractor')!==2||
               report.xsara.ventSpanMM!==1133||report.xsara.returnWidthMM!==1083||
@@ -641,6 +647,32 @@ function prepare({level,night,images,render,groupB,groupA,wrc,detail,damage,body
             throw Error('Quintel 2.0 equipment '+JSON.stringify(report.xsara));
           if(night&&lampRow.some(([x,y])=>Math.abs(y-(Math.abs(x)<200?801:746))>8))
             throw Error('Quintel 2.0 lamp alignment '+JSON.stringify(lampRow));
+        }
+        if(s.num===20){
+          // SEAT Históricos studio side photograph 265982, resized to 1800
+          // pixels wide and cropped at (260,323). Scale fore/aft by the
+          // wheelbase and height by the quoted roof minus the 310 mm hub.
+          const trace=[[110,282],[154,263],[218,245],[298,231],[383,217],[443,208],[493,174],
+            [553,134],[612,98],[648,80],[698,67],[764,59],[832,55],[909,54],[1020,56],
+            [1100,60],[1157,66],[1213,94],[1261,130],[1301,165],[1329,194]];
+          const samples=trace.map(([x,y])=>{
+            const t=(x-298)/898;
+            return [Math.round(t*2440),Math.round((421+5*t-y)*1059/370),-Infinity];
+          });
+          const cheeks=[0,1,2].map(i=>extent('foil cheek',i));
+          const cabinParts=cockpit.userData.gb.parts.map(p=>p.kind);
+          const lampRow=r.lamps.filter(l=>l.kind==='aux').map(l=>mm(l.p));
+          const ibiza=report.ibiza={cheekEnvelopeMM:cheeks,lowerOpeningMM:extent('radiator lip',0),
+            upperPairMM:extent('upper intake',0),lampRowMM:lampRow,profile:sampleProfile(samples,12,26)};
+          if(cheeks.join()!=='1000,170,170'||foil[2]!==170||ibiza.lowerOpeningMM!==722||
+             ibiza.upperPairMM!==418||count('brake duct')!==2||count('upper intake')!==2||
+             count('extractor')!==1||count('louvre')!==5||count('tail garnish')!==2||
+             count('mirror shell')!==2||count('bonnet pin')!==2||count('quarter lettering')!==2||
+             !['instrument bezel','trip computer','centre stack','switch panel','fuse bank','map lid',
+               'heater dial','air vent'].every(k=>cabinParts.includes(k)))
+            throw Error('Sorrel VE equipment '+JSON.stringify(ibiza));
+          if(night&&lampRow.some(([x,y])=>Math.abs(y-(Math.abs(x)<200?757:726))>8))
+            throw Error('Sorrel VE lamp alignment '+JSON.stringify(lampRow));
         }
         if(count('door pull')!==2||count('lamp pod')!==(night?2:0)||foil[0]!==span||
             s.num===24&&(foil.join()!=='1000,85,170'||extent('extractor',0)!==660))

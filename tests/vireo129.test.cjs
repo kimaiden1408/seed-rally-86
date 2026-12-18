@@ -224,6 +224,24 @@ for(const [id,kit] of Object.entries(kits))for(const kind of ['head','tail']){
         const areas=l.facets.map(q=>area(q.poly)*1e6);
         near(areas[0]+areas[1]+areas[2],area(spec.circles[0]));
         near(areas[3],area(spec.circles[1]));
+      }else if(spec.ports){
+        // The E2 carrier is opaque between its reflector and corner prism.
+        const [disc,mask]=spec.ports,[,cy,,,split]=kit.head.single;
+        const [main,dip,indicator]=l.facets;
+        near((area(main.poly)+area(dip.poly))*1e6,area(disc));
+        near(area(main.poly),area(dip.poly));
+        assert.deepEqual(main.uv,dip.uv);
+        near(l.p[1]+Math.max(...main.poly.map(p=>p[1])),cy*.001);
+        near(l.p[1]+Math.min(...dip.poly.map(p=>p[1])),cy*.001);
+        const right=mask.filter(([x])=>x>=split);
+        const cuts=[];
+        for(let j=0;j<mask.length;j++){
+          const [x,y]=mask[j],[u,v]=mask[(j+1)%mask.length];
+          if((x-split)*(u-split)<0)cuts.push([split,y+(v-y)*(split-x)/(u-x)]);
+        }
+        assert.equal(cuts.length,2);
+        near(area(indicator.poly)*1e6,area([cuts[0],...right,cuts[1]]));
+        assert.ok(disc.every(([x])=>x<split));
       }else near(l.facets.reduce((sum,q)=>sum+area(q.poly)*1e6,0),area(spec.edge));
       for(const {poly,uv} of l.facets){
         assert.ok(area(poly)>0);
@@ -407,4 +425,41 @@ test('Quintel screen and hatch slopes remain smooth between their measured endpo
     const slopes=points.slice(1).map(([x,y],i)=>(y-points[i][1])/(x-points[i][0]));
     assert.ok(slopes.every((m,i)=>m*(d-b)>0&&(!i||m<slopes[i-1])));
   }
+});
+
+test('Sorrel E2 retains the factory envelope, short roof wing and tarmac wheels',()=>{
+  const k=kits.sorrel_ve;
+  assert.deepEqual(k.wing,[1000,170,170]);
+  assert.equal(k.landmarks.peak[1],1.369);
+  assert.deepEqual([k.spokes,k.nuts],[16,4]);
+  assert.ok(k.windows[1].every(([x])=>x<k.shape.xB));
+  assert.ok(k.windows[2].every(([x])=>x>k.shape.xB));
+  const [u,y]=k.landmarks.roofEnd;
+  const foot=u+(y-k.shape.glassBase)*Math.tan(k.landmarks.hatch*Math.PI/180);
+  assert.ok(u<2.44&&foot>2.8&&foot<2.94);
+  assert.ok(k.landmarks.wsTop[0]<k.radio[0][1]&&k.radio[0][1]<u);
+});
+
+test('Sorrel E2 dual beams share one reflector and preserve a separate indicator',()=>{
+  const {head,tail}=kits.sorrel_ve;
+  assert.deepEqual([head.main,head.dip,head.indicator],['hround','hround','krClear']);
+  const {ports:[disc]}=fold({axles:[[1.22],[-1.22]],zf:2.058},false,head);
+  for(const [x,y] of disc)assert.ok(head.edge.every(([u,v],i)=>{
+    const [a,b]=head.edge[(i+1)%head.edge.length];
+    return (a-u)*(y-v)-(b-v)*(x-u)>0;
+  }));
+  for(const q of [head,tail]){
+    const [xs,rows]=q.grid;
+    assert.ok(q.edge.every(([x])=>xs[0]<x&&x<xs.at(-1)));
+    assert.ok(rows.length===3&&rows.every(row=>row.length===xs.length&&row.every((d,i)=>!i||d<row[i-1])));
+  }
+});
+
+test('Sorrel E2 aperture sections and controls clear their neighbours',()=>{
+  const {plan,front,controls,pedals}=kits.sorrel_ve;
+  assert.ok(plan[5][0]+plan[5][4]<plan[6][0]&&plan[9][0]+plan[9][4]<plan[10][0]);
+  assert.ok(plan[1][0]>0&&plan[2][0]<plan[5][0]&&front[2]>plan[2][3]);
+  const [x,y,z,h,b]=controls;
+  assert.ok(x-.023>.065&&z-b>.065&&y-h<.06);
+  assert.ok(pedals[0]-pedals[1]>.1&&pedals[1]-pedals[2]>.1);
 });
