@@ -583,6 +583,8 @@ function prepare({level,night,images,render,groupB,groupA,wrc,detail,damage,body
               report.megane.ventLengthMM!==430||count('extractor')!==1||count('intake blank')!==2||
               count('grille')!==2||count('brake duct')!==2||count('fog louvre')!==(night?0:10)||
               count('boot insert')!==6||count('filler neck')!==1||count('bonnet pin')!==4||
+              count('boot pin')!==8||count('rear apron')!==2||count('plate')!==2||
+              count('underlamp slot')!==2||count('mirror shell')!==2||count('quarter flash')!==2||
               signals.filter(p=>p.g===LAMP_KIND.stop).length!==1||
               !['navigator display','navigator plate','trip computer','switch panel','oval vent','heater dial'].every(k=>dash.includes(k)))
             throw Error('Corvid equipment '+JSON.stringify(report.megane));

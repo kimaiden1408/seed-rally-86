@@ -325,3 +325,34 @@ test('Quintel 2.0 pre-facelift lenses follow the corners and split the dark rear
   assert.equal(tail.cuts[1][2],tail.cuts[2][1]);
   for(const cut of tail.cuts.slice(1,3))assert.deepEqual(cut.slice(3,5),[tail.cuts[0][4],tail.cuts[3][3]]);
 });
+
+test('Corvid coupé leaves a painted pillar between the two glass seals',()=>{
+  const k=kits.corvid_f2,[front,door,quarter]=k.windows;
+  const minX=q=>Math.min(...q.map(p=>p[0])),maxX=q=>Math.max(...q.map(p=>p[0]));
+  assert.ok(maxX(door)<maxX(front));
+  assert.ok(maxX(front)<k.shape.xB&&k.shape.xB<minX(k.quarterSeal));
+  assert.ok(minX(k.quarterSeal)<minX(quarter)&&maxX(quarter)<maxX(k.quarterSeal));
+  assert.ok(maxX(quarter)>2.32&&maxX(k.quarterSeal)<2.469);
+  const [roofX,roofY]=k.landmarks.roofEnd;
+  const base=roofX+(roofY-k.shape.glassBase)*Math.tan(k.landmarks.hatch*Math.PI/180);
+  assert.ok(maxX(k.quarterSeal)<base&&base<k.shape.deckEnd[0]);
+});
+
+test('Corvid corner lenses follow the front wings and keep both rear discs inside the seal',()=>{
+  const {head,tail}=kits.corvid_f2;
+  for(const {edge,grid:[xs,rows]} of [head,tail]){
+    assert.ok(xs.every((x,i)=>!i||x>xs[i-1]));
+    assert.ok(edge.every(([x])=>x>xs[0]&&x<xs.at(-1)));
+    for(const row of rows){
+      assert.equal(row.length,xs.length);
+      assert.ok(row.every((v,i)=>v>0&&(!i||v<row[i-1])));
+    }
+  }
+  const lights=fold({axles:[[1.2345],[-1.2345]],zr:-1.8575},true,tail);
+  for(const disc of lights.circles)for(const [x,y] of disc){
+    assert.ok(tail.edge.every(([a,b],i)=>{
+      const [u,v]=tail.edge[(i+1)%tail.edge.length];
+      return (u-a)*(y-b)-(v-b)*(x-a)>0;
+    }));
+  }
+});
