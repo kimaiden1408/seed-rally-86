@@ -1,14 +1,13 @@
-# Seed Rally 86 · Build 149
+# Seed Rally 86 · Build 150
 
-[Latest progress](https://github.com/kimaiden1408/seed-rally-86/tree/models/progress) · [Current round](https://github.com/kimaiden1408/seed-rally-86/tree/models/competition-149/src/round149) · [Download build 149 Solo](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/competition-149/src/round149/Seed-Rally-86-149-Competition-Solo.html)
+[Latest progress](https://github.com/kimaiden1408/seed-rally-86/tree/models/progress) · [Current round](https://github.com/kimaiden1408/seed-rally-86/tree/models/mesh-150/src/round150) · [Download build 150 Solo](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/mesh-150/src/round150/Seed-Rally-86-150-Mesh-Solo.html)
 
 Open the downloaded HTML file in a browser to play that round. The [public game](https://kimaiden1408.github.io/seed-rally-86/) follows a separate release schedule.
 
 | Build | What changed | Review | Play offline |
 |---|---|---|---|
+| [150 · Mesh and rendering checks](src/round150/README.md) | 32 cars at four graphics levels, day and night | [256 checks](src/round150/mesh-audit.csv) | [Solo 150](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/mesh-150/src/round150/Seed-Rally-86-150-Mesh-Solo.html) |
 | [149 · Competition setups](src/round149/README.md) | 32 cars across Group B, Group A, F2 and WRC | [128 setups](src/round149/setups.csv) | [Solo 149](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/competition-149/src/round149/Seed-Rally-86-149-Competition-Solo.html) |
-
-[![Rhodon technical sheet](src/round149/sheet.png)](src/round149/README.md)
 
 <details>
 <summary>Publishing the next model round</summary>
