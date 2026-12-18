@@ -946,6 +946,54 @@ body[data-tri] #hud{left:33.3333vw;right:33.3333vw}
   #rally .rbody{padding-top:14px} #rally .card>.btns{padding-top:8px;padding-bottom:10px} #rally .card h2{font-size:24px} .rbig{font-size:46px}
 }
 </style>
+<style>
+#periodButton,#periodInspect{color:var(--ink);font:700 14px var(--cond);cursor:pointer}
+#periodButton{margin-left:auto;border:0;border-bottom:2px solid var(--marshal);border-radius:0;background:none;padding:3px 1px}
+#periodInspect{margin-top:3px}
+#periodButton[hidden],#periodInspect[hidden],#periodData:not([open]){display:none}
+.elb{flex-wrap:wrap}
+.periodName,.periodStats{display:block;line-height:1.34;font-size:13px}
+.periodStats{font-variant-numeric:tabular-nums}
+#periodData{width:min(740px,96vw);max-height:93vh;max-height:93dvh;margin:auto;overflow:auto;overscroll-behavior:contain;touch-action:pan-y;padding:0;border:none;background:var(--paper);color:var(--ink);border-radius:10px;font:14px/1.37 var(--cond);font-variant-numeric:tabular-nums;box-shadow:0 14px 50px #0005;text-align:left}
+#periodData::backdrop{background:#09150fcc}
+#periodData header{background:#183728;color:#fff;border-bottom:4px solid #f2c014;display:flex;align-items:center;gap:14px;padding:16px 21px;position:sticky;top:0;z-index:1}
+#periodData h2{font:800 23px/1.15 var(--cond);color:white;letter-spacing:0;text-transform:none;margin:0;overflow-wrap:anywhere}
+#periodData header small{display:block;color:#efefdf;font-weight:600;margin-top:4px;font-size:14px}
+#periodData header button{margin-left:auto;flex:none;border:1px solid #ffffff65;background:none;color:white;border-radius:50%;width:36px;height:36px;line-height:30px;font-size:24px}
+#periodData .pdContent{padding:15px 22px 19px}
+#periodData .pdStat{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 16px}
+#periodData small{color:var(--muted);font-size:12.5px}
+#periodData .pdStat b{display:block;font-size:20px;letter-spacing:-.5px}
+#periodData h3{margin:0 0 4px;font:800 16px var(--cond);color:var(--ink)}
+#periodData .pdRow{display:flex;justify-content:space-between;gap:10px;padding:4px 0;border-bottom:1px solid var(--line);font-size:13px}
+#periodData .pdRow span{color:var(--muted)}
+#periodData .pdRow b{text-align:right}
+#periodData .pdCols{display:grid;grid-template-columns:1fr 1fr;gap:16px 24px}
+#periodData .pdSurface{display:flex;gap:3px;flex-wrap:wrap;margin:14px 0 4px}
+#periodData .pdSurface button{background:var(--rowhover);color:var(--ink);border:1px solid var(--line);border-radius:4px;padding:7px 9px;font:700 14px var(--cond);flex:auto}
+#periodData .pdSurface button[aria-pressed=true]{background:#f2c014;color:#142018;border-color:#d9ac10}
+#periodData .pdG{display:grid;grid-template-columns:14px 45px 1fr 36px;align-items:center;gap:7px;font-size:13px;padding:3px 0}
+#periodData .pdG i{display:block;height:8px;background:#358964;border-radius:1px}
+#periodData .pdG strong{text-align:right}
+#periodData .pdNote{color:var(--muted);font-size:13px;margin:9px 0}
+#periodData .pdBottom{border-top:1px solid var(--line);margin-top:14px;padding-top:10px}
+#periodData a{color:var(--ink);font-size:13px;display:inline-block;font-weight:700;text-decoration:underline;text-underline-offset:3px;margin:0 14px 5px 0;overflow-wrap:anywhere}
+#periodData button{cursor:pointer}
+#periodData button:focus-visible,#periodData a:focus-visible{outline:2px solid #cb6722;outline-offset:2px}
+@media(max-width:600px){
+ #periodData .pdContent{padding:12px 15px}
+ #periodData .pdStat{grid-template-columns:1fr 1fr}
+ #periodData header{gap:10px;padding:12px}
+ #periodData h2{font-size:18px}
+ #periodData header small{font-size:13px}
+ #periodData .pdCols{grid-template-columns:minmax(0,1fr)}
+ #periodData .pdSurface button{padding:7px 6px;font-size:13px}
+}
+#periodData details{margin-top:10px}
+#periodData summary{font-weight:700;color:#205d44;padding:9px 0;cursor:pointer}
+#periodData details .pdRow+h3{margin-top:10px}
+
+</style>
 </head>
 <body data-mode="menu">
 <div id="boot" role="status" translate="no"><div class="bootIn"><p class="bootName">Seed Rally 86</p><div class="bootBar"><i></i></div><p class="bootSay" id="bootSay">Loading…</p></div></div>
@@ -1084,7 +1132,7 @@ body[data-tri] #hud{left:33.3333vw;right:33.3333vw}
     </div>
   </section>
   <section class="entrycol" aria-label="Car and times">
-    <h2 class="elh">Entry list <span class="elb"><button id="setupBtn" class="ghostbtn" type="button">Setup</button><button id="inspectBtn" class="ghostbtn" type="button">View car</button><button id="lkBtn" class="ghostbtn" type="button">Looks</button><button id="wsBtn" class="ghostbtn" type="button">Workshop</button></span></h2>
+    <h2 class="elh">Entry list <button type="button" class="ghostbtn" id="periodButton" hidden>Specs</button><span class="elb"><button id="setupBtn" class="ghostbtn" type="button">Setup</button><button id="inspectBtn" class="ghostbtn" type="button">View car</button><button id="lkBtn" class="ghostbtn" type="button">Looks</button><button id="wsBtn" class="ghostbtn" type="button">Workshop</button></span></h2>
     <div class="assist cls" role="group" aria-label="Class"><button id="cls_G4" type="button">Group 4 <small>1970s</small></button><button id="cls_B" type="button">Group B <small>1980s</small></button><button id="cls_A" type="button">Group A <small>1990s</small></button><button id="cls_F2" type="button">F2 kit car <small>late 90s</small></button><button id="cls_WRC" type="button">WRC <small>2000s</small></button><button id="cls_R2" type="button">Rally2 <small>2020s</small></button><button id="cls_SP" type="button">Special <small>work vehicles</small></button><button id="cls_CU" type="button">Custom <small>your builds</small></button></div>
     <div id="cars" role="radiogroup" aria-label="Choose your car"></div>
     <p id="setupLine" class="small"></p>
@@ -1153,7 +1201,7 @@ body[data-tri] #hud{left:33.3333vw;right:33.3333vw}
 <div id="inspectBar" role="region" aria-label="Car viewer" hidden>
   <div class="insRow">
     <button id="insPrev" class="insArrow" type="button" aria-label="Previous car">&#8249;</button>
-    <div class="insCar"><span id="insNum" class="roundel"></span><div><b id="insName"></b><small id="insSpec"></small></div><span class="stripe"></span></div>
+    <div class="insCar"><span id="insNum" class="roundel"></span><div><b id="insName"></b><small id="insSpec"></small><button type="button" id="periodInspect" class="linkbtn" hidden>Specs</button></div><span class="stripe"></span></div>
     <button id="insNext" class="insArrow" type="button" aria-label="Next car">&#8250;</button>
   </div>
   <div class="insRow2">
@@ -11714,330 +11762,448 @@ function railRun(T, key, i) { const P = T.pts, N = P.length, kb = !!P[i].kerb; l
 // lip spoilers trimming it; homologated road-car spoilers (Group A) make little either way (the best of them, the big
 // rear wing on the 34:66 four-wheel-drive car, a published 45 N at the front and 190 N at the rear at 180 km/h); wings
 // and splitters make about the downforce estimated for modern rally cars (50-70 kg at high speed for a Rally2 car).
-// Group B and A. Competition options, evidence and remaining estimates in src/round128.
-// Volumes in cc, bore/stroke and disc sizes in mm. One power knot per engine is
-// derived from the published unit. The rest of the curve is a driving model.
-// Gear ratios include the selected transfer pair in the final drive.
+// Competition cars, by class and stable entry number. Reference notes belong to
+// the particular season selected. Each torque array contains a power reference
+// converted in its original unit. Intermediate torque, rev cut, drag, CG, setup
+// and calibration maps are estimates unless supported in the car's notes.
+// Gear ratios are reductions. Final includes any selected transfer pair.
+// Brake diameters and thickness in mm, lock at a road wheel in degrees.
+// Suspension frequencies use RIDE_K. Asphalt drop in mm and bias in points.
 function powerKnot(rpm, value, unit) {
   const watts = value * (unit === 'kW' ? 1000 : unit === 'PS' ? 735.49875 : 745.6998715822702);
   return [rpm, watts * 30 / (Math.PI * rpm)];
 }
+
+// ---- Group B ----
 const CARS = [
-  { id: 'ardent_5t', name: 'Ardent 5T', num: 1, drive: 'Four-wheel drive, 50:50', motor: '2.1-litre turbo five, front-mounted, about 469 hp', engine: 'Front longitudinal inline five, 20 valves, turbocharged and intercooled',
-    mass: 1090, wf: 0.52, fs: 0.5, wb: 2.224, track: [1.465,1.502], yawK: 1.15, lock: 0.58, idle: 1000, redline: 8500, cyl: 5,
-    cc:2110, boreMM:79.51, strokeMM:85, compression:7.5, discs:[295,295], asphaltDiscs:[330,280], asphaltCalipers:[[44.4,40.7],[34.9,34.9]], calipers:[[41.3,41.3],[41.3,41.3]],
-    tq: [[1000,230],[3000,370],[4500,446],[5500,480],[6000,476],[6500,467],powerKnot(7500,350,'kW'),[8000,410],[8500,370]], na: 0.42, boost: 'turbo', spool: [3400,5500], lag: 0.65, als: true,
-    gears: [28/8, 25/11, 29/17, 29/22, 26/25, 24/27], reverse: 38/11, final: 37/8, len: 4.24, width: 1.86, tyres: [235, 235], aero: [0.95, 0.55, 0.4],
-    susp: { fF: 1.95, fR: 1.75, arbF: 0.12, arbR: 0.06, rcF: 0.06, rcR: 0.1, camF: -1.2, camR: -0.8, gainF: -12, gainR: -10, hcg: 0.505, bias: 0.64, Ie: 0.22 },
-    diff: { f: { type: 'plate', pre: 15, ramp: 0.2 }, c: { type: 'locked', pre: 1e6 }, r: { type: 'plate', pre: 80, ramp: 0.5 } },
-    note: 'Inline five hung ahead of the front axle, its coolers moved to the tail to even out the weight, and a centre diff run locked. Turbo lag at low revs, softened by anti-lag that keeps the turbo spinning between corners. Six close gears. Rotate it early or it pushes wide.' },
-  { id: 'vespera_sc', name: 'Vespera SC', num: 2, drive: 'Rear-wheel drive, plate limited slip', motor: '2.1-litre supercharged four, mid-mounted, about 321 hp', engine: 'Mid longitudinal inline four, 16 valves, Roots supercharger',
-    mass: 960, wf: 0.4, fs: 0, dogleg: true, wb: 2.44, track: [1.508,1.498], yawK: 0.85, lock: 0.58, idle: 1050, redline: 8500, cyl: 4,
-    cc:2111, boreMM:85, strokeMM:93, compression:9, discs:[300,300], pots:[4,2],
-    tq: [[1000,200],[2500,270],[4000,312],[5500,333.4261],[6500,321],[7500,300],powerKnot(8000,325,'PS'),[8500,262]], na: 1, boost: 'sc',
-    gears: [29/12, 29/17, 26/19, 28/24, 1], reverse: 43/15, final: 45/8, len: 3.89, width: 1.8, tyres: [205, 235], aero: [0.72, 0.12, 0.4],
-    susp: { fF: 1.85, fR: 1.75, arbF: 0.07, arbR: 0.02, rcF: 0.06, rcR: 0.12, gainF: -24, gainR: -22, hcg: 0.47, bias: 0.6, Ie: 0.14 },
-    diff: { r: { type: 'plate', pre: 60, ramp: 0.55 } },
-    note: 'Roots supercharger, so boost is there the instant you open the throttle. Light rear-drive chassis, power oversteer is yours to manage.' },
-  { id: 'petrel_m4', name: 'Petrel M4', num: 3, drive: 'Four-wheel drive, about 33:67', motor: '1.8-litre turbo four, mid-mounted, about 460 hp', engine: 'Mid transverse inline four, 16 valves, turbocharged and intercooled',
-    mass: 910, wf: 0.46, fs: 0.33, wb: 2.54, track: [1.4,1.4], yawK: 0.82, lock: 0.6, idle: 1000, redline: 8500, cyl: 4,
-    cc:1775, boreMM:83, strokeMM:82, compression:7, discs:[300,300],
-    tq: [[1000,200],[3000,330],[4500,444],[5500,490],[6500,472],[7200,446],powerKnot(7600,460,'bhp'),[8000,404],[8500,363]], na: 0.42, boost: 'turbo', spool: [3600,5500], lag: 0.55, als: true,
-    gears: [38/13,35/18,38/27,35/31,32/33], reverse: 41/13, final: (35/9)*(26/23), len: 3.825, width: 1.77, tyres: [215, 215], aero: [0.86, 0.25, 0.35],
-    susp: { fF: 1.85, fR: 1.85, arbF: 0.085, arbR: 0.03, gainF: -22, gainR: -20, hcg: 0.505, bias: 0.62, Ie: 0.15 },
-    diff: { f: { type: 'plate', pre: 20, ramp: 0.2 }, c: { type: 'viscous', pre: 30, vc: 1750 }, r: { type: 'plate', pre: 60, ramp: 0.4 } },
-    note: 'Transverse mid-engine and a long wheelbase for a short car. Rear-biased drive through a viscous centre coupling, so it rotates willingly. Vanes ahead of the turbo keep it spinning between corners, without the bangs of anti-lag.' },
-  { id: 'halberd_x4', name: 'Halberd X4', num: 4, drive: 'Four-wheel drive, 37:63, viscous diffs', motor: '1.8-litre turbo four, mid-mounted, about 450 hp', engine: 'Mid longitudinal inline four, 16 valves, turbocharged and intercooled',
-    mass: 1050, wf: 0.49, fs: 0.37, wb: 2.53, track: [1.502,1.497], yawK: 0.95, lock: 0.58, idle: 1050, redline: 8900, cyl: 4,
-    cc:1803.5, boreMM:86, strokeMM:77.62, compression:7.2, discs:[304,304], calipers:[[38,41.3],[38,41.3]],
-    tq: [[1000,200],[3000,330],[4500,452],[5500,489],[6500,475],[7500,421],powerKnot(8000,450,'bhp'),[8500,370],[8900,338]], na: 0.42, boost: 'turbo', spool: [3800,5500], lag: 0.6, als: false,
-    gears: [34/11, 30/14, 27/16, 26/19, 24/21], reverse: 37/12, final: (35/8)*(22/19), rollR: 0.325, len: 3.99, width: 1.75, tyres: [225, 225], aero: [0.82, 0.2, 0.4],
-    susp: { fF: 1.7, fR: 1.8, arbF: 0.145, arbR: 0.07, travel: 0.15, droop: 0.13, gainF: -24, gainR: -22, hcg: 0.485, bias: 0.68, Ie: 0.16 },
-    diff: { f: { type: 'viscous', pre: 15, vc: 80 }, c: { type: 'viscous', pre: 20, vc: 2000 }, r: { type: 'viscous', pre: 20, vc: 120 } },
-    note: 'Mid engine with the gearbox up front for a near 50:50 balance, and viscous couplings front, centre and rear. Short gears and revs to 8,900, quick out of corners, slow at the top. Planted and predictable.' },
-  { id: 'mamba_tc', name: 'Mamba TC', num: 5, drive: 'Four-wheel drive, 40:60', motor: '1.8-litre twin-charged four, mid-mounted, about 480 hp', engine: 'Mid longitudinal inline four, 16 valves, twin-charged and intercooled',
-    mass: 966, wf: 0.45, fs: 0.4, wb: 2.44, track: [1.51,1.535], yawK: 0.85, lock: 0.6, idle: 1050, redline: 8800, cyl: 4,
-    cc:1759.3, boreMM:88.5, strokeMM:71.5, compression:7.1, discs:[300,300], calipers:[[44,36],[44,36]],
-    tq: [[1000,230],[2500,360],[4000,460],[5000,490],[6000,480],[7000,453],[7800,425],powerKnot(8400,480,'bhp'),[8800,381]], na: 0.42, boost: 'twin', spool: [3300,5000], lag: 0.45, als: false,
-    gears: [33/13, 29/17, 25/20, 1, 21/25], reverse: 35/14, final: (37/14)*(43/20), len: 3.99, width: 1.88, tyres: [225, 235], aero: [0.88, 0.3, 0.4],
-    susp: { fF: 1.95, fR: 1.85, arbF: 0.045, arbR: 0.02, gainF: -24, gainR: -22, hcg: 0.49, bias: 0.6, Ie: 0.15 },
-    diff: { f: { type: 'plate', pre: 20, ramp: 0.2 }, c: { type: 'viscous', pre: 30, vc: 2000 }, r: { type: 'plate', pre: 70, ramp: 0.45 } },
-    note: 'A supercharger covers low revs and hands over to the turbo above about 5,000 rpm, so there is no lag gap. The rear-biased torque split helps the car turn on power.' },
-  { id: 'tasman_6r', name: 'Tasman 6R', num: 6, drive: 'Rear-wheel drive, 40% limited slip', motor: '3.0-litre flat six, rear-mounted, about 270 hp', engine: 'Rear longitudinal flat six, air cooled, single cam per bank',
-    mass: 960, wf: 0.39, fs: 0, wb: 2.272, track: [1.43,1.47], yawK: 1.1, lock: 0.56, idle: 1100, redline: 7600, cyl: 6,
-    cc:2994, boreMM:95, strokeMM:70.4, compression:10.3, discs:[304,309],
-    tq: [[1000,169],[3000,221],[4500,251],[5500,267],[6200,277],[6600,276],powerKnot(7000,270,'bhp'),[7300,260],[7600,237]], na: 1, boost: 'na',
-    gears: [35/11, 35/16, 1.48, 1.17, 0.97], reverse: 3.3, final: 4.19, len: 4.235, width: 1.78, tyres: [205, 235], aero: [0.82, -0.2, 0.75],
-    susp: { fF: 1.7, fR: 1.95, arbF: 0.24, arbR: 0.02, rcF: 0.05, rcR: 0.14, gainR: -18, toeR: 0.35, antiSquat: 0.3, gainF: -12, hcg: 0.515, bias: 0.57, Ie: 0.18 },
-    diff: { r: { type: 'plate', pre: 50, ramp: 0.4 } },
-    note: 'Naturally aspirated flat six behind the rear axle: huge traction and instant response, but lift mid-corner and the tail swings like a pendulum. The front lifts slightly at speed.' },
-  { id: 'bantam_6x', name: 'Bantam 6X', num: 7, drive: 'Four-wheel drive, 35:65 epicyclic centre diff', motor: '3.0-litre high-rev V6, mid-mounted, about 410 hp', engine: 'Mid longitudinal V6, 24 valves, naturally aspirated',
-    mass: 1040, wf: 0.44, fs: 0.35, wb: 2.4, track: [1.51,1.515], yawK: 0.88, lock: 0.6, idle: 1350, redline: 9500, cyl: 6,
-    cc:2991.4, boreMM:92, strokeMM:75, compression:12, discs:[304,304], asphaltDiscs:[316,316], calipers:[[41.3,38.1],[41.3,38.1]],
-    tq: [[1000,170],[3000,250],[5000,320],[6500,366],[7500,356],[8500,339],powerKnot(9000,410,'bhp'),[9500,301]], na: 1, boost: 'na',
-    gears: [47/16, 43/19, 39/23, 39/30, 36/33], reverse: 3, final: (31/8)*(57/40), len: 3.657, width: 1.86, tyres: [225, 235], aero: [0.98, 0.42, 0.42],
-    susp: { fF: 1.9, fR: 1.9, arbF: 0.08, arbR: 0.02, gainF: -12, gainR: -10, hcg: 0.505, bias: 0.63, Ie: 0.14 },
-    diff: { f: { type: 'plate', pre: 30, ramp: 0.2 }, c: { type: 'viscous', pre: 40, vc: 1750 }, r: { type: 'plate', pre: 70, ramp: 0.45 } },
-    note: 'High-revving naturally aspirated V6 behind the crew: no lag at all, power arrives the instant you ask. Short wheelbase makes it twitchy, and the big aero costs top speed.' },
-  { id: 'corbeau_maxi', name: 'Corbeau Maxi', num: 8, drive: 'Rear-wheel drive, plate limited slip', motor: '1.5-litre high-boost turbo four, mid-mounted, about 345 hp', engine: 'Mid longitudinal inline four, pushrod, turbocharged and intercooled',
-    mass: 905, wf: 0.38, fs: 0, wb: 2.43, track: [1.39,1.49], yawK: 0.86, lock: 0.58, idle: 1000, redline: 7800, cyl: 4,
-    cc:1527.4, boreMM:77, strokeMM:82, compression:7, discs:[277,277], asphaltDiscs:[300,300],
-    tq: [[1000,149],[2500,268],[3250,371],[3750,421],[4500,416],[5500,403],[6000,391],powerKnot(6500,350,'PS'),[7000,345],[7800,285]], na: 0.42, boost: 'turbo', spool: [2550,3750], lag: 0.68, als: true,
-    gears: [39/12, 38/17, 34/21, 29/23, 29/28], reverse: 35/11, final: 35/9, len: 3.7, width: 1.77, tyres: [195, 235], aero: [0.8, 0.05, 0.4],
-    susp: { fF: 1.75, fR: 1.8, arbF: 0.15, arbR: 0.02, rcF: 0.05, rcR: 0.13, gainF: -22, gainR: -20, hcg: 0.515, bias: 0.56, Ie: 0.13 },
-    diff: { r: { type: 'plate', pre: 70, ramp: 0.6 } },
-    note: 'Small high-boost turbo with real lag below 3,500 rpm, then an explosive mid-range surge through the rear wheels; vanes ahead of the turbo keep it spinning between corners. 62% of the weight is at the back: trail-brake to keep the front tyres pinned.' }
+  { id: "ardent_5t", name: "Ardent 5T", num: 1,
+    period: {year:1985,model:"Audi Sport quattro S1 E2",rating:"350 kW",rpm:7500,detail:"Audi rates the S1 at 350 kW. The six-speed manual and locked centre represent one period option. Torque shape and anti-lag response are modelled.",links:["https://www.audi-mediacenter.com/en/40-years-of-quattro-the-highly-successful-technology-from-audi-13318/download#page=14"]},
+    drive: "Four-wheel drive, 50:50", motor: "2.1-litre turbo five, front-mounted, about 469 hp", engine: "Front longitudinal inline five, 20 valves, turbocharged and intercooled",
+    mass: 1090, wf: 0.52, fs: 0.5, wb: 2.224, track: [1.465,1.502], yawK: 1.15, lockDeg: 29, redline: 8500, cyl: 5,
+    cc: 2110, boreMM: 79.51, strokeMM: 85, compression: 7.5,
+    tq: [[1000,230],[3000,370],[4500,446],[5500,480],[6000,476],[6500,467],powerKnot(7500,350,'kW'),[8000,410],[8500,370]], na: 0.42, boost: "turbo", spool: [3400,5500], lag: 0.65, als: true,
+    lever: "H", gears: [28/8, 25/11, 29/17, 29/22, 26/25, 24/27], reverse: 38/11, final: 37/8,
+    discs: [295,295], asphaltDiscs: [330,280], calipers: [[41.3,41.3],[41.3,41.3]], asphaltCalipers: [[44.4,40.7],[34.9,34.9]],
+    len: 4.24, width: 1.86, tyres: [235,235], aero: [0.95,0.55,0.4],
+    susp: {fF:1.95,fR:1.75,arbF:0.12,arbR:0.06,rcF:0.06,rcR:0.1,camF:-1.2,camR:-0.8,gainF:-12,gainR:-10,hcg:0.505,bias:0.64,Ie:0.22,toeF:0,toeR:0.15},
+    asphalt: {springF:1.85,springR:1.95,drop:20,bias:2},
+    diff: {f:{type:"plate",pre:15,ramp:0.2},c:{type:"locked",pre:1000000},r:{type:"plate",pre:80,ramp:0.5}},
+    note: "Inline five hung ahead of the front axle, its coolers moved to the tail to even out the weight, and a centre diff run locked. Turbo lag at low revs, softened by anti-lag that keeps the turbo spinning between corners. Six close gears. Rotate it early or it pushes wide." },
+  { id: "vespera_sc", name: "Vespera SC", num: 2,
+    period: {year:1984,model:"Lancia Rally 037 Evo 2",rating:"325 bhp",rpm:8000,detail:"The 2,111 cc engine uses the upper end of the period power range. The 34 kgf·m torque figure converts to 333.4 Nm. A short final drive is fitted.",links:["https://www.lanciarally037.com/e-corsadati.htm","https://hcmc-archive-magazines.pages.dev/2000-05%20May%20Magazine.pdf#page=14"]},
+    drive: "Rear-wheel drive, plate limited slip", motor: "2.1-litre supercharged four, mid-mounted, 325 bhp", engine: "Mid longitudinal inline four, 16 valves, Roots supercharger",
+    mass: 960, wf: 0.4, fs: 0, wb: 2.44, track: [1.508,1.498], yawK: 0.85, lockDeg: 28, redline: 8500, cyl: 4,
+    cc: 2111, boreMM: 85, strokeMM: 93, compression: 9,
+    tq: [[1000,200],[2500,270],[4000,312],[5500,333.4261],[6500,321],[7500,300],powerKnot(8000,325,'bhp'),[8500,262]], na: 1, boost: "sc",
+    lever: "H", dogleg: true, gears: [29/12, 29/17, 26/19, 28/24, 1], reverse: 43/15, final: 45/8,
+    discs: [300,300], pots: [4,2],
+    len: 3.89, width: 1.8, tyres: [205,235], aero: [0.72,0.12,0.4],
+    susp: {fF:1.85,fR:1.75,arbF:0.07,arbR:0.02,rcF:0.06,rcR:0.12,gainF:-24,gainR:-22,hcg:0.47,bias:0.6,Ie:0.14,camF:-1.4,camR:-1.2,toeF:-0.05,toeR:0.2},
+    asphalt: {springF:1.75,springR:1.85,drop:15,bias:2},
+    diff: {r:{type:"plate",pre:60,ramp:0.55}},
+    note: "Roots supercharger, so boost is there the instant you open the throttle. Light rear-drive chassis, power oversteer is yours to manage." },
+  { id: "petrel_m4", name: "Petrel M4", num: 3,
+    period: {year:1986,model:"Peugeot 205 Turbo 16 Evo 2",rating:"460 bhp",rpm:7600,detail:"The 460 bhp rating and 490 Nm at 5,500 rpm describe the high-output evolution. The nominal split and transfer pair are selected options.",links:["https://www.ultimatecarpage.com/spec/410/Peugeot-205-T16-Group-B.html"]},
+    drive: "Four-wheel drive, about 33:67", motor: "1.8-litre turbo four, mid-mounted, about 460 hp", engine: "Mid transverse inline four, 16 valves, turbocharged and intercooled",
+    mass: 910, wf: 0.46, fs: 0.3333333333333333, wb: 2.54, track: [1.4,1.4], yawK: 0.82, lockDeg: 30, redline: 8500, cyl: 4,
+    cc: 1775, boreMM: 83, strokeMM: 82, compression: 7,
+    tq: [[1000,200],[3000,330],[4500,444],[5500,490],[6500,472],[7200,446],powerKnot(7600,460,'bhp'),[8000,404],[8500,363]], na: 0.42, boost: "turbo", spool: [3600,5500], lag: 0.55, als: true,
+    lever: "H", gears: [38/13,35/18,38/27,35/31,32/33], reverse: 41/13, final: (35/9)*(26/23),
+    discs: [300,300],
+    len: 3.825, width: 1.77, tyres: [215,215], aero: [0.86,0.25,0.35],
+    susp: {fF:1.85,fR:1.85,arbF:0.085,arbR:0.03,gainF:-22,gainR:-20,hcg:0.505,bias:0.62,Ie:0.15,camF:-1.4,camR:-1.1,toeF:-0.05,toeR:0.15},
+    asphalt: {springF:1.86,springR:1.9,drop:20,bias:2},
+    diff: {f:{type:"plate",pre:20,ramp:0.2},c:{type:"viscous",pre:30,vc:1750},r:{type:"plate",pre:60,ramp:0.4}},
+    note: "Transverse mid-engine and a long wheelbase for a short car. Rear-biased drive through a viscous centre coupling, so it rotates willingly. Vanes ahead of the turbo keep it spinning between corners, without the bangs of anti-lag." },
+  { id: "halberd_x4", name: "Halberd X4", num: 4,
+    period: {year:1986,model:"Ford RS200",rating:"450 bhp",rpm:8000,detail:"The 1.8-litre BDT uses the upper works rating and a 37/63 split. The 12 to 1 rack at 1.8 turns gives about 27° of road wheel lock.",links:["https://tech-racingcars.wikidot.com/ford-rs200"]},
+    drive: "Four-wheel drive, 37:63, viscous diffs", motor: "1.8-litre turbo four, mid-mounted, about 450 hp", engine: "Mid longitudinal inline four, 16 valves, turbocharged and intercooled",
+    mass: 1050, wf: 0.49, fs: 0.37, wb: 2.53, track: [1.502,1.497], yawK: 0.95, lockDeg: 27, redline: 8900, cyl: 4,
+    cc: 1803.5, boreMM: 86, strokeMM: 77.62, compression: 7.2,
+    tq: [[1000,200],[3000,330],[4500,452],[5500,489],[6500,475],[7500,421],powerKnot(8000,450,'bhp'),[8500,370],[8900,338]], na: 0.42, boost: "turbo", spool: [3800,5500], lag: 0.6, als: false,
+    lever: "H", gears: [34/11, 30/14, 27/16, 26/19, 24/21], reverse: 37/12, final: (35/8)*(22/19),
+    discs: [304,304], calipers: [[38,41.3],[38,41.3]],
+    len: 3.99, width: 1.75, tyres: [225,225], aero: [0.82,0.2,0.4],
+    susp: {fF:1.7,fR:1.8,arbF:0.145,arbR:0.07,travel:0.15,droop:0.13,gainF:-24,gainR:-22,hcg:0.485,bias:0.68,Ie:0.16,camF:-1.3,camR:-1.0,toeF:0,toeR:0.15},
+    asphalt: {final: 35/8*24/23, springF:1.95,springR:1.87,drop:25,bias:1},
+    diff: {f:{type:"viscous",pre:15,vc:80},c:{type:"viscous",pre:20,vc:2000},r:{type:"viscous",pre:20,vc:120}},
+    note: "Mid engine with the gearbox up front for a near 50:50 balance, and viscous couplings front, centre and rear. Short gears and revs to 8,900, quick out of corners, slow at the top. Planted and predictable." },
+  { id: "mamba_tc", name: "Mamba TC", num: 5,
+    period: {year:1986,model:"Lancia Delta S4",rating:"480 bhp",rpm:8400,detail:"The twincharged engine uses 490 Nm at 5,000 rpm. The supercharger bypass, turbo lag and centre coupling are simulated.",links:["https://www.ultimatecarpage.com/spec/249/Lancia-Delta-S4-Group-B.html"]},
+    drive: "Four-wheel drive, 40:60", motor: "1.8-litre twin-charged four, mid-mounted, about 480 hp", engine: "Mid longitudinal inline four, 16 valves, twin-charged and intercooled",
+    mass: 966, wf: 0.45, fs: 0.4, wb: 2.44, track: [1.51,1.535], yawK: 0.85, lockDeg: 29, redline: 8800, cyl: 4,
+    cc: 1759.3, boreMM: 88.5, strokeMM: 71.5, compression: 7.1,
+    tq: [[1000,230],[2500,360],[4000,460],[5000,490],[6000,480],[7000,453],[7800,425],powerKnot(8400,480,'bhp'),[8800,381]], na: 0.42, boost: "twin", spool: [3300,5000], lag: 0.45, als: false,
+    lever: "H", gears: [33/13, 29/17, 25/20, 1, 21/25], reverse: 35/14, final: (37/14)*(43/20),
+    discs: [300,300], calipers: [[44,36],[44,36]],
+    len: 3.99, width: 1.88, tyres: [225,235], aero: [0.88,0.3,0.4],
+    susp: {fF:1.95,fR:1.85,arbF:0.045,arbR:0.02,gainF:-24,gainR:-22,hcg:0.49,bias:0.6,Ie:0.15,camF:-1.5,camR:-1.1,toeF:-0.05,toeR:0.2},
+    asphalt: {springF:1.86,springR:1.92,drop:20,bias:2},
+    diff: {f:{type:"plate",pre:20,ramp:0.2},c:{type:"viscous",pre:30,vc:2000},r:{type:"plate",pre:70,ramp:0.45}},
+    note: "A supercharger covers low revs and hands over to the turbo above about 5,000 rpm, so there is no lag gap. The rear-biased torque split helps the car turn on power." },
+  { id: "tasman_6r", name: "Tasman 6R", num: 6,
+    period: {year:1984,model:"Porsche 911 SC RS (954)",rating:"270 bhp",rpm:7000,detail:"Early competition output. The peak speed, torque curve, rear axle load and chosen five-speed ratios are approximate.",links:["https://supercarnostalgia.com/blog/porsche-911-sc-rs-954"]},
+    drive: "Rear-wheel drive, 40% limited slip", motor: "3.0-litre flat six, rear-mounted, about 270 hp", engine: "Rear longitudinal flat six, air cooled, single cam per bank",
+    mass: 960, wf: 0.39, fs: 0, wb: 2.272, track: [1.43,1.47], yawK: 1.1, lockDeg: 28, redline: 7600, cyl: 6,
+    cc: 2994, boreMM: 95, strokeMM: 70.4, compression: 10.3,
+    tq: [[1000,169],[3000,221],[4500,251],[5500,267],[6200,277],[6600,276],powerKnot(7000,270,'bhp'),[7300,260],[7600,237]], na: 1, boost: "na",
+    lever: "H", gears: [35/11, 35/16, 1.48, 1.17, 0.97], reverse: 3.3, final: 4.19,
+    discs: [304,309],
+    len: 4.235, width: 1.78, tyres: [205,235], aero: [0.82,-0.2,0.75],
+    susp: {fF:1.7,fR:1.95,arbF:0.24,arbR:0.02,rcF:0.05,rcR:0.14,gainR:-18,toeR:0.25,antiSquat:0.3,gainF:-12,hcg:0.515,bias:0.57,Ie:0.18,camF:-1.2,camR:-1.5,toeF:0},
+    asphalt: {springF:1.68,springR:1.78,drop:15,bias:2},
+    diff: {r:{type:"plate",pre:50,ramp:0.4}},
+    note: "Naturally aspirated flat six behind the rear axle: huge traction and instant response, but lift mid-corner and the tail swings like a pendulum. The front lifts slightly at speed." },
+  { id: "bantam_6x", name: "Bantam 6X", num: 7,
+    period: {year:1986,model:"MG Metro 6R4 International",rating:"410 bhp",rpm:9000,detail:"The V64V uses the 410 bhp specification and a 35/65 centre. The selected 15 to 1 rack gives about 30° at 2.5 turns.",links:["https://tech-racingcars.wikidot.com/austin-mg-metro-6r4"]},
+    drive: "Four-wheel drive, 35:65 epicyclic centre diff", motor: "3.0-litre high-rev V6, mid-mounted, about 410 hp", engine: "Mid longitudinal V6, 24 valves, naturally aspirated",
+    mass: 1040, wf: 0.44, fs: 0.35, wb: 2.4, track: [1.51,1.515], yawK: 0.88, lockDeg: 30, redline: 9500, cyl: 6,
+    cc: 2991.4, boreMM: 92, strokeMM: 75, compression: 12,
+    tq: [[1000,170],[3000,250],[5000,320],[6500,366],[7500,356],[8500,339],powerKnot(9000,410,'bhp'),[9500,301]], na: 1, boost: "na",
+    lever: "H", gears: [47/16, 43/19, 39/23, 39/30, 36/33], reverse: 3, final: (31/8)*(57/40),
+    discs: [304,304], asphaltDiscs: [316,316], calipers: [[41.3,38.1],[41.3,38.1]],
+    len: 3.657, width: 1.86, tyres: [225,235], aero: [0.98,0.42,0.42],
+    susp: {fF:1.9,fR:1.9,arbF:0.08,arbR:0.02,gainF:-12,gainR:-10,hcg:0.505,bias:0.63,Ie:0.14,camF:-1.3,camR:-1.0,toeF:-0.05,toeR:0.2},
+    asphalt: {final: 29/7*53/44, springF:1.89,springR:1.92,drop:20,bias:1},
+    diff: {f:{type:"plate",pre:30,ramp:0.2},c:{type:"viscous",pre:40,vc:1750},r:{type:"plate",pre:70,ramp:0.45}},
+    note: "High-revving naturally aspirated V6 behind the crew: no lag at all, power arrives the instant you ask. Short wheelbase makes it twitchy, and the big aero costs top speed." },
+  { id: "corbeau_maxi", name: "Corbeau Maxi", num: 8,
+    period: {year:1985,model:"Renault Maxi 5 Turbo",rating:"350 PS",rpm:6500,detail:"Renault lists 905 kg and 350 metric horsepower. The boost transition and midrange are estimates for the 1,527 cc evolution.",links:["https://cdn.group.renault.com/ren/master/renault-classic/tools-and-services/Renault5TURBO.pdf.asset.pdf/d687c20fd2.pdf#page=24","https://theoriginals.renault.com/maxi-5-turbo"]},
+    drive: "Rear-wheel drive, plate limited slip", motor: "1.5-litre high-boost turbo four, mid-mounted, about 345 hp", engine: "Mid longitudinal inline four, pushrod, turbocharged and intercooled",
+    mass: 905, wf: 0.38, fs: 0, wb: 2.43, track: [1.39,1.49], yawK: 0.86, lockDeg: 29, redline: 7800, cyl: 4,
+    cc: 1527.4, boreMM: 77, strokeMM: 82, compression: 7,
+    tq: [[1000,149],[2500,268],[3250,371],[3750,421],[4500,416],[5500,403],[6000,391],powerKnot(6500,350,'PS'),[7000,345],[7800,285]], na: 0.42, boost: "turbo", spool: [2550,3750], lag: 0.68, als: true,
+    lever: "H", gears: [39/12, 38/17, 34/21, 29/23, 29/28], reverse: 35/11, final: 35/9,
+    discs: [277,277], asphaltDiscs: [300,300],
+    len: 3.7, width: 1.77, tyres: [195,235], aero: [0.8,0.05,0.4],
+    susp: {fF:1.75,fR:1.8,arbF:0.15,arbR:0.02,rcF:0.05,rcR:0.13,gainF:-22,gainR:-20,hcg:0.515,bias:0.56,Ie:0.13,camF:-1.4,camR:-1.3,toeF:0,toeR:0.2},
+    asphalt: {springF:1.8,springR:1.88,drop:15,bias:2},
+    diff: {r:{type:"plate",pre:70,ramp:0.6}},
+    note: "Small high-boost turbo with real lag below 3,500 rpm, then an explosive mid-range surge through the rear wheels; vanes ahead of the turbo keep it spinning between corners. 62% of the weight is at the back: trail-brake to keep the front tyres pinned." }
 ];
-// ---- group A cars ----
-// Group A competition builds use the same crankshaft and brake data as Group B.
-// These are specific period options. See src/round128 for the chosen configurations.
-//  tq: full-load torque curve [rpm, Nm] (at full boost; below the top of the boost window a turbo delivers less);
-//  na: share of that torque available with no boost; boost: turbo | na;
-//  spool: turbo boost window (rpm); lag: turbo spool time constant (s); als: anti-lag keeps the turbo spinning off throttle;
-//  wf: front weight share; fs: front torque share at the centre diff; yawK: yaw inertia index (Izz / m·a·b);
-//  tyres: section width front/rear (mm); aero: drag area CdA (m²), downforce ClA (m², negative = lift), front share;
-//  diff: per axle { pre: preload Nm, ramp: torque-sensing share, kv: viscous Nm per rad/s }, as the simulation models it;
-//  diffType: how each differential is actually built; engine: layout; litres: displacement; lever: 'H' for the cars
-//  whose gearbox was worked through a conventional gate (the early-1990s works cars and the atmospheric one), the rest
-//  sequential.
+
+// ---- Group A ----
 const CARS_A = [
-  { id: 'veloce_hr', name: 'Veloce HR', num: 9, drive: 'Four-wheel drive, 47:53', motor: '2.0-litre turbo four, about 291 hp', engine: 'Front transverse inline four, 16 valves, turbocharged and intercooled',
-    mass: 1200, wf: 0.6, fs: 0.47, wb: 2.48, track: [1.566,1.526], yawK: 1.02, lock: 0.6, idle: 950, redline: 7500, cyl: 4, lever: 'H',
-    cc:1995, boreMM:84, strokeMM:90, compression:7.75, discs:[282,282], asphaltDiscs:[332,282], asphaltCalipers:[[38,44],[38]], calipers:[[36,44],[38]], restrictorMM:38,
-    tq: [[1000,170],[2500,330],[3500,401],[4500,421.68595],[5000,392],[5500,360],[6000,336],[6500,314],powerKnot(7000,295,'PS'),[7500,267]], na: 0.38, boost: 'turbo', spool: [2600,4400], lag: 0.45, als: true,
-    gears: [35/11,32/13,30/16,28/19,26/21,24/23], reverse: 43/15, final: 55/12, len: 3.9, width: 1.77, tyres: [205, 205], aero: [0.84, -0.05, 0.6],
-    susp: { fF: 1.95, fR: 1.85, arbF: 0.11, arbR: 0.07, rcF: 0.07, rcR: 0.1, camF: -1.3, camR: -0.9, gainF: -12, gainR: -10, hcg: 0.545, bias: 0.63, Ie: 0.16 },
-    diff: { f: { type: 'plate', pre: 25, ramp: 0.28 }, c: { type: 'viscous', pre: 40, vc: 2250 }, r: { type: 'torsen', pre: 10, tbr: 3.5 } }, diffType: { f: 'Plate limited slip', c: 'Epicyclic 47:53 with viscous coupling', r: 'Torque-sensing (worm gear) limited slip, 3.5:1 bias' },
-    note: 'Short, square five-door with a torque-sensing rear diff: it digs out of slow corners better than anything here. Anti-lag keeps the turbo lit between them.' },
-  { id: 'sentai_gt4', name: 'Sentai GT4', num: 10, drive: 'Four-wheel drive, 50:50', motor: '2.0-litre twin-entry turbo four, about 295 hp', engine: 'Front transverse inline four, twin-entry turbocharger, water-to-air intercooler',
-    mass: 1200, wf: 0.61, fs: 0.5, wb: 2.525, track: [1.51,1.51], yawK: 1.08, lock: 0.58, idle: 950, redline: 7400, cyl: 4, lever: 'H',
-    cc:1998, boreMM:86, strokeMM:86, compression:8.5, discs:[295,295], asphaltDiscs:[343,295], restrictorMM:38,
-    tq: [[1000,170],[2500,350],[3500,440],[4000,459],[4500,442],[5000,414],[5400,387],powerKnot(5700,295,'bhp'),[6000,348],[6500,309],[7400,249]], na: 0.4, boost: 'turbo', spool: [2500,4000], lag: 0.48, als: true,
-    gears: [41/12,36/14,32/16,33/20,33/24,31/26], reverse: 37/12, final: 60/14, len: 4.41, width: 1.745, tyres: [205, 205], aero: [0.7, -0.05, 0.6],
-    susp: { fF: 1.9, fR: 1.8, arbF: 0.12, arbR: 0.07, rcF: 0.07, rcR: 0.1, camF: -1.3, camR: -0.9, gainF: -12, gainR: -10, hcg: 0.535, bias: 0.64, Ie: 0.17 },
-    diff: { f: { type: 'torsen', pre: 10, tbr: 2.5 }, c: { type: 'viscous', pre: 40, vc: 2000 }, r: { type: 'torsen', pre: 10, tbr: 2.5 } }, diffType: { f: 'Torque-sensing limited slip', c: 'Viscous coupling, 50:50', r: 'Torque-sensing (worm gear) limited slip, 2.5:1 bias' },
-    note: 'Long, heavy coupe: the steadiest car here on fast gravel and over crests, but its weight pushes it wide in hairpins. The twin-entry turbo pulls hard from low revs.' },
-  { id: 'acrobat_2t', name: 'Acrobat 2T', num: 11, drive: 'Four-wheel drive, 50:50, active centre diff', motor: '2.0-litre turbo flat four, about 320 hp', engine: 'Front longitudinal flat four, turbocharged and intercooled',
-    mass: 1230, wf: 0.565, fs: 0.5, wb: 2.52, track: [1.465,1.455], yawK: 0.98, lock: 0.6, idle: 950, redline: 7200, cyl: 4, flat: true, lever: 'H',
-    cc:1994.3, boreMM:92, strokeMM:75, compression:8.8, discs:[300,280], asphaltDiscs:[355,300], restrictorMM:34,
-    tq: [[1000,180],[2500,362],[3500,425],[4000,440],[4500,435],[5000,428],powerKnot(5500,320,'bhp'),[6000,372],[6500,330],[7200,275]], na: 0.4, boost: 'turbo', spool: [2500,4000], lag: 0.45, als: true,
-    gears: [38/13,34/16,33/19,29/20,27/22,24/23], reverse: 3, final: 39/8, len: 4.34, width: 1.69, tyres: [205, 205], aero: [0.81, 0.05, 0.3],
-    susp: { fF: 1.95, fR: 1.85, arbF: 0.1, arbR: 0.07, rcF: 0.07, rcR: 0.1, camF: -1.3, camR: -0.9, gainF: -12, gainR: -10, hcg: 0.535, bias: 0.63, Ie: 0.16 },
-    diff: { f: { type: 'active', T0: 25, kT: 0.24, kC: 0.06, kS: 12, kSt: 0.65, kB: 0.3, Tmax: 1100 }, c: { type: 'active', T0: 120, kT: 0.3, kC: 0.05, kS: 20, kB: 0.5, kSt: 0, Tmax: 2500 }, r: { type: 'plate', pre: 50, ramp: 0.5 } }, diffType: { f: 'Active front limited slip', c: 'Active multi-plate, clamped harder under power', r: 'Mechanical plate limited slip' },
-    note: 'The flat four sits low in the nose, so it turns in sharply and rolls least of the four-wheel-drive cars. The active centre diff tightens up as you squeeze the throttle out of a corner.' },
-  { id: 'katana_evo', name: 'Katana Evo', num: 12, drive: 'Four-wheel drive, 50:50', motor: '2.0-litre turbo four, about 286 hp', engine: 'Front transverse inline four, 16 valves, turbocharged and intercooled',
-    mass: 1230, wf: 0.61, fs: 0.5, wb: 2.51, track: [1.52,1.507], yawK: 1.04, lock: 0.6, idle: 950, redline: 7500, cyl: 4, lever: 'sequential',
-    cc:1997, boreMM:85, strokeMM:88, compression:8.5, discs:[300,300], asphaltDiscs:[355,300], restrictorMM:34,
-    tq: [[1000,190],[2000,360],[3000,480],[3500,509.9458],[4000,488],[4500,439],[5000,400],[5500,365],powerKnot(6000,290,'PS'),[6500,306],[7000,276],[7500,245]], na: 0.38, boost: 'turbo', spool: [2000,3500], lag: 0.48, als: true,
-    gears: [39/12,38/16,28/15,30/20,27/22,24/24], reverse: 39/12, final: 78/16, len: 4.35, width: 1.77, tyres: [205, 205], aero: [0.83, 0.05, 0.3],
-    susp: { fF: 1.9, fR: 1.85, arbF: 0.11, arbR: 0.08, rcF: 0.07, rcR: 0.1, camF: -1.3, camR: -0.9, gainF: -12, gainR: -10, hcg: 0.55, bias: 0.63, Ie: 0.16 },
-    diff: { f: { type: 'plate', pre: 35, ramp: 0.35 }, c: { type: 'plate', pre: 40, ramp: 0.4 }, r: { type: 'plate', pre: 90, ramp: 0.5 } }, diffType: { f: 'Mechanical plate limited slip', c: 'Torque-sensitive limited slip, 50:50', r: 'Mechanical plate limited slip' },
-    note: 'Tall sedan with a plate limited slip at the back, so it rotates readily on the throttle. The big front mouth feeds a turbo that is strongest between 3,500 and 6,500 rpm.' },
-  { id: 'bastion_rs', name: 'Bastion RS', num: 13, drive: 'Four-wheel drive, 34:66', motor: '2.0-litre turbo four, about 310 hp', engine: 'Front longitudinal inline four, 16 valves, turbocharged and intercooled',
-    mass: 1220, wf: 0.56, fs: 0.34, wb: 2.551, track: [1.49,1.505], yawK: 1.04, lock: 0.6, idle: 1000, redline: 7300, cyl: 4, lever: 'H',
-    cc:1994.4, boreMM:90.8, strokeMM:77, compression:7.5, discs:[300,280], asphaltDiscs:[355,300], restrictorMM:38,
-    tq: [[1000,180],[2500,350],[3500,421],[4000,442],[4500,450],[5000,427],[5500,390],[6000,364],powerKnot(6250,310,'bhp'),[6500,336],[7300,268]], na: 0.38, boost: 'turbo', spool: [2800,4500], lag: 0.55, als: true,
-    gears: [29/14,26/17,24/19,22/21,17/19,19/25,17/26], reverse: 30/14, final: (27/16)*(37/8), len: 4.211, width: 1.742, tyres: [205, 205], aero: [0.88, 0.16, 0.19],
-    susp: { fF: 1.9, fR: 1.85, arbF: 0.12, arbR: 0.05, rcF: 0.07, rcR: 0.11, camF: -1.3, camR: -0.9, gainF: -12, gainR: -10, hcg: 0.555, bias: 0.62, Ie: 0.17 },
-    diff: { f: { type: 'plate', pre: 25, ramp: 0.3 }, c: { type: 'viscous', pre: 30, vc: 1750 }, r: { type: 'plate', pre: 40, ramp: 0.45 } }, diffType: { f: 'Mechanical plate limited slip', c: 'Epicyclic 34:66 with viscous coupling', r: 'Mechanical plate limited slip' },
-    note: 'Two thirds of the torque goes to the back, so this is the four-wheel-drive car that slides most like a rear-driven one. The long wheelbase and big wing make it planted at speed.' },
-  { id: 'kaiser_3r', name: 'Kaiser 3R', num: 14, drive: 'Rear-wheel drive, 75% limited slip', motor: '2.3-litre four, no turbo, about 295 hp', engine: 'Front longitudinal inline four, 16 valves, naturally aspirated, revs to 9,000',
-    mass: 1025, wf: 0.52, fs: 0, wb: 2.5655, track: [1.412,1.424], yawK: 1.12, lock: 0.58, idle: 1150, redline: 9000, cyl: 4, dogleg: true, lever: 'H',
-    cc:2302, boreMM:93.4, strokeMM:84, compression:12, discs:[300,280], asphaltDiscs:[332,280], asphaltCalipers:[[38,42],[33.8,38]],
-    tq: [[1000,140],[3000,215],[5000,255],[6500,285],[7500,271],[8000,260],powerKnot(8400,295,'bhp'),[8700,239],[9000,224]], na: 1, boost: 'na',
-    gears: [36/16*27/26,34/21*27/26,34/26*27/26,31/28*27/26,1], reverse: 41/16*27/26, final: 40/8, len: 4.355, width: 1.68, tyres: [195, 195], aero: [0.71, -0.1, 0.55],
-    susp: { fF: 2.1, fR: 2.0, arbF: 0.2, arbR: 0.05, rcF: 0.06, rcR: 0.12, camF: -1.6, camR: -1.1, gainF: -16, gainR: -14, hcg: 0.545, bias: 0.65, Ie: 0.13 },
-    diff: { r: { type: 'plate', pre: 60, ramp: 0.75 } }, diffType: { r: 'Mechanical ramp limited slip, 75% locking' },
-    note: 'Rear drive and no turbo: a light, high-revving four with instant response, built for tarmac. Keep it above 6,000 rpm, and be gentle with the throttle on gravel.' },
-  { id: 'ronin_tx', name: 'Ronin TX', num: 15, drive: 'Four-wheel drive, 50:50, active centre diff', motor: '2.0-litre turbo four, about 295 hp', engine: 'Front transverse inline four, 16 valves, turbocharged and intercooled',
-    mass: 1110, wf: 0.62, fs: 0.5, wb: 2.43, track: [1.445,1.435], yawK: 0.98, lock: 0.62, idle: 950, redline: 7300, cyl: 4, lever: 'H',
-    cc:2026, compression:8.3, discs:[295,280], asphaltDiscs:[315,280], calipers:[[38.1,44.45],[31.75,31.75]], restrictorMM:38,
-    tq: [[1000,150],[2500,290],[3500,350],[4800,374],[5500,361],[6000,344],powerKnot(6400,220,'kW'),[6800,302],[7300,275]], na: 0.4, boost: 'turbo', spool: [2700,4500], lag: 0.5, als: false,
-    gears: [49/14,44/17,33/17,28/18,26/20,26/24], reverse: 50/14, final: 54/12, len: 3.975, width: 1.695, tyres: [195, 195], aero: [0.78, -0.05, 0.6],
-    susp: { fF: 1.95, fR: 1.9, arbF: 0.11, arbR: 0.07, rcF: 0.07, rcR: 0.1, camF: -1.3, camR: -0.9, gainF: -12, gainR: -10, hcg: 0.555, bias: 0.63, Ie: 0.15 },
-    diff: { f: { type: 'open', pre: 20 }, c: { type: 'active', T0: 65, kT: 0.24, kC: 0.04, kS: 15, kB: 0.45, kSt: 0.2, Tmax: 1800, hb: true }, r: { type: 'viscous', pre: 20, vc: 140 } }, diffType: { f: 'Open', c: 'Controlled centre coupling with rear release', r: 'Viscous limited slip' },
-    note: 'The short wheelbase makes it quick to turn. The centre coupling releases the rear drive under the handbrake. Keep the turbo spinning between corners.' },
-  { id: 'hiryu_18t', name: 'Hiryu 18T', num: 16, drive: 'Four-wheel drive, 43:57', motor: '1.8-litre turbo four, about 300 hp', engine: 'Front transverse inline four, 16 valves, turbocharged and intercooled',
-    mass: 1200, wf: 0.51, fs: 0.43, wb: 2.45, track: [1.445,1.435], yawK: 1.0, lock: 0.6, idle: 950, redline: 7500, cyl: 4, lever: 'H',
-    cc:1839.6, boreMM:83, strokeMM:85, compression:7.2, discs:[295,295], asphaltDiscs:[330,295], restrictorMM:38,
-    tq: [[1000,140],[2500,267],[3500,356],[4500,400],[5000,392],[5500,370],[6000,346],[6500,324],powerKnot(7000,300,'bhp'),[7500,267]], na: 0.38, boost: 'turbo', spool: [2900,4500], lag: 0.55, als: false,
-    gears: [36/12,34/15,31/17,29/19,28/21,26/22], reverse: 42/14, final: 59/14, len: 4.08, width: 1.695, tyres: [195, 195], aero: [0.76, -0.12, 0.55],
-    susp: { fF: 1.95, fR: 1.85, arbF: 0.1, arbR: 0.06, rcF: 0.07, rcR: 0.1, camF: -1.3, camR: -0.9, gainF: -12, gainR: -10, hcg: 0.55, bias: 0.63, Ie: 0.15 },
-    diff: { f: { type: 'plate', pre: 20, ramp: 0.25 }, c: { type: 'viscous', pre: 30, vc: 1750 }, r: { type: 'viscous', pre: 30, vc: 120 } }, diffType: { f: 'Mechanical plate limited slip', c: 'Planetary 43:57 with viscous coupling', r: 'Viscous limited slip' },
-    note: 'Smallest engine of the lot, but light and compact, and the rear-biased split lets it rotate on the throttle. No anti-lag: keep it above 4,000 rpm.' }
+  { id: "veloce_hr", name: "Veloce HR", num: 9,
+    period: {year:1992,model:"Lancia Delta HF Integrale Evoluzione",rating:"295 PS",rpm:7000,detail:"The 43 kgf·m torque figure converts to 421.7 Nm. The 47/53 split and six-speed reduction are period selections.",links:["https://www.acisport.it/public/2023/pdf/CIRT/2023_7318System.String%5B%5D/Media_Book_media-book-30.-rally-adriatico_2023_luglio-compresso.pdf#page=45"]},
+    drive: "Four-wheel drive, 47:53", motor: "2.0-litre turbo four, about 291 hp", engine: "Front transverse inline four, 16 valves, turbocharged and intercooled",
+    mass: 1200, wf: 0.6, fs: 0.47, wb: 2.48, track: [1.566,1.526], yawK: 1.02, lockDeg: 29, redline: 7500, cyl: 4,
+    cc: 1995, boreMM: 84, strokeMM: 90, compression: 7.75, restrictorMM: 38,
+    tq: [[1000,170],[2500,330],[3500,401],[4500,421.68595],[5000,392],[5500,360],[6000,336],[6500,314],powerKnot(7000,295,'PS'),[7500,267]], na: 0.38, boost: "turbo", spool: [2600,4400], lag: 0.45, als: true,
+    lever: "H", gears: [35/11,32/13,30/16,28/19,26/21,24/23], reverse: 43/15, final: 55/12,
+    discs: [282,282], asphaltDiscs: [332,282], calipers: [[36,44],[38]], asphaltCalipers: [[38,44],[38]],
+    len: 3.9, width: 1.77, tyres: [205,205], aero: [0.84,-0.05,0.6],
+    susp: {fF:1.95,fR:1.85,arbF:0.11,arbR:0.07,rcF:0.07,rcR:0.1,camF:-1.4,camR:-0.9,gainF:-12,gainR:-10,hcg:0.545,bias:0.63,Ie:0.16,toeF:-0.05,toeR:0.15},
+    asphalt: {springF:1.95,springR:2.05,drop:20,bias:2},
+    diff: {f:{type:"plate",pre:25,ramp:0.28},c:{type:"viscous",pre:40,vc:2250},r:{type:"torsen",pre:10,tbr:3.5}}, diffType: {f:"Plate limited slip",c:"Epicyclic 47:53 with viscous coupling",r:"Torque-sensing (worm gear) limited slip, 3.5:1 bias"},
+    note: "Short, square five-door with a torque-sensing rear diff: it digs out of slow corners better than anything here. Anti-lag keeps the turbo lit between them." },
+  { id: "sentai_gt4", name: "Sentai GT4", num: 10,
+    period: {year:1993,model:"Toyota Celica GT-Four ST185",rating:"295 bhp",rpm:5700,detail:"Toyota lists 459 Nm at 4,000 rpm and a six-speed manual. The 60/14 final drive is one of several available reductions.",links:["https://media.toyota.co.uk/toyota-celica-gt-four-st185/","https://tech-racingcars.wikidot.com/toyota-celica-st185-4wd-turbo"]},
+    drive: "Four-wheel drive, 50:50", motor: "2.0-litre twin-entry turbo four, about 295 hp", engine: "Front transverse inline four, twin-entry turbocharger, water-to-air intercooler",
+    mass: 1200, wf: 0.61, fs: 0.5, wb: 2.525, track: [1.51,1.51], yawK: 1.08, lockDeg: 28, redline: 7400, cyl: 4,
+    cc: 1998, boreMM: 86, strokeMM: 86, compression: 8.5, restrictorMM: 38,
+    tq: [[1000,170],[2500,350],[3500,440],[4000,459],[4500,442],[5000,414],[5400,387],powerKnot(5700,295,'bhp'),[6000,348],[6500,309],[7400,249]], na: 0.4, boost: "turbo", spool: [2500,4000], lag: 0.48, als: true,
+    lever: "H", gears: [41/12,36/14,32/16,33/20,33/24,31/26], reverse: 37/12, final: 60/14,
+    discs: [295,295], asphaltDiscs: [343,295],
+    len: 4.41, width: 1.745, tyres: [205,205], aero: [0.7,-0.05,0.6],
+    susp: {fF:1.9,fR:1.8,arbF:0.12,arbR:0.07,rcF:0.07,rcR:0.1,camF:-1.3,camR:-0.9,gainF:-12,gainR:-10,hcg:0.535,bias:0.64,Ie:0.17,toeF:-0.05,toeR:0.15},
+    asphalt: {final: 57/15, springF:2.0,springR:2.1,drop:20,bias:2},
+    diff: {f:{type:"torsen",pre:10,tbr:2.5},c:{type:"viscous",pre:40,vc:2000},r:{type:"torsen",pre:10,tbr:2.5}}, diffType: {f:"Torque-sensing limited slip",c:"Viscous coupling, 50:50",r:"Torque-sensing (worm gear) limited slip, 2.5:1 bias"},
+    note: "Long, heavy coupe: the steadiest car here on fast gravel and over crests, but its weight pushes it wide in hairpins. The twin-entry turbo pulls hard from low revs." },
+  { id: "acrobat_2t", name: "Acrobat 2T", num: 11,
+    period: {year:1995,model:"Subaru Impreza 555 GC8",rating:"320 bhp",rpm:5500,detail:"Upper Group A engine rating with 440 Nm at 4,000 rpm and 56.5% front weight. The active centre map is an estimate.",links:["https://tech-racingcars.wikidot.com/subaru-impreza-gc8-555"]},
+    drive: "Four-wheel drive, 50:50, active centre diff", motor: "2.0-litre turbo flat four, about 320 hp", engine: "Front longitudinal flat four, turbocharged and intercooled",
+    mass: 1230, wf: 0.565, fs: 0.5, wb: 2.52, track: [1.465,1.455], yawK: 0.98, lockDeg: 29, redline: 7200, cyl: 4, flat: true,
+    cc: 1994.3, boreMM: 92, strokeMM: 75, compression: 8.8, restrictorMM: 34,
+    tq: [[1000,180],[2500,362],[3500,425],[4000,440],[4500,435],[5000,428],powerKnot(5500,320,'bhp'),[6000,372],[6500,330],[7200,275]], na: 0.4, boost: "turbo", spool: [2500,4000], lag: 0.45, als: true,
+    lever: "H", gears: [38/13,34/16,33/19,29/20,27/22,24/23], reverse: 3, final: 39/8,
+    discs: [300,280], asphaltDiscs: [355,300],
+    len: 4.34, width: 1.69, tyres: [205,205], aero: [0.81,0.05,0.3],
+    susp: {fF:1.95,fR:1.85,arbF:0.1,arbR:0.07,rcF:0.07,rcR:0.1,camF:-1.4,camR:-1.0,gainF:-12,gainR:-10,hcg:0.535,bias:0.63,Ie:0.16,toeF:-0.05,toeR:0.1},
+    asphalt: {final: 40/9, springF:2.08,springR:2.05,drop:25,bias:2},
+    diff: {f:{type:"active",T0:25,kT:0.24,kC:0.06,kS:12,kSt:0.65,kB:0.3,Tmax:1100},c:{type:"active",T0:120,kT:0.3,kC:0.05,kS:20,kB:0.5,kSt:0,Tmax:2500},r:{type:"plate",pre:50,ramp:0.5}}, diffType: {f:"Active front limited slip",c:"Active multi-plate, clamped harder under power",r:"Mechanical plate limited slip"},
+    note: "The flat four sits low in the nose, so it turns in sharply and rolls least of the four-wheel-drive cars. The active centre diff tightens up as you squeeze the throttle out of a corner." },
+  { id: "katana_evo", name: "Katana Evo", num: 12,
+    period: {year:1998,model:"Mitsubishi Lancer Evolution V",rating:"290 PS",rpm:6000,detail:"Late-season active centre and sequential six-speed option. Mitsubishi quotes 52 kgf·m, equivalent to 509.9 Nm. The clutch control map is modelled.",links:["https://www.mitsubishi-motors.com/en/brand/motorsports/wrc/1998/","https://tech-racingcars.wikidot.com/mitsubishi-lancer-evo-v"]},
+    drive: "Four-wheel drive, 50:50, active centre diff", motor: "2.0-litre turbo four, about 286 hp", engine: "Front transverse inline four, 16 valves, turbocharged and intercooled",
+    mass: 1230, wf: 0.61, fs: 0.5, wb: 2.51, track: [1.52,1.507], yawK: 1.04, lockDeg: 30, redline: 7500, cyl: 4,
+    cc: 1997, boreMM: 85, strokeMM: 88, compression: 8.5, restrictorMM: 34,
+    tq: [[1000,190],[2000,360],[3000,480],[3500,509.9458],[4000,488],[4500,439],[5000,400],[5500,365],powerKnot(6000,290,'PS'),[6500,306],[7000,276],[7500,245]], na: 0.38, boost: "turbo", spool: [2000,3500], lag: 0.48, als: true,
+    lever: "sequential", gears: [39/12,38/16,28/15,30/20,27/22,24/24], reverse: 39/12, final: 78/16,
+    discs: [300,300], asphaltDiscs: [355,300],
+    len: 4.35, width: 1.77, tyres: [205,205], aero: [0.83,0.05,0.3],
+    susp: {fF:1.9,fR:1.85,arbF:0.11,arbR:0.08,rcF:0.07,rcR:0.1,camF:-1.5,camR:-1.1,gainF:-12,gainR:-10,hcg:0.55,bias:0.63,Ie:0.16,toeF:-0.05,toeR:0.1},
+    asphalt: {final: 77/17, springF:2.12,springR:2.08,drop:25,bias:2},
+    diff: {f:{type:"plate",pre:35,ramp:0.35,coast:0.18},c:{type:"active",T0:105,kT:0.32,kC:0.12,kS:38,kB:0.55,kSt:0.32,Tmax:2600,hb:1},r:{type:"plate",pre:90,ramp:0.5,coast:0.31}}, diffType: {f:"Mechanical plate limited slip",c:"Active multi-plate centre, 50:50",r:"Mechanical plate limited slip"},
+    note: "Tall sedan with a plate limited slip at the back, so it rotates readily on the throttle. The big front mouth feeds a turbo that is strongest between 3,500 and 6,500 rpm." },
+  { id: "bastion_rs", name: "Bastion RS", num: 13,
+    period: {year:1993,model:"Ford Escort RS Cosworth",rating:"310 bhp",rpm:6250,detail:"Early 450 Nm engine with the MS92/1 seven-speed manual. The displayed reduction includes the transfer pair.",links:["https://tech-racingcars.wikidot.com/ford-escort-mk-v-rs-cosworth"]},
+    drive: "Four-wheel drive, 34:66", motor: "2.0-litre turbo four, about 310 hp", engine: "Front longitudinal inline four, 16 valves, turbocharged and intercooled",
+    mass: 1220, wf: 0.56, fs: 0.34, wb: 2.551, track: [1.49,1.505], yawK: 1.04, lockDeg: 28, redline: 7300, cyl: 4,
+    cc: 1994.4, boreMM: 90.8, strokeMM: 77, compression: 7.5, restrictorMM: 38,
+    tq: [[1000,180],[2500,350],[3500,421],[4000,442],[4500,450],[5000,427],[5500,390],[6000,364],powerKnot(6250,310,'bhp'),[6500,336],[7300,268]], na: 0.38, boost: "turbo", spool: [2800,4500], lag: 0.55, als: true,
+    lever: "H", gears: [29/14,26/17,24/19,22/21,17/19,19/25,17/26], reverse: 30/14, final: (27/16)*(37/8),
+    discs: [300,280], asphaltDiscs: [355,300],
+    len: 4.211, width: 1.742, tyres: [205,205], aero: [0.88,0.16,0.19],
+    susp: {fF:1.9,fR:1.85,arbF:0.12,arbR:0.05,rcF:0.07,rcR:0.11,camF:-1.3,camR:-1.1,gainF:-12,gainR:-10,hcg:0.555,bias:0.62,Ie:0.17,toeF:-0.05,toeR:0.2},
+    asphalt: {final: 26/17*37/8, springF:1.96,springR:1.88,drop:20,bias:2},
+    diff: {f:{type:"plate",pre:25,ramp:0.3},c:{type:"viscous",pre:30,vc:1750},r:{type:"plate",pre:40,ramp:0.45}}, diffType: {f:"Mechanical plate limited slip",c:"Epicyclic 34:66 with viscous coupling",r:"Mechanical plate limited slip"},
+    note: "Two thirds of the torque goes to the back, so this is the four-wheel-drive car that slides most like a rear-driven one. The long wheelbase and big wing make it planted at speed." },
+  { id: "kaiser_3r", name: "Kaiser 3R", num: 14,
+    period: {year:1988,model:"BMW M3 E30",rating:"295 bhp",rpm:8400,detail:"The 2.3-litre uses a selected rating within the 280–300 hp range, a five-speed dogleg and a 14.4 to 1 rack. The 25° steering limit is derived.",links:["https://tech-racingcars.wikidot.com/bmw-e30-m3"]},
+    drive: "Rear-wheel drive, 75% limited slip", motor: "2.3-litre four, no turbo, about 295 hp", engine: "Front longitudinal inline four, 16 valves, naturally aspirated, revs to 9,000",
+    mass: 1025, wf: 0.52, fs: 0, wb: 2.5655, track: [1.412,1.424], yawK: 1.12, lockDeg: 25, redline: 9000, cyl: 4,
+    cc: 2302, boreMM: 93.4, strokeMM: 84, compression: 12,
+    tq: [[1000,140],[3000,215],[5000,255],[6500,285],[7500,271],[8000,260],powerKnot(8400,295,'bhp'),[8700,239],[9000,224]], na: 1, boost: "na",
+    lever: "H", dogleg: true, gears: [36/16*27/26,34/21*27/26,34/26*27/26,31/28*27/26,1], reverse: 41/16*27/26, final: 40/8,
+    discs: [300,280], asphaltDiscs: [332,280], asphaltCalipers: [[38,42],[33.8,38]],
+    len: 4.355, width: 1.68, tyres: [195,195], aero: [0.71,-0.1,0.55],
+    susp: {fF:2.1,fR:2,arbF:0.2,arbR:0.05,rcF:0.06,rcR:0.12,camF:-1.6,camR:-1.2,gainF:-16,gainR:-14,hcg:0.545,bias:0.65,Ie:0.13,toeF:-0.05,toeR:0.2},
+    asphalt: {final: 38/8, springF:1.88,springR:1.8,drop:15,bias:2},
+    diff: {r:{type:"plate",pre:60,ramp:0.75}}, diffType: {r:"Mechanical ramp limited slip, 75% locking"},
+    note: "Rear drive and no turbo: a light, high-revving four with instant response, built for tarmac. Keep it above 6,000 rpm, and be gentle with the throttle on gravel." },
+  { id: "ronin_tx", name: "Ronin TX", num: 15,
+    period: {year:1992,model:"Nissan Pulsar GTI-R RNN14",rating:"220 kW",rpm:6400,detail:"Nissan lists 2,026 cc, more than 373 Nm and over 1,100 kg for its RAC car. The simulation uses 374 Nm and 1,110 kg. The bore and stroke are unconfirmed.",links:["https://www.nissan-global.com/EN/HERITAGE_COLLECTION/pulsargti-r.html"]},
+    drive: "Four-wheel drive, 50:50, active centre diff", motor: "2.0-litre turbo four, about 295 hp", engine: "Front transverse inline four, 16 valves, turbocharged and intercooled",
+    mass: 1110, wf: 0.62, fs: 0.5, wb: 2.43, track: [1.445,1.435], yawK: 0.98, lockDeg: 28, redline: 7300, cyl: 4,
+    cc: 2026, compression: 8.3, restrictorMM: 38,
+    tq: [[1000,150],[2500,290],[3500,350],[4800,374],[5500,361],[6000,344],powerKnot(6400,220,'kW'),[6800,302],[7300,275]], na: 0.4, boost: "turbo", spool: [2700,4500], lag: 0.5, als: false,
+    lever: "H", gears: [49/14,44/17,33/17,28/18,26/20,26/24], reverse: 50/14, final: 54/12,
+    discs: [295,280], asphaltDiscs: [315,280], calipers: [[38.1,44.45],[31.75,31.75]],
+    len: 3.975, width: 1.695, tyres: [195,195], aero: [0.78,-0.05,0.6],
+    susp: {fF:1.95,fR:1.9,arbF:0.11,arbR:0.07,rcF:0.07,rcR:0.1,camF:-1.35,camR:-0.9,gainF:-12,gainR:-10,hcg:0.555,bias:0.63,Ie:0.15,toeF:0,toeR:0.15},
+    asphalt: {springF:1.94,springR:2.04,drop:20,bias:2},
+    diff: {f:{type:"open",pre:20},c:{type:"active",T0:65,kT:0.24,kC:0.04,kS:15,kB:0.45,kSt:0.2,Tmax:1800,hb:true},r:{type:"viscous",pre:20,vc:140}}, diffType: {f:"Open",c:"Controlled centre coupling with rear release",r:"Viscous limited slip"},
+    note: "The short wheelbase makes it quick to turn. The centre coupling releases the rear drive under the handbrake. Keep the turbo spinning between corners." },
+  { id: "hiryu_18t", name: "Hiryu 18T", num: 16,
+    period: {year:1993,model:"Mazda 323 GT-R BG8Z",rating:"300 bhp",rpm:7000,detail:"The 1993 class minimum takes precedence over a lighter published figure. The reported 422 Nm at 5,500 rpm implies higher peak power than the nominal rating.",links:["https://tech-racingcars.wikidot.com/mazda-323-bg8-gtr","https://historicdb.fia.com/sites/default/files/regulations/1440578161/appendix_j_1993_low.pdf#page=27"]},
+    drive: "Four-wheel drive, 43:57", motor: "1.8-litre turbo four, about 300 hp", engine: "Front transverse inline four, 16 valves, turbocharged and intercooled",
+    mass: 1200, wf: 0.51, fs: 0.43, wb: 2.45, track: [1.445,1.435], yawK: 1, lockDeg: 28, redline: 7500, cyl: 4,
+    cc: 1839.6, boreMM: 83, strokeMM: 85, compression: 7.2, restrictorMM: 38,
+    tq: [[1000,140],[2500,267],[3500,350],[4500,400],[5000,416],[5500,422],[6000,371],[6500,336],powerKnot(7000,300,'bhp'),[7500,267]], na: 0.38, boost: "turbo", spool: [2900,4900], lag: 0.55, als: false,
+    lever: "H", gears: [36/12,34/15,31/17,29/19,28/21,26/22], reverse: 42/14, final: 59/14,
+    discs: [295,295], asphaltDiscs: [330,295],
+    len: 4.08, width: 1.695, tyres: [195,195], aero: [0.76,-0.12,0.55],
+    susp: {fF:1.95,fR:1.85,arbF:0.1,arbR:0.06,rcF:0.07,rcR:0.1,camF:-1.3,camR:-0.9,gainF:-12,gainR:-10,hcg:0.55,bias:0.63,Ie:0.15,toeF:0,toeR:0.15},
+    asphalt: {final: 49/13, springF:1.96,springR:1.98,drop:20,bias:1},
+    diff: {f:{type:"plate",pre:20,ramp:0.25},c:{type:"viscous",pre:30,vc:1750},r:{type:"viscous",pre:30,vc:120}}, diffType: {f:"Mechanical plate limited slip",c:"Planetary 43:57 with viscous coupling",r:"Viscous limited slip"},
+    note: "Smallest engine of the lot, but light and compact, and the rear-biased split lets it rotate on the throttle. No anti-lag: keep it above 4,000 rpm." }
 ];
-// ---- F2 kit cars ----
-// Original cars. Each one's engineering follows the published figures of a real late-1990s FIA Formula 2 kit car of
-// the same body type: wheelbase, length, width over the arches, height and weight; the engine's displacement, power
-// and torque (and the rpm they come at) and its rev limit; the gearbox's homologated ratios and a final drive from its
-// homologated range; the front differential. Every car is an atmospheric two-litre four driving the front wheels, on
-// individual throttle bodies. Where no figure was published (some tracks, heights and power curves, one car's weight and
-// power, one car's width) it is estimated from the class and the car's own figures and marked est.
-// Fields as for the Group A cars, plus: shiftUp / shiftDown, the gearbox's shift times (s), short on a sequential
-// dog box; lever: 'H' for a dog box worked through a conventional gate (the others have a sequential lever).
-const F2_SUSP = { fF: 2.3, fR: 2.4, travel: 0.1, droop: 0.09, arbF: 0.16, arbR: 0.24, rcF: 0.06, rcR: 0.1, camF: -2.0, camR: -1.2, gainF: -10, gainR: -8, toeR: 0.1, antiDive: 0.2, hcg: 0.45, bias: 0.68, Ie: 0.11 };
-const f2Spec = (o, susp) => Object.assign({ drive: 'Front-wheel drive, plate limited slip', fs: 1, cyl: 4, na: 1, boost: 'na', lock: 0.6, shiftUp: 0.06, shiftDown: 0.05,
-  diff: { f: { type: 'plate', pre: 50, ramp: 0.55 } }, diffType: { f: 'Mechanical plate limited slip' } }, o, { susp: Object.assign({}, F2_SUSP, susp || {}) });
+
+// ---- Formula 2 kit cars ----
 const CARS_F2 = [
-  // three-door hatch: 3.995 m, wheelbase 2.58 m, 1.835 m over the arches, 960 kg; 1,998 cc (86 x 86 mm), 280 hp at
-  // 8,700 rpm, 255 Nm at 5,900; six-speed sequential (3.166 ... 1.272) and a 4.428 final drive. Tracks est.
-  f2Spec({ id: 'esker_kr', name: 'Esker KR', num: 17, motor: '2.0-litre four, no turbo, about 280 hp', engine: 'Front transverse inline four, 16 valves, belt-driven twin cams, a throttle per cylinder, revs to 9,000', litres: 1.998,
-    mass: 960, wf: 0.62, wb: 2.58, track: [1.605, 1.58], yawK: 1.04, idle: 1150, redline: 9000,
-    tq: [[1000, 120], [3000, 178], [4500, 226], [5900, 255], [7000, 252], [8000, 241], [8700, 229], [9000, 216]],
-    gears: [3.166, 2.571, 2.125, 1.777, 1.5, 1.272], final: 4.428, len: 3.995, width: 1.835, tyres: [225, 225], aero: [0.8, 0.08, 0.45],
-    note: 'The longest wheelbase of the hatches and wide tracks: steady at speed and easy to place. Close, short gears; keep it above 6,500 rpm.' }, { hcg: 0.52, arbR: 0.26 }),
-  // two-door coupe with a boot lid: 3.932 m, wheelbase 2.469 m, 1.835 m (homologation form), 960 kg; 1,995 cc (84 x 90 mm), 270 hp at 8,400 rpm,
-  // 253 Nm at 5,900; six-speed sequential (2.833 ... 1.217) on a 4.583 final drive. Height est.
-  f2Spec({ id: 'corvid_f2', name: 'Corvid F2', num: 18, motor: '2.0-litre four, no turbo, about 270 hp', engine: 'Front transverse inline four, 16 valves, belt-driven twin cams, a throttle per cylinder, revs to 8,800', litres: 1.995,
-    mass: 960, wf: 0.62, wb: 2.469, track: [1.598, 1.598], yawK: 0.98, idle: 1150, redline: 8800,
-    tq: [[1000, 125], [3000, 182], [4500, 229], [5900, 253], [7000, 248], [8000, 236], [8400, 229], [8800, 214]],
-    gears: [2.833, 2.267, 1.867, 1.579, 1.381, 1.217], final: 4.583, len: 3.932, width: 1.835, tyres: [225, 225], aero: [0.77, 0.1, 0.4],
-    note: 'Short wheelbase and a long-stroke engine with a strong middle: it turns in sharply and pulls well out of slow corners, but it is light at the rear over fast crests.' }, { hcg: 0.525, arbR: 0.22 }),
-  // three-door liftback: 4.175 m, wheelbase 2.555 m, 1.855 m, estimated 1.305 m tarmac height, 960 kg; 1,993 cc (88 x 81.9 mm), 285 hp at
-  // 8,750 rpm, 255 Nm at 7,500, cut at 9,300; six-speed sequential (3.000 ... 1.315), 4.428 final drive; an
-  // electronically controlled multi-plate front differential. Tracks est. (the published 1.647 m would put the tyres
-  // outside the arches).
-  f2Spec({ id: 'quintel_20', name: 'Quintel 2.0', num: 19, motor: '2.0-litre four, no turbo, about 285 hp', engine: 'Front transverse inline four, short stroke, 16 valves, belt-driven twin cams, a throttle per cylinder, revs to 9,300', litres: 1.993,
-    mass: 960, wf: 0.62, wb: 2.555, track: [1.62, 1.6], yawK: 1.06, idle: 1200, redline: 9300,
-    tq: [[1000, 112], [3000, 165], [4500, 208], [6000, 241], [7500, 255], [8000, 248], [8750, 232], [9300, 213]],
-    gears: [3.0, 2.384, 2.0, 1.722, 1.5, 1.315], final: 4.428, len: 4.175, width: 1.855, tyres: [225, 225], aero: [0.8, 0.12, 0.42],
-    diff: { f: { type: 'active', T0: 60, kT: 0.6, kC: 0.3, kS: 25, kB: 0.3, kSt: 0.7, Tmax: 2200 } }, diffType: { f: 'Multi-plate limited slip, electronically controlled' },
-    note: 'The biggest and widest of these cars, with the shortest-stroke engine: it revs highest and is the steadiest on fast roads. It needs the revs kept above 7,000.' }, { arbR: 0.27, hcg: 0.53 }),
-  // three-door hatch: 3.869 m, wheelbase 2.44 m, 1.763 m, 1.369 m tall, 960 kg; 1,984 cc, 265 hp at 7,800 rpm, 250 Nm
-  // at 6,000; six-speed sequential (3.000 ... 1.333) on a 4.429 final drive. Tracks and rev limit est.
-  f2Spec({ id: 'sorrel_ve', name: 'Sorrel VE', num: 20, motor: '2.0-litre four, no turbo, about 265 hp', engine: 'Front transverse inline four, 16 valves, belt-driven twin cams, a throttle per cylinder, revs to 8,800', litres: 1.984,
-    mass: 960, wf: 0.62, wb: 2.44, track: [1.53, 1.52], yawK: 0.94, idle: 1100, redline: 8800,
-    tq: [[1000, 118], [3000, 176], [4500, 222], [6000, 250], [7000, 248], [7800, 242], [8300, 222], [8800, 205]],
-    gears: [3.0, 2.583, 2.2, 1.846, 1.556, 1.333], final: 4.429, len: 3.869, width: 1.763, tyres: [215, 215], aero: [0.76, 0.06, 0.45],
-    diff: { f: { type: 'plate', pre: 40, ramp: 0.5 } }, diffType: { f: 'Limited slip' },
-    note: 'The shortest and narrowest: the most agile in hairpins and quickest away from them on its short gearing, but the lowest top speed.' }, { hcg: 0.525, arbR: 0.22, fF: 2.4 }),
-  // three-door 2+2 liftback coupe: 4.34 m, wheelbase 2.475 m, 1.77 m (barely wider than the road car), 955 kg; 1,975 cc
-  // (82 x 93.5 mm), 265 hp at 7,700 rpm, 250 Nm at 7,100; the homologated six-speed (2.571 ... 1.115) on a 4.056 final
-  // drive; a torque-sensing front differential. Tracks, height and rev limit est.
-  f2Spec({ id: 'pavane_2s', name: 'Pavane 2S', num: 21, motor: '2.0-litre four, no turbo, about 265 hp', engine: 'Front transverse inline four, long stroke, 16 valves, belt-driven twin cams, a throttle per cylinder, revs to 8,500', litres: 1.975,
-    mass: 955, wf: 0.62, wb: 2.475, track: [1.545, 1.525], yawK: 1.1, idle: 1100, redline: 8500,
-    tq: [[1000, 120], [3000, 172], [4500, 212], [6000, 240], [7100, 250], [7700, 245], [8200, 226], [8500, 214]],
-    gears: [2.571, 1.941, 1.579, 1.348, 1.217, 1.115], final: 4.056, len: 4.34, width: 1.77, tyres: [215, 215], aero: [0.78, 0.06, 0.45],
-    diff: { f: { type: 'torsen', pre: 15, tbr: 3 } }, diffType: { f: 'Torque-sensing (helical) limited slip, 3:1 bias' },
-    note: 'Long coupe with long overhangs and the tallest gearing here: the fastest in a straight line, but slow away from hairpins and reluctant to turn in.' }, { hcg: 0.515, arbR: 0.22 }),
-  // three-door hatch: 4.14 m, wheelbase 2.525 m, 1.80 m over the front arches and 1.83 m over the rear; 1,998 cc
-  // (86 x 86 mm), chain-driven cams, 280 hp; six-speed sequential (3.000 ... 1.273) and a 4.364 final drive. Weight
-  // (published as low as 940 kg), height, tracks, the rpm of peak power and the rev limit est.
-  f2Spec({ id: 'torvo_20', name: 'Torvo 20', num: 22, motor: '2.0-litre four, no turbo, about 280 hp', engine: 'Front transverse inline four, 16 valves, chain-driven twin cams, a throttle slide per cylinder, revs to 8,800', litres: 1.998,
-    mass: 960, wf: 0.61, wb: 2.525, track: [1.565, 1.595], yawK: 1.04, idle: 1100, redline: 8800,
-    tq: [[1000, 130], [3000, 190], [5000, 249], [6500, 249], [7500, 245], [8300, 240], [8800, 225]],
-    gears: [3.0, 2.429, 2.071, 1.778, 1.5, 1.273], final: 4.364, len: 4.14, width: 1.83, tyres: [215, 215], aero: [0.84, 0.1, 0.4],
-    note: 'The strongest pull from 5,000 rpm of these cars, and the pedestal wing over a long tail keeps the rear planted on fast bends.' }, { hcg: 0.52, arbR: 0.25 }),
-  // three-door hatch, A-5452: 4.086 m, wheelbase 2.517 m; 1,998 cc (86 x 86 mm), belt-driven cams; a six-speed straight-cut box
-  // (2.786 ... 1.227), a final drive within its homologated range; a multi-plate front differential locking about 90%.
-  // Production tracks. Rally ride height, weight, power and torque est. (between the car's earlier two-litre figures
-  // of about 230 hp and its successor's 280).
-  f2Spec({ id: 'linnet_20v', name: 'Linnet 20V', num: 23, motor: '2.0-litre four, no turbo, about 250 hp', engine: 'Front transverse inline four, 16 valves, belt-driven twin cams, a throttle per cylinder, revs to 8,500', litres: 1.998,
-    mass: 960, wf: 0.62, wb: 2.517, track: [1.43, 1.429], yawK: 1.0, idle: 1100, redline: 8500,
-    tq: [[1000, 120], [3000, 172], [4500, 215], [6000, 240], [7000, 236], [8000, 223], [8500, 205]],
-    gears: [2.786, 2.333, 1.882, 1.579, 1.381, 1.227], final: 4.4, len: 4.086, width: 1.688, tyres: [215, 215], aero: [0.77, 0.04, 0.5],
-    diff: { f: { type: 'plate', pre: 60, ramp: 0.9 } }, diffType: { f: 'Multi-plate limited slip, about 90% locking' },
-    note: 'The least power here and no rear wing, but its front differential locks hard, so it pulls out of slow corners well; it pushes wide if you power through the middle of a bend, and the tail goes light over fast crests.' }, { hcg: 0.525 }),
-  // three-door hatch: 4.12 m, wheelbase 2.535 m, 1.847 m over the arches; 1,995 cc (88 x 82 mm), chain-driven cams,
-  // limited to 8,750 rpm; a six-speed sequential dog box shifted flat (3.083 ... 1.158), a final drive within its
-  // homologated range. Weight, power and torque est. (about 270 hp), as are height and tracks.
-  f2Spec({ id: 'rhodon_kx', name: 'Rhodon KX', num: 24, motor: '2.0-litre four, no turbo, about 270 hp', engine: 'Front transverse inline four, 16 valves, chain-driven twin cams, a throttle per cylinder, revs to 8,750', litres: 1.995,
-    mass: 985, wf: 0.62, wb: 2.535, track: [1.61, 1.59], yawK: 1.05, idle: 1150, redline: 8750,
-    tq: [[1000, 120], [3000, 172], [4500, 215], [6000, 240], [6750, 245], [7500, 240], [8250, 233], [8750, 218]],
-    gears: [3.083, 2.286, 1.933, 1.588, 1.368, 1.158], final: 4.643, len: 4.12, width: 1.847, tyres: [225, 225], aero: [0.79, 0.08, 0.45], lever: 'sequential',
-    note: 'Shifts flat through a sequential dog box like the other kit cars. Long tail and wide tracks keep it steady.' }, { arbR: 0.25, hcg: 0.525 })
+  { id: "esker_kr", name: "Esker KR", num: 17,
+    period: {year:1998,model:"Peugeot 306 Maxi Evo 2",rating:"285 PS",rpm:8700,detail:"The manufacturer gives 285 PS for the Maxi. Peak rpm and torque are estimated. The sequential ratios, helical front differential and disc options follow A-5510.",links:["https://tech-racingcars.wikidot.com/peugeot-306-ii-maxi","https://www.media.stellantis.com/ch-fr/peugeot/press/301-a-la-nouvelle-308-10-generations-de-la-serie_04022022"]},
+    drive: "Front-wheel drive, helical limited slip", motor: "2.0-litre four, no turbo, 285 PS", engine: "Front transverse inline four, 16 valves, belt-driven twin cams, a throttle per cylinder, revs to 9,000",
+    mass: 960, wf: 0.62, fs: 1, wb: 2.58, track: [1.605,1.58], yawK: 1.04, lockDeg: 28, redline: 9000, cyl: 4,
+    cc: 1998, boreMM: 86, strokeMM: 86, compression: 13,
+    tq: [[1000,120],[3000,178],[4500,226],[5900,255],[7000,252],[8000,241],powerKnot(8700,285,'PS'),[9000,216]], na: 1, boost: "na",
+    lever: "sequential", shiftUp: 0.06, shiftDown: 0.05, gears: [38/12,36/14,34/16,32/18,30/20,28/22], reverse: 35/13, final: 62/14,
+    discs: [304,278], asphaltDiscs: [355,304], pots: [4,2], asphaltPots: [6,2], discVents: [1,0], asphaltVents: [1,1],
+    len: 3.995, width: 1.835, tyres: [225,225], aero: [0.8,0.08,0.45],
+    susp: {fF:2.25,fR:2.4,travel:0.115,droop:0.095,arbF:0.16,arbR:0.26,rcF:0.06,rcR:0.1,camF:-1.9,camR:-1.2,gainF:-10,gainR:-8,toeR:0.1,antiDive:0.2,hcg:0.52,bias:0.68,Ie:0.11,toeF:-0.1},
+    asphalt: {springF:1.78,springR:1.86,drop:20,bias:2},
+    diff: {f:{type:"torsen",pre:0,tbr:3}}, diffType: {f:"Helical limited slip"},
+    note: "The longest wheelbase of the hatches and wide tracks: steady at speed and easy to place. Close, short gears; keep it above 6,500 rpm." },
+  { id: "corvid_f2", name: "Corvid F2", num: 18,
+    period: {year:1997,model:"Renault Maxi Mégane",rating:"260 bhp",rpm:7600,detail:"The period 260 bhp specification uses 25.8 kgf·m and the A-5548 six-speed option. Wheelbase follows the homologation drawing. The viscous coupling strength is estimated.",links:["https://hcmc-archive-magazines.pages.dev/1998-02%20February%20Magazine.pdf#page=14","https://www.mohe-rallyesport.de/index.php/bisherige-fahrzeuge/das-auto-renault-megane-maxi","https://historicdb.fia.com/sites/default/files/car_attachment/1601046601/homologation_form_number_5548_group_a.pdf#page=73"]},
+    drive: "Front-wheel drive, viscous limited slip", motor: "2.0-litre four, no turbo, 260 bhp", engine: "Front transverse inline four, 16 valves, belt-driven twin cams, a throttle per cylinder, revs to 8,800",
+    mass: 960, wf: 0.62, fs: 1, wb: 2.469, track: [1.598,1.598], yawK: 0.98, lockDeg: 29, redline: 8800, cyl: 4,
+    cc: 1995, boreMM: 84, strokeMM: 90, compression: 10.5,
+    tq: [[1000,125],[3000,182],[4500,229],[5900,253.01157],[7000,248],powerKnot(7600,260,'bhp'),[8000,227],[8400,211],[8800,189]], na: 1, boost: "na",
+    lever: "sequential", shiftUp: 0.06, shiftDown: 0.05, gears: [34/12,34/15,28/15,30/19,29/21,28/23], reverse: 21/12*33/19, final: 55/12,
+    discs: [304,280], asphaltDiscs: [304,280], pots: [6,4], asphaltPots: [6,4],
+    len: 3.932, width: 1.835, tyres: [225,225], aero: [0.77,0.1,0.4],
+    susp: {fF:2.18,fR:2.35,travel:0.11,droop:0.1,arbF:0.16,arbR:0.22,rcF:0.06,rcR:0.1,camF:-1.7,camR:-1,gainF:-10,gainR:-8,toeR:0.15,antiDive:0.2,hcg:0.525,bias:0.68,Ie:0.11,toeF:-0.05},
+    asphalt: {final: 52/12, springF:1.75,springR:1.82,drop:20,bias:2},
+    diff: {f:{type:"viscous",vc:470,pre:0}}, diffType: {f:"Viscous limited slip"},
+    note: "Short wheelbase, a viscous front differential and a broad middle. Keep the front tyres loaded as you turn in and feed power back progressively." },
+  { id: "quintel_20", name: "Quintel 2.0", num: 19,
+    period: {year:1999,model:"Citroën Xsara Kit Car",rating:"280 PS",rpm:8750,detail:"A-5583 kit geometry and gear set with the power and torque of a documented 2000 car as a proxy. The active differential map and selected disc sizes are estimates.",links:["https://historicdb.fia.com/sites/default/files/car_attachment/1601044801/homologation_form_number_5583_group_a.pdf#page=38","https://www.sebastienloeb.com/paddock/"]},
+    drive: "Front-wheel drive, active differential", motor: "2.0-litre four, no turbo, 280 PS", engine: "Front transverse inline four, short stroke, 16 valves, belt-driven twin cams, a throttle per cylinder, revs to 9,300",
+    mass: 960, wf: 0.62, fs: 1, wb: 2.555, track: [1.62,1.6], yawK: 1.06, lockDeg: 28, redline: 9300, cyl: 4,
+    cc: 1992.5, boreMM: 88, strokeMM: 82, compression: 13.2,
+    tq: [[1000,112],[3000,165],[4500,208],[6000,238],[6750,245],[7500,242],[8000,238],powerKnot(8750,280,'PS'),[9300,205]], na: 1, boost: "na",
+    lever: "sequential", shiftUp: 0.06, shiftDown: 0.05, gears: [36/12,31/13,28/14,31/18,30/20,25/19], reverse: 35/13, final: 62/14,
+    discs: [304,280], asphaltDiscs: [376,310], pots: [4,2], asphaltPots: [6,4],
+    len: 4.175, width: 1.855, tyres: [225,225], aero: [0.8,0.12,0.42],
+    susp: {fF:2.32,fR:2.46,travel:0.105,droop:0.095,arbF:0.16,arbR:0.27,rcF:0.06,rcR:0.1,camF:-2,camR:-1.3,gainF:-10,gainR:-8,toeR:0.1,antiDive:0.2,hcg:0.53,bias:0.69,Ie:0.11,toeF:-0.1},
+    asphalt: {springF:1.84,springR:1.9,drop:20,bias:2},
+    diff: {f:{type:"active",T0:60,kT:0.6,kC:0.3,kS:25,kB:0.3,kSt:0.7,Tmax:2200}}, diffType: {f:"Multi-plate limited slip, electronically controlled"},
+    note: "The biggest and widest of these cars, with the shortest-stroke engine: it revs highest and is the steadiest on fast roads. It needs the revs kept above 7,000." },
+  { id: "sorrel_ve", name: "Sorrel VE", num: 20,
+    period: {year:1997,model:"SEAT Ibiza Kit Car E2",rating:"265 bhp",rpm:7800,detail:"SEAT documents the engine, six-speed Hewland, rim widths and both brake packages. Ratios follow A-5517. The locking ramps are estimates.",links:["https://www.seatcocheshistoricos.es/SEATHistoricos/en/1990/kitcarevo2.php","https://historicdb.fia.com/sites/default/files/car_attachment/1601047801/homologation_form_number_5517_group_n.pdf#page=48"]},
+    drive: "Front-wheel drive, plate limited slip", motor: "2.0-litre four, no turbo, 265 bhp", engine: "Front transverse inline four, 16 valves, belt-driven twin cams, a throttle per cylinder, revs to 8,800",
+    mass: 960, wf: 0.62, fs: 1, wb: 2.44, track: [1.53,1.52], yawK: 0.94, lockDeg: 30, redline: 8800, cyl: 4,
+    cc: 1984, boreMM: 82.5, strokeMM: 92.8, compression: 12.8,
+    tq: [[1000,118],[3000,176],[4500,222],[6000,250],[7000,248],powerKnot(7800,265,'bhp'),[8300,222],[8800,205]], na: 1, boost: "na",
+    lever: "sequential", shiftUp: 0.06, shiftDown: 0.05, gears: [36/12,31/12,33/15,24/13,28/18,24/18], reverse: 46/16, final: 62/14,
+    discs: [295,280], asphaltDiscs: [376,280], pots: [6,2], asphaltPots: [6,2], discVents: [1,0],
+    len: 3.869, width: 1.763, tyres: [215,215], aero: [0.76,0.06,0.45],
+    susp: {fF:2.25,fR:2.34,travel:0.115,droop:0.1,arbF:0.16,arbR:0.22,rcF:0.06,rcR:0.1,camF:-1.8,camR:-1.1,gainF:-10,gainR:-8,toeR:0.15,antiDive:0.2,hcg:0.525,bias:0.68,Ie:0.11,toeF:-0.05},
+    asphalt: {final: 54/13, springF:1.78,springR:1.82,drop:15,bias:1},
+    diff: {f:{type:"plate",pre:40,ramp:0.5}}, diffType: {f:"Limited slip"},
+    note: "A short wheelbase and tightly stacked ratios suit tight corners. Change up near peak power to keep the engine pulling." },
+  { id: "pavane_2s", name: "Pavane 2S", num: 21,
+    period: {year:1999,model:"Hyundai Coupé Kit Car Evo II",rating:"265 bhp",rpm:7700,detail:"Period report of 265 hp and 184 lb-ft with Xtrac sequential shift. Torque and power speeds, race mass and viscous coupling strength are estimates. Gear teeth follow A-5571.",links:["https://www.business-standard.com/article/economy-policy/cabinet-to-take-up-nhai-projects-for-clearance-199101401084_1.html","https://historicdb.fia.com/sites/default/files/car_attachment/1601045401/homologation_form_number_5571_group_a.pdf#page=29","https://rally.ie/brian.php/stories/030408-215937"]},
+    drive: "Front-wheel drive, viscous limited slip", motor: "2.0-litre four, no turbo, 265 bhp", engine: "Front transverse inline four, long stroke, 16 valves, belt-driven twin cams, a throttle per cylinder, revs to 8,500",
+    mass: 960, wf: 0.62, fs: 1, wb: 2.475, track: [1.545,1.525], yawK: 1.1, lockDeg: 29, redline: 8500, cyl: 4,
+    cc: 1975.2, boreMM: 82, strokeMM: 93.5, compression: 13.5,
+    tq: [[1000,120],[3000,172],[4500,212],[6000,240],[7100,249.47],powerKnot(7700,265,'bhp'),[8200,226],[8500,214]], na: 1, boost: "na",
+    lever: "sequential", shiftUp: 0.06, shiftDown: 0.05, gears: [36/14,33/17,30/19,31/23,28/23,29/26], reverse: 3.3, final: 73/18,
+    discs: [304,277.37], asphaltDiscs: [304,277.37], pots: [4,2], asphaltPots: [4,2],
+    len: 4.34, width: 1.77, tyres: [215,215], aero: [0.78,0.06,0.45],
+    susp: {fF:2.1,fR:2.26,travel:0.12,droop:0.11,arbF:0.16,arbR:0.22,rcF:0.06,rcR:0.1,camF:-1.6,camR:-1,gainF:-10,gainR:-8,toeR:0.1,antiDive:0.2,hcg:0.515,bias:0.67,Ie:0.11,toeF:-0.05},
+    asphalt: {final: 73/19, springF:1.7,springR:1.8,drop:20,bias:1},
+    diff: {f:{type:"viscous",vc:520,pre:0}}, diffType: {f:"Viscous limited slip"},
+    note: "Long coupe with long overhangs and the tallest gearing here: the fastest in a straight line, but slow away from hairpins and reluctant to turn in." },
+  { id: "torvo_20", name: "Torvo 20", num: 22,
+    period: {year:1997,model:"Ford Escort Maxi Kit Car",rating:"280 bhp",rpm:8300,detail:"A-5450 six-speed option. The quoted 280 hp at 7,500 rpm would require more than the reported 249 Nm. The model retains 249 Nm and places rated power at an estimated 8,300 rpm.",links:["https://tech-racingcars.wikidot.com/ford-escort-mk-vi-maxi","https://historicdb.fia.com/sites/default/files/car_attachment/1731517801/homologation_form_number_5450_group_a.pdf#page=62"]},
+    drive: "Front-wheel drive, plate limited slip", motor: "2.0-litre four, no turbo, 280 bhp", engine: "Front transverse inline four, 16 valves, chain-driven twin cams, a throttle slide per cylinder, revs to 8,800",
+    mass: 960, wf: 0.61, fs: 1, wb: 2.525, track: [1.565,1.595], yawK: 1.04, lockDeg: 28, redline: 8800, cyl: 4,
+    cc: 1998, boreMM: 86, strokeMM: 86, compression: 12,
+    tq: [[1000,130],[3000,190],[5000,249],[6500,248],[7500,245],powerKnot(8300,280,'bhp'),[8800,220]], na: 1, boost: "na",
+    lever: "sequential", shiftUp: 0.06, shiftDown: 0.05, gears: [36/12,34/14,29/14,32/18,30/20,28/22], reverse: 35/13, final: 48/11,
+    discs: [300,280], asphaltDiscs: [355,280], pots: [4,2], asphaltPots: [6,2],
+    len: 4.14, width: 1.83, tyres: [215,215], aero: [0.84,0.1,0.4],
+    susp: {fF:2.2,fR:2.36,travel:0.115,droop:0.1,arbF:0.16,arbR:0.25,rcF:0.06,rcR:0.1,camF:-1.8,camR:-1.2,gainF:-10,gainR:-8,toeR:0.1,antiDive:0.2,hcg:0.52,bias:0.68,Ie:0.11,toeF:-0.1},
+    asphalt: {springF:1.76,springR:1.82,drop:20,bias:2},
+    diff: {f:{type:"plate",pre:55,ramp:0.55,coast:0.22}}, diffType: {f:"Plate limited slip"},
+    note: "The strongest pull from 5,000 rpm of these cars, and the pedestal wing over a long tail keeps the rear planted on fast bends." },
+  { id: "linnet_20v", name: "Linnet 20V", num: 23,
+    period: {year:1995,model:"Opel Astra F GSi 16V",rating:"230 bhp",rpm:7500,detail:"A-5452 TXV six-speed H-pattern with the upper Group A engine rating. The exact 1995 tune, race mass and front lock are uncertain.",links:["https://tech-racingcars.wikidot.com/opel-astra-f-gsi-16v","https://historicdb.fia.com/sites/default/files/car_attachment/1731517801/homologation_form_number_5452_group_a.pdf#page=113"]},
+    drive: "Front-wheel drive, plate limited slip", motor: "2.0-litre four, no turbo, 230 bhp", engine: "Front transverse inline four, 16 valves, belt-driven twin cams, a throttle per cylinder, revs to 8,500",
+    mass: 960, wf: 0.62, fs: 1, wb: 2.517, track: [1.434,1.436], yawK: 1, lockDeg: 29, redline: 8500, cyl: 4,
+    cc: 1998, boreMM: 86, strokeMM: 86, compression: 12.4,
+    tq: [[1000,120],[3000,172],[4500,215],[5500,235],[6500,229],[7000,224],powerKnot(7500,230,'bhp'),[8000,197],[8500,177]], na: 1, boost: "na",
+    lever: "H", shiftUp: 0.16, shiftDown: 0.13, gears: [39/14,35/15,32/17,30/19,29/21,27/22], reverse: 35/13, final: 67/15,
+    discs: [295,260], asphaltDiscs: [330,280], pots: [4,2], asphaltPots: [4,2], discVents: [1,0], asphaltVents: [1,1],
+    len: 4.086, width: 1.688, tyres: [215,215], aero: [0.77,0.04,0.5],
+    susp: {fF:2.08,fR:2.22,travel:0.11,droop:0.095,arbF:0.16,arbR:0.24,rcF:0.06,rcR:0.1,camF:-1.6,camR:-1,gainF:-10,gainR:-8,toeR:0.15,antiDive:0.2,hcg:0.525,bias:0.67,Ie:0.11,toeF:-0.05},
+    asphalt: {final: 59/14, springF:1.65,springR:1.75,drop:15,bias:1},
+    diff: {f:{type:"plate",pre:60,ramp:0.9}}, diffType: {f:"Multi-plate limited slip, about 90% locking"},
+    note: "The least power here and no rear wing, but its front differential locks hard, so it pulls out of slow corners well; it pushes wide if you power through the middle of a bend, and the tail goes light over fast crests." },
+  { id: "rhodon_kx", name: "Rhodon KX", num: 24,
+    period: {year:1998,model:"Nissan Almera GTi Kit Car N15",rating:"278 PS",rpm:8700,detail:"A-5570 kit engine and six-speed Hewland ratios. The upper end of the quoted 265–278 PS range is paired with 237 Nm at 6,850 rpm. Disc choices are modelled.",links:["https://fail-auto.wixsite.com/website/post-1/almeraf2","https://historicdb.fia.com/sites/default/files/car_attachment/1601045401/homologation_form_number_5570_group_a.pdf#page=28"]},
+    drive: "Front-wheel drive, plate limited slip", motor: "2.0-litre four, no turbo, 278 PS", engine: "Front transverse inline four, 16 valves, chain-driven twin cams, a throttle per cylinder, revs to 8,750",
+    mass: 960, wf: 0.62, fs: 1, wb: 2.535, track: [1.61,1.59], yawK: 1.05, lockDeg: 28, redline: 8750, cyl: 4,
+    cc: 1994.94, boreMM: 88, strokeMM: 82, compression: 12.8,
+    tq: [[1000,120],[3000,172],[4500,210],[6000,230],[6850,237],[7500,235],[8250,230],powerKnot(8700,278,'PS'),[8750,221]], na: 1, boost: "na",
+    lever: "sequential", shiftUp: 0.06, shiftDown: 0.05, gears: [37/12,32/14,29/15,27/17,26/19,22/19], reverse: 46/16, final: 65/14,
+    discs: [300,280], asphaltDiscs: [355,300], pots: [4,2], asphaltPots: [6,4],
+    len: 4.12, width: 1.847, tyres: [225,225], aero: [0.79,0.08,0.45],
+    susp: {fF:2.19,fR:2.35,travel:0.115,droop:0.105,arbF:0.16,arbR:0.25,rcF:0.06,rcR:0.1,camF:-1.8,camR:-1.1,gainF:-10,gainR:-8,toeR:0.1,antiDive:0.2,hcg:0.525,bias:0.68,Ie:0.11,toeF:-0.1},
+    asphalt: {final: 58/13, springF:1.77,springR:1.85,drop:20,bias:2},
+    diff: {f:{type:"plate",pre:45,ramp:0.5,coast:0.15}}, diffType: {f:"Plate limited slip"},
+    note: "Six-speed sequential dog box. Keep the engine above 6,800 rpm and unwind the wheel as you accelerate." }
 ];
-// ---- WRC cars ----
-// Original cars. Each one's engineering follows the published figures of a real 2000s World Rally Car of the same body
-// type: wheelbase, length, width, height and tracks; the engine's bore and stroke, power and torque (and the rpm they come
-// at); the gearbox's speeds, its shift (lever or paddles) and the differentials. Every car is a turbocharged two-litre four
-// breathing through the 34 mm intake restrictor, driving all four wheels, at the 1,230 kg minimum weight, on 15-inch gravel
-// wheels. Where no figure was published (most gear ratios and final drives, weight distribution, rev limits, some tracks
-// and heights) it is estimated from the class and the car's own figures and marked est.; gravel gearing (about 200-220
-// km/h at the limiter). A curve that follows a car's published torque can make a little more than its declared power
-// (the declared figures are round numbers); where it would make far more, the torque peak comes earlier instead. Each
-// turbo is on full boost by the car's published torque peak.
-// Fields as for the Group A and F2 cars; lever: 'paddle' for a semi-automatic box shifted by paddles behind the wheel.
-const WRC_SUSP = { fF: 1.9, fR: 1.85, travel: 0.16, droop: 0.15, arbF: 0.1, arbR: 0.07, rcF: 0.07, rcR: 0.1, camF: -1.2, camR: -0.8, gainF: -12, gainR: -10, hcg: 0.48, bias: 0.62, Ie: 0.15 };
-// active differentials, each run by the car's computer to its map (see diffActive): the centre clamped harder the more
-// torque goes through it and the more the axles slip, opened on the brakes, on turn-in at speed and with the handbrake;
-// the front opened on turn-in; the rear closing on the overrun too, to keep the car straight
-const WRC_ACTIVE = { f: { type: 'active', T0: 60, kT: 0.45, kC: 0.2, kS: 30, kB: 0.4, kSt: 0.8, Tmax: 2000 }, c: { type: 'active', T0: 150, kT: 0.35, kC: 0.1, kS: 60, kB: 0.8, kSt: 0.6, Tmax: 3000, hb: 1 },
-  r: { type: 'active', T0: 80, kT: 0.5, kC: 0.35, kS: 40, kB: 0.2, kSt: 0.3, Tmax: 2500 } };
-const wrcSpec = (o, susp) => Object.assign({ drive: 'Four-wheel drive, 50:50, active differentials', fs: 0.5, cyl: 4, litres: 2.0, mass: 1230, na: 0.42, boost: 'turbo', spool: [2000, 3500], lag: 0.36, als: true,
-  lock: 0.62, idle: 1000, redline: 7500, tyres: [205, 205], lever: 'sequential', shiftUp: 0.06, shiftDown: 0.05,
-  diff: WRC_ACTIVE, diffType: { f: 'Active multi-plate, computer controlled', c: 'Active multi-plate, 50:50, computer controlled', r: 'Active multi-plate, computer controlled' } }, o, { susp: Object.assign({}, WRC_SUSP, susp || {}) });
-const WRC_GEARS6 = [2.92, 2.17, 1.74, 1.42, 1.18, 1.0]; // a six-speed sequential's ratios (est.; the teams did not publish theirs)
+
+// ---- World Rally Cars ----
 const CARS_WRC = [
-  // three-door hatch, its bumpers extended to 4.005 m; wheelbase 2.468 m, 1.77 m wide, 1.30 m tall, tracks 1.534 m;
-  // 1,997 cc (85 x 88 mm), 300 hp at 5,250 rpm, 535 Nm at 3,500; the five-speed sequential's published ratios (3.000 ...
-  // 0.870) on a final drive (est.) for gravel; three active differentials. Weight distribution and rev limit est.
-  wrcSpec({ id: 'vireo_4t', name: 'Vireo 4T', num: 25, motor: '2.0-litre turbo four, about 300 hp', engine: 'Front transverse inline four, 16 valves, belt-driven twin cams, turbocharged and intercooled, 34 mm intake restrictor', litres: 1.997,
-    wf: 0.56, wb: 2.468, track: [1.534, 1.534], yawK: 0.97,
-    tq: [[1000, 190], [2000, 330], [2750, 470], [3500, 535], [4250, 482], [5250, 408], [6250, 325], [7000, 280], [7500, 250]],
-    gears: [3.0, 2.071, 1.526, 1.13, 0.87], final: 5.04, len: 4.005, width: 1.77, aero: [0.86, 0.36, 0.42],
-    note: 'The short wheelbase helps it dart through hairpins, but it feels busy over fast crests. Five close ratios keep the engine pulling hard from 3,000 rpm.' }, { hcg: 0.485 }),
-  // three-door coupe: 4.167 m, wheelbase 2.555 m, 1.77 m, 1.39 m tall; 1,998 cc, about 310 hp at 5,500 rpm and 575 Nm
-  // at only 2,750 (its turbo on full boost by then); a six-speed sequential; active front, centre and rear differentials.
-  // Tracks est. (the published 1.568 m would put the gravel tyres outside the arches), as are the ratios and final drive.
-  wrcSpec({ id: 'quintel_4t', name: 'Quintel 4T', num: 26, motor: '2.0-litre turbo four, about 310 hp', engine: 'Front transverse inline four, tilted back, 16 valves, belt-driven twin cams, turbocharged and intercooled, 34 mm intake restrictor', litres: 1.998,
-    wf: 0.57, wb: 2.555, track: [1.555, 1.555], yawK: 1.03, spool: [1600, 2750],
-    tq: [[1000, 220], [2000, 450], [2750, 575], [3500, 545], [4500, 470], [5500, 401], [6500, 320], [7500, 255]],
-    gears: WRC_GEARS6, final: 4.28, len: 4.167, width: 1.77, aero: [0.88, 0.38, 0.43],
-    note: 'The most torque low down of the hatches: it pulls hard from 2,500 rpm, so it can be driven a gear high through tight sections. Long and steady on fast roads.' }, { hcg: 0.5 }),
-  // three-door hatch: 4.152 m, wheelbase 2.615 m, 1.77 m, 1.42 m tall, tracks 1.55 m, 52:48 weight distribution;
-  // 1,998 cc (84.8 x 88 mm), 300 bhp declared at 6,500 rpm and 550 Nm at 4,000; a six-speed sequential shifted by
-  // paddles; active front, centre and rear differentials. Ratios, final drive and rev limit est.
-  wrcSpec({ id: 'brenik_4t', name: 'Brenik 4T', num: 27, motor: '2.0-litre turbo four, about 300 hp', engine: 'Front transverse inline four, tilted back, 16 valves, belt-driven twin cams, turbocharged and intercooled, 34 mm intake restrictor', litres: 1.998,
-    wf: 0.52, wb: 2.615, track: [1.55, 1.55], yawK: 1.06, redline: 7800, lever: 'sequential', shiftUp: 0.05, shiftDown: 0.045,
-    tq: [[1000, 200], [2000, 360], [3000, 490], [4000, 550], [4500, 480], [5000, 437], [6000, 365], [6500, 342], [7200, 290], [7800, 250]],
-    gears: WRC_GEARS6, final: 4.34, len: 4.152, width: 1.77, aero: [0.92, 0.4, 0.42],
-    note: 'The longest wheelbase and the most even weight distribution here: stable at speed and easy to balance on the throttle. It revs highest of these cars, and a short column lever selects the six gears.' }, { hcg: 0.51 }),
-  // four-door saloon in its last form: 4.425 m, wheelbase 2.545 m, 1.80 m, 1.39 m tall; flat four, 1,994 cc (92 x 75 mm), 300 bhp
-  // declared at 5,500 rpm and 590 Nm at 4,000, which cannot both hold (590 Nm at 4,000 rpm is 331 hp): the curve keeps
-  // both figures and has its torque peak at 3,500; a six-speed sequential shifted by paddles; active front, centre and
-  // rear differentials. Tracks, ratios and final drive est.
-  wrcSpec({ id: 'acrobat_4t', name: 'Acrobat 4T', num: 28, motor: '2.0-litre turbo flat four, about 300 hp', engine: 'Front longitudinal flat four, 16 valves, belt-driven twin cams, turbocharged and intercooled, 34 mm intake restrictor', litres: 1.994,
-    wf: 0.55, wb: 2.545, track: [1.57, 1.57], yawK: 1.02, cyl: 4, flat: true, lever: 'paddle', shiftUp: 0.05, shiftDown: 0.045,
-    tq: [[1000, 210], [2000, 380], [3000, 540], [3500, 590], [4000, 534], [4500, 475], [5000, 427], [5500, 388], [6500, 320], [7500, 260]],
-    gears: WRC_GEARS6, final: 4.28, len: 4.425, width: 1.8, aero: [0.93, 0.42, 0.42],
-    note: 'The flat four sits low and the saloon is long: it turns in crisply, rolls least and pulls hard from 3,000 rpm. The big boot wing keeps the rear planted on fast roads.' }, { hcg: 0.485 }),
-  // four-door saloon: 4.36 m, wheelbase 2.60 m, 1.77 m, tracks 1.55 m; 1,996 cc (85.5 x 86.9 mm), 300 PS at 5,500 rpm,
-  // 539 Nm at 3,500; a five-speed sequential by lever; three passive mechanical differentials, an epicyclic centre.
-  // Height, ratios and final drive est. (geared for its published 220 km/h).
-  wrcSpec({ id: 'katana_4t', name: 'Katana 4T', num: 29, motor: '2.0-litre turbo four, about 300 hp', engine: 'Front transverse inline four, iron block, tilted back, 16 valves, belt-driven twin cams, turbocharged and intercooled, 34 mm intake restrictor', litres: 1.996,
-    drive: 'Four-wheel drive, 50:50, mechanical differentials', wf: 0.57, wb: 2.6, track: [1.55, 1.55], yawK: 1.05,
-    tq: [[1000, 190], [2000, 340], [2750, 470], [3500, 539], [4500, 455], [5500, 384], [6500, 312], [7500, 255]],
-    gears: [2.846, 1.938, 1.476, 1.17, 0.96], final: 4.15, len: 4.36, width: 1.77, aero: [0.86, 0.42, 0.41],
-    diff: { f: { type: 'plate', pre: 40, ramp: 0.5 }, c: { type: 'plate', pre: 60, ramp: 0.4 }, r: { type: 'plate', pre: 80, ramp: 0.55 } }, diffType: { f: 'Mechanical plate limited slip', c: 'Epicyclic 50:50, mechanical plate limited slip', r: 'Mechanical plate limited slip' },
-    note: 'Plain mechanical differentials rather than computer-controlled ones: less help out of slow corners, but nothing surprising either. Tall gearing for the fastest top speed here.' }, { hcg: 0.5 }),
-  // five-door hatch: 4.002 m, wheelbase 2.462 m, 1.77 m, 1.429 m tall; 1,999 cc (82.5 x 93.5 mm), 300 bhp at 5,500
-  // rpm and 600 Nm at 3,500 (the most torque here); a six-speed sequential shifted by paddles; three active
-  // differentials. Tracks, ratios, final drive and rev limit est.
-  wrcSpec({ id: 'halvik_4t', name: 'Halvik 4T', num: 30, motor: '2.0-litre turbo four, about 300 hp', engine: 'Front transverse inline four, long stroke, 20 valves, belt-driven twin cams, turbocharged and intercooled, 34 mm intake restrictor', litres: 1.999,
-    wf: 0.57, wb: 2.462, track: [1.53, 1.53], yawK: 0.97, redline: 7200, lever: 'paddle', shiftUp: 0.05, shiftDown: 0.045,
-    tq: [[1000, 210], [2000, 390], [2750, 530], [3500, 600], [4000, 530], [4500, 472], [5000, 420], [5500, 389], [6500, 310], [7200, 265]],
-    gears: WRC_GEARS6, final: 3.83, len: 4.002, width: 1.77, aero: [0.92, 0.38, 0.42],
-    note: 'A long-stroke engine with the most torque here, all of it low down: short-shift it, because it runs out of breath above 6,500 rpm. Short and tall, quick to turn.' }, { hcg: 0.51 }),
-  // three-door coupe: 4.274 m, wheelbase 2.608 m, 1.80 m wide; 1,998 cc (85 x 88 mm), 315 hp at 5,500 rpm, 569 Nm at
-  // 2,750 (its turbo on full boost by then); a six-speed sequential with a push-pull paddle; mechanical front and rear
-  // differentials and an active centre. Height and tracks est. (the published 1.598 m would put the gravel tyres outside
-  // the arches), as are the ratios.
-  wrcSpec({ id: 'caspen_4t', name: 'Caspen 4T', num: 31, motor: '2.0-litre turbo four, about 315 hp', engine: 'Front transverse inline four, tilted back, 16 valves, belt-driven twin cams, turbocharged and intercooled, 34 mm intake restrictor', litres: 1.998,
-    drive: 'Four-wheel drive, 50:50, active centre differential', wf: 0.56, wb: 2.608, track: [1.585, 1.585], yawK: 1.05, spool: [1600, 2750], lever: 'paddle', shiftUp: 0.05, shiftDown: 0.045,
-    tq: [[1000, 230], [2000, 460], [2750, 569], [3500, 548], [4500, 476], [5500, 408], [6500, 330], [7500, 262]],
-    gears: WRC_GEARS6, final: 4.17, len: 4.274, width: 1.8, aero: [0.84, 0.42, 0.43],
-    diff: { f: { type: 'plate', pre: 50, ramp: 0.5 }, c: WRC_ACTIVE.c, r: { type: 'plate', pre: 70, ramp: 0.55 } }, diffType: { f: 'Mechanical plate limited slip', c: 'Active multi-plate, 50:50, computer controlled', r: 'Mechanical plate limited slip' },
-    note: 'The newest design here, the widest and the most powerful of the transverse cars, with a long wheelbase: fast and planted, but mechanical front and rear differentials make it push wide if you power on too early.' }, { hcg: 0.505 }),
-  // three-door hatch: 4.20 m, wheelbase 2.44 m, 1.77 m, 1.332 m tall, tracks 1.55 m; 1,998 cc (84 x 90 mm), 300 bhp at
-  // 5,300 rpm, 520 Nm at 3,500; a six-speed sequential by lever; active front and centre differentials, a mechanical
-  // rear. Ratios and final drive est. (geared for its published 210 km/h).
-  wrcSpec({ id: 'pellam_4t', name: 'Pellam 4T', num: 32, motor: '2.0-litre turbo four, about 300 hp', engine: 'Front transverse inline four, 16 valves, belt-driven twin cams, turbocharged and intercooled, 34 mm intake restrictor', litres: 1.998,
-    drive: 'Four-wheel drive, 50:50, active front and centre differentials', wf: 0.58, wb: 2.44, track: [1.55, 1.55], yawK: 0.99,
-    tq: [[1000, 180], [2000, 320], [2750, 450], [3500, 520], [4300, 470], [5300, 403], [6300, 325], [7500, 250]],
-    gears: WRC_GEARS6, final: 4.17, len: 4.2, width: 1.77, aero: [0.88, 0.36, 0.43],
-    diff: { f: WRC_ACTIVE.f, c: WRC_ACTIVE.c, r: { type: 'plate', pre: 70, ramp: 0.55 } }, diffType: { f: 'Active multi-plate, computer controlled', c: 'Active multi-plate, 50:50, computer controlled', r: 'Mechanical plate limited slip' },
-    note: 'Short wheelbase and long overhangs: lively and willing to rotate, but it needs a calm hand over fast crests. The least torque of these cars, so keep it above 3,500 rpm.' }, { hcg: 0.49 })
+  { id: "vireo_4t", name: "Vireo 4T", num: 25,
+    period: {year:2002,model:"Peugeot 206 WRC",rating:"300 bhp",rpm:5250,detail:"The press specification gives 535 Nm. Five- and six-speed references exist. This car uses the A-5604 five-speed set, including 20/24 in fifth. Final drive is estimated.",links:["https://www.ultimatecarpage.com/spec/1274/Peugeot-206-WRC.html","https://historicdb.fia.com/sites/default/files/car_attachment/1766070001/a5604-99_206gt-to_18-24vo.pdf#page=99","https://rallycars.com/cars/peugeot-206-wrc/myspecs/"]},
+    drive: "Four-wheel drive, 50:50, active differentials", motor: "2.0-litre turbo four, 300 bhp", engine: "Front transverse inline four, 16 valves, belt-driven twin cams, turbocharged and intercooled, 34 mm intake restrictor",
+    mass: 1230, wf: 0.56, fs: 0.5, wb: 2.468, track: [1.534,1.534], yawK: 0.97, lockDeg: 30, redline: 7500, cyl: 4,
+    cc: 1997.42, boreMM: 85, strokeMM: 88, compression: 8.5, restrictorMM: 34,
+    tq: [[1000,190],[2000,330],[2750,470],[3500,535],[4250,482],powerKnot(5250,300,'bhp'),[6250,325],[7000,280],[7500,250]], na: 0.42, boost: "turbo", spool: [2000,3500], lag: 0.36, als: true,
+    lever: "sequential", shiftUp: 0.06, shiftDown: 0.05, gears: [36/12,29/14,29/19,26/23,20/24], reverse: 34/12, final: 5.04,
+    discs: [305,305], asphaltDiscs: [355,300], pots: [4,4], asphaltPots: [6,4],
+    len: 4.005, width: 1.77, tyres: [205,205], aero: [0.86,0.36,0.42],
+    susp: {fF:1.87,fR:1.9,travel:0.15,droop:0.145,arbF:0.1,arbR:0.07,rcF:0.07,rcR:0.1,camF:-1.3,camR:-0.9,gainF:-12,gainR:-10,hcg:0.485,bias:0.62,Ie:0.15,toeF:-0.05,toeR:0.15},
+    asphalt: {springF:2.08,springR:2.04,drop:25,bias:2},
+    diff: {f:{type:"active",T0:60,kT:0.45,kC:0.2,kS:30,kB:0.4,kSt:0.8,Tmax:2000},c:{type:"active",T0:150,kT:0.35,kC:0.1,kS:60,kB:0.8,kSt:0.6,Tmax:3000,hb:1},r:{type:"active",T0:80,kT:0.5,kC:0.35,kS:40,kB:0.2,kSt:0.3,Tmax:2500}}, diffType: {f:"Active multi-plate, computer controlled",c:"Active multi-plate, 50:50, computer controlled",r:"Active multi-plate, computer controlled"},
+    note: "The short wheelbase helps it dart through hairpins, but it feels busy over fast crests. Five close ratios keep the engine pulling hard from 3,000 rpm." },
+  { id: "quintel_4t", name: "Quintel 4T", num: 26,
+    period: {year:2001,model:"Citroën Xsara WRC",rating:"310 bhp",rpm:5500,detail:"A-5626 WR engine dimensions and first sequential set. The effective reduction combines the transfer and front final drive. Output follows the 570 Nm reference.",links:["https://rallycars.com/cars/citroen-xsara-wrc/myspecs/","https://historicdb.fia.com/sites/default/files/car_attachment/1600884601/homologation_form_number_5626_group_n.pdf#page=85"]},
+    drive: "Four-wheel drive, 50:50, active differentials", motor: "2.0-litre turbo four, 310 bhp", engine: "Front transverse inline four, tilted back, 16 valves, belt-driven twin cams, turbocharged and intercooled, 34 mm intake restrictor",
+    mass: 1230, wf: 0.57, fs: 0.5, wb: 2.555, track: [1.568,1.568], yawK: 1.03, lockDeg: 30, redline: 7500, cyl: 4,
+    cc: 1993.58, boreMM: 86, strokeMM: 85.8, compression: 9, restrictorMM: 34,
+    tq: [[1000,220],[2000,450],[2750,570],[3500,545],[4500,470],powerKnot(5500,310,'bhp'),[6500,320],[7500,255]], na: 0.42, boost: "turbo", spool: [1600,2750], lag: 0.36, als: true,
+    lever: "sequential", shiftUp: 0.06, shiftDown: 0.05, gears: [37/12,33/14,28/15,29/19,23/18,25/23], reverse: 33/13, final: 38/25*75/27,
+    discs: [310,310], asphaltDiscs: [376,318], pots: [4,4], asphaltPots: [6,4],
+    len: 4.167, width: 1.77, tyres: [205,205], aero: [0.88,0.38,0.43],
+    susp: {fF:1.93,fR:1.89,travel:0.155,droop:0.145,arbF:0.1,arbR:0.07,rcF:0.07,rcR:0.1,camF:-1.4,camR:-1,gainF:-12,gainR:-10,hcg:0.5,bias:0.63,Ie:0.15,toeF:-0.05,toeR:0.1},
+    asphalt: {springF:2.1,springR:2.15,drop:25,bias:2},
+    diff: {f:{type:"active",T0:60,kT:0.45,kC:0.2,kS:30,kB:0.4,kSt:0.8,Tmax:2000},c:{type:"active",T0:150,kT:0.35,kC:0.1,kS:60,kB:0.8,kSt:0.6,Tmax:3000,hb:1},r:{type:"active",T0:80,kT:0.5,kC:0.35,kS:40,kB:0.2,kSt:0.3,Tmax:2500}}, diffType: {f:"Active multi-plate, computer controlled",c:"Active multi-plate, 50:50, computer controlled",r:"Active multi-plate, computer controlled"},
+    note: "The most torque low down of the hatches: it pulls hard from 2,500 rpm, so it can be driven a gear high through tight sections. Long and steady on fast roads." },
+  { id: "brenik_4t", name: "Brenik 4T", num: 27,
+    period: {year:2000,model:"Ford Focus WRC 00",rating:"300 bhp",rpm:6500,detail:"The listed 550 Nm at 4,000 rpm implies more power than the nominal rating. The model retains both points. The rear LSD is mechanical and the transfer pair is included.",links:["https://tech-racingcars.wikidot.com/ford-focus-mk-i-wrc00","https://rallycars.com/cars/focus-wrc/myspecs/"]},
+    drive: "Four-wheel drive, active front and centre", motor: "2.0-litre turbo four, 300 bhp", engine: "Front transverse inline four, tilted back, 16 valves, belt-driven twin cams, turbocharged and intercooled, 34 mm intake restrictor",
+    mass: 1230, wf: 0.52, fs: 0.5, wb: 2.615, track: [1.55,1.55], yawK: 1.06, lockDeg: 29, redline: 7800, cyl: 4,
+    cc: 1990.4, boreMM: 84.8, strokeMM: 88.1, compression: 9, restrictorMM: 34,
+    tq: [[1000,200],[2000,360],[3000,490],[4000,550],[4500,475],[5000,426],[6000,355],powerKnot(6500,300,'bhp'),[7200,290],[7800,250]], na: 0.42, boost: "turbo", spool: [2000,3500], lag: 0.36, als: true,
+    lever: "sequential", shiftUp: 0.06, shiftDown: 0.05, gears: [36/12,34/16,29/18,25/19,19/17,24/25], reverse: 34/12, final: 31/15*44/17*19/18*20/25,
+    discs: [300,300], asphaltDiscs: [380,315], pots: [4,4], asphaltPots: [8,4],
+    len: 4.152, width: 1.77, tyres: [205,205], aero: [0.92,0.4,0.42],
+    susp: {fF:1.86,fR:1.88,travel:0.165,droop:0.155,arbF:0.1,arbR:0.07,rcF:0.07,rcR:0.1,camF:-1.3,camR:-0.9,gainF:-12,gainR:-10,hcg:0.51,bias:0.61,Ie:0.15,toeF:-0.05,toeR:0.1},
+    asphalt: {springF:2.05,springR:2.12,drop:25,bias:2},
+    diff: {f:{type:"active",T0:45,kT:0.4,kC:0.18,kS:28,kB:0.4,kSt:0.8,Tmax:1900},c:{type:"active",T0:140,kT:0.35,kC:0.12,kS:55,kB:0.8,kSt:0.55,Tmax:3000,hb:1},r:{type:"plate",pre:75,ramp:0.5,coast:0.32}}, diffType: {f:"Active multi-plate",c:"Active multi-plate, 50:50",r:"Mechanical plate limited slip"},
+    note: "The longest wheelbase and the most even weight distribution here: stable at speed and easy to balance on the throttle. It revs highest of these cars, and a short column lever selects the six gears." },
+  { id: "acrobat_4t", name: "Acrobat 4T", num: 28,
+    period: {year:2006,model:"Subaru Impreza WRC S12",rating:"300 bhp",rpm:5500,detail:"Six-speed paddle option with mechanical axle LSDs and active centre. Published 588–589 Nm at 4,000 rpm implies a higher peak than 300 bhp. Dimensions follow the 4,425 mm specification.",links:["https://tech-racingcars.wikidot.com/subaru-impreza-gd-wrc2006","https://mail.juwra.com/subaru_impreza_wrc2006.html"]},
+    drive: "Four-wheel drive, active centre differential", motor: "2.0-litre turbo flat four, 300 bhp", engine: "Front longitudinal flat four, 16 valves, belt-driven twin cams, turbocharged and intercooled, 34 mm intake restrictor",
+    mass: 1230, wf: 0.55, fs: 0.5, wb: 2.545, track: [1.57,1.57], yawK: 1.02, lockDeg: 30, redline: 7500, cyl: 4, flat: true,
+    cc: 1994, boreMM: 92, strokeMM: 75, compression: 9, restrictorMM: 34,
+    tq: [[1000,210],[2000,380],[3000,530],[3500,570],[4000,588],[4500,501],[5000,440],powerKnot(5500,300,'bhp'),[6500,315],[7500,260]], na: 0.42, boost: "turbo", spool: [2000,3750], lag: 0.36, als: true,
+    lever: "paddle", shiftUp: 0.05, shiftDown: 0.045, gears: [30/10,27/12,27/15,25/17,23/19,21/21], reverse: 39/11, final: 39/10,
+    discs: [316,316], asphaltDiscs: [368,326], pots: [4,4], asphaltPots: [6,6],
+    len: 4.425, width: 1.8, tyres: [205,205], aero: [0.93,0.42,0.42],
+    susp: {fF:1.9,fR:1.86,travel:0.165,droop:0.155,arbF:0.1,arbR:0.07,rcF:0.07,rcR:0.1,camF:-1.5,camR:-1.1,gainF:-12,gainR:-10,hcg:0.485,bias:0.62,Ie:0.15,toeF:-0.05,toeR:0.15},
+    asphalt: {springF:2.18,springR:2.12,drop:25,bias:2},
+    diff: {f:{type:"plate",pre:40,ramp:0.4,coast:0.18},c:{type:"active",T0:135,kT:0.36,kC:0.12,kS:57,kB:0.8,kSt:0.55,Tmax:3000,hb:1},r:{type:"plate",pre:75,ramp:0.55,coast:0.32}}, diffType: {f:"Mechanical plate limited slip",c:"Active epicyclic, 50:50",r:"Mechanical plate limited slip"},
+    note: "The flat four sits low and the saloon is long: it turns in crisply, rolls least and pulls hard from 3,000 rpm. The big boot wing keeps the rear planted on fast roads." },
+  { id: "katana_4t", name: "Katana 4T", num: 29,
+    period: {year:2005,model:"Mitsubishi Lancer WRC05",rating:"300 PS",rpm:5500,detail:"Season-opening mechanical differential configuration with paddle shift. A-5632 five-speed ratios use output reduction. Mitsubishi lists 1,800 mm width and 55 kgf·m.",links:["https://www.mitsubishi-motors.com/en/brand/motorsports/wrc/2005/","https://historicdb.fia.com/sites/default/files/car_attachment/1601042401/homologation_form_number_5632_group_a.pdf#page=157","https://au.motorsport.com/wrc/news/mitsubishi-launches-lancer-wrc05/1191313/"]},
+    drive: "Four-wheel drive, 50:50, mechanical differentials", motor: "2.0-litre turbo four, 300 PS", engine: "Front transverse inline four, iron block, tilted back, 16 valves, belt-driven twin cams, turbocharged and intercooled, 34 mm intake restrictor",
+    mass: 1230, wf: 0.57, fs: 0.5, wb: 2.6, track: [1.55,1.55], yawK: 1.05, lockDeg: 30, redline: 7500, cyl: 4,
+    cc: 1996, boreMM: 85.5, strokeMM: 86.9, compression: 9, restrictorMM: 34,
+    tq: [[1000,190],[2000,340],[2750,470],[3500,539.36575],[4500,450],powerKnot(5500,300,'PS'),[6500,312],[7500,255]], na: 0.42, boost: "turbo", spool: [2000,3500], lag: 0.36, als: true,
+    lever: "paddle", shiftUp: 0.05, shiftDown: 0.045, gears: [39/13,35/16,29/18,29/24,26/28], reverse: 39/13, final: 50/12,
+    discs: [300,300], asphaltDiscs: [370,328], pots: [4,4], asphaltPots: [6,4],
+    len: 4.36, width: 1.8, tyres: [205,205], aero: [0.86,0.42,0.41],
+    susp: {fF:1.95,fR:1.88,travel:0.16,droop:0.15,arbF:0.1,arbR:0.07,rcF:0.07,rcR:0.1,camF:-1.4,camR:-1,gainF:-12,gainR:-10,hcg:0.5,bias:0.63,Ie:0.15,toeF:-0.05,toeR:0.15},
+    asphalt: {final: 4, springF:2.14,springR:2.05,drop:25,bias:2},
+    diff: {f:{type:"plate",pre:40,ramp:0.5},c:{type:"plate",pre:60,ramp:0.4},r:{type:"plate",pre:80,ramp:0.55}}, diffType: {f:"Mechanical plate limited slip",c:"Epicyclic 50:50, mechanical plate limited slip",r:"Mechanical plate limited slip"},
+    note: "Paddle shift with five ratios. The mechanical centre couples the axles on the brakes, so finish the rotation early on tight entries." },
+  { id: "halvik_4t", name: "Halvik 4T", num: 30,
+    period: {year:2005,model:"Škoda Fabia WRC 05",rating:"221 kW",rpm:5500,detail:"Launch data gives 221 kW, 600 Nm, three active differentials and both disc packages. Six-speed ratios, final drive and active maps are estimates.",links:["https://www.crash.net/wrc/feature/113888/1/skoda-fabia-wrc-05-technical-specifications"]},
+    drive: "Four-wheel drive, 50:50, active differentials", motor: "2.0-litre turbo four, 221 kW", engine: "Front transverse inline four, long stroke, 20 valves, belt-driven twin cams, turbocharged and intercooled, 34 mm intake restrictor",
+    mass: 1230, wf: 0.57, fs: 0.5, wb: 2.462, track: [1.53,1.53], yawK: 0.97, lockDeg: 31, redline: 7200, cyl: 4,
+    cc: 1999, boreMM: 82.5, strokeMM: 93.5, compression: 8.7, restrictorMM: 34,
+    tq: [[1000,210],[2000,390],[2750,530],[3500,600],[4000,519],[4500,460],[5000,414],powerKnot(5500,221,'kW'),[6500,310],[7200,265]], na: 0.42, boost: "turbo", spool: [1750,3500], lag: 0.36, als: true,
+    lever: "paddle", shiftUp: 0.05, shiftDown: 0.045, gears: [2.92,2.17,1.74,1.42,1.18,1], reverse: 3.3, final: 3.83,
+    discs: [304,304], asphaltDiscs: [378,355], pots: [4,4], asphaltPots: [6,4], discThickness: [28,25], asphaltThickness: [32,28],
+    len: 4.002, width: 1.77, tyres: [205,205], aero: [0.92,0.38,0.42],
+    susp: {fF:1.89,fR:1.91,travel:0.15,droop:0.145,arbF:0.1,arbR:0.07,rcF:0.07,rcR:0.1,camF:-1.3,camR:-0.9,gainF:-12,gainR:-10,hcg:0.51,bias:0.63,Ie:0.15,toeF:-0.05,toeR:0.15},
+    asphalt: {springF:2.1,springR:2.06,drop:25,bias:2},
+    diff: {f:{type:"active",T0:60,kT:0.45,kC:0.2,kS:30,kB:0.4,kSt:0.8,Tmax:2000},c:{type:"active",T0:150,kT:0.35,kC:0.1,kS:60,kB:0.8,kSt:0.6,Tmax:3000,hb:1},r:{type:"active",T0:80,kT:0.5,kC:0.35,kS:40,kB:0.2,kSt:0.3,Tmax:2500}}, diffType: {f:"Active multi-plate, computer controlled",c:"Active multi-plate, 50:50, computer controlled",r:"Active multi-plate, computer controlled"},
+    note: "A long-stroke engine with the most torque here, all of it low down: short-shift it, because it runs out of breath above 6,500 rpm. Short and tall, quick to turn." },
+  { id: "caspen_4t", name: "Caspen 4T", num: 31,
+    period: {year:2008,model:"Citroën C4 WRC",rating:"315 bhp",rpm:5500,detail:"The 315 bhp specification uses mechanical axle LSDs and an active centre. Six-speed ratios, final drive, disc diameters and track clearance are estimates.",links:["https://tech-racingcars.wikidot.com/citroen-c4-i-wrc","https://www.ultimatecarpage.com/spec/2971/Citroen-C4-WRC.html"]},
+    drive: "Four-wheel drive, 50:50, active centre differential", motor: "2.0-litre turbo four, 315 bhp", engine: "Front transverse inline four, tilted back, 16 valves, belt-driven twin cams, turbocharged and intercooled, 34 mm intake restrictor",
+    mass: 1230, wf: 0.56, fs: 0.5, wb: 2.608, track: [1.598,1.598], yawK: 1.05, lockDeg: 30, redline: 7500, cyl: 4,
+    cc: 1998, boreMM: 85.5, strokeMM: 87, compression: 9, restrictorMM: 34,
+    tq: [[1000,230],[2000,460],[2750,569],[3500,548],[4500,476],powerKnot(5500,315,'bhp'),[6500,330],[7500,262]], na: 0.42, boost: "turbo", spool: [1600,2750], lag: 0.36, als: true,
+    lever: "paddle", shiftUp: 0.05, shiftDown: 0.045, gears: [2.92,2.17,1.74,1.42,1.18,1], reverse: 3.3, final: 4.17,
+    discs: [300,300], asphaltDiscs: [376,330], pots: [4,4], asphaltPots: [6,6],
+    len: 4.274, width: 1.8, tyres: [205,205], aero: [0.84,0.42,0.43],
+    susp: {fF:1.96,fR:1.92,travel:0.17,droop:0.155,arbF:0.1,arbR:0.07,rcF:0.07,rcR:0.1,camF:-1.5,camR:-1.1,gainF:-12,gainR:-10,hcg:0.505,bias:0.62,Ie:0.15,toeF:-0.05,toeR:0.1},
+    asphalt: {springF:2.2,springR:2.18,drop:30,bias:2},
+    diff: {f:{type:"plate",pre:50,ramp:0.5},c:{type:"active",T0:150,kT:0.35,kC:0.1,kS:60,kB:0.8,kSt:0.6,Tmax:3000,hb:1},r:{type:"plate",pre:70,ramp:0.55}}, diffType: {f:"Mechanical plate limited slip",c:"Active multi-plate, 50:50, computer controlled",r:"Mechanical plate limited slip"},
+    note: "Long wheelbase and a broad track. A strong midrange rewards shifting early. Open the steering as the mechanical front differential takes up drive." },
+  { id: "pellam_4t", name: "Pellam 4T", num: 32,
+    period: {year:2002,model:"Hyundai Accent WRC³",rating:"300 bhp",rpm:5300,detail:"The 520 Nm specification uses active front and centre differentials and a mechanical rear. The earlier Accent Xtrac set is a proxy for the unconfirmed WRC³ ratios.",links:["https://rallycars.com/cars/hyundai-accent-wrc/myspecs/","https://tech-racingcars.wikidot.com/hyundai-accent-lc-wrc2000"]},
+    drive: "Four-wheel drive, 50:50, active front and centre differentials", motor: "2.0-litre turbo four, 300 bhp", engine: "Front transverse inline four, 16 valves, belt-driven twin cams, turbocharged and intercooled, 34 mm intake restrictor",
+    mass: 1230, wf: 0.58, fs: 0.5, wb: 2.44, track: [1.55,1.55], yawK: 0.99, lockDeg: 30, redline: 7500, cyl: 4,
+    cc: 1998, boreMM: 84, strokeMM: 90, compression: 9.2, restrictorMM: 34,
+    tq: [[1000,180],[2000,320],[2750,450],[3500,520],[4300,470],powerKnot(5300,300,'bhp'),[6300,325],[7500,250]], na: 0.42, boost: "turbo", spool: [2000,3500], lag: 0.36, als: true,
+    lever: "sequential", shiftUp: 0.06, shiftDown: 0.05, gears: [36/12,30/14,29/18,25/19,19/17,24/25], reverse: 34/12, final: 31/15*44/17*19/18*21/27,
+    discs: [304,304], asphaltDiscs: [368,304], pots: [4,4], asphaltPots: [6,4],
+    len: 4.2, width: 1.77, tyres: [205,205], aero: [0.88,0.36,0.43],
+    susp: {fF:1.88,fR:1.9,travel:0.15,droop:0.145,arbF:0.1,arbR:0.07,rcF:0.07,rcR:0.1,camF:-1.25,camR:-0.9,gainF:-12,gainR:-10,hcg:0.49,bias:0.63,Ie:0.15,toeF:0,toeR:0.15},
+    asphalt: {springF:2.04,springR:2,drop:20,bias:2},
+    diff: {f:{type:"active",T0:60,kT:0.45,kC:0.2,kS:30,kB:0.4,kSt:0.8,Tmax:2000},c:{type:"active",T0:150,kT:0.35,kC:0.1,kS:60,kB:0.8,kSt:0.6,Tmax:3000,hb:1},r:{type:"plate",pre:70,ramp:0.55}}, diffType: {f:"Active multi-plate, computer controlled",c:"Active multi-plate, 50:50, computer controlled",r:"Mechanical plate limited slip"},
+    note: "Short wheelbase and long overhangs: lively and willing to rotate, but it needs a calm hand over fast crests. The least torque of these cars, so keep it above 3,500 rpm." }
 ];
 // ---- Rally2 cars ----
 // Original cars. Each one's size follows the published figures of a real 2020s Rally2 car of the same body type (length,
@@ -12340,7 +12506,7 @@ for (const S of CARS) {
   const pk = Math.max(...S.tq.map(p => p[1])); S.tmax = pk; S.turbo = S.boost === 'turbo' ? 0.8 : S.boost === 'twin' ? 0.6 : S.boost === 'sc' ? 0.3 : 0; }
 // steering lock at the road wheels: a rally car's rack (about 12:1, one and a half to two turns lock to lock) gives
 // 22-30 degrees each way; the figures above were drawn with more, so each keeps its character a little nearer that
-for (const S of CARS) if (S.cls !== 'SP') S.lock = Math.round(S.lock * 0.87 * 1000) / 1000; // (the special vehicles' locks are their own, from their turning circles)
+for (const S of CARS) if (S.lockDeg != null) S.lock = S.lockDeg * Math.PI / 180; else if (S.cls !== 'SP') S.lock = Math.round(S.lock * 0.87 * 1000) / 1000; // (the special vehicles' locks are their own, from their turning circles)
 // the handbrake: a World Rally Car's active centre differential cuts the rear drive while the handbrake is pulled (one
 // with plain mechanical differentials has no clutch to open), and a
 // Rally2 car's handbrake opens a clutch in its rear drive, so the front wheels keep pulling through a hairpin (see the
@@ -12393,7 +12559,7 @@ function engineRating(S) {
 function inspectionMotor(S) {
   if (!S.cc) return S.motor.charAt(0).toLowerCase() + S.motor.slice(1);
   const p = engineRating(S);
-  return `${S.cc} cc · ${+(p.watts/1000).toFixed(1)} kW @ ${p.rpm} · ${+p.nm.toFixed(1)} Nm @ ${p.torqueRpm} rpm`;
+  return `${S.cc} cc · ${+(p.watts/1000).toFixed(1)} kW @ ${Math.round(p.rpm)} · ${+p.nm.toFixed(1)} Nm @ ${p.torqueRpm} rpm`;
 }
 // boost: turbos need exhaust flow (revs and throttle) and take time to spool; anti-lag holds them spun up off throttle;
 // a Roots supercharger is driven by the crank so boost tracks revs instantly; the twin-charged engine uses its
@@ -12498,7 +12664,7 @@ const SUSP_TYPE = {
   veloce_hr: ['strut', 'strut'], sentai_gt4: ['strut', 'strut'], acrobat_2t: ['strut', 'strut'], katana_evo: ['strut', 'multi'],
   bastion_rs: ['strut', 'semi'], kaiser_3r: ['strut', 'semi'], ronin_tx: ['strut', 'strut'], hiryu_18t: ['strut', 'strut'],
   esker_kr: ['strut', 'trailing'], corvid_f2: ['strut', 'trailing'], quintel_20: ['strut', 'trailing'], sorrel_ve: ['strut', 'twist'],
-  pavane_2s: ['strut', 'strut'], torvo_20: ['strut', 'twist'], linnet_20v: ['strut', 'twist'], rhodon_kx: ['strut', 'twist'],
+  pavane_2s: ['strut', 'multi'], torvo_20: ['strut', 'twist'], linnet_20v: ['strut', 'twist'], rhodon_kx: ['strut', 'twist'],
   xebec_24v: ['wishbone', 'strut'], lugger_18: ['wishbone', 'wishbone'], tartane_16v: ['strut', 'strut'], pinnace_20: ['strut', 'live'],
   shallop_22: ['strut', 'live'], carrack_24: ['wishbone', 'live'], felucca_14t: ['wishbone', 'wishbone'], barque_21t: ['strut', 'strut'],
   ketch_30: ['strut', 'semi'], galliot_v8: ['wishbone', 'semi'], yawl_20t: ['wishbone', 'beam'], polacca_v4: ['wishbone', 'beam'],
@@ -12847,12 +13013,17 @@ function brakeHW(S) {
     // Hardware is chosen once in carSetup. Areas are per side of
     // an opposed caliper. Keep class estimates for unrecorded bores.
     const road = S.tyreC?.fam === 'tarmac';
+    const pots = road && S.asphaltPots || S.pots;
+    const thick = road && S.asphaltThickness || S.discThickness;
+    const vents = road && S.asphaltVents || S.discVents;
     const discs = road && S.asphaltDiscs || S.discs;
     const bores = road && S.asphaltCalipers || S.calipers;
     H = H.map((base,i) => {
       const pair = bores?.[i];
       const area = pair ? pair.reduce((sum,d)=>sum+d*d,0)*Math.PI/4e6 : base[3];
-      return [discs[i]/1000, base[1], pair ? 2*pair.length : S.pots?.[i] || base[2], area, 1];
+      const vented = vents?.[i] ?? (S.cls==='F2' ? base[4] : 1);
+      const thickness = thick?.[i] ? thick[i]/1000 : vented && !base[4] ? .022 : base[1];
+      return [discs[i]/1000, thickness, pair ? 2*pair.length : pots?.[i] || base[2], area, vented];
     });
   }
   if (!H) { const rim = S.tyreSize ? +((String(S.tyreSize[0]).match(/-(\d+)/) || [0, 15])[1]) : 15, d = rim <= 13 ? 0.254 : rim <= 14 ? 0.268 : 0.280;
@@ -13087,7 +13258,10 @@ function carSetup(S) {
   // stops); front and rear set apart tilt the body (rake)
   const rhF = sp.rhF || 0, rhR = sp.rhR || 0, dcg = rhF * S.wf + rhR * (1 - S.wf); sp.hcg += dcg;
   const lstat = sp.hcg - WH.R;
-  const corner = front => ms * 9.81 * (front ? S.wf : 1 - S.wf) / 2;
+  const corner = front => {
+    const share = front ? S.wf : 1-S.wf;
+    return S.period ? 9.81 * (mT*share/2 - MW[front ? 0 : 2]) : ms * 9.81 * share / 2;
+  };
   // the springs set the ride frequency (fF, fR): the car's own figures are its gravel settings, and a rally car runs soft
   // on gravel so its wheels follow the bumps, about 1.3-1.5 Hz with the tyre's give (from the springs crews fit, 22-30
   // N/mm on a car of this weight); RIDE takes the figures down to that
@@ -13097,7 +13271,7 @@ function carSetup(S) {
   // (set by the setup's clicks, else from the ride's damping ratios, so dampers stay matched to the springs)
   const W = [[a, twF, 1, 1], [a, -twF, -1, 1], [-b, twR, 1, 0], [-b, -twR, -1, 0]].map(([lz, lx, side, front], i) => {
     const k0 = kOf(front), k = (front ? sp.kF : sp.kR) || k0, F = corner(front), cc = 2 * Math.sqrt(k0 * F / 9.81), cb0 = cc * sp.zB, cb = (front ? sp.cbF : sp.cbR) || cb0, rh = front ? rhF : rhR;
-    return { lz, lx, side, front: !!front, k, k0, kb: k0 / (RIDE_K * RIDE_K), cb, cfb: (front ? sp.cfF : sp.cfR) || cb * DAMP_FAST[0], cr: (front ? sp.crF : sp.crR) || cc * sp.zR, crf: ((front ? sp.crF : sp.crR) || cc * sp.zR) * DAMP_FAST[1], cb0, cbs: cb0 / RIDE_K, c0: F / k, d0: (F + MW[i] * 9.81) / (WH.kt * NT[i]), F0: F,
+    return { lz, lx, side, front: !!front, k, k0, kb: k0 / (RIDE_K * RIDE_K), cb, cfb: (front ? sp.cfF : sp.cfR) || cb * DAMP_FAST[0], cr: (front ? sp.crF : sp.crR) || cc * sp.zR, crf: ((front ? sp.crF : sp.crR) || cc * sp.zR) * DAMP_FAST[1], cb0, cbs: cb0 / RIDE_K, c0: F / k, d0: (F + MW[i] * 9.81) / (WH.kt * NT[i] * (S.period && S.ktAx ? S.ktAx[front?0:1] : 1)), F0: F,
       travel: Math.max(0.04, sp.travel + rh), droop: Math.max(0.03, sp.droop - rh), lst: (S.tyRref ? sp.hcg - S.tyRref[front ? 0 : 1] : lstat) - dcg + rh };
   });
   const kd = (W[0].kb + W[2].kb) / 2;
@@ -13309,7 +13483,14 @@ const TYRE_FIT_CAR = {
   corbeau_maxi: { g: [tz('195/65-15', 6.5), tz('235/60-15', 8)], t: [tz('235/45-15', 8.5, 595, 238, 210), tz('285/40-15', 10, 610, 291, 260)] },
   // Group A
   veloce_hr: {}, sentai_gt4: { mousse: true }, acrobat_2t: { mousse: true }, katana_evo: { t: [tz('225/40-18', 8)], mousse: true }, bastion_rs: { mousse: true },
-  kaiser_3r: { g: [tz('195/65-15', 6.5)], t: [tz('225/50-16', 8)] }, ronin_tx: { g: [tz('195/65-15', 6.5)], t: [tz('205/50-16', 7)] }, hiryu_18t: { g: [tz('195/65-15', 6.5)], t: [tz('205/50-16', 7)] },
+  kaiser_3r: { g: [tz('195/65-15', 7)], t: [tz('235/40-16', 9, 590, 235)] }, ronin_tx: { g: [tz('195/70-16', 7)], t: [tz('205/50-16', 7)] }, hiryu_18t: { g: [tz('195/65-15', 6.5)], t: [tz('205/50-16', 7)] },
+  // Rim choices for individual kit cars. Approximate rally section profiles.
+  esker_kr: { t: [tz('225/45-17', 8)] },
+  corvid_f2: { g: [tz('195/65-15', 7)] },
+  sorrel_ve: { g: [tz('195/65-15', 7)], t: [tz('215/40-18', 8)] },
+  pavane_2s: { t: [tz('215/45-17', 7.5)] },
+  torvo_20: { t: [tz('215/40-18', 8)] },
+  linnet_20v: { g: [tz('195/65-15', 6)], t: [tz('215/45-17', 7.5)] },
   // World Rally Cars: the last of them ran without the mousse (banned from 2008)
   caspen_4t: { mousse: false },
   // Group 4: tarmac on the period's 13-inch (16/53 and 20/53 in the makers' metric sizes) and 15-inch racing radials
@@ -13624,9 +13805,18 @@ function diffOf(q0, s) {
 }
 // the final drives on offer: the car's own and longer and shorter ones around it
 const FD_STEPS = [0.88, 0.92, 0.96, 1, 1.04, 1.08, 1.12];
-const finalDrives = S => FD_STEPS.map(k => S.cc && k === 1 ? S.final : Math.round(S.final * k * 1000) / 1000);
+function finalDrives(S) {
+  const choices=FD_STEPS.map(k => S.cc && k === 1 ? S.final : Math.round(S.final*k*1000)/1000);
+  if (S.asphalt?.final && !choices.includes(S.asphalt.final)) {
+    choices.push(S.asphalt.final);
+    choices.sort((a,b)=>a-b);
+  }
+  return choices;
+}
 // top speed at the rev limit in top gear (km/h) on a final drive
-const topSpeed = (S, fd) => S.redline * Math.PI / 30 * wheelOf(S).R / (S.gears[S.gears.length - 1] * fd * gearK(S)) * 3.6;
+const driveRadius = S => S.tyRAx ? S.fs*S.tyRAx[0]+(1-S.fs)*S.tyRAx[1] : wheelOf(S).R;
+const gearSpeed = (S, fd, ratio) => S.redline*Math.PI/30*driveRadius(S)*3.6/(ratio*fd*gearK(S));
+const topSpeed = (S, fd) => gearSpeed(S,fd,S.gears[S.gears.length-1]);
 // the tyres for a stage's surface and weather: env { surface, air (°C), wet (0 dry to 1 soaked) }
 // (L: the stage's layers, their shares along the line, if known: a winter tarmac stage with much ice or packed snow
 // takes studs, with snow or slush a winter tyre; a mixed stage takes the tyres of the surface it has most of)
@@ -13652,19 +13842,41 @@ const tyresFor = (S, surface) => S && S.tyDesign ? [ty61Reg(S.tyDesign)] : S && 
 // is raised, as crews raise theirs there (about 35 mm, more travel before the bump stops), on softer springs and
 // softer fast bump for the rocks and holes, and a snorkel takes the engine's air from the roof
 function setupRec(S, env) {
-  const b = setupBase(S), su = JSON.parse(JSON.stringify(b)), f = S.formula ? 'own' : env.surface;
-  if (f === 'tarmac') {
+  // setupBase already allocates a fresh record and differential maps.
+  const b = setupBase(S), su = {...b}, f = S.formula ? 'own' : env.surface;
+  if (!S.asphalt && f === 'tarmac') {
     su.kF = b.kF * 2.1; su.kR = b.kR * 2.1; su.rhF = -20; su.rhR = -20;
     for (const k of ['bF', 'bR', 'fbF', 'fbR', 'rF', 'rR']) su[k] = CLICK_MID + 5;
     su.aF = b.aF * 1.6; su.aR = b.aR * 1.6; su.camF = b.camF - 1; su.camR = b.camR - 0.5; su.bias = b.bias + 2; su.fd = S.cc ? S.final : finalDrives(S)[2];
   } else if (f === 'snow') {
     su.kF = b.kF * 0.95; su.kR = b.kR * 0.95; su.rhF = 10; su.rhR = 10; su.bias = b.bias - 2;
-  } else if (f === 'mixed') { // a compromise: the gravel car a little lower, stiffer and better braked at the front
+  } else if (!S.asphalt && f === 'mixed') { // a compromise: the gravel car a little lower, stiffer and better braked at the front
     su.kF = b.kF * 1.35; su.kR = b.kR * 1.35; su.rhF = -10; su.rhR = -10; for (const k of ['bF', 'bR', 'fbF', 'fbR', 'rF', 'rR']) su[k] = CLICK_MID + 2;
     su.aF = b.aF * 1.25; su.aR = b.aR * 1.25; su.camF = b.camF - 0.5; su.bias = b.bias + 1;
   }
   // (a tarmac stage in winter: snow, slush or ice on it take a softer car, nearer the gravel setup)
-  if (f === 'tarmac' && env.lay && env.lay.snow + env.lay.ice + env.lay.slush > 0.1) { su.kF = b.kF * 1.5; su.kR = b.kR * 1.5; su.rhF = -10; su.rhR = -10; su.aF = b.aF * 1.3; su.aR = b.aR * 1.3; su.bias = b.bias; }
+  if (!S.asphalt && f === 'tarmac' && env.lay && env.lay.snow + env.lay.ice + env.lay.slush > 0.1) { su.kF = b.kF * 1.5; su.kR = b.kR * 1.5; su.rhF = -10; su.rhR = -10; su.aF = b.aF * 1.3; su.aR = b.aR * 1.3; su.bias = b.bias; }
+  // Interpolate the car's two base setups for mixed roads and winter asphalt.
+  // The square root of the wheel-rate ratio preserves damping ratio at fixed mass.
+  if (S.asphalt && (f === 'mixed' || f === 'tarmac')) {
+    const A = S.asphalt, L = env.lay || {};
+    const wintry = (L.snow||0)+(L.ice||0)+(L.slush||0) > .1;
+    const blend = f === 'mixed' ? clamp(1-(L.gravel ?? .5),.2,.8) : wintry ? .45 : 1;
+    const drop = 5*Math.round(A.drop*blend/5);
+    su.rhF = su.rhR = -drop;
+    su.bias = b.bias + (wintry ? 0 : Math.round(A.bias*blend));
+    for (const axle of ['F','R']) {
+      const scale = 1 + (A['spring'+axle]-1)*blend;
+      su['k'+axle] = b['k'+axle]*scale;
+      su['a'+axle] = b['a'+axle]*(1+.55*(scale-1));
+      const clicks = Math.round(Math.log(scale)/ (2*Math.log(CLICK)));
+      su['b'+axle] = su['r'+axle] = CLICK_MID+clicks;
+      su['fb'+axle] = CLICK_MID+Math.round(clicks*.65);
+      const cam = axle === 'F' ? 1 : S.suspT[1] === 'twist' ? .25 : .5;
+      su['cam'+axle] = Math.round(10*(b['cam'+axle]-cam*blend))/10;
+    }
+    su.fd = blend >= .75 && A.final || S.final;
+  }
   if (env.safari && f === 'gravel' && !S.formula) { su.rhF = 35; su.rhR = 35; su.kF = b.kF * 0.9; su.kR = b.kR * 0.9; su.fbF = su.fbR = CLICK_MID - 2; su.snk = 1; }
   for (const a in su.diff) if (su.diff[a].k === 'lockable') su.diff[a].lock = a === 'c' ? (f === 'tarmac' ? 0 : 1) : f === 'snow' ? 1 : 0;
   su.c = tyreFor(env, S); su.pF = su.pR = coldFor(su.c, env.air, S); if (S.tyDesign) ty61Cold(su, env, S); // (round 61: each axle's own)
@@ -13685,6 +13897,16 @@ function setupSpec(S, su, env) {
   // pressure and a softer compound cut more easily on stones)
   const TW = tyreWheelFor(S, key);
   if (TW) Object.assign(E, { tyWheel: TW.wheel, _wh: null, _tb: null, ktAx: TW.ktAx, tySh: TW.sh, tyres: TW.sh.map(h => Math.round(h.W * 1000)), rollR: S.cc ? TW.wheel.R : S.rollR || WHEEL.R, mousse: TW.sh[0].mousse });
+  // Reuse the solver's independent axle radii and inertia for staggered tyres.
+  if (S.period && TW) {
+    const [a,b] = TW.sh;
+    TW.wheel.IAx = [a.I,b.I];
+    if (a.R0 !== b.R0) {
+      E.tyRAx = [a.R0,b.R0];
+      E.tyRref = E.tyRAx;
+      E._wha = null;
+    }
+  }
   if (C && C.own && su.c !== key) ty61Cold(su, env, S); // (round 61: a setup saved for other tyres takes its own tyres' pressures)
   E.tyreKey = key; E.tyreC = C; E.pCold = [su.pF, su.pF, su.pR, su.pR]; E.pSet = env.air != null ? env.air : 15; E.pOpt = tyrePopt(C);
   E.punct = E.pCold.map(p => clamp(Math.pow(1.75 / p, 2.5), 0.5, 2.5) * C.cut);
@@ -13712,10 +13934,10 @@ function settleCar(c, S, T) {
   // higher over it)
   const gSol = (x, z) => { const g0 = gAt(x, z); return Math.max(g0, solidUnder(T, info.i, x, z, g0 + 5, undefined, undefined, undefined, R).y); };
   // (a bogie stands on the ground under both its tyres, its beam sharing them out)
-  const wheelAt = (G, Ls) => { const x = c.x + M[0] * G.lx + M[6] * G.lz - Ls * M[3], z = c.z + M[2] * G.lx + M[8] * G.lz - Ls * M[5], g = TD && !G.front ? beamGround(gSol(x + M[6] * TD.d, z + M[8] * TD.d), gSol(x - M[6] * TD.d, z - M[8] * TD.d), TD).g : gSol(x, z);
+  const wheelAt = (G, Ls) => { const radius = S.period && S.tyRAx ? S.tyRAx[G.front?0:1] : R; const x = c.x + M[0] * G.lx + M[6] * G.lz - Ls * M[3], z = c.z + M[2] * G.lx + M[8] * G.lz - Ls * M[5], g = TD && !G.front ? beamGround(gSol(x + M[6] * TD.d, z + M[8] * TD.d), gSol(x - M[6] * TD.d, z - M[8] * TD.d), TD).g : gSol(x, z);
     const sx = (gAt(x + 0.2, z) - gAt(x - 0.2, z)) / 0.4, sz = (gAt(x, z + 0.2) - gAt(x, z - 0.2)) / 0.4, nl = Math.hypot(sx, 1, sz), n = [-sx / nl, 1 / nl, -sz / nl];
-    const na = n[0] * M[0] + n[1] * M[1] + n[2] * M[2], d = (R - rt) * Math.sqrt(Math.max(0, 1 - na * na)) + rt;
-    return { x, z, g, n, h: (d - G.d0) / n[1] }; };
+    const na = n[0] * M[0] + n[1] * M[1] + n[2] * M[2], d = (radius - rt) * Math.sqrt(Math.max(0, 1 - na * na)) + rt;
+    return { x, z, g, n, radius, h: (d - G.d0) / n[1] }; };
   let th = K.pitch0, ph = 0, gs = null;
   for (let it = 0; it < 4; it++) { // (where each wheel stands depends on the lie of the body: a few rounds settle it)
     bodyAxes(quatOf(c.psi, th, ph), M); gs = K.W.map(G => wheelAt(G, G.lst));
@@ -13745,7 +13967,7 @@ function settleCar(c, S, T) {
   }
   c.w = K.W.map((G, i) => { const q = gs[i], L = Ls[i], yw = q.g + q.h;
     return { omega: 0, ux: 0, uy: 0, L, Ld: 0, yw, g: q.g, gPrev: q.g, gRaw: q.g, comp: G.lst + G.c0 - L, Fz: G.F0 + K.MW[i] * 9.81, Fx: 0, Fy: 0, fF: 0, fL: 0,
-      delta: 0, lean: 0, lb: 0, slipL: 0, slipT: 0, rho: 0, surf: 'gravel', x: q.x, z: q.z, n: q.n.slice(), q: [q.x - q.n[0] * (R - G.d0), yw - q.n[1] * (R - G.d0), q.z - q.n[2] * (R - G.d0)], penP: G.d0, pm: 0, em: 0, stopV: 0 }; });
+      delta: 0, lean: 0, lb: 0, slipL: 0, slipT: 0, rho: 0, surf: 'gravel', x: q.x, z: q.z, n: q.n.slice(), q: [q.x - q.n[0] * (q.radius - G.d0), yw - q.n[1] * (q.radius - G.d0), q.z - q.n[2] * (q.radius - G.d0)], penP: G.d0, pm: 0, em: 0, stopV: 0 }; });
   c.yb = Y; c.y = Y - K.sp.hcg; c.Q = Q; c.pitch = th; c.roll = ph;
   const sn = Math.sin(c.psi), cs = Math.cos(c.psi), u = c.u || 0, v = c.v || 0;
   c.V = [u * sn + v * cs, 0, u * cs - v * sn]; c.Wv = [0, c.r || 0, 0];
@@ -15486,7 +15708,7 @@ function ae66Crumb(tr, r, vx, vz, t) {
 function stepCar(c, S, inp, dt, T, opts) {
   const g = 9.81, K = carSetup(S), m = K.m, SP = K.sp, DF = K.df, WH = wheelOf(S), R0 = WH.R, Iw = WH.I, mw = WH.mu, ms = K.ms, W = c.w, hold = !!(opts && opts.hold), wetK = T.wet || 0;
   const IW = K.IW, MW = K.MW, TD = S.tandem; // (each corner's spinning inertia and unsprung mass; a rear bogie: see wheelOf)
-  const RAX = S.tyRAx ? [S.tyRAx[0], S.tyRAx[0], S.tyRAx[1], S.tyRAx[1]] : null, R0m = R0, TKX = S.tyTk || null, POX = S.pOptAx ? [S.pOptAx[0], S.pOptAx[0], S.pOptAx[1], S.pOptAx[1]] : null; // (round 61: a build's own tyres - each axle's radius, working pressure, heat, cooling and wear)
+  const RAX = S.tyRAx ? (K.axleR || (K.axleR = [S.tyRAx[0], S.tyRAx[0], S.tyRAx[1], S.tyRAx[1]])) : null, R0m = R0, TKX = S.tyTk || null, POX = S.pOptAx ? [S.pOptAx[0], S.pOptAx[0], S.pOptAx[1], S.pOptAx[1]] : null; // (round 61: a build's own tyres - each axle's radius, working pressure, heat, cooling and wear)
   // damage: D with damage on (the body crushes), DR when parts break too
   const D = c.dmg && c.dmg.mode !== 'off' ? c.dmg : null, DR = D && D.mode === 'real' ? D : null;
   if (D && S.punct) D.punct = S.punct; // (how readily the tyres puncture, from their pressures and compound)
@@ -15906,7 +16128,7 @@ function stepCar(c, S, inp, dt, T, opts) {
   if (S.rigidC) c.hbc = hbCut ? 0 : Math.min(1, (c.hbc != null ? c.hbc : 1) + dt / 0.2);
   // (round 61: a four-wheel-drive car on tyres of different sizes front and rear has its two final drives geared apart,
   // so each axle turns at the road's speed - gA, each axle's radius against the one its gearing is reckoned at)
-  const gA = RAX && S.fs > 0 && S.fs < 1 ? [RAX[0] / (S.fs * RAX[0] + (1 - S.fs) * RAX[2]), RAX[2] / (S.fs * RAX[0] + (1 - S.fs) * RAX[2])] : null;
+  const gA = RAX && S.fs > 0 && S.fs < 1 ? (K.axleG || (K.axleG = [RAX[0]/driveRadius(S), RAX[2]/driveRadius(S)])) : null;
   const kk = gA ? [kF * gA[0], kF * gA[0], kR * gA[1], kR * gA[1]] : [kF, kF, kR, kR], fsOn = kF > 0 && kR > 0, shF = kF / Math.max(1e-6, kF + kR);
   const k2 = 2 * kk[0] * kk[0] + 2 * kk[2] * kk[2];
   // (the driven wheels' inertia as the clutch and the couplings see it: each axle's own, a bogie's two wheels together)
@@ -17887,10 +18109,17 @@ function racingLine(T) {
 // what a whole car holds at the limit; on gravel and snow a car holds more, about 0.9 and 0.85, leaning on tyres whose
 // grip holds on past its peak in a big slide - crews driven to that spun more and were slower)
 const paceGrip = mu => clamp(0.878 - 0.084 * mu, 0.7, 0.92);
+// At the limit, front normal force falls by Fx*h/wb, rear increases by it.
+function paceTraction(S,mu,m,g,h) {
+  const force = mu*m*g;
+  if (S.fs>0 && S.fs<1) return force;
+  if (S.period && S.fs===1) return force*S.wf/(1+mu*h/S.wb);
+  return force*(1-S.wf)/Math.max(.5,1-mu*h/S.wb);
+}
 function driveForce(S, v) {
-  const R0 = wheelOf(S).R, eta = 0.88; let best = 0;
+  const R0 = S.period ? driveRadius(S) : wheelOf(S).R, eta = S.period ? carSetup(S).eta : 0.88, k = gearK(S); let best = 0;
   for (const gr of S.gears) {
-    const G = gr * S.final * gearK(S); let rpm = v / R0 * G * 30 / Math.PI; if (rpm > S.redline) continue;
+    const G = gr * S.final * k; let rpm = v / R0 * G * 30 / Math.PI; if (rpm > S.redline) continue;
     rpm = Math.max(rpm, gr === S.gears[0] ? S.redline * 0.62 : S.idle || 1000); // a slipping clutch holds the revs up from a standstill
     const boost = S.boost === 'turbo' ? smooth(S.spool[0], S.spool[1], rpm) : S.boost === 'twin' ? Math.max(smooth(S.spool[0], S.spool[1], rpm), 0.85 * (1 - smooth(4500, 5500, rpm))) : 1;
     best = Math.max(best, engineTorque(S, rpm, boost) * G * eta / R0);
@@ -17901,7 +18130,21 @@ function driveForce(S, v) {
 // would fit for the stage)
 const _paceMix = { n: 0, k: [], w: [], wet: 0, pool: 0, trk: 0, main: '' };
 function stagePace(T, S, wet, tyre) {
-  wet = clamp(wet || 0, 0, 1); const key = S.id + ':' + wet.toFixed(2) + ':' + (T.lay ? T.lay.ver : 0) + ':' + (tyre || ''); const C = T.paceCache || (T.paceCache = {}); if (C[key]) return C[key];
+  // A stage can have both a baseline and a user's configured car.
+  wet = clamp(wet || 0, 0, 1);
+  const fit = !S.period ? '' : S.setup ?
+    ':'+[S.final,S.tyreKey,S.susp.rhF,S.susp.rhR,S.susp.bias,S.susp.brake].join('/') :
+    ':stock/'+T.surface+'/'+T.air;
+  const key = S.id + fit + ':' + wet.toFixed(2) + ':' + (T.lay ? T.lay.ver : 0) + ':' + (tyre || '');
+  const C = T.paceCache || (T.paceCache = {});
+  if (C[key]) return C[key];
+  if (S.period && !S.setup) {
+    const env={surface:T.surface,air:T.air ?? 15,wet,lay:T.lay?.sum,safari:!!(T.bio && T.bio.fesh>=.12)};
+    const setup=setupRec(S,env);
+    if (tyre) setup.c=tyre;
+    S=setupSpec(S,setup,env);
+  }
+  if (S.period && !tyre) tyre=S.tyreKey;
   // (tyre: a compound to measure the pace on, else the engineer's choice)
   const fam = T.lay ? TYRE_C[tyre || tyreFor({ surface: T.surface, air: T.air, wet, lay: T.lay.sum }, S)].fam : null, iceK = iceGrip(T.air != null ? T.air : 15, fam === 'snow' || fam === 'stud');
   const layMu = (p, dist, lat) => { const M = surfMix(T, p.surf || T.surface, true, dist, lat, p.w, _paceMix, p.x + Math.cos(p.h) * lat, p.z - Math.sin(p.h) * lat); let mu = 0;
@@ -17911,7 +18154,7 @@ function stagePace(T, S, wet, tyre) {
   // (the air up at the stage: thinner high up, for the wings, the drag and the engine's breath: see engineSys)
   const rhoA = T.rho || 1.2, EL = engLayout(S), pa = T.pa != null ? T.pa : 1, kAlt = EL.restr ? pa : EL.blown ? 1 - 0.3 * (1 - pa) : pa;
   // (a body that lifts at speed, aero[1] below zero, loses grip as the driving model's does)
-  const down = 0.5 * rhoA * S.aero[1], drag = 0.5 * rhoA * S.aero[0], vTop = S.redline * Math.PI / 30 / (S.gears[S.gears.length - 1] * S.final * gearK(S)) * wheelOf(S).R;
+  const down = 0.5 * rhoA * S.aero[1], drag = 0.5 * rhoA * S.aero[0], vTop = S.period ? topSpeed(S,S.final)/3.6 : S.redline * Math.PI / 30 / (S.gears[S.gears.length - 1] * S.final * gearK(S)) * wheelOf(S).R;
   const mu = new Float64Array(n), muB = new Float64Array(n), crr = new Float64Array(n), vmax = new Float64Array(n), v = new Float64Array(n);
   for (let k = 0; k < n; k++) {
     const p = P[a0 + k], surf = p.surf || T.surface, TY = TYRE[surf] || TYRE.gravel, dist = (a0 + k) * STEP;
@@ -17949,10 +18192,9 @@ function stagePace(T, S, wet, tyre) {
   // the driving aids and the racing line measure the car against)
   const vb = v.slice();
   // driving: from a standing start, as hard as the engine and the driven wheels allow
-  const rearShare = 1 - S.wf, trac4 = S.fs > 0 && S.fs < 1;
   let vk = 0, t = 0; const cum = new Float32Array(k1 - k0 + 1);
   for (let k = k0; k < k1; k++) {
-    const muL = mu[k] * (g + down * vk * vk / m) / g, traction = trac4 ? muL * m * g : muL * m * g * rearShare / Math.max(0.5, 1 - muL * h / S.wb);
+    const muL = mu[k] * (g + down * vk * vk / m) / g, traction = paceTraction(S,muL,m,g,h);
     const acc = (Math.min(driveForce(S, vk) * kAlt, traction * latLeft(k, vk)) - drag * vk * vk) / m - crr[k] * g - g * grade(k);
     const vn = Math.min(v[k + 1], Math.sqrt(Math.max(0.25, vk * vk + 2 * acc * L.ds[k])));
     t += L.ds[k] / Math.max(0.5, (vk + vn) / 2); cum[k - k0 + 1] = t; vk = vn; v[k + 1] = vn;
@@ -19616,8 +19858,8 @@ function cuSpec(B0, id) {
   const zc = mz / m, yc = my / m, wf = clamp(1 + zc / wb, 0.25, 0.8), a = wb * (1 - wf), b = wb * wf;
   let I = bare.I + bare.m * (bare.z - zc) * (bare.z - zc); for (const p of P) I += p.m * (p.z - zc) * (p.z - zc) + p.own;
   const S = JSON.parse(JSON.stringify(S0, (k, v) => k.startsWith('_') ? undefined : v));
-  for (const k of ['hull', 'epos', 'diffType', 'cc', 'compression', 'strokeMM', 'boreMM', 'restrictorMM']) delete S[k];
-  if (B.brakes !== 'stock') for (const k of ['discs','asphaltDiscs','pots','calipers','asphaltCalipers']) delete S[k];
+  for (const k of ['hull', 'epos', 'diffType', 'cc', 'compression', 'strokeMM', 'boreMM', 'restrictorMM', 'period', 'asphalt', 'lockDeg']) delete S[k];
+  if (B.brakes !== 'stock') for (const k of ['discs','asphaltDiscs','pots','calipers','asphaltCalipers','asphaltPots','discThickness','asphaltThickness','discVents','asphaltVents']) delete S[k];
   const turbo = B.asp === 'turbo' || B.asp === 'biturbo' || B.asp === 'twin', tk = CU_TECH[B.tech], dz = B.fuel === 'diesel';
   Object.assign(S, { id, name: B.name, num: B.num, cls: S0.cls, cu: B, body: S0.id, mass: Math.round(m), wf: cuR3(wf), yawK: cuR3(clamp(I / (m * a * b), 0.6, 1.6)),
     cyl: B.cyl, litres: B.litres, tq: E.tq, tmax: E.tmax, redline: E.red, idle: E.idle, boost: B.asp === 'na' ? 'na' : B.asp === 'sc' ? 'sc' : B.asp === 'twin' ? 'twin' : 'turbo',
@@ -19637,7 +19879,7 @@ function cuSpec(B0, id) {
   // the drive and its differentials: each as the body's car had it if left so, else as chosen; the centre's for
   // four-wheel drive (none at all, the axles turning together, if locked; cut by the handbrake if chosen)
   S.fs = B.drive === 'FWD' ? 1 : B.drive === 'RWD' ? 0 : B.split;
-  const DF = { open: { type: 'open', pre: 15 }, viscous: { type: 'viscous', pre: 20, vc: 140 }, plate: { type: 'plate', pre: 60, ramp: 0.55, coast: 0.35 }, locked: { type: 'locked', pre: 1e6 } }, DC = { open: { type: 'open', pre: 10 }, viscous: { type: 'viscous', pre: 30, vc: 2000 }, plate: { type: 'plate', pre: 100, ramp: 0.4 }, active: WRC_ACTIVE.c };
+  const DF = { open: { type: 'open', pre: 15 }, viscous: { type: 'viscous', pre: 20, vc: 140 }, plate: { type: 'plate', pre: 60, ramp: 0.55, coast: 0.35 }, locked: { type: 'locked', pre: 1e6 } }, DC = { open: { type: 'open', pre: 10 }, viscous: { type: 'viscous', pre: 30, vc: 2000 }, plate: { type: 'plate', pre: 100, ramp: 0.4 }, active: {type:"active",T0:150,kT:.35,kC:.10,kS:60,kB:.80,kSt:.60,Tmax:3000,hb:1} };
   const d0 = S0.diff || {}; S.diff = {}; delete S.rigidC;
   if (S.fs > 0) S.diff.f = same('fdiff') && d0.f && S0.fs > 0 ? d0.f : DF[B.fdiff]; if (S.fs < 1) S.diff.r = same('rdiff') && d0.r && S0.fs < 1 ? d0.r : DF[B.rdiff];
   if (B.drive === 'AWD') { if (same('cdiff') && K0.drive === 'AWD') { if (S0.rigidC) S.rigidC = true; if (d0.c) S.diff.c = d0.c; } else if (B.cdiff === 'locked') S.rigidC = true; else S.diff.c = DC[B.cdiff]; }
@@ -19772,7 +20014,7 @@ function cuDecode(s) {
 // drag and rolling resistance. Returns the time to 100 km/h (s, or null) and the top speed (km/h): where the power runs
 // out against the drag, or the red line in top gear if that comes first
 function cuEstimate(S) {
-  const R = wheelOf(S).R, gk = gearK(S), m = S.mass + (S.formula ? 0 : S.cc ? CREW_KG : 80), g = 9.81, K = carSetup(S), hcg = K.sp.hcg, wb = S.wb, cd = S.aero[0], cl = S.aero[1], dt = 0.01;
+  const R = S.period ? driveRadius(S) : wheelOf(S).R, gk = gearK(S), m = S.mass + (S.formula ? 0 : S.cc ? CREW_KG : 80), g = 9.81, K = carSetup(S), hcg = K.sp.hcg, wb = S.wb, cd = S.aero[0], cl = S.aero[1], dt = 0.01;
   const n = S.gears.length, cvt = !!S.cvt, auto = !!S.tc, shift = auto || cvt ? 0 : S.shiftUp || 0.12, mu = S.formula && S.tyDesign ? 0.95 * (TY61_RUB[S.tyDesign[1].rub] || { mu: 1.16 }).mu : 1.1, crr = 0.015;
   const {watts:pk, rpm:prpm} = engineRating(S);
   const boostAt = r => S.boost === 'na' || S.boost === 'sc' ? 1 : smooth(S.spool ? S.spool[0] : 2500, S.spool ? S.spool[1] : 4000, r);
@@ -19891,14 +20133,14 @@ function driveHelp(c, S, I, H, dt, A, T) {
       // (a turbo without anti-lag drops off its boost once the revs fall to the road speed, and the car bogs; with one of
       // those it goes on trimming the clutch in first gear, as when pulling away, until first alone holds the engine at
       // the top of the turbo's spool)
-      const vb = c.gear === 1 && S.boost === 'turbo' && !S.als && S.spool ? S.spool[1] * Math.PI / 30 * wheelOf(S).R / (S.gears[0] * (S.final || 1) * gearK(S)) : 0;
+      const vb = c.gear === 1 && S.boost === 'turbo' && !S.als && S.spool ? S.spool[1] * Math.PI / 30 * (S.period ? driveRadius(S) : wheelOf(S).R) / (S.gears[0] * (S.final || 1) * gearK(S)) : 0;
       const cut = smooth(0, 1, ex), launch = S.tc ? 0 : 1 - smooth(Math.max(3, 0.75 * vb), Math.max(5, vb), au);
       // (the clutch held to the torque the driven tyres can take - each one's grip at its peak, from the load on it and
       // the surface under it, back through the gearing - trimmed slowly by how far past what is allowed they slip, H.lg,
       // so the wheels slip as they should and the car pulls as hard as its tyres let it. Thrown open at every spin and
       // let in again slowly, as it was, it left a powerful car crawling away with its engine on the limiter on snow,
       // gravel or a climb)
-      if (launch > 0) { const G = Math.abs(S.gears[c.gear - 1] * (S.final || 1) * gearK(S)), R = wheelOf(S).R; let F = 0;
+      if (launch > 0) { const G = Math.abs(S.gears[c.gear - 1] * (S.final || 1) * gearK(S)), R = S.period ? driveRadius(S) : wheelOf(S).R; let F = 0;
         for (let i = 0; i < 4; i++) { const w = c.w[i]; if (w.Fz > 0 && (i < 2 ? S.fs > 0 : S.fs < 1)) F += (w.muPk || 1) * w.Fz; }
         H.lg = clamp((H.lg == null ? 1.05 : H.lg) + dt * (ex > 0 ? -1.5 * Math.min(ex, 1) : 0.4 * Math.min(-ex, 1)), 0.6, 1.1); // (never much past the peak: on snow that only spins the wheels)
         if (G > 0) ct = F * R / G * H.lg / launch; }
@@ -21145,7 +21387,7 @@ function langButtons() {
     sel.value = I18N.lang; }
 }
 langButtons();
-const SR86_BUILD = '148';
+const SR86_BUILD = '149';
 // ---------- the co-driver's voice: the recorded phrases ----------
 // Every phrase the pace notes use, read by one voice: made with the open Kokoro-82M speech model (Apache 2.0) from an
 // even blend of two of its male voices, read at the model's own pace and then sped up by half with the pitch kept, as
@@ -21890,14 +22132,47 @@ function ckKey112(x,y,z) {
     return x + ',' + y + ',' + z;
   return ((x+65536)*131072+y+65536)*131072+z+65536;
 }
+// The temporary table stores a representative vertex, never a geometry
+// reference. Compare all three coordinates on a collision. One synchronous
+// pass can safely reuse the table of the preceding car.
+let creaseSlots = new Uint32Array(0);
+function creasePointIds(P,pid) {
+  const n=pid.length;
+  let size=128;
+  while(size < 2*n) size*=2;
+  if (creaseSlots.length<size) creaseSlots=new Uint32Array(size);
+  const slots=creaseSlots;
+  slots.fill(0,0,size);
+  let count=0;
+  for (let i=0,j=0;i<n;++i,j+=3) {
+    const x=Math.round(P[j]*2000), y=Math.round(P[j+1]*2000), z=Math.round(P[j+2]*2000);
+    const hash=Math.imul(x,73856093)^Math.imul(y,19349663)^Math.imul(z,83492791);
+    let b=(hash ^ (hash>>>16)) & (size-1);
+    for (;;) {
+      const r=slots[b]-1;
+      if (r<0) { slots[b]=i+1; pid[i]=count++; break; }
+      const k=3*r;
+      if (Math.round(P[k]*2000)===x && Math.round(P[k+1]*2000)===y && Math.round(P[k+2]*2000)===z) {
+        pid[i]=pid[r];
+        break;
+      }
+      b=(b+1)&(size-1);
+    }
+  }
+  return count;
+}
 function ckCreasePrep(g) {
   const P = g.attributes.position.array, n = P.length / 3, nt = (n / 3) | 0, parts = (g.userData.gb && g.userData.gb.parts) || [];
   const Index = n <= 65535 ? Uint16Array : Uint32Array, Part = parts.length <= 32768 ? Int16Array : Int32Array;
   const part = new Part(nt).fill(-1); parts.forEach((p, i) => { for (let t = p.start; t < p.end && t < nt; t++) part[t] = i; });
-  const key = new Map(), pid = new Index(n); let np = 0;
-  for (let v = 0; v < n; v++) { const k = ckKey112(Math.round(P[v * 3] * 2000), Math.round(P[v * 3 + 1] * 2000), Math.round(P[v * 3 + 2] * 2000)); let id = key.get(k); if (id === undefined) { id = np++; key.set(k, id); } pid[v] = id; }
-  const cnt = new Index(np + 1); for (let v = 0; v < n; v++) cnt[pid[v] + 1]++; for (let i = 0; i < np; i++) cnt[i + 1] += cnt[i];
-  const at = cnt.slice(), list = new Index(n); for (let v = 0; v < n; v++) list[at[pid[v]]++] = v;
+  // Welding at 0.5 mm. Keep each vertex and triangle in the original order
+  // so damage, window masks, opening panels and paint can address them.
+  const pid = new Index(n);
+  const np = creasePointIds(P,pid);
+  const cnt = new Index(np+1), list = new Index(n);
+  for (let v=0; v<n; ++v) ++cnt[pid[v]];
+  for (let i=1; i<=np; ++i) cnt[i] += cnt[i-1];
+  for (let v=n-1; v>=0; --v) list[--cnt[pid[v]]] = v;
   g.userData.crease = { n, part, pid, cnt, list };
 }
 { const flat = THREE.BufferGeometry.prototype.computeVertexNormals;
@@ -33638,6 +33913,7 @@ class RallyCarKit {
     const awd = S.fs > 0 && S.fs < 1, diff = S.diff || {};
     return {
       id, name: S.name, layout: D ? D.layout : '', massKg: S.mass,
+      ...(S.period ? {reference:{...S.period,links:S.period.links.slice()}, suspensionTypes:S.suspT.slice()} : {}),
       engine: {
         description: S.motor, layout: S.engine || (D ? D.layout : ''), cylinders: S.cyl, displacementL: S.litres || null, induction: S.boost, powerHp: Math.round(hp), powerRpm: hpRpm,
         ...(S.cc ? { displacementCC:S.cc, boreMM:S.boreMM??null, strokeMM:S.strokeMM??null, compressionRatio:S.compression,
@@ -33646,13 +33922,13 @@ class RallyCarKit {
         torqueCurve: S.tq.map(p => p.slice()), naTorqueShare: S.na, spoolRpm: S.spool || null, lagS: S.lag || 0, antiLag: !!S.als
       },
       drivetrain: {
-        type: S.fs === 0 ? 'RWD' : S.fs === 1 ? 'FWD' : 'AWD', description: S.drive, torqueSplit: { front: S.fs, rear: +(1 - S.fs).toFixed(2) },
+        type: S.fs === 0 ? 'RWD' : S.fs === 1 ? 'FWD' : 'AWD', description: S.drive, torqueSplit: { front: S.fs, rear: S.period ? 1-S.fs : +(1 - S.fs).toFixed(2) },
         differentials: { front: S.fs > 0 ? ckDiff(diff.f || { pre: 20 }, dt.f) : null, centre: awd ? (S.rigidC ? { type: 'None: the axles are joined solid', rigid: true } : ckDiff(diff.c || { pre: 100, ramp: 0.4 }, dt.c)) : null, rear: S.fs < 1 ? ckDiff(diff.r || { pre: 60, ramp: 0.4 }, dt.r) : null },
-        ...(S.cls==='A'||S.cls==='B'?{gearbox:{type:S.gears.length+'-speed '+(S.lever==='sequential'?'sequential':S.dogleg?'dogleg H-pattern':'H-pattern'),
+        ...(S.period?{gearbox:{type:S.gears.length+'-speed '+(S.lever==='paddle'?'paddle sequential':S.lever==='sequential'?'sequential':S.dogleg?'dogleg H-pattern':'H-pattern'),
           ratios:S.gears.slice(),reverse:S.reverse,finalDrive:S.final,shiftTimeS:{up:S.shiftUp,down:S.shiftDown}}}:{}),
         simDifferentials: JSON.parse(JSON.stringify(diff)), gears: S.gears.slice(), finalDrive: S.final
       },
-      weightDistribution: { front: S.wf, rear: +(1 - S.wf).toFixed(2) },
+      weightDistribution: { front: S.wf, rear: S.period ? 1-S.wf : +(1 - S.wf).toFixed(2) },
       aero: { dragAreaM2: S.aero[0], downforceAreaM2: S.aero[1], frontShare: S.aero[2], balance: S.aero[1] < 0 ? 'net lift' : `${Math.round(S.aero[2] * 100)}:${Math.round((1 - S.aero[2]) * 100)} downforce` },
       dimensions: { wheelbaseM: S.wb, trackM: S.track ? S.track.slice() : null, lengthM: S.len, widthM: S.width },
       ...(S.cc ? { runningMassKg:carSetup(S).m, crewKg:CREW_KG, cgHeightM:carSetup(S).sp.hcg } : {}),
@@ -37447,7 +37723,7 @@ const F2_LANDMARKS = {
   // three-door hatchback: compact, with a tall glasshouse and a sloping tailgate
   linnet_20v: {
     // FIA A-5452 p.2, 26/04 ET. The door section is the widest.
-    wb:2.517,track:[1.43,1.429],L:4.086,W:1.688,H:1.394,fo:.81,ro:.759,
+    wb:2.517,track:[1.434,1.436],L:4.086,W:1.688,H:1.394,fo:.81,ro:.759,
     sill:.225,gc:.096,hw:{nose:.533,fa:.8265,b:.844,ra:.8385,tail:.549},beltHW:.797,
     blister:{out:-.0175,profile:'round'},
     pub:['wb','L','W','fo','ro','hw.fa','hw.ra','hw.b']
@@ -41083,7 +41359,7 @@ class F2KitCarFactory extends RallyCarKit {
   getCarPhysicsConfig(id) {
     const P = super.getCarPhysicsConfig(id); if (!P) return null; const S = P.sim;
     P.cgHeightM = S.susp.hcg; P.dimensions.tracksM = { front: S.track[0], rear: S.track[1] };
-    P.drivetrain.gearbox = { type: S.lever === 'H' ? 'six-speed dog box, straight-cut, conventional gate' : 'six-speed sequential, straight-cut', ratios: S.gears.slice(), finalDrive: S.final, shiftTimeS: { up: S.shiftUp, down: S.shiftDown } };
+    P.drivetrain.gearbox = { type: S.lever === 'H' ? 'six-speed dog box, straight-cut, conventional gate' : 'six-speed sequential, straight-cut', ratios: S.gears.slice(), reverse: S.reverse, finalDrive: S.final, shiftTimeS: { up: S.shiftUp, down: S.shiftDown } };
     return P;
   }
   // triangles, vertices and draw calls per submesh with the kit's geometry checks, the bone count, and the landmark check
@@ -41149,7 +41425,7 @@ const WRC_LANDMARKS = {
   // three-door coupe: the F2 Quintel 2.0's body type, on narrower arches and in gravel trim
   // (the profile, screen, belt, side windows and pillars, lamps and wing from a four-view drawing of the real car)
   quintel_4t: {
-    wb: 2.555, track: [1.555, 1.555],                               // pub. wheelbase; tracks est. (gravel tyres inside 1.77 m)
+    wb: 2.555, track: [1.568,1.568],
     L: 4.167, W: 1.77, H: 1.39,                                     // pub.
     fo: 0.856, ro: 0.756,                                           // pub.
     nose: 0.682,
@@ -41200,7 +41476,7 @@ const WRC_LANDMARKS = {
   // (the profile, screen, belt, side windows and pillars, lamps and wing from a drawing (both sides, top, front and rear) of the real car)
   katana_4t: {
     wb: 2.6, track: [1.55, 1.55],                                   // pub.
-    L: 4.36, W: 1.77, H: 1.39,                                      // pub. (height from one weak source)
+    L: 4.36, W: 1.8, H: 1.39,                                      // pub. (height from one weak source)
     fo: .840, ro: .920,  // FIA A-5632, art. 209. 14/03 WR widens both axles.
     nose: .728,
     cowl: [.294,.871], wsTop: [1.009,1.302],
@@ -41208,9 +41484,9 @@ const WRC_LANDMARKS = {
     hatch: 61,
     belt: [.846,.899], beltK: [[.434,.846],[.964,.853],[1.49,.862],[1.932,.875],[2.388,.888],[2.59,.899]],
     sill: .226, gc: .12,
-    hw: { nose: .453, fa: .885, b: .8475, ra: .885, tail: .553 },
+    hw: { nose: .453, fa: .9, b: .8475, ra: .9, tail: .553 },
     roofHW: .584, roofHWK: [[1.009,.581],[1.658,.607],[2.286,.575]], beltHW: .795,
-    blister: { out: 0.0375, profile: 'round' },
+    blister: { out: 0.0525, profile: 'round' },
     pub: ['wb', 'track', 'L', 'W', 'H', 'fo', 'ro', 'hw.fa', 'hw.ra', 'hw.b']
   },
   // five-door hatch: short and upright, with a flat roof and a sloping tailgate
@@ -41234,7 +41510,7 @@ const WRC_LANDMARKS = {
   // a second upright pane below it) over a short tail
   // (the profile, screen, belt, side windows and pillars, lamps and wing from a four-view decal drawing of the real car)
   caspen_4t: {
-    wb: 2.608, track: [1.585, 1.585],                               // pub. wheelbase; tracks est. (gravel tyres inside 1.80 m)
+    wb: 2.608, track: [1.598,1.598],
     L: 4.274, W: 1.8, H: 1.4,                                       // pub. length, width; height est.
     fo: 0.935, ro: 0.731,                                           // pub. (one source)
     nose: 0.737,
@@ -44692,7 +44968,7 @@ class WRCCarFactory extends RallyCarKit {
   getCarPhysicsConfig(id) {
     const P = super.getCarPhysicsConfig(id); if (!P) return null; const S = P.sim, n = S.gears.length, sp = ['', '', '', '', 'four', 'five', 'six'][n] || String(n);
     P.cgHeightM = S.susp.hcg; P.dimensions.tracksM = { front: S.track[0], rear: S.track[1] };
-    P.drivetrain.gearbox = { type: `${sp}-speed sequential, straight-cut, ${S.lever === 'paddle' ? 'semi-automatic, shifted by paddles behind the wheel' : 'shifted by lever'}`, ratios: S.gears.slice(), finalDrive: S.final, shiftTimeS: { up: S.shiftUp, down: S.shiftDown } };
+    P.drivetrain.gearbox = { type: `${sp}-speed sequential, straight-cut, ${S.lever === 'paddle' ? 'semi-automatic, shifted by paddles behind the wheel' : 'shifted by lever'}`, ratios: S.gears.slice(), reverse: S.reverse, finalDrive: S.final, shiftTimeS: { up: S.shiftUp, down: S.shiftDown } };
     return P;
   }
   // triangles, vertices and draw calls per submesh with the kit's geometry checks, the bone count, and the landmark check
@@ -53137,7 +53413,7 @@ Object.assign(CoDriver, {
         if (!ctx) ctx = Snd.ctx; if (!ctx) { settled = false; S.state = 'idle'; res(false); return; } // (no sound yet: tried again when it starts)
         try { const p = ctx.decodeAudioData(ab, b => done(b, meta), () => done(null)); if (p && p.then) p.then(b => done(b, meta), () => done(null)); } catch (e) { done(null); } };
       const inPage = () => this.embedded(k, decode, done);
-      try { fetch('voice/' + k + '.mp3').then(r => r.ok ? r.arrayBuffer() : null).then(ab => { const meta = ab ? cdTag(ab) : null; if (meta) decode(ab, meta); else inPage(); }, inPage); } catch (e) { inPage(); }
+      try { if (location.protocol === 'file:') inPage(); else fetch('voice/' + k + '.mp3').then(r => r.ok ? r.arrayBuffer() : null).then(ab => { const meta = ab ? cdTag(ab) : null; if (meta) decode(ab, meta); else inPage(); }, inPage); } catch (e) { inPage(); }
       setTimeout(() => done(null), 60000);
     }));
   },
@@ -57185,6 +57461,112 @@ function frame(now) {
 
 // ---------- car viewer: the menu steps aside so the car can be turned (drag), zoomed (pinch, wheel) and stepped through ----------
 const REDUCED_MOTION = () => !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+// Stock reference sheet. All figures below the rating come from the driving
+// model. Surface previews are local copies, never writes to the setup store.
+function periodWord(en,ko) { return I18N.lang==='ko' ? ko : en; }
+function periodDrive(S) { return S.fs===1?'FWD':S.fs===0?'RWD':'AWD'; }
+function refreshPeriodButton(btn,S) {
+  btn.hidden=!S.period;
+  if(!S.period)return;
+  btn.textContent=periodWord('Technical sheet','차량 제원표');
+  btn.onclick=()=>periodOpen(S,G.T && stageEnv(G.T));
+}
+function periodOpen(S,stage,draft) {
+  if(!S.period)return;
+  const l=periodWord, P=S.period, pk=engineRating(S), fmt=(v,n=1)=>String(+v.toFixed(n));
+  const d=el('dialog',{id:'periodData','aria-labelledby':'pdHeading',translate:'no'});
+  const close=el('button',{type:'button','aria-label':l('Close','닫기'),onclick:()=>d.close()},'×');
+  const body=el('div',{class:'pdContent'}), list=el('div',{class:'pdSurface',role:'group','aria-label':l('Preview surface','노면 선택')});
+  const out=el('div',{'aria-live':'polite'});
+  d.append(el('header',{},el('span',{class:'roundel'},S.num),el('div',{},
+    el('h2',{id:'pdHeading'},S.name),el('small',{},P.year+' '+P.model)),close),body);
+  function stat(label,val,sub) {return el('div',{},el('small',{},label),el('b',{},val),el('small',{},sub));}
+  function row(label,val) {return el('div',{class:'pdRow'},el('span',{},label),el('b',{},val));}
+  const sub=t=>el('p',{class:'pdNote'},t), title=t=>el('h3',{},t), speed=r=>Math.round(r)+' rpm';
+  body.append(el('div',{class:'pdStat'},
+    stat(l('Reference rating','기준 출력'),P.rating,speed(P.rpm)),
+    stat(l('Simulated peak','시뮬레이션 최고 출력'),fmt(pk.watts/1000)+' kW',speed(pk.rpm)),
+    stat(l('Peak torque','최대 토크'),fmt(pk.nm)+' Nm',speed(pk.torqueRpm)),
+    stat(l('Car mass','차량 중량'),S.mass+' kg',l('Crew','탑승자')+' +'+CREW_KG+' kg')),
+    list,out);
+  function render(key) {
+    for(const b of list.children)b.setAttribute('aria-pressed',String(b.dataset.key===key));
+    const live=key==='current',env=live?stage:{surface:key,wet:0,air:key==='snow'?-5:15};
+    const service=live && !draft && Rally.mode==='rally' && Rally.st?.car===S.id && !!Rally.st.su;
+    const saved=live && !!savedSetup(S,env.surface);
+    const su=live ? (draft?JSON.parse(JSON.stringify(draft)):service?Rally.setupNow(S,env):setupFor(S,env)) : setupRec(S,env);
+    const E=setupSpec(S,su,env),K=carSetup(E),B=K.bk;
+    const gears=el('div',{}),unit=l('Speed at rev limit · km/h','회전 한계 속도 · km/h');
+    const type=E.lever==='H'?(E.dogleg?'Dogleg H':'H-pattern'):E.lever==='paddle'?l('Paddle','패들'):l('Sequential','시퀀셜');
+    const split=E.fs>0&&E.fs<1?' '+Math.round(E.fs*100)+' / '+Math.round((1-E.fs)*100):'';
+    const axle=(a,b,n=1)=>fmt(a,n)+' / '+fmt(b,n);
+    const diffs=['f','c','r'].map(k=>su.diff[k]?.k || '–').join(' / ');
+    const mm=x=>Math.round(x*1000);
+    gears.append(title(l('Powertrain','파워트레인')),row(l('Displacement','배기량'),S.cc+' cc'),
+      row(l('Bore × stroke','보어 × 스트로크'),S.boreMM?S.boreMM+' × '+S.strokeMM+' mm':'—'),
+      row(l('Drive · F / R','구동 · 전 / 후'),periodDrive(E)+split),
+      row(l('Diff · F / C / R','차동기어 · 전 / 중 / 후'),diffs),
+      row(l('Gearbox','변속기'),E.gears.length+' · '+type),
+      row(l('Final drive','최종 감속비'),E.final.toFixed(4)),
+      sub(unit+' · '+speed(E.redline)));
+    for(const [i,r] of E.gears.entries()) {
+      const v=gearSpeed(E,E.final,r);
+      gears.append(el('div',{class:'pdG'},el('b',{},i+1),el('span',{},r.toFixed(3)),
+        el('i',{style:'width:'+100*v/topSpeed(E,E.final)+'%'}),el('strong',{},Math.round(v))));
+    }
+    const chassis=el('div',{},title(l('Chassis · front / rear','섀시 · 전 / 후')),
+      row(l('Length × width','전장 × 전폭'),mm(E.len)+' × '+mm(E.width)+' mm'),
+      row(l('Wheelbase','축거'),mm(E.wb)+' mm'),
+      row(l('Track','윤거'),E.track.map(mm).join(' / ')+' mm'),
+      row(l('Weight split','중량 배분'),axle(E.wf*100,(1-E.wf)*100)+' %'),
+      row(l('Running mass','주행 중량'),K.m+' kg'),
+      row(l('Road wheel lock','타이어 최대 조향각'),fmt(su.lock)+'°'),
+      row(l('Wheel rates','휠 레이트'),axle(su.kF,su.kR)+' N/mm'),
+      row(l('Height change','차고 변화'),axle(su.rhF,su.rhR)+' mm'),
+      row(l('Camber','캠버'),axle(su.camF,su.camR,2)+'°'),
+      row(l('Toe','토'),axle(su.toeF,su.toeR,2)+'°'),
+      row(l('Brake discs','브레이크 디스크'),axle(B.F.d*1000,B.R.d*1000,2)+' mm'),
+      row(l('Front bias','전륜 제동 배분'),fmt(100*K.sp.bias)+' %'),
+      row(l('Cold pressures','냉간 공기압'),axle(su.pF,su.pR,2)+' bar'));
+    const msg=live?(draft?l('Setup preview','세팅 미리보기'):service?l('Service setup','서비스 세팅'):saved?l('Saved setup','저장된 세팅'):l('Stage recommendation','스테이지 추천 세팅')):l('Recommended baseline','기본 추천 세팅');
+    const expanded=out.querySelector('details')?.open;
+    const more=el('details',{},el('summary',{},l('Dampers, anti-roll bars and differential settings','댐퍼, 안티롤 바 및 디퍼렌셜 설정')));
+    more.open=!!expanded;
+    const damping=el('div',{},title(l('Front / rear','전륜 / 후륜')),
+      row(l('Anti-roll bars','안티롤 바'),axle(su.aF,su.aR,2)+' N/mm'),
+      row(l('Slow bump · clicks','저속 압축 · 클릭'),axle(su.bF,su.bR)),
+      row(l('Fast bump · clicks','고속 압축 · 클릭'),axle(su.fbF,su.fbR)),
+      row(l('Rebound · clicks','리바운드 · 클릭'),axle(su.rF,su.rR)),
+      row(l('Bump travel','압축 스트로크'),axle(K.W[0].travel*1000,K.W[2].travel*1000)+' mm'),
+      row(l('Droop travel','신장 스트로크'),axle(K.W[0].droop*1000,K.W[2].droop*1000)+' mm'));
+    const parts=el('div',{}),names={f:l('Front','전륜'),c:l('Centre','중앙'),r:l('Rear','후륜')};
+    for(const k of ['f','c','r']){
+      const q=su.diff[k];if(!q)continue;
+      parts.append(title(names[k]+' · '+q.k));
+      if(q.k==='active'||q.k==='plate'){
+        parts.append(row(l('Preload','프리로드'),q.pre+' Nm'),row(l('Power / coast','가속 / 감속'),axle(q.pow,q.coa)+' %'));
+        if(q.k==='active')parts.append(row(l('Slip response','슬립 반응'),q.vis+' Nm/(rad/s)'),row(l('Brake / turn release','제동 / 조향 해제'),axle(q.brk,q.str)+' %'));
+      } else if(q.k==='viscous')parts.append(row(l('At 100 rpm difference','회전차 100 rpm'),q.vis+' Nm'));
+      else if(q.k==='torsen')parts.append(row(l('Torque bias ratio','토크 바이어스 비율'),q.tbr+' ∶ 1'));
+      else if(q.k==='lockable')parts.append(row(l('State','상태'),q.lock?l('Locked','잠김'):l('Free','해제')));
+    }
+    more.append(el('div',{class:'pdCols'},damping,parts));
+    out.replaceChildren(sub([msg,degC(env.air),E.tyreC.name,tyreFitLine(S,E.tyreKey)].join(' · ')),el('div',{class:'pdCols'},gears,chassis),more);
+  }
+  const tabs=[['gravel',l('Gravel','비포장')],['tarmac',l('Tarmac','포장')],['mixed',l('Mixed','혼합')],['snow',l('Snow','눈길')]];
+  if(stage)tabs.unshift(['current',draft?l('Preview','미리보기'):l('Stage','스테이지')]);
+  for(const [key,name] of tabs) list.append(el('button',{type:'button','data-key':key,onclick:()=>render(key)},name));
+  const refs=el('div',{class:'pdBottom'},title(l('Specification notes','제원 참고 사항')),sub(P.detail),
+    sub(l('Surface tabs preview recommended settings. Spring rates, alignment, damping, brake balance, differential calibration and intermediate torque are estimates. Gear speeds assume no tyre slip.',
+    '각 노면 탭은 추천값을 보여 줍니다. 스프링, 얼라인먼트, 댐퍼, 제동 배분, 디퍼렌셜 설정과 중간 회전수의 토크는 추정값입니다. 기어별 속도는 슬립이 없을 때의 계산값입니다.')));
+  for(const url of P.links) refs.append(el('a',{href:url,rel:'noopener noreferrer',target:'_blank'},new URL(url).hostname.replace(/^www\./,'')+' ↗'));
+  body.append(refs);
+  render(tabs[0][0]);
+  d.addEventListener('keydown',e=>e.stopPropagation());
+  d.addEventListener('close',()=>d.remove(),{once:true});
+  document.body.append(d);d.showModal();
+}
+
 const Inspect = {
   on: false, yaw: 2.3, pitch: 0.24, zoom: 1, idle: 9, ptrs: new Map(), pinch0: 0, zoom0: 1, bar: null,
   open() { if (G.state !== 'menu') return; this.on = true; this.idle = 9; this.bar = $('#inspectBar'); $('#menu').hidden = true; this.bar.hidden = false; document.body.dataset.inspect = '1'; this.label(); $('#insNext').focus({ preventScroll: true }); },
@@ -57192,6 +57574,7 @@ const Inspect = {
   step(d) { const cls = clsOf(G.spec), list = cls === 'CU' ? CU.cars() : CARS.filter(S => clsOf(S) === cls), S = list[(list.indexOf(G.spec) + d + list.length) % list.length]; pickCar(S); renderCars(); startDemo(S); this.label(); },
   label() {
     const S = G.spec, Lv = designFor(S.id).livery, car = this.bar.querySelector('.insCar');
+    refreshPeriodButton($('#periodInspect'),S);
     $('#insNum').textContent = S.num; $('#insName').textContent = S.name; { const sp = $('#insSpec'); sp.textContent = ''; sp.append(el('span', { text: S.drive }), ', ', el('span', { text: inspectionMotor(S) }), ', ', el('span', { text: `${S.mass} kg` })); } // (each part its own text, for other languages)
     car.style.setProperty('--c1', Lv.base); car.style.setProperty('--c2', Lv.band); car.style.setProperty('--c3', Lv.pin);
     for (const c of CLASSES) { const t = $('#insCls_' + c); if (t) t.setAttribute('aria-pressed', clsOf(S) === c ? 'true' : 'false'); }
@@ -57209,7 +57592,7 @@ const Inspect = {
       else { this.yaw -= (e.clientX - q[0]) * 0.009; this.pitch = clamp(this.pitch + (e.clientY - q[1]) * 0.006, 0.03, 1.25); } });
     gl.addEventListener('pointerup', up); gl.addEventListener('pointercancel', up);
     gl.addEventListener('wheel', e => { if (!this.on) return; e.preventDefault(); this.zoom = clamp(this.zoom * Math.exp(e.deltaY * 0.0012), 0.45, 1.8); this.idle = 0; }, { passive: false });
-    addEventListener('keydown', e => { if (!this.on) return;
+    addEventListener('keydown', e => { if (!this.on || document.querySelector('#periodData[open]')) return;
       if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); this.close(); }
       else if ((e.key === 'ArrowLeft' || e.key === 'ArrowRight') && !(e.target && e.target.closest && e.target.closest('.assist'))) { e.preventDefault(); e.stopImmediatePropagation(); this.step(e.key === 'ArrowLeft' ? -1 : 1); }
       else if (e.key === 'ArrowUp' || e.key === 'ArrowDown') { e.preventDefault(); e.stopImmediatePropagation(); this.pitch = clamp(this.pitch + (e.key === 'ArrowUp' ? 0.08 : -0.08), 0.03, 1.25); this.idle = 0; } }, true);
@@ -57304,6 +57687,7 @@ const SetupUI = {
     body.append(el('p', { class: 'rkick', text: `Car setup · ${SURF_WORD[env.surface]}` }), el('h2', { id: 'suH', text: S.name }),
       el('p', { class: 'sub', text: `For ${SURF_WORD[env.surface]} at ${degC(env.air)} on ${roadWord(env)}. ` + (this.opts.rally ? (this.opts.rally === 'start' ? 'Fitted before the start for the stages up to the next service.' : 'Fitted at this service for the stages up to the next service.') : `Saved for this car on every ${SURF_WORD[env.surface]} stage.`) }),
       el('p', { class: 'suGuide' }, el('button', { type: 'button', class: 'linkbtn', onclick: () => Guide.open('Car setup') }, 'What do these words mean?')));
+    if(S.period) body.append(el('button',{type:'button',class:'linkbtn',onclick:()=>periodOpen(S,env,su)},periodWord('View specs with these settings','현재 세팅으로 제원 보기')));
     const sgn = (v, dp) => (v < -1e-9 ? '−' : '') + Math.abs(v).toFixed(dp);
     const head = (title, two) => body.append(el('div', { class: 'suh' }, el('b', { text: title }), ...(two ? [el('span', { text: 'Front' }), el('span', { text: 'Rear' })] : [el('span'), el('span')])));
     const snap = (v, step, lo, hi) => clamp(Math.round(v / step) * step, lo, hi);
@@ -57381,8 +57765,8 @@ const SetupUI = {
     one('Brake pressure', 'How hard the brakes bite for a push of the pedal. Less is easier to control on loose and slippery roads.', () => su.bp, v => { su.bp = v; }, 5, 70, 110, v => Math.round(v) + '%', R.bp);
     one('Handbrake', S.formula ? 'There is none: a racing single-seater has no handbrake.' : S.cls === 'SP' ? 'How hard the parking brake holds the rear wheels: on a vehicle this heavy it slows it, but cannot lock them at speed.' : S.cls === 'G4' ? 'How hard the handbrake lever locks the rear wheels.' : 'How hard the hydraulic handbrake locks the rear wheels.', () => su.hb, v => { su.hb = v; }, 5, 40, 150, v => Math.round(v) + '%', R.hb);
     head('Gearing', false);
-    const fds = finalDrives(S);
-    one('Final drive (overall gearing)', 'Shorter (a higher number): quicker acceleration, a lower top speed.', () => Math.max(0, fds.indexOf(su.fd)), v => { su.fd = fds[v]; }, 1, 0, fds.length - 1, v => `${fds[v].toFixed(3)} · ${Math.round(topSpeed(S, fds[v]))} km/h`, fds.indexOf(R.fd));
+    const fds = finalDrives(S), gearCar = S.period ? setupSpec(S,su,env) : S;
+    one('Final drive (overall gearing)', 'Shorter (a higher number): quicker acceleration, a lower top speed.', () => Math.max(0, fds.indexOf(su.fd)), v => { su.fd = fds[v]; }, 1, 0, fds.length - 1, v => `${fds[v].toFixed(3)} · ${Math.round(topSpeed(gearCar, fds[v]))} km/h`, fds.indexOf(R.fd));
     body.append(el('p', { class: 'rnote', text: 'Yellow marks a setting changed from the recommendation. Tyres warm up over the first kilometres, wear as they slide, and a compound outside its temperature window grips less.' }));
     const btns = el('div', { class: 'btns' });
     btns.append(el('button', { type: 'button', class: 'go', onclick: () => this.close(true) }, 'Save setup'),
@@ -57760,11 +58144,18 @@ function pickClass(cls) {
 function renderCars() {
   const box = $('#cars'); box.textContent = ''; const cls = clsOf(G.spec), list = cls === 'CU' ? CU.cars() : CARS.filter(S => clsOf(S) === cls);
   for (const c of CLASSES.concat('CU')) { const t = $('#cls_' + c); if (t) t.setAttribute('aria-pressed', c === cls ? 'true' : 'false'); }
+  refreshPeriodButton($('#periodButton'),G.spec);
   list.forEach((S, j) => {
     const b = document.createElement('button'); b.className = 'car'; b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', S === G.spec ? 'true' : 'false'); b.tabIndex = S === G.spec ? 0 : -1;
     const Lv = designFor(S.id).livery; b.style.setProperty('--c1', Lv.base); b.style.setProperty('--c2', Lv.band); b.style.setProperty('--c3', Lv.pin);
     b.innerHTML = '<span class="roundel"></span><span class="cinfo"><span class="cname"></span><span class="cspec"></span><span class="cnote"></span></span><span class="stripe"></span>';
     b.querySelector('.roundel').textContent = S.num; b.querySelector('.cname').textContent = S.name; { const cs = b.querySelector('.cspec'); cs.textContent = ''; cs.append(el('span', { text: S.drive }), ', ', el('span', { text: S.motor.charAt(0).toLowerCase() + S.motor.slice(1) }), `, ${S.mass} kg`); } /* (each part its own text, for the translation) */ b.querySelector('.cnote').textContent = S.note || '';
+    if (S.period) {
+      const m=S.period, r=engineRating(S), cs=b.querySelector('.cspec');
+      cs.setAttribute('translate','no');
+      cs.replaceChildren(el('span',{class:'periodName',text:m.year+' '+m.model}),
+        el('span',{class:'periodStats',text:periodDrive(S)+'  ·  '+Math.round(r.watts/1000)+' kW  ·  '+Math.round(r.nm)+' Nm  ·  '+S.mass+' kg'}));
+    }
     b.addEventListener('click', () => { pickCar(S); renderCars(); box.querySelector('[aria-checked="true"]').focus(); startDemo(S); });
     b.addEventListener('keydown', e => {
       const step = e.key === 'ArrowDown' || e.key === 'ArrowRight' ? 1 : e.key === 'ArrowUp' || e.key === 'ArrowLeft' ? -1 : 0; if (!step) return;
@@ -65320,7 +65711,7 @@ Object.assign(MP, {
 // classes and driving it are put away)
 function mp38Bar(hide) { for (const id of ['#insPrev', '#insNext']) { const b = $(id); if (b) b.style.visibility = hide ? 'hidden' : ''; } { const b = $('#insGo'); if (b) b.hidden = hide; } const cg = $('#insCls_' + CLASSES[0]); if (cg && cg.parentNode && cg.parentNode.id !== 'inspectBar') cg.parentNode.hidden = hide; }
 function mp38Panel(V) {
-  const S = V.S; mp38Bar(true);
+  const S = V.S; mp38Bar(true); $('#periodInspect').hidden=true;
   $('#insNum').textContent = S.num != null ? S.num : ''; $('#insName').textContent = S.name; const sp = $('#insSpec'); sp.textContent = ''; sp.append(el('span', { text: S.drive }), ', ', el('span', { text: inspectionMotor(S) }), ', ', el('span', { text: `${S.mass} kg` }));
   let box = $('#insMp'); if (box) box.remove(); let E = null; try { E = cuEstimate(S); } catch (e) { }
   const hp = E ? E.pk / 745.7 : 0, tq = Math.max(...S.tq.map(q => q[1])), tile = (label, v, sub) => el('div', { style: 'border:1px solid rgba(0,0,0,.18);border-radius:8px;padding:5px 9px;background:rgba(255,255,255,.6);white-space:nowrap' }, el('small', { style: 'display:block;opacity:.75', text: label }), el('b', { style: 'display:block;font-size:1.1em', text: v }), el('span', { style: 'font-size:.82em;opacity:.8', text: sub || '' }));
@@ -71613,10 +72004,14 @@ function rxLines(T) {
 // closed line twice, so its start is braked for from its end
 function rxSpeeds(T, L, S) {
   // (worked out again as the road wets or dries, in steps of a twentieth: the last kept for each car and line)
-  const wet = Math.round(clamp(T.wet || 0, 0, 1) * 20) / 20, id = S.id + ':' + (L.key || (L.closed ? 'm' : 'j')), key = wet.toFixed(2) + ':' + (T.lay ? T.lay.ver : 0), C = T._rxv || (T._rxv = {}); if (C[id] && C[id].key === key) return C[id];
-  const n = L.n, g = 9.81, m = S.mass, K = carSetup(S), h = K.sp.hcg, rollG = 0.8 * K.track / (2 * h), rho = T.rho || 1.2;
-  const down = 0.5 * rho * S.aero[1], drag = 0.5 * rho * S.aero[0], vTop = S.redline * Math.PI / 30 / (S.gears[S.gears.length - 1] * S.final * gearK(S)) * wheelOf(S).R;
-  const mu = new Float64Array(n), v = new Float64Array(n), P = T.pts, fam = T.lay ? TYRE_C[tyreFor({ surface: T.surface, air: T.air, wet, lay: T.lay.sum }, S)].fam : null, MX = { n: 0, k: [], w: [], wet: 0, pool: 0, trk: 0, main: '' }, iceK = iceGrip(T.air != null ? T.air : 15, fam === 'snow' || fam === 'stud');
+  const wet = Math.round(clamp(T.wet || 0, 0, 1) * 20) / 20, id = S.id + ':' + (L.key || (L.closed ? 'm' : 'j')), key = wet.toFixed(2) + ':' + (T.lay ? T.lay.ver : 0) + (S.period && S.setup ? ':'+[S.final,S.tyreKey,S.susp.rhF,S.susp.rhR].join('/') : ''), C = T._rxv || (T._rxv = {}); if (C[id] && C[id].key === key) return C[id];
+  if (S.period && !S.setup) {
+    const env=stageEnv(T);
+    S=setupSpec(S,setupRec(S,env),env);
+  }
+  const n = L.n, g = 9.81, K = carSetup(S), m = S.period ? K.m : S.mass, h = K.sp.hcg, rollG = 0.8 * K.track / (2 * h), rho = T.rho || 1.2;
+  const down = 0.5 * rho * S.aero[1], drag = 0.5 * rho * S.aero[0], vTop = S.period ? topSpeed(S,S.final)/3.6 : S.redline * Math.PI / 30 / (S.gears[S.gears.length - 1] * S.final * gearK(S)) * wheelOf(S).R;
+  const mu = new Float64Array(n), v = new Float64Array(n), P = T.pts, fam = T.lay ? TYRE_C[(S.period && S.tyreKey) || tyreFor({ surface: T.surface, air: T.air, wet, lay: T.lay.sum }, S)].fam : null, MX = { n: 0, k: [], w: [], wet: 0, pool: 0, trk: 0, main: '' }, iceK = iceGrip(T.air != null ? T.air : 15, fam === 'snow' || fam === 'stud');
   // (the grip where the line's wheel tracks run, with the day's layers on the surface - loose stones, dirt, the swept line,
   // water - on the tyres an engineer fits for the circuit, as the stage's pace has it: see stagePace)
   const muAt = (sf, mi, lat) => { const p = P[mi], dist = mi * STEP; if (!T.lay) { const TY = TYRE[sf] || TYRE.gravel; return TY.mu * (1 - wet * (1 - (WET_GRIP[sf] || 1))); } let m2 = 0;
@@ -71637,8 +72032,8 @@ function rxSpeeds(T, L, S) {
   const rounds = L.closed ? 2 : 1;
   for (let r = 0; r < rounds; r++) for (let q = n - 1; q >= 1 || (L.closed && q >= 0); q--) { const i = q, j = L.closed ? (q + n - 1) % n : q - 1; if (j < 0) break; const vk = v[i];
     const dec = mu[i] * 0.97 * (g + down * vk * vk / m) * latLeft(i, vk) + drag * vk * vk / m + 0.015 * g; const vp = Math.sqrt(vk * vk + 2 * Math.max(0.5, dec) * L.ds[j]); if (vp < v[j]) v[j] = vp; }
-  const vb = v.slice(), trac4 = S.fs > 0 && S.fs < 1, rear = 1 - S.wf;
-  for (let r = 0; r < rounds; r++) for (let i = 0; i < n - (L.closed ? 0 : 1); i++) { const j = L.closed ? (i + 1) % n : i + 1, vk = v[i], muL = mu[i] * (g + down * vk * vk / m) / g, tr = trac4 ? muL * m * g : muL * m * g * rear / Math.max(0.5, 1 - muL * h / S.wb);
+  const vb = v.slice();
+  for (let r = 0; r < rounds; r++) for (let i = 0; i < n - (L.closed ? 0 : 1); i++) { const j = L.closed ? (i + 1) % n : i + 1, vk = v[i], muL = mu[i] * (g + down * vk * vk / m) / g, tr = paceTraction(S,muL,m,g,h);
     const acc = (Math.min(driveForce(S, vk), tr * latLeft(i, vk)) - drag * vk * vk) / m - 0.015 * g, vn = Math.sqrt(Math.max(0.25, vk * vk + 2 * acc * L.ds[i])); if (vn < v[j]) v[j] = vn; }
   return C[id] = { v, vb, mu, key };
 }

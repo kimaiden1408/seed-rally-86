@@ -1,7 +1,21 @@
-# Seed Rally 86: website version
+# Seed Rally 86 · Build 149
 
-Anyone with the link can play every mode: single stages, full rallies, and races against friends. Nobody needs an
-account; each player types a name.
+[Latest progress](https://github.com/kimaiden1408/seed-rally-86/tree/models/progress) · [Current round](https://github.com/kimaiden1408/seed-rally-86/tree/models/competition-149/src/round149) · [Download build 149 Solo](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/competition-149/src/round149/Seed-Rally-86-149-Competition-Solo.html)
+
+Open the downloaded HTML file in a browser to play that round. The [public game](https://kimaiden1408.github.io/seed-rally-86/) follows a separate release schedule.
+
+| Build | What changed | Review | Play offline |
+|---|---|---|---|
+| [149 · Competition setups](src/round149/README.md) | 32 cars across Group B, Group A, F2 and WRC | [128 setups](src/round149/setups.csv) | [Solo 149](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/competition-149/src/round149/Seed-Rally-86-149-Competition-Solo.html) |
+
+[![Rhodon technical sheet](src/round149/sheet.png)](src/round149/README.md)
+
+<details>
+<summary>Publishing the next model round</summary>
+
+Start from the head of `models/progress`. Give each completed build a new `models/<topic>-<number>` branch. Update `SR86_BUILD`, the website, its compressed copies, and this index. Include a review page, the standalone HTML and supporting evidence in `src/round<number>/`. Verify the build, then fast-forward `models/progress` to the same commit. Keep earlier round branches intact and leave `main` for separately requested deployments.
+
+</details>
 
 ## Build 148
 
