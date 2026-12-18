@@ -1,17 +1,18 @@
-# Seed Rally 86 · Build 152
+# Seed Rally 86 · Build 153
 
-[Latest progress](https://github.com/kimaiden1408/seed-rally-86/tree/models/progress) · [Current round](https://github.com/kimaiden1408/seed-rally-86/tree/models/siskin-152/src/round152) · [Download build 152 Solo](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/siskin-152/src/round152/Seed-Rally-86-152-Siskin-Solo.html)
+[Latest progress](https://github.com/kimaiden1408/seed-rally-86/tree/models/progress) · [Current round](https://github.com/kimaiden1408/seed-rally-86/tree/models/avocet-153/src/round153) · [Download build 153 Solo](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/avocet-153/src/round153/Seed-Rally-86-153-Avocet-Solo.html)
 
 Open the downloaded HTML file in a browser to play that round. The [public game](https://kimaiden1408.github.io/seed-rally-86/) follows a separate release schedule.
 
 | Build | What changed | Review | Play offline |
 |---|---|---|---|
+| [153 · Avocet 16T](src/round153/README.md) | Škoda Fabia RS Rally2 · lighting, fenders and instruments | [Before and after](src/round153/README.md#comparison) | [Solo 153](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/avocet-153/src/round153/Seed-Rally-86-153-Avocet-Solo.html) |
 | [152 · Siskin 16T](src/round152/README.md) | Rally2 no. 34 · Toyota GR Yaris Rally2 | [Before and after](src/round152/README.md#comparison) | [Solo 152](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/siskin-152/src/round152/Seed-Rally-86-152-Siskin-Solo.html) |
 | [151 · Avocet 16T](src/round151/README.md) | Rally2 no. 33 · Škoda Fabia RS Rally2 | [13 views](src/round151/README.md#gallery) | [Solo 151](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/avocet-151/src/round151/Seed-Rally-86-151-Avocet-Solo.html) |
 | [150 · Mesh and rendering checks](src/round150/README.md) | 32 cars at four graphics levels, day and night | [256 checks](src/round150/mesh-audit.csv) | [Solo 150](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/mesh-150/src/round150/Seed-Rally-86-150-Mesh-Solo.html) |
 | [149 · Competition setups](src/round149/README.md) | 32 cars across Group B, Group A, F2 and WRC | [128 setups](src/round149/setups.csv) | [Solo 149](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/competition-149/src/round149/Seed-Rally-86-149-Competition-Solo.html) |
 
-[![Siskin 16T in tarmac trim](src/round152/studio-three.png)](src/round152/README.md)
+[![Avocet 16T in tarmac trim](src/round153/studio-three.png)](src/round153/README.md)
 
 <details>
 <summary>Publishing the next model round</summary>
