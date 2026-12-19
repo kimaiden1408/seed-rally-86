@@ -1,11 +1,12 @@
-# Seed Rally 86 · Build 165
+# Seed Rally 86 · Build 166
 
-[Latest progress](https://github.com/kimaiden1408/seed-rally-86/tree/models/progress) · [Current round](https://github.com/kimaiden1408/seed-rally-86/tree/models/xebec-165/src/round165) · [Download build 165 Solo](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/xebec-165/src/round165/Seed-Rally-86-165-Xebec-Solo.html)
+[Latest progress](https://github.com/kimaiden1408/seed-rally-86/tree/models/progress) · [Current round](https://github.com/kimaiden1408/seed-rally-86/tree/models/xebec-166/src/round166) · [Download build 166 Solo](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/xebec-166/src/round166/Seed-Rally-86-166-Xebec-Solo.html)
 
 Open the downloaded HTML file in a browser to play that round. The [public game](https://kimaiden1408.github.io/seed-rally-86/) follows a separate release schedule.
 
 | Build | What changed | Review | Play offline |
 |---|---|---|---|
+| [166 · Xebec 24V](src/round166/README.md) | Group 4 · Stratos canopy, panoramic glass, pillars, waistline and spoilers | [26 paired views](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/xebec-166/src/round166/Seed-Rally-86-166-Xebec-Views.html) | [Solo 166](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/xebec-166/src/round166/Seed-Rally-86-166-Xebec-Solo.html) |
 | [165 · Xebec 24V](src/round165/README.md) | Group 4 · Lancia Stratos HF, opening clamshells, retractable lights and cockpit | [21 paired views](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/xebec-165/src/round165/Seed-Rally-86-165-Xebec-Views.html) | [Solo 165](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/xebec-165/src/round165/Seed-Rally-86-165-Xebec-Solo.html) |
 | [164 · Rally2 setups](src/round164/README.md) | Six Rally2 cars, surface setups and selectable gear sets | [Interactive comparison](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/rally2-164/src/round164/Seed-Rally-86-164-Rally2-Views.html) · [26 setups](src/round164/Seed-Rally-86-164-Rally2-Setups.csv) | [Solo 164](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/rally2-164/src/round164/Seed-Rally-86-164-Rally2-Solo.html) |
 | [163 · Ouzel 16T](src/round163/README.md) | M-Sport Ford Fiesta Rally2 body, lighting, crash parts and cockpit | [28 paired views](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/ouzel-163/src/round163/Seed-Rally-86-163-Ouzel-Views.html) | [Solo 163](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/ouzel-163/src/round163/Seed-Rally-86-163-Ouzel-Solo.html) |
@@ -24,7 +25,7 @@ Open the downloaded HTML file in a browser to play that round. The [public game]
 | [150 · Mesh and rendering checks](src/round150/README.md) | 32 cars at four graphics levels, day and night | [256 checks](src/round150/mesh-audit.csv) | [Solo 150](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/mesh-150/src/round150/Seed-Rally-86-150-Mesh-Solo.html) |
 | [149 · Competition setups](src/round149/README.md) | 32 cars across Group B, Group A, F2 and WRC | [128 setups](src/round149/setups.csv) | [Solo 149](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/competition-149/src/round149/Seed-Rally-86-149-Competition-Solo.html) |
 
-[![Xebec 24V in Build 165](src/round165/three.jpg)](src/round165/README.md)
+[![Xebec 24V in Build 166](src/round166/three.jpg)](src/round166/README.md)
 
 <details>
 <summary>Publishing the next model round</summary>
