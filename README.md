@@ -1,11 +1,12 @@
-# Seed Rally 86 · Build 154
+# Seed Rally 86 · Build 155
 
-[Latest progress](https://github.com/kimaiden1408/seed-rally-86/tree/models/progress) · [Current round](https://github.com/kimaiden1408/seed-rally-86/tree/models/impact-154/src/round154) · [Download build 154 Solo](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/impact-154/src/round154/Seed-Rally-86-154-Impact-Solo.html)
+[Latest progress](https://github.com/kimaiden1408/seed-rally-86/tree/models/progress) · [Current round](https://github.com/kimaiden1408/seed-rally-86/tree/models/separation-155/src/round155) · [Download build 155 Solo](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/separation-155/src/round155/Seed-Rally-86-155-Separation-Solo.html)
 
 Open the downloaded HTML file in a browser to play that round. The [public game](https://kimaiden1408.github.io/seed-rally-86/) follows a separate release schedule.
 
 | Build | What changed | Review | Play offline |
 |---|---|---|---|
+| [155 · Exterior separation](src/round155/README.md) | Group B, Group A, F2 and WRC · lamp mounts, hinges and breakaway parts | [32-car comparison](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/separation-155/src/round155/Seed-Rally-86-155-Separation-Views.html) | [Solo 155](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/separation-155/src/round155/Seed-Rally-86-155-Separation-Solo.html) |
 | [154 · Rally2 impact inspection](src/round154/README.md) | Avocet and Siskin panel joints, breakaway parts and lamps | [Crash comparisons](src/round154/README.md#inspection) | [Solo 154](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/impact-154/src/round154/Seed-Rally-86-154-Impact-Solo.html) |
 | [153 · Avocet 16T](src/round153/README.md) | Škoda Fabia RS Rally2 · lighting, fenders and instruments | [Before and after](src/round153/README.md#comparison) | [Solo 153](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/avocet-153/src/round153/Seed-Rally-86-153-Avocet-Solo.html) |
 | [152 · Siskin 16T](src/round152/README.md) | Rally2 no. 34 · Toyota GR Yaris Rally2 | [Before and after](src/round152/README.md#comparison) | [Solo 152](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/siskin-152/src/round152/Seed-Rally-86-152-Siskin-Solo.html) |
@@ -13,7 +14,7 @@ Open the downloaded HTML file in a browser to play that round. The [public game]
 | [150 · Mesh and rendering checks](src/round150/README.md) | 32 cars at four graphics levels, day and night | [256 checks](src/round150/mesh-audit.csv) | [Solo 150](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/mesh-150/src/round150/Seed-Rally-86-150-Mesh-Solo.html) |
 | [149 · Competition setups](src/round149/README.md) | 32 cars across Group B, Group A, F2 and WRC | [128 setups](src/round149/setups.csv) | [Solo 149](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/competition-149/src/round149/Seed-Rally-86-149-Competition-Solo.html) |
 
-[![Avocet 16T with all hinged panels open](src/round154/after32-nose.jpg)](src/round154/README.md)
+[![Vireo 4T with the bonnet open and main lights in place](src/round155/final24-nose.jpg)](src/round155/README.md)
 
 <details>
 <summary>Publishing the next model round</summary>

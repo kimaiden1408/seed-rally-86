@@ -16484,7 +16484,7 @@ function applyHits(c, S) {
     else if (h.k === 'scrape') { depth = 0.003 + 0.003 * (h.dv - 1.6); rad = 0.3; }
     else { depth = Math.min(h.k === 'land' ? 0.08 : 0.55, roll ? 0.03 * Math.pow(h.dv - 0.8, 1.3) : 0.011 * Math.pow(e, 1.5) * soft); rad = clamp(0.22 + 0.045 * e + (roll ? 0.15 : 0), 0.22, 0.8); }
     addDent(D, h, depth, rad); h.depth = depth;
-    if(S.id==='avocet_16t'||S.id==='siskin_16t')h.radius154=rad;
+    if(S.id==='avocet_16t'||S.id==='siskin_16t'||fleet155.has(S.id))h.radius154=rad;
     D.ev.push(h); D.ver++;
     D.aero = Math.min(0.35, D.aero + depth * 0.22);
     if (Ex > 2000) { const p = cabinPush(D, h, S, Hs, Ex); h.cab = p; if (p > 0.05) dmgNews(D, h.nz < 0 ? 'The front pillars are pushed back' : 'The rear pillars are pushed in'); }
@@ -21389,7 +21389,7 @@ function langButtons() {
     sel.value = I18N.lang; }
 }
 langButtons();
-const SR86_BUILD = '154';
+const SR86_BUILD = '155';
 // ---------- the co-driver's voice: the recorded phrases ----------
 // Every phrase the pace notes use, read by one voice: made with the open Kokoro-82M speech model (Apache 2.0) from an
 // even blend of two of its male voices, read at the model's own pace and then sped up by half with the pitch kept, as
@@ -21416,7 +21416,7 @@ const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } ca
 // for a stage), a modern four-wheel-drive car of middling power, and damage that shows but does not stop the car -
 // the car and the damage kept from then on as the player's own choices, to change as any other. Tips come with the
 // first stage (Coach).
-const FIRST = { on: false, stage: false, done: false, seed: '113', len: [3000, 4200], car: 'avocet_16t' };
+const FIRST = { on: false, stage: false, done: false, seed: '113', len: [3000, 4200], car: 'vireo_4t' };
 try { const f = lsGet('sr86.first', null); FIRST.on = f ? f === 'on' : !['best', 'car', 'rlog', 'cond', 'mode', 'damage', 'assist', 'ctl', 'gfx', 'rally', 'hard', 'setup', 'cu', 'carbest', 'rcfg', 'rxcfg'].some(k => localStorage.getItem('sr86.' + k) != null);
   if (FIRST.on) { if (!f) lsSet('sr86.first', 'on'); if (localStorage.getItem('sr86.damage') == null) lsSet('sr86.damage', 'visual'); } } catch (e) { }
 // The page's first seconds: a card with the game's name and a moving bar stands over it from the first paint (#boot,
@@ -36334,7 +36334,7 @@ class RallyCarKit {
     else ckFloor106(body, cov);
     // a fitting goes with the panel it is mounted on as a whole (a wing's end plates with its plane and posts on a boot
     // lid), not only the parts of it whose middles lie over the panel
-    { const sinks = [body, trim, glass], mid = (s, p) => { let x = 0, y = 0, z = 0, n = 0; for (let i = p.start * 9; i < p.end * 9; i += 3) { x += s.p[i]; y += s.p[i + 1]; z += s.p[i + 2]; n++; } return [x / n, y / n, z / n]; };
+    if(!fleet155.has(id)){ const sinks = [body, trim, glass], mid = (s, p) => { let x = 0, y = 0, z = 0, n = 0; for (let i = p.start * 9; i < p.end * 9; i += 3) { x += s.p[i]; y += s.p[i + 1]; z += s.p[i + 2]; n++; } return [x / n, y / n, z / n]; };
       const on = []; for (const s of sinks) for (const p of s.parts) if (p.tag && !/^(hold|cage|crew|flap)$/.test(p.tag) && s.pn[p.start]) on.push({ tag: p.tag, n: s.pn[p.start], c: mid(s, p) });
       for (const s of sinks) for (const p of s.parts) { if (!p.tag || s.pn[p.start] || p.group === 'bay' || p.group === 'body') continue; const c = mid(s, p), q = on.find(o => o.tag === p.tag && Math.hypot(o.c[0] - c[0], o.c[1] - c[1], o.c[2] - c[2]) < 1.2);
         if (q) for (let t = p.start; t < p.end; t++) s.pn[t] = q.n; } }
@@ -36342,6 +36342,7 @@ class RallyCarKit {
     // ---- a look's finish: each part's stuff, the decals, the lamps' lenses (round 35) ----
     if(ctx.stop119)addLamp('stop',ctx.stop119,[0,0,-1],.008,.397,.016,{face:'ledr',glow:'#ff3020'});
     if (D.lk) lkLamps(lamps, D.lk);
+    if(fleet155.has(id))mount155(id,ctx,panels,lamps,cov);
     try { lkFinish(ctx, { panels, num }); } catch (e) { body.lkM = trim.lkM = body.lkD = null; }
     // ---- assemble: four draw calls ----
     const geo = (s, skinned, colours) => {
@@ -46074,6 +46075,275 @@ function avLampSeat154(rig,mm){
   }
 }
 
+// Build 155. The drawing tag selects paint. An opening panel and a
+// breakaway fitting are independent physical owners, even in one paint pass.
+const fleet155=new Set(["ardent_5t", "vespera_sc", "petrel_m4", "halberd_x4", "mamba_tc", "tasman_6r", "bantam_6x", "corbeau_maxi", "veloce_hr", "sentai_gt4", "acrobat_2t", "katana_evo", "bastion_rs", "kaiser_3r", "ronin_tx", "hiryu_18t", "esker_kr", "corvid_f2", "quintel_20", "sorrel_ve", "pavane_2s", "torvo_20", "linnet_20v", "rhodon_kx", "vireo_4t", "quintel_4t", "brenik_4t", "acrobat_4t", "katana_4t", "halvik_4t", "caspen_4t", "pellam_4t"]);
+function mount155(id,ctx,panels,lamps,cov){
+  const hood=panels.find(q=>q.id==='hood'), rear=panels.find(q=>q.id==='boot'||q.id==='tail');
+  const doors=panels.filter(q=>q.sd), H=hood.n, R=rear.n;
+  const atDoor=(x,z)=>doors.find(q=>q.sd===Math.sign(x)&&z<=q.zF+.002&&z>=q.zR-.002)?.n||0;
+  const wing={coachBridge:'bridgeWing',postWing:'postWing',roofLip:'roofLip',hatchWing:'hatchWing',archWing:'archWing',
+    deckSpoiler:'deckSpoiler',whaleTail:'whaleTail',lmWing:'lmWing',f2Spoiler:'f2Spoiler'};
+  const bar=id==='ronin_tx', low=id==='corbeau_maxi';
+  const wideFog=['brenik_4t','acrobat_4t','katana_4t','pellam_4t'].includes(id);
+  const stopWing={acrobat_2t:'archWing',katana_evo:'whaleTail',vireo_4t:'lmWing',brenik_4t:'lmWing'};
+  const lowPlate=['hiryu_18t','esker_kr','pavane_2s','acrobat_4t','katana_4t','caspen_4t'].includes(id);
+  // Circuits follow their brackets. Only a genuine lamp hit may extinguish
+  // fixed headlights. In particular, a nearby pod cannot switch them off.
+  const keys=new Map();
+  for(const l of lamps){
+    const [x,y]=l.p,k=l.kind;
+    let panel=0,fit='';
+    if(k==='aux'){
+      if((low&&y<.46)||id==='ardent_5t'||(id==='tasman_6r'&&y<.5))fit='bumperF';
+      else {panel=bar||low?0:H;fit='lightPod';}
+    }else if(k==='fog')fit=bar?'lightPod':id==='bastion_rs'?'':'bumperF';
+    else if(k==='rev'&&id==='veloce_hr')panel=R;
+    else if(k==='rfog'||k==='rev'||(k==='tail'&&(id==='vespera_sc'||id==='mamba_tc')))fit='bumperR';
+    else if(k==='stop'||(k==='tail'&&Math.abs(x)<.1)){panel=R;fit=stopWing[id]||'';}
+    const base=k+'/'+Math.sign(x)+'/'+fit, n=keys.get(base)||0;
+    keys.set(base,n+1);l.key155=base+'/'+n;l.panel155=panel;l.fitting155=fit;
+  }
+  const corners=lamps.filter(l=>l.kind==='tail'&&Math.abs(l.p[0])>.2);
+  const inner=Math.min(.58,...corners.map(l=>Math.abs(l.p[0])-Math.max(.06,l.w/2||l.r)));
+  const base=({halberd_x4:.708,vespera_sc:.93,tasman_6r:.707,mamba_tc:.789,ardent_5t:.79})[id]||Math.min(.7,Math.max(.51,ctx.D.covers?.R?.y||.56));
+  for(const s of [ctx.body,ctx.trim]){
+    const a=s.p;
+    function mid(from,to){
+      let x=0,y=0,z=0;
+      for(let j=from*9;j<to*9;j+=3){x+=a[j];y+=a[j+1];z+=a[j+2];}
+      const n=(to-from)*3;return [x/n,y/n,z/n];
+    }
+    for(const p of s.parts){
+      const {start,end,kind:k,tag:t}=p;
+      if(end<=start||p.group==='bay'||p.group==='wheel')continue;
+      if(k==='shell'){
+        for(let i=start;i<end;i++){
+          const j=i*9;
+          if(cov[i]){s.pn[i]=0;continue;}
+          if(s.pn[i]>=3&&Math.min(a[j+1],a[j+4],a[j+7])<.16)s.pn[i]=0;
+          if(s.pn[i]===R&&Math.max(a[j+1],a[j+4],a[j+7])<.49)s.pn[i]=0;
+          if(s.pn[i]===H&&Math.max(a[j+1],a[j+4],a[j+7])<.46)s.pn[i]=0;
+          if(Math.abs(a[j+2]-rear.zEnd)<.0002&&Math.abs(a[j+5]-rear.zEnd)<.0002&&Math.abs(a[j+8]-rear.zEnd)<.0002){
+            const x=Math.abs(a[j]+a[j+3]+a[j+6])/3;
+            if(x<inner&&Math.min(a[j+1],a[j+4],a[j+7])>=base-.025)s.pn[i]=R;
+          }
+        }
+        continue;
+      }
+      if(/^(liner|flare|shut)$/.test(k)||t==='wiper')continue;
+      const [x,y,z]=mid(start,end), ax=Math.abs(x);
+      const set=(panel=0,fit='')=>{s.pn.fill(panel,start,end);p.fit155=fit;};
+      if(t==='bumperF'||t==='bumperR'){set(0,t);continue;}
+      if(t==='mirrorL'||t==='mirrorR'){set(doors.find(d=>d.id==='doorF'+t.slice(-1))?.n||0,t);continue;}
+      if(t==='rearWiper'){set(R);continue;}
+      if(t==='lmWing'&&(k==='roof vane'||k==='vane foot')){set(0,'lmRoofLip');continue;}
+      if(wing[t]){set(R,wing[t]);continue;}
+      if(/Pod/.test(t)){
+        if(wideFog&&ax>.5)set(0,'bumperF');
+        else set(bar||low?0:H,'lightPod');
+        continue;
+      }
+      if(DETACH[t]){set(0,t);continue;}
+      if(t==='bonnet'||t==='hoodBulge'){set(H);continue;}
+      if(t==='sideSkirts'){set();continue;}
+      if(t==='louvresLong'){set(R);continue;}
+      if(k==='endplate'&&t==='worksBody107'){set(R,'roofLip');continue;}
+      if(id==='tasman_6r'&&t==='worksBody107'&&z< -1.2&&/^(plinth|panel|lip|louvres|box)$/.test(k)){set(R,'tailLip');continue;}
+      if(k==='ducktail'){set(R);continue;} // integral Vespera engine cover
+      if(id==='tasman_6r'&&t==='coachwork108'&&k==='panel'&&z< -1.8&&y<.60){set();continue;}
+      if(id==='pavane_2s'&&y>.8&&(k==='oval'||k==='monogram')){set(H);continue;}
+      if(id==='rhodon_kx'&&k==='mesh wire'&&y>.76){set(H);continue;}
+      if(id==='vireo_4t'&&k==='scuttle duct'){set(H);continue;}
+      if(id==='esker_kr'&&k==='tail seam'){set();continue;}
+      if(t==='worksBody107'&&z>hood.z0&&y>.60&&ax<.64&&!/repeater|filler|moulding|drip/.test(k)){set(H);continue;}
+      if(t==='worksBody107'&&z<rear.z0&&y>.68&&ax<.58&&/panel|louvre|duct/.test(k)){set(R);continue;}
+      if(t==='roof'&&k==='tube'&&ax>.1){set(0,'roofScoopAir');continue;}
+      if(id==='katana_4t'&&y>1.3&&z>-.3&&k==='cylinder'){set(0,'roofScoopAir');continue;}
+      if(t==='roof'||k==='aerial foot'||(y>1.21&&ax<.43&&/^(cylinder|tube)$/.test(k))){
+        set(0,/vent|scoop|intake/.test(k)?'roofScoopAir':'antenna');continue;
+      }
+      if(/^(roof scoop|roof vent|scoop|scoop blade|scoop blank|scoop mouth|scoop rib|vent lip|vent mesh|vent return)$/.test(k)&&y>1.18){set(0,'roofScoopAir');continue;}
+      if(k==='exhaust bore'){set(0,'exhaust');continue;}
+      if(/^(lens|bezel|bucket|cover|housing|carrier|surround|inner smoke|lower eyelid|stop housing)$|lamp|headlight|position return|tailCorner/.test(k)||/^f2(Head|Tail)Lamps$/.test(t)){
+        set(z<0&&(ax<.10||(id==='veloce_hr'&&Math.abs(ax-.333)<.03))?R:0);continue;
+      }
+      if(/^(bonnet|hood |extractor)/.test(k)){set(H);continue;}
+      if(/registration|country band|plate|number (edge|recess)/.test(k)){
+        if(z>0)set(0,'bumperF');else if(lowPlate&&y<.58)set(0,'bumperR');else set(R);
+        continue;
+      }
+      if(id==='linnet_20v'&&(k==='hatch lip'||k==='lip end')){set(R);continue;}
+      if(k==='rear apron'||k==='tail apron'||k==='rear header'){
+        // The upper return spans both shoulders and the opening. Keep
+        // the two fixed lamp pockets on their own quarters.
+        const line=({sorrel_ve:.57,pavane_2s:.675,torvo_20:.67,linnet_20v:.621,rhodon_kx:.614})[id]||base;
+        for(let i=start;i<end;i+=2){
+          const b=Math.min(end,i+2),[u,v]=mid(i,b);
+          s.pn.fill(v>=line&&Math.abs(u)<inner?R:0,i,b);
+          if(v<line&&s===ctx.body)for(let j=i;j<b;j++)cov[j]=2;
+        }
+        continue;
+      }
+      if(/^(window bead|screen seal|screen bead|glass seal|window seal|glass surround|glass border|lower seal)$/.test(k)&&z<rear.z0+.09){set(rear.hatch?R:0);continue;}
+      if(/^(hatch|boot|deck |rear screen|rear seal|rear header)/.test(k)){set(R);continue;}
+      if(/bumper|apron|valance|rear fog|lip end|lower vane/.test(k)){set(0,z>0?'bumperF':'bumperR');continue;}
+      if(/^(filler|fuel|quarter|sill|skirt|arch |wing shoulder|repeater|sun ?strip|visor|scuttle|drip rail)/.test(k)){set();continue;}
+      if(ax>.49&&/^(door |handle|side |moulding|pressing|paint|shoulder|waist|rising waist|belt accent|race board|window |glass )/.test(k)){
+        p.doorTrim155=true;
+        // Keep both halves of a quad together at each existing door seam.
+        const step=/pull|cup|handle|lock|header/.test(k)?end-start:2;
+        for(let i=start;i<end;i+=step){
+          const b=Math.min(i+step,end),[u,v,w]=mid(i,b);
+          s.pn.fill(v>.265?atDoor(u,w):0,i,b);
+        }
+        continue;
+      }
+      if(z>hood.z0&&y<.565&&/^(box|tube|cylinder|bright strip|panel)$/.test(k)){set(0,y<.42?'bumperF':'');continue;}
+      if(t==='coachwork108'){
+        set(z<rear.z0&&ax<.43&&y>.5&&/plate|recess|badge|panel|tube|box|cylinder/.test(k)?R:0);continue;
+      }
+      if(/^(grille|radiator|front mask|nose |mesh wire|mesh strand|mesh slat|badge|oval|shield|monogram|centre vee)/.test(k)&&z>0){
+        set(0,y<.53?'bumperF':'');continue;
+      }
+      if(z>hood.z0&&y>.60&&ax<.63&&/^(cylinder|tube|box|louvre|vent |inlet |cooling blade)/.test(k)){set(H);continue;}
+      if(z<rear.z0&&y>.5&&ax<.48&&/^(cylinder|tube|box|rear |tail |badge|oval|recess)/.test(k)){set(R);continue;}
+    }
+  }
+}
+function collect155(rig,M,fits,box){
+  const groups=new Map(), empty=()=>[9,9,9,-9,-9,-9];
+  const centre=b=>[(b[0]+b[3])/2,(b[1]+b[4])/2,(b[2]+b[5])/2];
+  const key=(tag,[x,y,z])=>tag+(tag==='flap'?(x>0?'L':'R')+(z>0?'F':'R'):'');
+  const aerials=[];
+  function mountKey(tag,pos){
+    if(tag!=='antenna')return key(tag,pos);
+    const n=aerials.findIndex(a=>Math.hypot(a[0]-pos[0],a[2]-pos[2])<.055);
+    if(n>=0)return tag+n;
+    aerials.push(pos);return tag+(aerials.length-1);
+  }
+  function add(mi,start,end,tag,cover){
+    const it={mi,start,end}, b=box(M[mi],it,empty()), k=mountKey(tag,centre(b));
+    if(!groups.has(k))groups.set(k,{tag,key155:k,precise155:true,unit:'',items:[],b:empty(),n:0,lamps:rig.lamps.filter(l=>l.fitting155===tag),gone:false});
+    const f=groups.get(k);
+    if(cover)f.cover=cover;
+    it.bounds155=b;f.items.push(it);f.n++;
+    for(let j=0;j<3;j++){f.b[j]=Math.min(f.b[j],b[j]);f.b[j+3]=Math.max(f.b[j+3],b[j+3]);}
+  }
+  M.forEach((mm,mi)=>{
+    if(mm.glass)return;
+    for(const p of mm.parts)if(p.doorTrim155||(mm.cab&&p.tag==='hold'&&p.kind==='box')){
+      const b=box(mm,p,empty());
+      if(p.doorTrim155||(b[5]-b[2]>.44&&Math.abs(b[0])>.45)){
+        const mask=mm.edge155||(mm.edge155=new Uint8Array(mm.gone.length));
+        mask.fill(1,p.start,p.end);
+      }
+    }
+    if(mm.cab)return;
+    const cv=mm.g.userData.gb.cov;
+    for(const p of mm.parts)if(p.fit155&&p.end>p.start)add(mi,p.start,p.end,p.fit155);
+    if(cv)for(let t=0;t<cv.length;){
+      const i=t,v=cv[t++];if(!v)continue;
+      while(t<cv.length&&cv[t]===v)t++;
+      const side=v===1?'F':'R';add(mi,i,t,'bumper'+side,rig.covers?.[side]);
+    }
+  });
+  const all=Array.from(groups.keys()).sort().map(k=>groups.get(k));
+  for(const f of all)f.c=centre(f.b);
+  // Old saves stored slots. Keep their original order for migration only.
+  rig.oldFits155=fits.map(f=>{const k=mountKey(f.tag,f.c);return all.findIndex(q=>q.key155===k);});
+  fits.splice(0,fits.length,...all);
+}
+function restoreFits155(rig,v){
+  const slots=v.fitKeys155?v.fitKeys155.map(k=>rig.dv.fits.findIndex(f=>f.key155===k)):v.fits.map(i=>rig.oldFits155[i]);
+  return [...new Set(slots.filter(i=>i>=0))];
+}
+// Measure from the nearest constituent of an assembly. The empty air
+// under a wing and between its pylons does not transmit a direct hit.
+function distance155(f,h){
+  let d=Infinity;
+  for(const it of f.items){
+    const b=it.bounds155;
+    d=Math.min(d,Math.hypot(Math.max(b[0]-h.x,0,h.x-b[3]),Math.max(b[1]-h.y,0,h.y-b[4]),Math.max(b[2]-h.z,0,h.z-b[5])));
+  }
+  return d;
+}
+// A live spot pod or centre lamp rides its own hinge. Transform the existing
+// light buffers from their bind pose, without extra draws or accumulated drift.
+function bindPanel155(rig,Q){
+  if(!Q.lamps.length)return;
+  CarLights.glowFor(rig);
+  const pin=new THREE.Vector3().fromArray(Q.P.hinge.p), tmp=new THREE.Vector3();
+  const rows=Q.lamps.map(l=>{
+    const buffers=[];
+    for(const [mesh,ids,keys] of [[rig._glow,l._gp,['position','aN']],[rig._faces,l._fv,['position','normal','aX','aY']]]){
+      if(!mesh||!ids)continue;
+      for(const key of keys){
+        const attr=mesh.geometry.attributes[key];if(!attr)continue;
+        const point=key==='position';
+        const saved=ids.map(i=>{
+          const v=new THREE.Vector3().fromBufferAttribute(attr,i);
+          return point?v.sub(pin):v;
+        });
+        buffers.push({attr,ids,saved,point});
+      }
+    }
+    return {l,buffers,offset:new THREE.Vector3().fromArray(l.p).sub(pin)};
+  });
+  Q.lights155=()=>{
+    for(const {l,buffers,offset} of rows){
+      if(l.broken)continue;
+      tmp.copy(offset).applyQuaternion(Q.g.quaternion).add(Q.g.position).toArray(l.p);
+      for(const {attr,ids,saved,point} of buffers){
+        for(let j=0;j<ids.length;j++){
+          tmp.copy(saved[j]).applyQuaternion(Q.g.quaternion);
+          if(point)tmp.add(Q.g.position);
+          attr.setXYZ(ids[j],tmp.x,tmp.y,tmp.z);
+        }
+        attr.needsUpdate=true;
+      }
+    }
+  };
+}
+function lost155(D,tag){
+  if(D?.mode!=='real')return;
+  const gone=D.gone66||(D.gone66={});
+  gone[tag]=1;
+  if(tag==='lightPod')gone.lmLampPod=1;
+}
+
+// Reject air gaps within a fitting's broad bounds. Work in the body's
+// local rest frame, which is also the reference frame of addDent.
+function contact155(M,f,h,radius){
+  const hit=new THREE.Vector3(h.x,h.y,h.z), point=new THREE.Vector3(), tri=new THREE.Triangle();
+  for(const it of f.items){
+    const b=it.bounds155;
+    if(h.x<b[0]-radius||h.x>b[3]+radius||h.y<b[1]-radius||h.y>b[4]+radius||h.z<b[2]-radius||h.z>b[5]+radius)continue;
+    const mm=M[it.mi],o=mm.orig;
+    for(let t=it.start;t<it.end;t++){
+      if(mm.gone[t])continue;
+      tri.a.fromArray(o,t*9);tri.b.fromArray(o,t*9+3);tri.c.fromArray(o,t*9+6);
+      tri.closestPointToPoint(hit,point);
+      if(point.distanceToSquared(hit)<=radius*radius)return true;
+    }
+  }
+  return false;
+}
+// A card was authored between wheelarches. Constrain its moving copy
+// and the overhanging ends of the swages to the two door seams. Apply
+// the original seam offset to the dented vertex so crush is preserved.
+function seams155(Q,mm,ts,pos){
+  if(!mm.edge155||!Q.P.sd)return;
+  const pad=mm.cab?.012:0,lo=Q.P.zR+pad,hi=Q.P.zF-pad;
+  for(let i=0;i<ts.length;i++){
+    const t=ts[i];if(!mm.edge155[t])continue;
+    for(let j=2;j<9;j+=3){
+      const z=mm.orig[t*9+j];
+      pos[i*9+j]+=clamp(z,lo,hi)-z;
+    }
+  }
+}
+
 // Build 154. These two kits draw many assemblies under one livery tag.
 // Record the actual mount at authoring time. Keep the paint tag separate.
 function r2Mount154(c,mount,emit) {
@@ -46148,6 +46418,7 @@ function r2Parts154(c,panels,cov) {
 // Saved rally damage before Build 154 used two or three fitting indices per
 // bumper. A missing section maps to the whole moulding, never to a mirror.
 function r2Saved154(rig,v){
+  if(rig.oldFits155)return restoreFits155(rig,v);
   if(!rig.design?.rally2Detail||v.layout154)return v.fits;
   const tags=['flap','flap','flap','flap','exhaust','bumperF','bumperF'];
   if(rig.design.avocet151)tags.push('bumperF');
@@ -51137,7 +51408,7 @@ function ws36Panel(m, id, up, dt) {
   const A = m._p36 || (m._p36 = {}), cur = ws36Panel.cur || (ws36Panel.cur = {}); let H = A[id];
   if (!H) { if (!up && !(cur[id] > 0.01)) return; const S = G.spec; try { if (!m.dv) CarDmg.prep(m, S); } catch (e) { A[id] = { Q: null }; return; }
     const Q = (m.dv.panels || []).find(q => q.st === 'shut' && !q.g && (id === 'engine' ? q.P.engine : q.P.kind === 'door' && q.P.sd > 0)); H = A[id] = { Q: Q || null, a: 0 }; if (!Q) return;
-    const L = Q.lamps; Q.lamps = []; try { CarDmg.panelLift(m, Q); CarDmg.deform(m, { dents: [], mode: 'real' }, true); } catch (e) { H.Q = null; } Q.lamps = L;
+    const L = Q.lamps; if(!m.oldFits155)Q.lamps = []; try { CarDmg.panelLift(m, Q); CarDmg.deform(m, { dents: [], mode: 'real' }, true); } catch (e) { H.Q = null; } Q.lamps = L;
     H.a = Math.min(Q.P.stay, cur[id] || 0); Q.th = H.a; CarDmg.panelPose(Q); }
   const Q = H.Q; if (!Q || !Q.g) return; const to = up ? Q.P.stay * (id === 'door' ? 0.95 : 1) : 0; if (Math.abs(to - H.a) < 1e-4) { cur[id] = H.a; return; }
   H.a += (to - H.a) * (1 - Math.exp(-dt * 5)); if (Math.abs(to - H.a) < 0.004) H.a = to; Q.th = H.a; CarDmg.panelPose(Q); cur[id] = H.a;
@@ -70659,6 +70930,7 @@ const CarDmg = {
           const b = box(mm, p, [9, 9, 9, -9, -9, -9]); if (!inZ(b)) continue; f.items.push({ mi, start: p.start, end: p.end }); if (p.kind === 'lens') (f.lens || (f.lens = [])).push(b); } });
       for (const l of rig.lamps) if (!f.lamps.includes(l) && (key === 'F' ? l.p[2] > Z.z : l.p[2] < Z.z) && (l.p[1] < Z.y || (Z.xg && Math.abs(l.p[0]) < Z.xg && l.p[1] < Z.yg))) f.lamps.push(l); // (a lamp's own middle: no margin)
     }
+    if(fleet155.has(S.id))collect155(rig,M,fits,box);
     // glass panes, by which way they face: the windscreen, rear window, and each side's windows
     const panes = { ws: [], rw: [], L: [], R: [] }; const gm = M.find(mm => mm.glass);
     if (gm) { const o = gm.orig, H = carShape(S); for (let t = 0; t < o.length / 9; t++) { const a = t * 9, ux = o[a + 3] - o[a], uy = o[a + 4] - o[a + 1], uz = o[a + 5] - o[a + 2], vx = o[a + 6] - o[a], vy = o[a + 7] - o[a + 1], vz = o[a + 8] - o[a + 2];
@@ -70812,6 +71084,7 @@ const CarDmg = {
         a[i] = o[i] + dx; a[i + 1] = o[i + 1] + dy; a[i + 2] = o[i + 2] + dz;
       }
       for (const [Q, m, list] of lifted) { const pa = m.geometry.attributes.position, hp = Q.P.hinge.p; let j = 0; for (const t of list) for (let k = 0; k < 9; k++) pa.array[j++] = a[t * 9 + k] - hp[k % 3];
+        if(mm.edge155)seams155(Q,mm,list,pa.array);
         pa.needsUpdate = true; m.geometry.computeVertexNormals(); m.geometry.computeBoundingSphere(); }
       // anything broken away (a fitting, a shattered window) shrinks to nothing where it was
       for (let t = 0; t < mm.gone.length; t++) if (mm.gone[t]) { const b = t * 9; for (let k = 1; k < 3; k++) { a[b + k * 3] = a[b]; a[b + k * 3 + 1] = a[b + 1]; a[b + k * 3 + 2] = a[b + 2]; } }
@@ -70833,7 +71106,7 @@ const CarDmg = {
     if (fc && l._fv) { const P = fc.geometry.attributes.position; for (const i of l._fv) P.setXYZ(i, l.p[0], l.p[1], l.p[2]); P.needsUpdate = true; }
     // the lens body behind goes dark (broken glass over a dead bulb)
     const bm = rig.dv && rig.dv.M.find(mm => mm.m.name === 'BodyMesh'); if (bm && bm.g.attributes.color) { const C = bm.g.attributes.color, o = bm.orig, r = Math.max(l.r || 0.06, (l.w || 0) / 2) + 0.02;
-      for (const p of bm.parts) if (p.kind === 'lens' || p.kind === 'cylinder' || p.kind === 'box') for (let t = p.start; t < p.end; t++) { const b = t * 9; const cx = (o[b] + o[b + 3] + o[b + 6]) / 3, cy = (o[b + 1] + o[b + 4] + o[b + 7]) / 3, cz = (o[b + 2] + o[b + 5] + o[b + 8]) / 3; if (Math.abs(cx - l.p[0]) < r && Math.abs(cy - l.p[1]) < r && Math.abs(cz - l.p[2]) < 0.06) for (let k = 0; k < 3; k++) { const j = (t * 3 + k) * 3; C.array[j] *= 0.22; C.array[j + 1] *= 0.22; C.array[j + 2] *= 0.24; } }
+      for (const p of bm.parts) if ((!rig.oldFits155 || (p.fit155||'')===l.fitting155) && (p.kind === 'lens' || p.kind === 'cylinder' || p.kind === 'box')) for (let t = p.start; t < p.end; t++) { const b = t * 9; const cx = (o[b] + o[b + 3] + o[b + 6]) / 3, cy = (o[b + 1] + o[b + 4] + o[b + 7]) / 3, cz = (o[b + 2] + o[b + 5] + o[b + 8]) / 3; if (Math.abs(cx - l.p[0]) < r && Math.abs(cy - l.p[1]) < r && Math.abs(cz - l.p[2]) < 0.06) for (let k = 0; k < 3; k++) { const j = (t * 3 + k) * 3; C.array[j] *= 0.22; C.array[j + 1] *= 0.22; C.array[j + 2] *= 0.24; } }
       C.needsUpdate = true; }
     if (!quiet) { this.shards(rig, l.p, l.kind === 'stop' || l.kind === 'tail' || l.kind === 'rfog' ? '#b8221a' : '#e8eef2', 10); Snd.glass('lamp', rig, l.p); }
   },
@@ -71046,7 +71319,7 @@ const CarDmg = {
     // the lamps it carried go with it; a torn-off tailpipe leaves the exhaust open under the tail
     for (const l of f.lamps || []) this.breakLamp(rig, l, true);
     if (f.tag === 'exhaust') this.exhaustOff(rig);
-    if (quiet) { for (const l of rig.lamps) if (!l.broken && Math.hypot(l.p[0] - c[0], l.p[1] - c[1], l.p[2] - c[2]) < 0.45 && /Pod|Lamp|lightPod|quadLamps/.test(f.tag)) this.breakLamp(rig, l, true); H.ver = -1; return; }
+    if (quiet) { for (const l of rig.lamps) if (!l.broken && Math.hypot(l.p[0] - c[0], l.p[1] - c[1], l.p[2] - c[2]) < 0.45 && !f.precise155 && /Pod|Lamp|lightPod|quadLamps/.test(f.tag)) this.breakLamp(rig, l, true); H.ver = -1; return; }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); if (hasCol) g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); g.computeVertexNormals();
     const mesh = new THREE.Mesh(g, this.solid(hasCol ? (rig.dv.M.find(mm => mm.m.name === 'BodyMesh') || {}).m.material : (rig.dv.M.find(mm => mm.m.name === 'TrimMesh') || {}).m.material));
     rig.body.updateMatrixWorld(true); _dp.set(c[0], c[1], c[2]).applyMatrix4(rig.body.matrixWorld); rig.body.getWorldQuaternion(_dq);
@@ -71056,7 +71329,7 @@ const CarDmg = {
     Debris.add(mesh, _dp, _dq, vel, new THREE.Vector3((Math.random() - 0.5) * 12, (Math.random() - 0.5) * 12, (Math.random() - 0.5) * 12), f.tag === 'antenna' ? 0.02 : 0.08, false, metal ? 'metal' : 'plastic');
     Snd.rip(metal ? 'metal' : lit ? 'light' : 'plastic', rig, c);
     // a pod or lamp housing takes its lamps with it
-    for (const l of rig.lamps) if (!l.broken && Math.hypot(l.p[0] - c[0], l.p[1] - c[1], l.p[2] - c[2]) < 0.45 && /Pod|Lamp|lightPod|quadLamps/.test(f.tag)) this.breakLamp(rig, l);
+    for (const l of rig.lamps) if (!l.broken && Math.hypot(l.p[0] - c[0], l.p[1] - c[1], l.p[2] - c[2]) < 0.45 && !f.precise155 && /Pod|Lamp|lightPod|quadLamps/.test(f.tag)) this.breakLamp(rig, l);
     H.ver = -1;
   },
   // a broken-off piece is a mesh of its own, lying in the world: it is drawn with an unskinned copy of the car's material
@@ -71077,12 +71350,16 @@ const CarDmg = {
     const H = rig && rig.dv; if (!H) return null;
     const v = { fits: H.fits.map((f, i) => f.gone ? i : -1).filter(i => i >= 0), lamps: rig.lamps.map((l, i) => l.broken ? i : -1).filter(i => i >= 0), panes: Object.assign({}, H.broken), cracks: H.cracks.map(c => Object.assign({}, c)), lost: H.lost.slice(), holes: H.holes.map(q => Object.assign({}, q)), wsOut: H.wsOut };
     if(rig.design?.rally2Detail)v.layout154=1;
+    if(rig.oldFits155){
+      v.fitKeys155=v.fits.map(i=>H.fits[i].key155);
+      v.lampKeys155=v.lamps.map(i=>rig.lamps[i].key155);
+    }
     v.panels = (H.panels || []).map(Q => Q.st === 'shut' ? 0 : { k: Q.k, st: Q.st, th: +Q.th.toFixed(3), stay: Q.stay, hinge: +Q.hinge.toFixed(2) }).filter(Boolean);
     v.any = v.fits.length + v.lamps.length + Object.values(v.panes).filter(Boolean).length + v.cracks.length + v.lost.filter(Boolean).length + v.panels.length > 0; return v;
   },
   restore(rig, v, D, quiet) {
     if (!rig || !rig.dv) return; const H = rig.dv;
-    if (v) { for (const i of r2Saved154(rig,v)) if (H.fits[i]) this.detach(rig, H.fits[i], null, true); for (const i of v.lamps) if (rig.lamps[i]) this.breakLamp(rig, rig.lamps[i], true);
+    if (v) { for (const i of r2Saved154(rig,v)) if (H.fits[i]) this.detach(rig, H.fits[i], null, true); for (const i of (rig.oldFits155&&v.lampKeys155 ? v.lampKeys155.map(k=>rig.lamps.findIndex(l=>l.key155===k)) : v.lamps)) if (rig.lamps[i]) this.breakLamp(rig, rig.lamps[i], true);
       const pk = Object.keys(v.panes || {}); for (const k of pk) if (k !== 'ws' && v.panes[k] && H.panes[k]) this.breakPane(rig, k, true);
       // (saved before each door had a pane of its own: a side broken then is all of that side's glass)
       for (const sd of ['L', 'R']) if (v.panes && v.panes[sd] && !pk.some(k => k[0] === sd && k.length > 1)) for (const k of Object.keys(H.panes)) if (k[0] === sd && k.length > 1) this.breakPane(rig, k, true); H.cracks = (v.cracks || []).map(c => Object.assign({}, c)); H.broken.ws = v.panes && v.panes.ws ? 1 : 0; H.cv = (H.cv || 0) + 1;
@@ -71137,7 +71414,7 @@ const CarDmg = {
       const L = []; for (const q of line) if (!L.some(r => Math.hypot(r[0] - q[0], r[1] - q[1], r[2] - q[2]) < 0.06)) L.push(q); // (its shut line, a point every 6 cm or so)
       // The corner lamps are wired to the quarters, even when the
       // return of the opening panel sits within 8 cm of their centres.
-      const lamps = rig.design?.rally2Detail ? rig.lamps.filter(l=>P.id==='tail'&&l.kind==='stop') : rig.lamps.filter(l => onIt.some(q => Math.hypot(q[0] - l.p[0], q[1] - l.p[1], q[2] - l.p[2]) < 0.08)); // (its lamps: those whose lenses ride on it)
+      const lamps = rig.oldFits155 ? rig.lamps.filter(l=>l.panel155===P.n) : rig.design?.rally2Detail ? rig.lamps.filter(l=>P.id==='tail'&&l.kind==='stop') : rig.lamps.filter(l => onIt.some(q => Math.hypot(q[0] - l.p[0], q[1] - l.p[1], q[2] - l.p[2]) < 0.08)); // (its lamps: those whose lenses ride on it)
       if(pane&&rig.design?.rally2Detail){
         const body=tri.find(it=>M[it.mi]===bm);
         const trim=new Set();
@@ -71196,14 +71473,16 @@ const CarDmg = {
     for (const { mi, list, window154 } of Q.tri) { const mm = H.M[mi], a = mm.g.attributes.position.array, col = mm.g.attributes.color, Pp = [], Cc = [], kept = [];
       for (const t of list) { if (mm.gone[t]) continue; for (let j = 0; j < 9; j++) Pp.push(a[t * 9 + j] - hp[j % 3]); if (col) for (let j = 0; j < 9; j++) Cc.push(panelColor117(col,t*9+j)); mm.gone[t] = 1; kept.push(t); }
       mm.dirty = true; if (!Pp.length) continue;
+      if(mm.edge155)seams155(Q,mm,kept,Pp);
       const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(Pp, 3)); if (Cc.length) g.setAttribute('color', new THREE.Float32BufferAttribute(Cc, 3)); g.computeVertexNormals();
       const mesh = new THREE.Mesh(g, this.solid(mm.m.material)); mesh.castShadow = !mm.glass; mesh.receiveShadow = !mm.glass; mesh.renderOrder = mm.m.renderOrder || 0; mesh.userData.glass = mm.glass || !!window154; mesh.userData.tl = { mi, list: kept }; grp.add(mesh); }
     rig.body.add(grp); Q.g = grp; H.ver = -1;
     const inQ = (mi, t) => Q.tri.some(q => q.mi === mi && q.list.includes(t));
     for (const f of H.fits) if (!f.gone && f.items.length && f.items.every(it => inQ(it.mi, it.start))) f.onPanel = Q.k;
-    for (const l of Q.lamps) this.breakLamp(rig, l, true);
+    if(rig.oldFits155)bindPanel155(rig,Q);
+    else for (const l of Q.lamps) this.breakLamp(rig, l, true);
   },
-  panelPose(Q) { if (!Q.g) return; const P = Q.P; if (P.slide) { const d = slideOff(P, Q.th), hp = P.hinge.p; Q.g.position.set(hp[0] + d[0], hp[1] + d[1], hp[2] + d[2]); } else Q.g.quaternion.setFromAxisAngle(_pa.set(P.hinge.a[0], P.hinge.a[1], P.hinge.a[2]), Q.th); },
+  panelPose(Q) { if (!Q.g) return; const P = Q.P; if (P.slide) { const d = slideOff(P, Q.th), hp = P.hinge.p; Q.g.position.set(hp[0] + d[0], hp[1] + d[1], hp[2] + d[2]); } else Q.g.quaternion.setFromAxisAngle(_pa.set(P.hinge.a[0], P.hinge.a[1], P.hinge.a[2]), Q.th); if(Q.lights155)Q.lights155(); },
   // every frame, each panel swinging free: the turn about its hinge from its weight, the car's motion and the air, its
   // stops, and the ground
   panelStep(rig, car, S, dt) {
@@ -71306,7 +71585,8 @@ const CarDmg = {
       Debris.add(mesh, pos, quat, vel, new THREE.Vector3((Math.random() - 0.5) * 5, (Math.random() - 0.5) * 5, (Math.random() - 0.5) * 5), 0.06, false, 'metal');
     }
     for (const m of grp.children) m.geometry.dispose(); rig.body.remove(grp);
-    for (const f of H.fits) if (f.onPanel === Q.k) f.gone = true;
+    for (const f of H.fits) if (f.onPanel === Q.k) {f.gone = true;if(f.precise155)lost155(car.dmg,f.tag);}
+    if(rig.oldFits155){for(const l of Q.lamps)this.breakLamp(rig,l,true);Q.lights155=null;}
     Damage.say(PANEL_SAY[Q.P.kind] + ' torn off'); Snd.rip('metal', rig, Q.P.hinge.p);
   },
   // a panel already lost (put back as it was saved): its triangles gone, quietly
@@ -71333,13 +71613,13 @@ const CarDmg = {
     for (const h of D.ev) {
       // fittings within reach of the blow, and hard enough to tear them off
       for (const f of H.fits) { if (f.gone || f.onPanel != null) continue; const [thr, reach] = (r71On(S) && r71Det(S, f.tag)) || DETACH[f.tag], roll = h.k === 'roll', dv = h.dv * (roll ? 1.25 : 1);
-        const far = f.unit || h.radius154 ? Math.hypot(Math.max(f.b[0] - h.x, 0, h.x - f.b[3]), Math.max(f.b[1] - h.y, 0, h.y - f.b[4]), Math.max(f.b[2] - h.z, 0, h.z - f.b[5])) : Math.hypot(f.c[0] - h.x, f.c[1] - h.y, f.c[2] - h.z); // (a unit: from anywhere along it)
+        const far = f.precise155 ? distance155(f,h) : f.unit || h.radius154 ? Math.hypot(Math.max(f.b[0] - h.x, 0, h.x - f.b[3]), Math.max(f.b[1] - h.y, 0, h.y - f.b[4]), Math.max(f.b[2] - h.z, 0, h.z - f.b[5])) : Math.hypot(f.c[0] - h.x, f.c[1] - h.y, f.c[2] - h.z); // (a unit: from anywhere along it)
         // For these full assemblies use the core of the actual impact
         // footprint. At this distance the quadratic dent has half its
         // peak depth. A low bumper contact cannot tear off a roof wing.
         const radius=h.radius154 ? h.radius154*Math.sqrt(1-Math.SQRT1_2) : reach+.03*h.dv+(roll?.25:0);
-        if (dv < thr || far > radius) continue;
-        if (Math.random() < clamp(0.35 + (dv - thr) / 4, 0, 1)) { this.detach(rig, f, [h.nx, h.ny, h.nz]); if (D.mode === 'real') (D.gone66 || (D.gone66 = {}))[f.tag] = 1; if (r71On(S)) r71Lost(D, S, f.tag, f); const say = (r71On(S) && R71_SAY[f.tag]) || DETACH_SAY[f.tag]; if (say) Damage.say(say); } }
+        if (dv < thr || far > radius || (f.precise155&&!contact155(H.M,f,h,radius))) continue;
+        if (Math.random() < clamp(0.35 + (dv - thr) / 4, 0, 1)) { this.detach(rig, f, [h.nx, h.ny, h.nz]); if(f.precise155)lost155(D,f.tag);else if (D.mode === 'real') (D.gone66 || (D.gone66 = {}))[f.tag] = 1; if (r71On(S)) r71Lost(D, S, f.tag, f); const say = (r71On(S) && R71_SAY[f.tag]) || DETACH_SAY[f.tag]; if (say) Damage.say(say); } }
       // windows near the blow
       for (const k of Object.keys(H.panes)) { const p = H.paneAt[k]; if (!p || (k === 'ws' ? H.wsOut : H.broken[k])) continue; const d = Math.hypot(p[0] - h.x, p[1] - h.y, p[2] - h.z), need = h.k === 'roll' ? 3 : 5;
         if (h.dv > need && d < 0.75 + 0.03 * h.dv && Math.random() < clamp((h.dv - need) / 4 + 0.3, 0, 1)) this.breakPane(rig, k, false, h); }
