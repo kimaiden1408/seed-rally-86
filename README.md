@@ -1,11 +1,12 @@
-# Seed Rally 86 · Build 157
+# Seed Rally 86 · Build 158
 
-[Latest progress](https://github.com/kimaiden1408/seed-rally-86/tree/models/progress) · [Current round](https://github.com/kimaiden1408/seed-rally-86/tree/models/siskin-157/src/round157) · [Download build 157 Solo](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/siskin-157/src/round157/Seed-Rally-86-157-Siskin-Solo.html)
+[Latest progress](https://github.com/kimaiden1408/seed-rally-86/tree/models/progress) · [Current round](https://github.com/kimaiden1408/seed-rally-86/tree/models/siskin-158/src/round158) · [Download build 158 Solo](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/siskin-158/src/round158/Seed-Rally-86-158-Siskin-Solo.html)
 
 Open the downloaded HTML file in a browser to play that round. The [public game](https://kimaiden1408.github.io/seed-rally-86/) follows a separate release schedule.
 
 | Build | What changed | Review | Play offline |
 |---|---|---|---|
+| [158 · Siskin 16T](src/round158/README.md) | Yellow centre stripe restored flush with the rim, raised cube removed | [Cockpit comparison](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/siskin-158/src/round158/Seed-Rally-86-158-Siskin-Views.html) | [Solo 158](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/siskin-158/src/round158/Seed-Rally-86-158-Siskin-Solo.html) |
 | [157 · Siskin 16T](src/round157/README.md) | Plain black steering rim, GR Yaris Rally2 roofline, wheel openings and wing supports | [19 comparisons](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/siskin-157/src/round157/Seed-Rally-86-157-Siskin-Views.html) | [Solo 157](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/siskin-157/src/round157/Seed-Rally-86-157-Siskin-Solo.html) |
 | [156 · Siskin 16T](src/round156/README.md) | GR Yaris Rally2 · flush headlamps, fenders, two live displays and revised wing | [19 comparisons](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/siskin-156/src/round156/Seed-Rally-86-156-Siskin-Views.html) | [Solo 156](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/siskin-156/src/round156/Seed-Rally-86-156-Siskin-Solo.html) |
 | [155 · Exterior separation](src/round155/README.md) | Group B, Group A, F2 and WRC · lamp mounts, hinges and breakaway parts | [32-car comparison](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/separation-155/src/round155/Seed-Rally-86-155-Separation-Views.html) | [Solo 155](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/separation-155/src/round155/Seed-Rally-86-155-Separation-Solo.html) |
@@ -16,7 +17,7 @@ Open the downloaded HTML file in a browser to play that round. The [public game]
 | [150 · Mesh and rendering checks](src/round150/README.md) | 32 cars at four graphics levels, day and night | [256 checks](src/round150/mesh-audit.csv) | [Solo 150](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/mesh-150/src/round150/Seed-Rally-86-150-Mesh-Solo.html) |
 | [149 · Competition setups](src/round149/README.md) | 32 cars across Group B, Group A, F2 and WRC | [128 setups](src/round149/setups.csv) | [Solo 149](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/competition-149/src/round149/Seed-Rally-86-149-Competition-Solo.html) |
 
-[![Siskin 16T in side elevation](src/round157/final157-flank.jpg)](src/round157/README.md#comparison)
+[![Siskin 16T steering wheel with flush centre stripe](src/round158/driver158.jpg)](src/round158/README.md#comparison)
 
 <details>
 <summary>Publishing the next model round</summary>
