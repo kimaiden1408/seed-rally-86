@@ -1,11 +1,12 @@
-# Seed Rally 86 · Build 161
+# Seed Rally 86 · Build 162
 
-[Latest progress](https://github.com/kimaiden1408/seed-rally-86/tree/models/progress) · [Current round](https://github.com/kimaiden1408/seed-rally-86/tree/models/jacana-161/src/round161) · [Download build 161 Solo](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/jacana-161/src/round161/Seed-Rally-86-161-Jacana-Solo.html)
+[Latest progress](https://github.com/kimaiden1408/seed-rally-86/tree/models/progress) · [Current round](https://github.com/kimaiden1408/seed-rally-86/tree/models/pipit-162/src/round162) · [Download build 162 Solo](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/pipit-162/src/round162/Seed-Rally-86-162-Pipit-Solo.html)
 
 Open the downloaded HTML file in a browser to play that round. The [public game](https://kimaiden1408.github.io/seed-rally-86/) follows a separate release schedule.
 
 | Build | What changed | Review | Play offline |
 |---|---|---|---|
+| [162 · Pipit 16T](src/round162/README.md) | Lancia Ypsilon Rally2 HF Integrale body, lighting, crash parts and cockpit | [28 paired views](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/pipit-162/src/round162/Seed-Rally-86-162-Pipit-Views.html) | [Solo 162](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/pipit-162/src/round162/Seed-Rally-86-162-Pipit-Solo.html) |
 | [161 · Jacana 16T](src/round161/README.md) | Hyundai i20 N Rally2 body, lamps, cockpit and detachable panels | [19 paired views](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/jacana-161/src/round161/Seed-Rally-86-161-Jacana-Views.html) | [Solo 161](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/jacana-161/src/round161/Seed-Rally-86-161-Jacana-Solo.html) |
 | [160 · Dunlin 16T](src/round160/README.md) | C3 Rally2 nose and tail contours, rear wheelhouse clearance | [19 paired views](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/dunlin-160/src/round160/Seed-Rally-86-160-Dunlin-Views.html) | [Solo 160](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/dunlin-160/src/round160/Seed-Rally-86-160-Dunlin-Solo.html) |
 | [159 · Dunlin 16T](src/round159/README.md) | Citroën C3 Rally2 body, split lights, cockpit and breakaway panels | [19 paired views](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/dunlin-159/src/round159/Seed-Rally-86-159-Dunlin-Views.html) | [Solo 159](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/dunlin-159/src/round159/Seed-Rally-86-159-Dunlin-Solo.html) |
@@ -20,7 +21,7 @@ Open the downloaded HTML file in a browser to play that round. The [public game]
 | [150 · Mesh and rendering checks](src/round150/README.md) | 32 cars at four graphics levels, day and night | [256 checks](src/round150/mesh-audit.csv) | [Solo 150](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/mesh-150/src/round150/Seed-Rally-86-150-Mesh-Solo.html) |
 | [149 · Competition setups](src/round149/README.md) | 32 cars across Group B, Group A, F2 and WRC | [128 setups](src/round149/setups.csv) | [Solo 149](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/competition-149/src/round149/Seed-Rally-86-149-Competition-Solo.html) |
 
-[![Jacana 16T in Build 161](src/round161/final161-three.jpg)](src/round161/README.md#comparison)
+[![Pipit 16T in Build 162](src/round162/final162-three.jpg)](src/round162/README.md#comparison)
 
 <details>
 <summary>Publishing the next model round</summary>
