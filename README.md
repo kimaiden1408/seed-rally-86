@@ -1,11 +1,12 @@
-# Seed Rally 86 · Build 163
+# Seed Rally 86 · Build 164
 
-[Latest progress](https://github.com/kimaiden1408/seed-rally-86/tree/models/progress) · [Current round](https://github.com/kimaiden1408/seed-rally-86/tree/models/ouzel-163/src/round163) · [Download build 163 Solo](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/ouzel-163/src/round163/Seed-Rally-86-163-Ouzel-Solo.html)
+[Latest progress](https://github.com/kimaiden1408/seed-rally-86/tree/models/progress) · [Current round](https://github.com/kimaiden1408/seed-rally-86/tree/models/rally2-164/src/round164) · [Download build 164 Solo](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/rally2-164/src/round164/Seed-Rally-86-164-Rally2-Solo.html)
 
 Open the downloaded HTML file in a browser to play that round. The [public game](https://kimaiden1408.github.io/seed-rally-86/) follows a separate release schedule.
 
 | Build | What changed | Review | Play offline |
 |---|---|---|---|
+| [164 · Rally2 setups](src/round164/README.md) | Six Rally2 cars, surface setups and selectable gear sets | [Interactive comparison](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/rally2-164/src/round164/Seed-Rally-86-164-Rally2-Views.html) · [26 setups](src/round164/Seed-Rally-86-164-Rally2-Setups.csv) | [Solo 164](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/rally2-164/src/round164/Seed-Rally-86-164-Rally2-Solo.html) |
 | [163 · Ouzel 16T](src/round163/README.md) | M-Sport Ford Fiesta Rally2 body, lighting, crash parts and cockpit | [28 paired views](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/ouzel-163/src/round163/Seed-Rally-86-163-Ouzel-Views.html) | [Solo 163](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/ouzel-163/src/round163/Seed-Rally-86-163-Ouzel-Solo.html) |
 | [162 · Pipit 16T](src/round162/README.md) | Lancia Ypsilon Rally2 HF Integrale body, lighting, crash parts and cockpit | [28 paired views](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/pipit-162/src/round162/Seed-Rally-86-162-Pipit-Views.html) | [Solo 162](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/pipit-162/src/round162/Seed-Rally-86-162-Pipit-Solo.html) |
 | [161 · Jacana 16T](src/round161/README.md) | Hyundai i20 N Rally2 body, lamps, cockpit and detachable panels | [19 paired views](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/jacana-161/src/round161/Seed-Rally-86-161-Jacana-Views.html) | [Solo 161](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/jacana-161/src/round161/Seed-Rally-86-161-Jacana-Solo.html) |
@@ -22,7 +23,7 @@ Open the downloaded HTML file in a browser to play that round. The [public game]
 | [150 · Mesh and rendering checks](src/round150/README.md) | 32 cars at four graphics levels, day and night | [256 checks](src/round150/mesh-audit.csv) | [Solo 150](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/mesh-150/src/round150/Seed-Rally-86-150-Mesh-Solo.html) |
 | [149 · Competition setups](src/round149/README.md) | 32 cars across Group B, Group A, F2 and WRC | [128 setups](src/round149/setups.csv) | [Solo 149](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/competition-149/src/round149/Seed-Rally-86-149-Competition-Solo.html) |
 
-[![Ouzel 16T in Build 163](src/round163/final163-three.jpg)](src/round163/README.md#comparison)
+[![Rally2 cars in Build 164](src/round164/overview164.jpg)](src/round164/README.md)
 
 <details>
 <summary>Publishing the next model round</summary>
