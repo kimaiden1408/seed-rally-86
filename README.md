@@ -1,11 +1,12 @@
-# Seed Rally 86 · Build 181
+# Seed Rally 86 · Build 182
 
-[Latest progress](https://github.com/kimaiden1408/seed-rally-86/tree/models/progress) · [Current round](https://github.com/kimaiden1408/seed-rally-86/tree/models/pinnace-181/src/round181) · [Download build 181 Solo](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/pinnace-181/src/round181/Seed-Rally-86-181-Pinnace-Solo.html)
+[Latest progress](https://github.com/kimaiden1408/seed-rally-86/tree/models/progress) · [Current round](https://github.com/kimaiden1408/seed-rally-86/tree/models/shallop-182/src/round182) · [Download build 182 Solo](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/shallop-182/src/round182/Seed-Rally-86-182-Shallop-Solo.html)
 
 Open the downloaded HTML file in a browser to play that round. The [public game](https://kimaiden1408.github.io/seed-rally-86/) follows a separate release schedule.
 
 | Build | What changed | Review | Play offline |
 |---|---|---|---|
+| [182 · Shallop 22](src/round182/README.md) | Group 4 · Sunbeam Lotus body, pillars, glass hatch, lamps, grille, air dam and bumpers | [30 paired views](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/shallop-182/src/round182/Seed-Rally-86-182-Shallop-Views.html) | [Solo 182](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/shallop-182/src/round182/Seed-Rally-86-182-Shallop-Solo.html) |
 | [181 · Pinnace 20](src/round181/README.md) | Group 4 · Escort Mk II RS1800 engine bay, boot equipment, struts and rear axle linkage | [28 paired views](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/pinnace-181/src/round181/Seed-Rally-86-181-Pinnace-Views.html) | [Solo 181](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/pinnace-181/src/round181/Seed-Rally-86-181-Pinnace-Solo.html) |
 | [180 · Pinnace 20](src/round180/README.md) | Group 4 · Escort Mk II RS1800 cockpit, working gauges, controls, seats and roll cage | [24 paired views](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/pinnace-180/src/round180/Seed-Rally-86-180-Pinnace-Views.html) | [Solo 180](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/pinnace-180/src/round180/Seed-Rally-86-180-Pinnace-Solo.html) |
 | [179 · Pinnace 20](src/round179/README.md) | Group 4 · Escort Mk II window profile, pillars, roof, wing folds and rear deck | [30 paired views](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/pinnace-179/src/round179/Seed-Rally-86-179-Pinnace-Views.html) | [Solo 179](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/pinnace-179/src/round179/Seed-Rally-86-179-Pinnace-Solo.html) |
@@ -40,7 +41,7 @@ Open the downloaded HTML file in a browser to play that round. The [public game]
 | [150 · Mesh and rendering checks](src/round150/README.md) | 32 cars at four graphics levels, day and night | [256 checks](src/round150/mesh-audit.csv) | [Solo 150](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/mesh-150/src/round150/Seed-Rally-86-150-Mesh-Solo.html) |
 | [149 · Competition setups](src/round149/README.md) | 32 cars across Group B, Group A, F2 and WRC | [128 setups](src/round149/setups.csv) | [Solo 149](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/competition-149/src/round149/Seed-Rally-86-149-Competition-Solo.html) |
 
-[![Pinnace 20 in Build 181](src/round181/engine.png)](src/round181/README.md)
+[![Shallop 22 in Build 182](src/round182/front-three-quarter.png)](src/round182/README.md)
 
 <details>
 <summary>Publishing the next model round</summary>
