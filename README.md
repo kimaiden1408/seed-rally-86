@@ -1,11 +1,12 @@
-# Seed Rally 86 · Build 173
+# Seed Rally 86 · Build 174
 
-[Latest progress](https://github.com/kimaiden1408/seed-rally-86/tree/models/progress) · [Current round](https://github.com/kimaiden1408/seed-rally-86/tree/models/lugger-173/src/round173) · [Download build 173 Solo](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/lugger-173/src/round173/Seed-Rally-86-173-Lugger-Solo.html)
+[Latest progress](https://github.com/kimaiden1408/seed-rally-86/tree/models/progress) · [Current round](https://github.com/kimaiden1408/seed-rally-86/tree/models/lugger-174/src/round174) · [Download build 174 Solo](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/lugger-174/src/round174/Seed-Rally-86-174-Lugger-Solo.html)
 
 Open the downloaded HTML file in a browser to play that round. The [public game](https://kimaiden1408.github.io/seed-rally-86/) follows a separate release schedule.
 
 | Build | What changed | Review | Play offline |
 |---|---|---|---|
+| [174 · Lugger 18](src/round174/README.md) | Group 4 · Alpine A110 engine bay, front compartment and suspension | [26 paired views](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/lugger-174/src/round174/Seed-Rally-86-174-Lugger-Views.html) | [Solo 174](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/lugger-174/src/round174/Seed-Rally-86-174-Lugger-Solo.html) |
 | [173 · Lugger 18](src/round173/README.md) | Group 4 · Alpine A110 dashboard, instruments, seats and roll cage | [25 paired views](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/lugger-173/src/round173/Seed-Rally-86-173-Lugger-Views.html) | [Solo 173](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/lugger-173/src/round173/Seed-Rally-86-173-Lugger-Solo.html) |
 | [172 · Lugger 18](src/round172/README.md) | Group 4 · Alpine A110 body contours, headlamp recesses, cooling ducts and split bumpers | [24 paired views](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/lugger-172/src/round172/Seed-Rally-86-172-Lugger-Views.html) | [Solo 172](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/lugger-172/src/round172/Seed-Rally-86-172-Lugger-Solo.html) |
 | [171 · Lugger 18](src/round171/README.md) | Group 4 · Alpine A110 pillars, curved windscreen and wraparound rear glass | [18 paired views](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/lugger-171/src/round171/Seed-Rally-86-171-Lugger-Views.html) | [Solo 171](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/lugger-171/src/round171/Seed-Rally-86-171-Lugger-Solo.html) |
@@ -32,7 +33,7 @@ Open the downloaded HTML file in a browser to play that round. The [public game]
 | [150 · Mesh and rendering checks](src/round150/README.md) | 32 cars at four graphics levels, day and night | [256 checks](src/round150/mesh-audit.csv) | [Solo 150](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/mesh-150/src/round150/Seed-Rally-86-150-Mesh-Solo.html) |
 | [149 · Competition setups](src/round149/README.md) | 32 cars across Group B, Group A, F2 and WRC | [128 setups](src/round149/setups.csv) | [Solo 149](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/competition-149/src/round149/Seed-Rally-86-149-Competition-Solo.html) |
 
-[![Lugger 18 in Build 173](src/round173/bench.jpg)](src/round173/README.md)
+[![Lugger 18 in Build 174](src/round174/engine.jpg)](src/round174/README.md)
 
 <details>
 <summary>Publishing the next model round</summary>
