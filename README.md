@@ -1,11 +1,12 @@
-# Seed Rally 86 · Build 177
+# Seed Rally 86 · Build 178
 
-[Latest progress](https://github.com/kimaiden1408/seed-rally-86/tree/models/progress) · [Current round](https://github.com/kimaiden1408/seed-rally-86/tree/models/tartane-177/src/round177) · [Download build 177 Solo](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/tartane-177/src/round177/Seed-Rally-86-177-Tartane-Solo.html)
+[Latest progress](https://github.com/kimaiden1408/seed-rally-86/tree/models/progress) · [Current round](https://github.com/kimaiden1408/seed-rally-86/tree/models/pinnace-178/src/round178) · [Download build 178 Solo](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/pinnace-178/src/round178/Seed-Rally-86-178-Pinnace-Solo.html)
 
 Open the downloaded HTML file in a browser to play that round. The [public game](https://kimaiden1408.github.io/seed-rally-86/) follows a separate release schedule.
 
 | Build | What changed | Review | Play offline |
 |---|---|---|---|
+| [178 · Pinnace 20](src/round178/README.md) | Group 4 · Ford Escort Mk II RS1800 silhouette, wheel arches, front air intakes, lamps and bumpers | [24 paired views](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/pinnace-178/src/round178/Seed-Rally-86-178-Pinnace-Views.html) | [Solo 178](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/pinnace-178/src/round178/Seed-Rally-86-178-Pinnace-Solo.html) |
 | [177 · Tartane 16V](src/round177/README.md) | Group 4 · Fiat 131 Abarth engine bay, boot, forward-hinged bonnet and independent suspension | [28 paired views](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/tartane-177/src/round177/Seed-Rally-86-177-Tartane-Views.html) | [Solo 177](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/tartane-177/src/round177/Seed-Rally-86-177-Tartane-Solo.html) |
 | [176 · Tartane 16V](src/round176/README.md) | Group 4 · Fiat 131 Abarth dashboard, steering wheel, Twinmaster, seats and cage | [25 paired views](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/tartane-176/src/round176/Seed-Rally-86-176-Tartane-Views.html) | [Solo 176](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/tartane-176/src/round176/Seed-Rally-86-176-Tartane-Solo.html) |
 | [175 · Tartane 16V](src/round175/README.md) | Group 4 · Fiat 131 Abarth body, lights, intakes, spoilers and instruments | [26 paired views](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/tartane-175/src/round175/Seed-Rally-86-175-Tartane-Views.html) | [Solo 175](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/tartane-175/src/round175/Seed-Rally-86-175-Tartane-Solo.html) |
@@ -36,7 +37,7 @@ Open the downloaded HTML file in a browser to play that round. The [public game]
 | [150 · Mesh and rendering checks](src/round150/README.md) | 32 cars at four graphics levels, day and night | [256 checks](src/round150/mesh-audit.csv) | [Solo 150](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/mesh-150/src/round150/Seed-Rally-86-150-Mesh-Solo.html) |
 | [149 · Competition setups](src/round149/README.md) | 32 cars across Group B, Group A, F2 and WRC | [128 setups](src/round149/setups.csv) | [Solo 149](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/competition-149/src/round149/Seed-Rally-86-149-Competition-Solo.html) |
 
-[![Tartane 16V in Build 177](src/round177/engine.jpg)](src/round177/README.md)
+[![Pinnace 20 in Build 178](src/round178/front.png)](src/round178/README.md)
 
 <details>
 <summary>Publishing the next model round</summary>
