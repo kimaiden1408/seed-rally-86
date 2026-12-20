@@ -1,11 +1,12 @@
-# Seed Rally 86 · Build 175
+# Seed Rally 86 · Build 176
 
-[Latest progress](https://github.com/kimaiden1408/seed-rally-86/tree/models/progress) · [Current round](https://github.com/kimaiden1408/seed-rally-86/tree/models/tartane-175/src/round175) · [Download build 175 Solo](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/tartane-175/src/round175/Seed-Rally-86-175-Tartane-Solo.html)
+[Latest progress](https://github.com/kimaiden1408/seed-rally-86/tree/models/progress) · [Current round](https://github.com/kimaiden1408/seed-rally-86/tree/models/tartane-176/src/round176) · [Download build 176 Solo](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/tartane-176/src/round176/Seed-Rally-86-176-Tartane-Solo.html)
 
 Open the downloaded HTML file in a browser to play that round. The [public game](https://kimaiden1408.github.io/seed-rally-86/) follows a separate release schedule.
 
 | Build | What changed | Review | Play offline |
 |---|---|---|---|
+| [176 · Tartane 16V](src/round176/README.md) | Group 4 · Fiat 131 Abarth dashboard, steering wheel, Twinmaster, seats and cage | [25 paired views](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/tartane-176/src/round176/Seed-Rally-86-176-Tartane-Views.html) | [Solo 176](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/tartane-176/src/round176/Seed-Rally-86-176-Tartane-Solo.html) |
 | [175 · Tartane 16V](src/round175/README.md) | Group 4 · Fiat 131 Abarth body, lights, intakes, spoilers and instruments | [26 paired views](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/tartane-175/src/round175/Seed-Rally-86-175-Tartane-Views.html) | [Solo 175](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/tartane-175/src/round175/Seed-Rally-86-175-Tartane-Solo.html) |
 | [174 · Lugger 18](src/round174/README.md) | Group 4 · Alpine A110 engine bay, front compartment and suspension | [26 paired views](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/lugger-174/src/round174/Seed-Rally-86-174-Lugger-Views.html) | [Solo 174](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/lugger-174/src/round174/Seed-Rally-86-174-Lugger-Solo.html) |
 | [173 · Lugger 18](src/round173/README.md) | Group 4 · Alpine A110 dashboard, instruments, seats and roll cage | [25 paired views](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/lugger-173/src/round173/Seed-Rally-86-173-Lugger-Views.html) | [Solo 173](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/lugger-173/src/round173/Seed-Rally-86-173-Lugger-Solo.html) |
@@ -34,7 +35,7 @@ Open the downloaded HTML file in a browser to play that round. The [public game]
 | [150 · Mesh and rendering checks](src/round150/README.md) | 32 cars at four graphics levels, day and night | [256 checks](src/round150/mesh-audit.csv) | [Solo 150](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/mesh-150/src/round150/Seed-Rally-86-150-Mesh-Solo.html) |
 | [149 · Competition setups](src/round149/README.md) | 32 cars across Group B, Group A, F2 and WRC | [128 setups](src/round149/setups.csv) | [Solo 149](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/competition-149/src/round149/Seed-Rally-86-149-Competition-Solo.html) |
 
-[![Tartane 16V in Build 175](src/round175/three.jpg)](src/round175/README.md)
+[![Tartane 16V in Build 176](src/round176/hero.jpg)](src/round176/README.md)
 
 <details>
 <summary>Publishing the next model round</summary>
