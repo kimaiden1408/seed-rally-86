@@ -1,11 +1,12 @@
-# Seed Rally 86 · Build 195
+# Seed Rally 86 · Build 196
 
-[Latest progress](https://github.com/kimaiden1408/seed-rally-86/tree/models/progress) · [Current round](https://github.com/kimaiden1408/seed-rally-86/tree/models/barque-195/src/round195) · [Download build 195 Solo](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/barque-195/src/round195/Seed-Rally-86-195-Barque-Solo.html)
+[Latest progress](https://github.com/kimaiden1408/seed-rally-86/tree/models/progress) · [Current round](https://github.com/kimaiden1408/seed-rally-86/tree/models/barque-196/src/round196) · [Download build 196 Solo](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/barque-196/src/round196/Seed-Rally-86-196-Barque-Solo.html)
 
 Open the downloaded HTML file in a browser to play that round. The [public game](https://kimaiden1408.github.io/seed-rally-86/) follows a separate release schedule.
 
 | Build | What changed | Review | Play offline |
 |---|---|---|---|
+| [196 · Barque 21T](src/round196/README.md) | Group 4 · Longitudinal turbo five, five-speed gearbox, four-wheel drive, struts and single exhaust | [20 paired views](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/barque-196/src/round196/Seed-Rally-86-196-Barque-Views.html) | [Solo 196](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/barque-196/src/round196/Seed-Rally-86-196-Barque-Solo.html) |
 | [195 · Barque 21T](src/round195/README.md) | Group 4 · Audi quattro cockpit, working instruments, drilled steering wheel, switches, red buckets and white roll cage | [16 paired views](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/barque-195/src/round195/Seed-Rally-86-195-Barque-Views.html) | [Solo 195](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/barque-195/src/round195/Seed-Rally-86-195-Barque-Solo.html) |
 | [194 · Barque 21T](src/round194/README.md) | Group 4 · Audi quattro profile, pillars, arches, lamp clusters and five photo-based camera angles | [34 paired views](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/barque-194/src/round194/Seed-Rally-86-194-Barque-Views.html) | [Solo 194](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/barque-194/src/round194/Seed-Rally-86-194-Barque-Solo.html) |
 | [193 · Barque 21T](src/round193/README.md) | Group 4 · Audi quattro coupe, box arches, glass, lights, ducts, bumpers and rear wing | [29 paired views](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/barque-193/src/round193/Seed-Rally-86-193-Barque-Views.html) | [Solo 193](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/barque-193/src/round193/Seed-Rally-86-193-Barque-Solo.html) |
