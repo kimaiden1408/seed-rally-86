@@ -1,11 +1,12 @@
-# Seed Rally 86 · Build 210
+# Seed Rally 86 · Build 211
 
-[Latest progress](https://github.com/kimaiden1408/seed-rally-86/tree/models/progress) · [Current round](https://github.com/kimaiden1408/seed-rally-86/tree/models/polacca-210/src/round210) · [Download build 210 Solo](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/polacca-210/src/round210/Seed-Rally-86-210-Polacca-Solo.html)
+[Latest progress](https://github.com/kimaiden1408/seed-rally-86/tree/models/progress) · [Current round](https://github.com/kimaiden1408/seed-rally-86/tree/models/polacca-211/src/round211) · [Download build 211 Solo](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/polacca-211/src/round211/Seed-Rally-86-211-Polacca-Solo.html)
 
 Open the downloaded HTML file in a browser to play that round. The [public game](https://kimaiden1408.github.io/seed-rally-86/) follows a separate release schedule.
 
 | Build | What changed | Review | Play offline |
 |---|---|---|---|
+| [211 · Polacca V4](src/round211/README.md) | Group 4 · Fulvia 1.6 HF roofline, pillar shapes, arch returns, lamp housings, rally trim and two profile overlays | [32 paired views](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/polacca-211/src/round211/Seed-Rally-86-211-Polacca-Views.html) | [Solo 211](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/polacca-211/src/round211/Seed-Rally-86-211-Polacca-Solo.html) |
 | [210 · Polacca V4](src/round210/README.md) | Group 4 · Fulvia 1.6 HF coupé, glass, flared arches, lighting, grille, valances and rally wheels | [28 paired views](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/polacca-210/src/round210/Seed-Rally-86-210-Polacca-Views.html) | [Solo 210](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/polacca-210/src/round210/Seed-Rally-86-210-Polacca-Solo.html) |
 | [209 · Yawl 20T](src/round209/README.md) | Group 4 · Saab 99 Turbo slant-four, four-speed front transaxle, suspension and exhaust | [20 paired views](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/yawl-209/src/round209/Seed-Rally-86-209-Yawl-Views.html) | [Solo 209](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/yawl-209/src/round209/Seed-Rally-86-209-Yawl-Solo.html) |
 | [208 · Yawl 20T](src/round208/README.md) | Group 4 · Saab 99 Turbo rally dashboard, working instruments, steering wheel, switches, navigator equipment, seats and roll cage | [20 paired views](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/yawl-208/src/round208/Seed-Rally-86-208-Yawl-Views.html) | [Solo 208](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/yawl-208/src/round208/Seed-Rally-86-208-Yawl-Solo.html) |
