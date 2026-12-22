@@ -3,13 +3,14 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const specs = require('../src/round128/specs.json');
+const specs = require('../src/round215/specs.json').concat(
+  require('../src/round128/specs.json').filter(r=>r.group==='A'));
 const html = fs.readFileSync(path.join(__dirname, '../index.html'), 'utf8');
 const core = html.split('<script id="sr86core">')[1].split('</script>')[0];
 const sim = new Function(core + `
   return {CARS, engineCurve, engineRating, engineTorque, boostStep, carSetup,
     engLayout, setupSpec, setupRec, cuStockBuild, cuSpec, gearK, inspectionMotor,
-    finalDrives, wheelOf, topSpeed, tunedSpec};
+    finalDrives, driveRadius, topSpeed, tunedSpec};
 `)();
 const near = (a,b,epsilon=1e-7) => assert.ok(Math.abs(a-b)<epsilon, a+' vs '+b);
 const cars = sim.CARS.filter(s=>s.cls==='A'||s.cls==='B');
@@ -44,7 +45,23 @@ for (const [i,r] of specs.entries()) test(r.name+' | rated crank output, chassis
   near(peak.nm,torque);
   assert.deepEqual([peak.rpm,peak.torqueRpm],[rpm,rt]);
   assert.ok(sim.inspectionMotor(s).includes(r.cc+' cc'));
-  assert.ok(s.motor.includes('about '+Math.round(watts/units.bhp)+' hp'));
+  if(r.group==='B') {
+    const p=s.period, label=power+' '+unit;
+    assert.ok(s.motor.endsWith(', '+label));
+    assert.ok(sim.inspectionMotor(s).includes(label+' @ '+(r.flags.rpmEstimated?'≈':'')+rpm));
+    assert.deepEqual([p.year,p.model,p.rating,p.rpm,p.torqueNm,p.torqueRpm,p.heightMM],
+      [r.year,r.model,label,rpm,torque,rt,r.heightMM]);
+    near(p.watts,watts);
+    assert.deepEqual(s.suspT,r.suspension);
+    assert.deepEqual(p.links,r.sources);
+    assert.equal(p.detail,r.selection);
+    assert.ok(p.links.some(u=>u.includes('_'+r.fiaForm+'_')));
+    assert.equal(s.asphalt.final,r.tarmacFinalDrive);
+    assert.ok(sim.finalDrives(s).every((fd,i,a)=>fd>0&&(!i||a[i-1]<fd)));
+    assert.ok(p.links.some(u=>u.startsWith('https://historicdb.fia.com/')));
+    for(const [k,v] of Object.entries(r.flags)) assert.equal(p[k],v);
+    assert.deepEqual(sim.finalDrives(s),[r.finalDrive,...r.alternateDrives].sort((a,b)=>a-b));
+  } else assert.ok(s.motor.includes('about '+Math.round(watts/units.bhp)+' hp'));
   // Sweep independently of the analytic method. Also check that the real
   // spool and torque paths reach the anchors from rest without forced boost.
   for(let at=1000;at<=s.redline;at++) {
@@ -58,26 +75,38 @@ for (const [i,r] of specs.entries()) test(r.name+' | rated crank output, chassis
     near(t,at===rt?torque:watts*30/Math.PI/at,1e-5);
   }
   assert.deepEqual(s.gears,r.ratios);
-  assert.deepEqual([s.reverse,s.final,sim.finalDrives(s)[3]],[r.reverse,r.finalDrive,r.finalDrive]);
+  near(s.reverse,r.reverse);
+  assert.equal(s.final,r.finalDrive);
+  assert.ok(sim.finalDrives(s).includes(r.finalDrive));
   assert.equal(s.lever==='sequential'?'sequential':s.dogleg?'dogleg':'H',r.gearbox);
-  for(const surface of ['gravel','tarmac','snow']) {
+  for(const surface of ['gravel','tarmac','mixed','snow']) {
     const env={surface,wet:0,air:surface==='snow'?-6:15};
     const stage=sim.setupSpec(s,sim.setupRec(s,env),env), K=sim.carSetup(stage);
     assert.equal(sim.engineRating(stage),peak);
     assert.equal(K.m,r.massKg+160);
+    if(r.id==='mamba_tc'&&surface==='tarmac') for(const t of stage.tySh) near(t.D,.66);
+    if(r.id==='vespera_sc'||r.id==='corbeau_maxi') near(stage.diff.r.ramp,.4);
     near(K.twF*2000,r.trackMM[0]);
     near(K.twR*2000,r.trackMM[1]);
-    assert.equal(stage.final,r.finalDrive);
+    const fd=surface==='tarmac'&&r.tarmacFinalDrive || r.finalDrive;
+    assert.equal(stage.final,fd);
+    assert.ok(sim.finalDrives(s).includes(fd));
     near(sim.gearK(stage),1);
-    near(sim.topSpeed(stage,stage.final),s.redline*Math.PI*sim.wheelOf(stage).R*.12/r.ratios.at(-1)/r.finalDrive);
+    near(sim.topSpeed(stage,stage.final),s.redline*Math.PI*sim.driveRadius(stage)*.12/r.ratios.at(-1)/fd);
     assert.deepEqual(['f','c','r'].map(k=>stage.diff[k]?.type??null),r.differentials);
-    if(surface!=='snow') assert.deepEqual(stage.tySh.map(h=>h.dim),r[surface+'Tyres']);
+    if(r[surface+'Tyres']) assert.deepEqual(stage.tySh.map(h=>h.dim),r[surface+'Tyres']);
     if(surface==='gravel') assert.deepEqual(stage.tyres,s.tyres);
-    const mm=surface==='tarmac'?r.tarmacMM:r.discsMM;
+    const mm=stage.tyreC.fam==='tarmac'?r.tarmacMM:r.discsMM;
     for(const [j,A] of [K.bk.F,K.bk.R].entries()) {
       near(A.d*1000,mm[j]);
+      const road=stage.tyreC.fam==='tarmac';
+      const bores=(road&&s.asphaltCalipers||s.calipers)?.[j];
+      if(r.group==='B') {
+        assert.equal(A.n,r.pistons[j]);
+        near(A.t*1000,(road?r.tarmacThickness:r.discThickness)[j]);
+        assert.deepEqual(bores,(road?r.tarmacCalipers:r.calipers)[j]);
+      }
       assert.ok(A.tq>0 && A.C>0 && A.cool>0);
-      const bores=(surface==='tarmac'&&s.asphaltCalipers||s.calipers)?.[j];
       if(bores) {
         near(A.A,bores.reduce((sum,d)=>sum+Math.PI*(d/2000)**2,0),1e-12);
         assert.equal(A.n,bores.length*2);

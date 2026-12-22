@@ -18,7 +18,11 @@ test('Build 214 | complete Group 4 garage, shared offline simulation and FIA lin
   assert.equal(specs.length,12);
   assert.deepEqual(specs.map(r=>r.id),cars.map(s=>s.id));
   assert.equal(new Set(specs.map(r=>r.id)).size,12);
-  assert.ok(core('src/round214/Seed-Rally-86-214-Group4-Solo.html')===code);
+  const build = fs.readFileSync(path.join(__dirname, '../index.html'),'utf8').match(/const SR86_BUILD = '(\d+)'/)[1];
+  const dir = 'src/round'+build;
+  const solo = fs.readdirSync(path.join(__dirname, '..', dir)).filter(file=>file.endsWith('-Solo.html'));
+  assert.equal(solo.length,1);
+  assert.ok(core(dir+'/'+solo[0])===code);
   for(const r of specs) {
     assert.ok(r.selection && r.sources.length>=3);
     assert.ok(r.sources.some(url=>url.includes('homologation_form_number_'+r.fiaForm+'_')));
