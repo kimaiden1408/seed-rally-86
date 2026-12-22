@@ -1,11 +1,12 @@
-# Seed Rally 86 · Build 213
+# Seed Rally 86 · Build 214
 
-[Latest progress](https://github.com/kimaiden1408/seed-rally-86/tree/models/progress) · [Current round](https://github.com/kimaiden1408/seed-rally-86/tree/models/polacca-213/src/round213) · [Download build 213 Solo](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/polacca-213/src/round213/Seed-Rally-86-213-Polacca-Solo.html)
+[Latest progress](https://github.com/kimaiden1408/seed-rally-86/tree/models/progress) · [Current round](https://github.com/kimaiden1408/seed-rally-86/tree/models/group4-214/src/round214) · [Download build 214 Solo](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/group4-214/src/round214/Seed-Rally-86-214-Group4-Solo.html)
 
 Open the downloaded HTML file in a browser to play that round. The [public game](https://kimaiden1408.github.io/seed-rally-86/) follows a separate release schedule.
 
 | Build | What changed | Review | Play offline |
 |---|---|---|---|
+| [214 · Group 4 specifications](src/round214/README.md) | All 12 cars · period ratings, torque curves, transmissions, brakes, tyres and chassis data | [Car-by-car sources](https://github.com/kimaiden1408/seed-rally-86/tree/models/group4-214/src/round214#stock-specifications) | [Solo 214](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/group4-214/src/round214/Seed-Rally-86-214-Group4-Solo.html) |
 | [213 · Polacca V4](src/round213/README.md) | Group 4 · Fulvia 1.6 HF V4, twin carburettors, five-speed transaxle, leaf springs and exhaust | [24 paired views](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/polacca-213/src/round213/Seed-Rally-86-213-Polacca-Views.html) | [Solo 213](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/polacca-213/src/round213/Seed-Rally-86-213-Polacca-Solo.html) |
 | [212 · Polacca V4](src/round212/README.md) | Group 4 · Fulvia 1.6 HF dashboard, live instruments, two-spoke wheel, switchgear, seats and roll cage | [24 paired views](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/polacca-212/src/round212/Seed-Rally-86-212-Polacca-Views.html) | [Solo 212](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/polacca-212/src/round212/Seed-Rally-86-212-Polacca-Solo.html) |
 | [211 · Polacca V4](src/round211/README.md) | Group 4 · Fulvia 1.6 HF roofline, pillar shapes, arch returns, lamp housings, rally trim and two profile overlays | [32 paired views](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/polacca-211/src/round211/Seed-Rally-86-211-Polacca-Views.html) | [Solo 211](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/polacca-211/src/round211/Seed-Rally-86-211-Polacca-Solo.html) |

@@ -233,11 +233,11 @@ test('the flexible ring option develops load and propels the car on all three su
   }
 });
 
-for (const cls of ['B','A']) test('all eight Group '+cls+' drivetrains pull away, upshift under load and brake to a stop', () => {
+for (const [cls,count] of [['B',8],['A',8],['G4',12]]) test('all '+count+' Group '+(cls==='G4'?'4':cls)+' drivetrains pull away, upshift under load and brake to a stop', () => {
   const T=stage('202','cedar'), restore=sim.flat(T.pts[237].y);
   try {
     const cars=sim.CARS.filter(s=>s.cls===cls);
-    assert.equal(cars.length,8);
+    assert.equal(cars.length,count);
     for(const car of cars) {
       const {c,S}=driver(T,car,237);
       const step=(throttle,brake,hold,handbrake)=>{
