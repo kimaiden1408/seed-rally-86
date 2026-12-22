@@ -1,11 +1,12 @@
-# Seed Rally 86 · Build 205
+# Seed Rally 86 · Build 206
 
-[Latest progress](https://github.com/kimaiden1408/seed-rally-86/tree/models/progress) · [Current round](https://github.com/kimaiden1408/seed-rally-86/tree/models/galliot-205/src/round205) · [Download build 205 Solo](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/galliot-205/src/round205/Seed-Rally-86-205-Galliot-Solo.html)
+[Latest progress](https://github.com/kimaiden1408/seed-rally-86/tree/models/progress) · [Current round](https://github.com/kimaiden1408/seed-rally-86/tree/models/yawl-206/src/round206) · [Download build 206 Solo](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/yawl-206/src/round206/Seed-Rally-86-206-Yawl-Solo.html)
 
 Open the downloaded HTML file in a browser to play that round. The [public game](https://kimaiden1408.github.io/seed-rally-86/) follows a separate release schedule.
 
 | Build | What changed | Review | Play offline |
 |---|---|---|---|
+| [206 · Yawl 20T](src/round206/README.md) | Group 4 · Saab 99 Turbo three-door body, glass, lamps, rally trim and wheels | [28 paired views](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/yawl-206/src/round206/Seed-Rally-86-206-Yawl-Views.html) | [Solo 206](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/yawl-206/src/round206/Seed-Rally-86-206-Yawl-Solo.html) |
 | [205 · Galliot V8](src/round205/README.md) | Group 4 · C107 V8, three-speed automatic, rear drive, independent suspension and twin exhaust | [20 paired views](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/galliot-205/src/round205/Seed-Rally-86-205-Galliot-Views.html) | [Solo 205](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/galliot-205/src/round205/Seed-Rally-86-205-Galliot-Solo.html) |
 | [204 · Galliot V8](src/round204/README.md) | Group 4 · C107 cockpit, gauges, automatic selector, rally equipment, seats and roll cage | [16 paired views](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/galliot-204/src/round204/Seed-Rally-86-204-Galliot-Views.html) | [Solo 204](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/galliot-204/src/round204/Seed-Rally-86-204-Galliot-Solo.html) |
 | [203 · Galliot V8](src/round203/README.md) | Group 4 · 500 SLC A- and C-pillars, roof corners, screen seals, side glass and silhouette | [32 paired views](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/galliot-203/src/round203/Seed-Rally-86-203-Galliot-Views.html) | [Solo 203](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/galliot-203/src/round203/Seed-Rally-86-203-Galliot-Solo.html) |
