@@ -1,11 +1,12 @@
-# Seed Rally 86 · Build 216
+# Seed Rally 86 · Build 217
 
-[Latest progress](https://github.com/kimaiden1408/seed-rally-86/tree/models/progress) · [Current round](https://github.com/kimaiden1408/seed-rally-86/tree/models/groupa-216/src/round216) · [Download build 216 Solo](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/groupa-216/src/round216/Seed-Rally-86-216-GroupA-Solo.html)
+[Latest progress](https://github.com/kimaiden1408/seed-rally-86/tree/models/progress) · [Current round](https://github.com/kimaiden1408/seed-rally-86/tree/models/f2-217/src/round217) · [Download build 217 Solo](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/f2-217/src/round217/Seed-Rally-86-217-F2-Solo.html)
 
 Open the downloaded HTML file in a browser to play that round. The [public game](https://kimaiden1408.github.io/seed-rally-86/) follows a separate release schedule.
 
 | Build | What changed | Review | Play offline |
 |---|---|---|---|
+| [217 · F2 Kit Car specifications](src/round217/README.md) | All 8 cars · FIA engine dimensions, gearsets, final drives, brake hardware and period ratings | [Car-by-car sources](https://github.com/kimaiden1408/seed-rally-86/tree/models/f2-217/src/round217#stock-specifications) | [Solo 217](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/f2-217/src/round217/Seed-Rally-86-217-F2-Solo.html) |
 | [216 · Group A specifications](src/round216/README.md) | All 8 cars · period engine ratings, torque curves, final drives, calipers and tyre sizes | [Car-by-car sources](https://github.com/kimaiden1408/seed-rally-86/tree/models/groupa-216/src/round216#stock-specifications) | [Solo 216](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/groupa-216/src/round216/Seed-Rally-86-216-GroupA-Solo.html) |
 | [215 · Group B specifications](src/round215/README.md) | All 8 cars · engine ratings, FIA dimensions, gearing, brakes and tyre options | [Car-by-car sources](https://github.com/kimaiden1408/seed-rally-86/tree/models/groupb-215/src/round215#stock-specifications) | [Solo 215](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/groupb-215/src/round215/Seed-Rally-86-215-GroupB-Solo.html) |
 | [214 · Group 4 specifications](src/round214/README.md) | All 12 cars · period ratings, torque curves, transmissions, brakes, tyres and chassis data | [Car-by-car sources](https://github.com/kimaiden1408/seed-rally-86/tree/models/group4-214/src/round214#stock-specifications) | [Solo 214](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/group4-214/src/round214/Seed-Rally-86-214-Group4-Solo.html) |

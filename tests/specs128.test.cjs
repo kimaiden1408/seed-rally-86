@@ -4,7 +4,8 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const specs = require('../src/round215/specs.json').concat(
-  require('../src/round216/specs.json'));
+  require('../src/round216/specs.json'),
+  require('../src/round217/specs.json'));
 const html = fs.readFileSync(path.join(__dirname, '../index.html'), 'utf8');
 const core = html.split('<script id="sr86core">')[1].split('</script>')[0];
 const sim = new Function(core + `
@@ -13,13 +14,13 @@ const sim = new Function(core + `
     finalDrives, driveRadius, topSpeed, tunedSpec};
 `)();
 const near = (a,b,epsilon=1e-7) => assert.ok(Math.abs(a-b)<epsilon, a+' vs '+b);
-const cars = sim.CARS.filter(s=>s.cls==='A'||s.cls==='B');
+const cars = sim.CARS.filter(s=>['B','A','F2'].includes(s.cls));
 const units = {PS:735.49875, bhp:745.6998715822702, kW:1000};
 
-test('stock competition references cover all 16 garage IDs exactly once',()=>{
-  assert.equal(specs.length,16);
+test('stock competition references cover all 24 garage IDs exactly once',()=>{
+  assert.equal(specs.length,24);
   assert.deepEqual(specs.map(r=>r.id),cars.map(s=>s.id));
-  assert.equal(new Set(specs.map(r=>r.id)).size,16);
+  assert.equal(new Set(specs.map(r=>r.id)).size,24);
   for(const r of specs) {
     assert.ok(r.selection && r.reference && r.sources.length);
     for(const url of r.sources) assert.match(url,/^https?:\/\//);
@@ -99,12 +100,20 @@ for (const [i,r] of specs.entries()) test(r.name+' | rated crank output, chassis
     assert.deepEqual(['f','c','r'].map(k=>stage.diff[k]?.type??null),r.differentials);
     if(r[surface+'Tyres']) assert.deepEqual(stage.tySh.map(h=>h.dim),r[surface+'Tyres']);
     if(surface==='gravel') assert.deepEqual(stage.tyres,s.tyres);
+    if(r[surface+'RimIn']) for(const h of stage.tySh) {
+      assert.deepEqual([h.rimIn,h.rw],r[surface+'RimIn']);
+      if(r.id==='corvid_f2'&&surface==='gravel') {
+        near(h.D,.650);
+        near(h.tw,.170);
+      }
+    }
     const mm=stage.tyreC.fam==='tarmac'?r.tarmacMM:r.discsMM;
     for(const [j,A] of [K.bk.F,K.bk.R].entries()) {
       near(A.d*1000,mm[j]);
       const road=stage.tyreC.fam==='tarmac';
       const bores=(road&&s.asphaltCalipers||s.calipers)?.[j];
-      assert.equal(A.n,r.pistons[j]);
+      assert.equal(A.n,(road&&r.tarmacPistons||r.pistons)[j]);
+      if(r.discVents) assert.equal(A.v,!!(road?r.tarmacVents:r.discVents)[j]);
       near(A.t*1000,(road?r.tarmacThickness:r.discThickness)[j]);
       assert.deepEqual(bores,(road?r.tarmacCalipers:r.calipers)[j]);
       assert.ok(A.tq>0 && A.C>0 && A.cool>0);
@@ -122,6 +131,25 @@ for (const [i,r] of specs.entries()) test(r.name+' | rated crank output, chassis
   assert.equal(custom.cc,undefined);
   assert.equal(custom.discs,undefined);
   assert.equal(custom.litres,2.4);
+});
+
+test('F2 kit dimensions agree with the garage, with no late overwrite of stage geometry',()=>{
+  const from=html.indexOf('const F2_LANDMARKS ='), to=html.indexOf('const F2_SHAPE =',from);
+  const landmarks=new Function(html.slice(from,to)+';return F2_LANDMARKS;')();
+  const kits=cars.filter(s=>s.cls==='F2');
+  assert.equal(kits.length,8);
+  for(const s of kits) {
+    const l=landmarks[s.id];
+    assert.deepEqual([l.L,l.W,l.wb,l.track],[s.len,s.width,s.wb,s.track],s.name);
+    near(l.H*1000,s.period.heightMM);
+  }
+  const [peugeot,,,seat,hyundai,,,nissan]=kits;
+  assert.deepEqual(peugeot.gears,[36/12,34/14,28/14,31/18,30/20,28/21,28/23]);
+  assert.deepEqual([seat.boreMM,seat.strokeMM,seat.period.torqueRpm],[84,89.5,6500]);
+  near(sim.engineRating(seat).watts,265*units.PS);
+  near(hyundai.gears[5],26/22);
+  near(hyundai.period.torqueNm,184*1.3558179483314);
+  assert.deepEqual(nissan.gears.slice(2),[29/16,26/17,24/18,24/20]);
 });
 
 test('power calculation handles an interior apex, changed limiter and a replacement map',()=>{
