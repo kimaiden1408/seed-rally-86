@@ -92,3 +92,35 @@ test('Halberd B-280 keeps the axle datum, clam width, single side pane and segme
   assert.deepEqual(fit(d),d);
   assert.equal(base.windows.length,0);
 });
+
+test('Ardent S1 E2 has the B-264 axle offsets, full-width fenders and divided side glass',()=>{
+  const {design,aprons,wing}=new Function(
+    section('const GB108 = {','// Group B competition cars.')+
+    section('function ckPrism(', 'function ckDoorCap(')+
+    section('function sweep219(', 'function exterior219(')+
+    'function f2Panel(){} return {design:ardent219,aprons:aprons219,wing:wing219};')();
+  const d=design(), zf=d.ribs[0].z, zr=d.ribs.at(-1).z;
+  const parts={};
+  // Collect the actual splitter and wing vertices, including the curved
+  // trailing edge. The rear lamp panel lies forward of that edge.
+  let tag;
+  const body={
+    begin(k){tag=k;parts[tag]??=[];},end(){},
+    tri(a,b,c){parts[tag].push(a,b,c);},
+    quad(a,b,c,d){parts[tag].push(a,b,c,d);}
+  };
+  const C={base:[],band:[],pin:[],rubber:[]};
+  aprons(body,C,zf,zr);
+  wing({body,trim:{},mir:fn=>[-1,1].forEach(fn),C,zr,K0:[]});
+  const tip=Math.max(...parts.splitter.map(p=>p[2]));
+  const trailing=Math.min(...parts.aerofoil.map(p=>p[2]));
+  assert.equal(Math.round((-trailing-1.112)*1000),905);
+  assert.equal(Math.round((tip-trailing)*1000),4240);
+  assert.equal(Math.round((tip-1.112)*1000),1111);
+  assert.equal(Math.round((tip-zf)*1000),343);
+  assert.deepEqual(d.flareHW.map(x=>Math.round(x*2000)),[1860,1860]);
+  assert.equal(d.windows.filter(w=>!w.kind).length,2);
+  assert.ok(d.ribs.every((r,i)=>!i||d.ribs[i-1].z>r.z));
+  assert.equal(d.flare,'round');
+  assert.equal(Math.round((zf-zr+d.fit.ends[0]+d.fit.ends[1])*1000),4240);
+});
