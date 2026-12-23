@@ -118,9 +118,43 @@ test('Ardent S1 E2 has the B-264 axle offsets, full-width fenders and divided si
   assert.equal(Math.round((tip-trailing)*1000),4240);
   assert.equal(Math.round((tip-1.112)*1000),1111);
   assert.equal(Math.round((tip-zf)*1000),343);
+  const halfSpan=k=>Math.round(Math.max(...parts[k].map(v=>Math.abs(v[0])))*1000);
+  assert.equal(halfSpan('aerofoil'),835);
+  assert.equal(halfSpan('endplate'),847);
+  assert.ok(halfSpan('endplate')<d.flareHW[1]*1000);
   assert.deepEqual(d.flareHW.map(x=>Math.round(x*2000)),[1860,1860]);
   assert.equal(d.windows.filter(w=>!w.kind).length,2);
   assert.ok(d.ribs.every((r,i)=>!i||d.ribs[i-1].z>r.z));
   assert.equal(d.flare,'round');
   assert.equal(Math.round((zf-zr+d.fit.ends[0]+d.fit.ends[1])*1000),4240);
+});
+
+test('Ardent quarter sections meet the roof and rear deck and keep glass inside the C-pillars',()=>{
+  const {design,profile}=new Function(
+    section('const GB108 = {','// Group B competition cars.')+
+    'return {design:ardent219,profile:quarter220};')();
+  const d=design(),rows=d.sail220;
+  const at=z=>profile(rows,z,[[],[],[.19],[]]);
+  const roof=d.ribs.filter(r=>r.r!=null).at(-1);
+  const deck=d.ribs.find(r=>r.z===rows.at(-1)[0]);
+  const mm=p=>p.map(x=>Math.round(x*1000));
+  assert.equal(rows[0][0],roof.z);
+  assert.deepEqual(mm(at(roof.z)[0]),mm([roof.wr/2,roof.r]));
+  assert.deepEqual(mm(at(roof.z)[1]),mm([roof.wr/2-d.glIn,roof.r+.012+roof.rc/2]));
+  assert.deepEqual(mm(at(deck.z)[0]),mm([deck.wb/2-.05,deck.b+.03]));
+  assert.deepEqual(mm(at(deck.z)[3]),mm([0,deck.b+.055+deck.dc]));
+  const stock=[[0,1],[0,1],[.19,1],[0,1]];
+  for(const z of [-1.8,-.7])assert.equal(profile(rows,z,stock),stock);
+  for(let i=1;i<rows.length;i++){
+    const a=rows[i-1][0],b=rows[i][0];
+    assert.ok(a>b);
+    for(const z of [a,(a+b)/2,b]){
+      const points=at(z);
+      assert.ok(points.every(([x,y],j)=>j===0||(x<points[j-1][0]&&y>=points[j-1][1])));
+      assert.ok(points[0][0]-points[1][0]>.049);
+      assert.ok(points[0][1]<=at(a)[0][1]&&points[0][1]>=at(b)[0][1]);
+    }
+  }
+  // The quarter surround must have clearance at its trailing corners.
+  for(const [z,y] of d.windows[0].pts.filter(([u])=>u<roof.z))assert.ok(at(z)[0][1]-y>.055);
 });
