@@ -18,8 +18,13 @@ const {coach106,ckFloor106,ckFace106,baySides106} = new Function(
   'return {coach106,ckFloor106,ckFace106,baySides106};')();
 
 test('each reviewed car maps to one reference and leaves cached factory data untouched',()=>{
-  const base=Object.freeze({aero:Object.freeze([Object.freeze(['f2Openings',
+  // A fitted car already has wheels. Dedicated builders keep that casting
+  // while coach106 supplies a new one for cars such as the RS200.
+  const base=Object.freeze({rim:Object.freeze(['spokes',8,'#d8b04a']),
+    aero:Object.freeze([Object.freeze(['f2Openings',
     Object.freeze({items:[{x:0}]})])]),lamps:Object.freeze({}),livery:Object.freeze({})});
+  const retained=new Set(['avocet_16t','siskin_16t','dunlin_16t','jacana_16t','pipit_16t',
+    'ouzel_16t','xebec_24v','lugger_18','tartane_16v','pinnace_20']);
   const ids=new Set();
   for (const item of references) {
     const {id,ref,source,before}=item;
@@ -29,7 +34,13 @@ test('each reviewed car maps to one reference and leaves cached factory data unt
     const D=coach106(id,base);
     assert.notEqual(D,base,id);
     assert.notEqual(D.aero,base.aero);
+    assert.equal(D.rim===base.rim,retained.has(id),id);
     assert.ok(Number.isInteger(D.rim[1]) && D.rim[1]>=4);
+    if(id==='halberd_x4'){
+      assert.deepEqual(D.rim,['rsfive',5,'#b5b5ae']);
+      assert.deepEqual(D.lamps.front,['round',2,.608,.0895,0,.551]);
+      assert.deepEqual(D.lamps.rear,['pair',.716,.413,.143]);
+    }
     assert.deepEqual(D,coach106(id,base));
   }
   assert.equal(ids.size,54);

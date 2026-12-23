@@ -75,3 +75,20 @@ test('the two rear clusters mirror and cover each lens exactly once, with separa
     assert.ok(Math.abs(area-0.03)<1e-8,id);
   }
 });
+
+test('Halberd B-280 keeps the axle datum, clam width, single side pane and segmented rear lamps',()=>{
+  const base=Object.freeze({gb107:'halberd_x4',fit:{L:4,W:1.785,H:1.231},track:[1.502,1.497],
+    aero:Object.freeze([['worksBody107',{}],['coachFace',{}]]),exhaust:{},windows:[]});
+  const d=fit(base);
+  assert.equal(d.track,base.track);
+  assert.equal(d.ribs[0].z*1000+90-1265,778);
+  assert.equal(-d.ribs.at(-1).z*1000+90-1265,692);
+  assert.deepEqual(d.flareHW.map(w=>Math.round(2000*w)),[1772,1785]);
+  assert.ok(d.ribs.every((r,i)=>i===0||d.ribs[i-1].z>r.z));
+  assert.equal(d.windows.filter(w=>w.kind!=='black').length,1);
+  assert.equal(d.windows[0].kind,'black');
+  assert.deepEqual(cells.halberd_x4.map(c=>c[0]),['tred','rev','tred','tamb']);
+  assert.deepEqual(d.aero.map(([k])=>k),['worksBody107','coachwork108']);
+  assert.deepEqual(fit(d),d);
+  assert.equal(base.windows.length,0);
+});
