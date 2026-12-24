@@ -214,3 +214,92 @@ test('Vespera uses two rear dampers per carrier and exactly one coil per corner'
     }
   }
 });
+
+function petrel(){
+  const car=cars.find(c=>c.id==='petrel_m4'),R=-car.wb*car.wf,F=R+car.wb;
+  const d=layout(car.id,car,F,R,F+.64,R-.575,R+.426,()=>1.09,.28);
+  const boxes=[],s={tag:'',unit:'',begin(){},end(){},tri(){},quad(){},
+    box(p,b){boxes.push({tag:this.tag,p,b});}};
+  cast(s,d,false);
+  cast(s,d,true);
+  return {car,d,s,boxes};
+}
+
+test('Petrel transverse four, offset gearbox and front shaft share their mounting points',()=>{
+  const {d,boxes}=petrel(),{E,flow111:g,drive,shafts}=d;
+  assert.ok(d.cross&&d.xc<0&&d.zc>d.R);
+  assert.ok(E.gb.x0<=E.x1&&E.gb.x1>0&&E.gb.z1<d.zc&&E.gb.z0>d.zc);
+  assert.equal(shafts.length,1);
+  assert.ok(shafts[0].a[2]>d.zc&&shafts[0].a[2]<E.gb.z0);
+  assert.ok(same(shafts[0].a,[0,drive.r.y,shafts[0].a[2]]));
+  assert.ok(same(shafts[0].b,drive.f.nose));
+  assert.equal(drive.r.z,d.R);
+  assert.equal(drive.f.z,d.F);
+  assert.ok(d.coolers[0][0]>0&&boxes.some(b=>b.tag==='front radiator'&&b.p[2]>d.F));
+  const intake=g.filter(q=>q.tag==='intake runner'),hot=g.filter(q=>q.tag==='exhaust header');
+  assert.equal(intake.length,4);
+  assert.equal(hot.length,4);
+  for(let i=0;i<4;i++){
+    const a=intake[i].path.at(-1),b=hot[i].path[0];
+    assert.ok(a[0]===b[0]&&a[2]>d.zc&&b[2]<d.zc);
+    assert.ok(same(hot[i].path.at(-1),g.find(q=>q.tag==='collector').path[0]));
+    if(i)assert.ok(a[0]>intake[i-1].path.at(-1)[0]);
+  }
+  assert.ok(reachable(g,'filter','compressor')&&reachable(g,'compressor','cooler')&&reachable(g,'cooler','plenum'));
+  assert.ok(reachable(g,'bearing','sump')&&reachable(g,'sump','gallery'));
+  assert.equal(g.filter(q=>q.tag==='charge coolant').length,2);
+});
+
+test('Petrel turbine and gate feed a single fore-aft silencer at the centre of the guard',()=>{
+  const {car,d,s}=petrel(),out={works110:d,rear:[]},tip=[0,.235,d.R-.663];
+  exhaust(s,out,{tips:[tip],X:{r:.038,d:72}},car,d.tail);
+  const {boxes,runs,ends}=out.exhaust;
+  assert.equal(boxes.length,1);
+  const [left,right,low,high,front,rear]=boxes[0];
+  assert.equal(left,-right);
+  assert.ok(front<d.R&&front-rear>right-left&&low>.13&&high<d.y);
+  assert.ok(same(runs[0][0],d.E.ex[0]));
+  assert.ok(runs.some(([,b])=>same(b,[0,tip[1],front])));
+  assert.ok(runs.some(([a])=>same(a,[0,tip[1],rear])));
+  assert.equal(ends.length,1);
+  assert.ok(same(ends[0],[0,tip[1],tip[2]+.14])&&same(runs.at(-1)[1],ends[0]));
+  for(const [a,b] of runs)assert.ok(a[2]>=b[2]);
+});
+
+test('Petrel coilovers follow the lower arms while the brake rotors stay on the final drives',()=>{
+  const {peStation230,peLinks230,peBrakes230}=new Function(
+    block('function peStation230(','function peFrames230(')+block('function peLinks230(','function veLinks226(')+
+    'return {peStation230,peLinks230,peBrakes230};')();
+  const {d,car}=petrel();
+  for(let i=0;i<4;i++){
+    const front=i<2,axle=front?0:1,drive=front?d.drive.f:d.drive.r,z=drive.z,A=peStation230(!front);
+    const hw={d:car.discs[axle]*.001,t:car.discThickness[axle]*.001};
+    const span=(a,b)=>v.len(v.sub(b,a)),along=(a,b,l)=>v.lerp(a,b,l/span(a,b));
+    const lengths=[];
+    for(let travel of [-.05,0,.09]){
+      const parts=[],coils=[],qb=(...p)=>p,q=(x,y,u)=>[.75-x,.31+y+travel,z+u];
+      const tube=(a,b,r,c,o)=>parts.push({a,b,r,key:o.pe230,spin:o.spin});
+      peLinks230({i,front,z,q,qn:q,qb,tube,LBJ:q(.075,-.14,0),C:{},along,mix:v.lerp,
+        spring:(a,b)=>coils.push([a,b]),span,kpAxis(){},tc:0,ly:-.14,K:{sp:{}},rimR:.2});
+      peBrakes230({i,sd:1,z,q,qb,tube,obox(){},P:(f,...p)=>p,C:{},drive,hw});
+      const by=k=>parts.filter(p=>p.key===k);
+      assert.deepEqual(by('upper arm').map(p=>p.b),[-1,1].map(j=>[A.a,A.h,z+j*A.u]));
+      assert.deepEqual(by('lower arm').map(p=>p.b),[-1,1].map(j=>[A.x,A.y,z+j*A.l]));
+      assert.equal(by('toe link').length,front?0:1);
+      assert.equal(by('damper barrel').length,1);
+      assert.deepEqual(by('top mount')[0].b,[A.t,A.H,z]);
+      assert.equal(coils.length,1);
+      lengths.push(span(...coils[0]));
+      const discs=by('disc');
+      assert.equal(discs.length,2);
+      assert.ok(Math.abs(discs[1].b[0]-discs[0].b[0]-hw.t)<1e-8);
+      for(const {a,b,r,spin} of discs){
+        assert.ok(a[0]<drive.x&&a[1]===drive.y&&b[2]===z);
+        assert.equal(spin,'s'+i);
+        assert.equal(r,hw.d/2);
+      }
+      assert.equal(by('hub')[0].a[1],.31+travel);
+    }
+    assert.ok(lengths[0]>lengths[1]&&lengths[1]>lengths[2]);
+  }
+});
