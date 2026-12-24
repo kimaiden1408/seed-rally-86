@@ -1,11 +1,12 @@
-# Seed Rally 86 · Build 234
+# Seed Rally 86 · Build 235
 
-[Latest progress](https://github.com/kimaiden1408/seed-rally-86/tree/models/progress) · [Current round](https://github.com/kimaiden1408/seed-rally-86/tree/models/halberd-234/src/round234) · [Download build 234 Solo](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/halberd-234/src/round234/Seed-Rally-86-234-Halberd-Solo.html)
+[Latest progress](https://github.com/kimaiden1408/seed-rally-86/tree/models/progress) · [Current round](https://github.com/kimaiden1408/seed-rally-86/tree/models/mamba-235/src/round235) · [Download build 235 Solo](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/mamba-235/src/round235/Seed-Rally-86-235-Mamba-Solo.html)
 
 Open the downloaded HTML file in a browser to play that round. The [public game](https://kimaiden1408.github.io/seed-rally-86/) follows a separate release schedule.
 
 | Build | What changed | Review | Play offline |
 |---|---|---|---|
+| [235 · Mamba TC](src/round235/README.md) | Lancia Delta S4 Group B · Corsa body, glass, lamps, cooling ducts, bumpers, wing and reference outlines | [26-view comparison](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/mamba-235/src/round235/Mamba-TC-235.html) | [Solo 235](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/mamba-235/src/round235/Seed-Rally-86-235-Mamba-Solo.html) |
 | [234 · Halberd X4](src/round234/README.md) | Ford RS200 Group B · inclined BDT, roof intercooler, twin shafts, front gearbox, suspension and exhaust | [28-view comparison](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/halberd-234/src/round234/Halberd-X4-234.html) | [Solo 234](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/halberd-234/src/round234/Seed-Rally-86-234-Halberd-Solo.html) |
 | [233 · Halberd X4](src/round233/README.md) | Ford RS200 Group B · chassis 015 cockpit, eight live instruments, controls, seats and homologated cage layout | [26-view comparison](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/halberd-233/src/round233/Halberd-X4-233.html) | [Solo 233](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/halberd-233/src/round233/Seed-Rally-86-233-Halberd-Solo.html) |
 | [232 · Halberd X4](src/round232/README.md) | Ford RS200 Group B · refined silhouette, A posts, wing returns, curved rear lenses and selectable drawing outlines | [32-view comparison](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/halberd-232/src/round232/Halberd-X4-232.html) | [Solo 232](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/halberd-232/src/round232/Seed-Rally-86-232-Halberd-Solo.html) |

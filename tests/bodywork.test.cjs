@@ -435,3 +435,56 @@ test('Halberd X4 · the rear lens wraps evenly around both amber corners',()=>{
   assert.ok(f2BendAt(left.bend,.206,0)<-.05);
   assert.ok(Math.abs(f2BendAt(left.bend,-.18,0))<.002);
 });
+
+const mamba=()=>fit({gb107:'mamba_tc',fit:{L:4.092,W:1.86,H:1.36},exhaust:{},track:[1.51,1.535]});
+
+test('Mamba TC · B-276 02/01 ES measures over the chin and the rear return',()=>{
+  const d=mamba(), rows=[],mm=n=>Math.round(1000*n);
+  const body={begin(){},quad(){},end(){}};
+  const sweep=(s,k,dir,points)=>rows.push({tag:s.tag,dir,points});
+  const aprons=new Function('sweep219',section('function aprons235(','function rim235(')+'return aprons235;')(sweep);
+  aprons(body,{},d.ribs[0].z,d.ribs.at(-1).z);
+  assert.equal(rows.length,4);
+  for(const tag of ['bumperF','bumperR']){
+    const [l,r]=rows.filter(q=>q.tag===tag);
+    assert.equal(l.dir,-r.dir);
+    for(const [i,column] of l.points.entries()) for(const [j,[x,y,z]] of column.entries())
+      assert.deepEqual(r.points[i][j],[-x,y,z]);
+    const zz=l.points.flat().map(p=>mm(p[2]));
+    if(tag==='bumperF')assert.equal(Math.max(...zz)-1220,852);
+    else assert.equal(-1220-Math.min(...zz),800);
+  }
+  assert.equal(d.flare,'round');
+  assert.deepEqual(d.flareHW.map(q=>mm(2*q)),[1810,1860]);
+  assert.equal(Math.max(...d.ribs.filter(r=>r.r).map(r=>mm(r.r+.02+r.rc))),1360);
+});
+test('Mamba TC · raked B posts separate the moving door pane from the quarter glass',()=>{
+  const d=mamba(),[door,quarter]=d.windows;
+  const [head,heel]=door.pts.slice(-2),[base,top]=quarter.pts;
+  assert.ok(heel[0]-head[0]>.07&&base[0]-top[0]>.07);
+  assert.ok(head[0]-top[0]>.06&&heel[0]-base[0]>.06);
+  assert.ok(d.visorZ>door.pts[0][0]);
+  for(let i=1;i<d.pillarK.length;i++){
+    const [z,h]=d.pillarK[i];
+    assert.ok(z<d.pillarK[i-1][0]&&h>d.pillarK[i-1][1]);
+  }
+  const rows=d.sail235,last=rows.at(-1),roof=d.ribs.filter(q=>q.r).at(-1);
+  assert.equal(rows[0][0],roof.z);
+  assert.equal(rows[0][1],roof.wr/2);
+  assert.equal(rows[0][2],roof.r);
+  const deck=d.ribs.find(q=>q.z===last[0]);
+  assert.ok(Math.abs(last[1]-deck.wb/2+.05)<1e-8);
+  assert.ok(Math.abs(last[2]-deck.b-.03)<1e-8);
+  assert.ok(Math.abs(last[6]-deck.b-.055-deck.dc)<1e-8);
+  for(const [i,[z,x,h,w,y]] of rows.entries()){
+    if(i)assert.ok(z<rows[i-1][0]&&x>rows[i-1][1]&&h<rows[i-1][2]);
+    assert.ok(w<x&&y>h);
+  }
+  assert.deepEqual(d.aero.map(a=>a[0]),['worksBody107','coachwork108']);
+});
+test('Mamba TC · vertical rear lights have two red cells below the separate amber lens',()=>{
+  const rear=cells.mamba_tc;
+  assert.deepEqual(rear.map(q=>q.slice(0,2)),[['tred','tail'],['tred','tail'],['tamb','none']]);
+  assert.ok(rear.every(q=>q[2]===0&&q[3]===1));
+  assert.deepEqual(rear.map(q=>q[5]),[.4,.626,1]);
+});
