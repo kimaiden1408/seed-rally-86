@@ -1,11 +1,12 @@
-# Seed Rally 86 · Build 228
+# Seed Rally 86 · Build 229
 
-[Latest progress](https://github.com/kimaiden1408/seed-rally-86/tree/models/progress) · [Current round](https://github.com/kimaiden1408/seed-rally-86/tree/models/petrel-228/src/round228) · [Download build 228 Solo](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/petrel-228/src/round228/Seed-Rally-86-228-Petrel-Solo.html)
+[Latest progress](https://github.com/kimaiden1408/seed-rally-86/tree/models/progress) · [Current round](https://github.com/kimaiden1408/seed-rally-86/tree/models/petrel-229/src/round229) · [Download build 229 Solo](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/petrel-229/src/round229/Seed-Rally-86-229-Petrel-Solo.html)
 
 Open the downloaded HTML file in a browser to play that round. The [public game](https://kimaiden1408.github.io/seed-rally-86/) follows a separate release schedule.
 
 | Build | What changed | Review | Play offline |
 |---|---|---|---|
+| [229 · Petrel M4](src/round229/README.md) | Peugeot 205 Turbo 16 Evo 2 · C209 cockpit, instruments, steering wheel, trip equipment, seats and roll cage | [24-view comparison](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/petrel-229/src/round229/Petrel-M4-229.html) | [Solo 229](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/petrel-229/src/round229/Seed-Rally-86-229-Petrel-Solo.html) |
 | [228 · Petrel M4](src/round228/README.md) | Peugeot 205 Turbo 16 Evo 2 · C209 window outlines, pressed bonnet, fluted headlamps, rear clusters and aero | [30-view comparison](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/petrel-228/src/round228/Petrel-M4-228.html) | [Solo 228](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/petrel-228/src/round228/Seed-Rally-86-228-Petrel-Solo.html) |
 | [227 · Petrel M4](src/round227/README.md) | Peugeot 205 Turbo 16 Evo 2 · body, glazing, lamps, grilles, intakes, bumpers and wing | [26-view comparison](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/petrel-227/src/round227/Petrel-M4-227.html) | [Solo 227](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/petrel-227/src/round227/Seed-Rally-86-227-Petrel-Solo.html) |
 | [226 · Vespera SC](src/round226/README.md) | Lancia Rally 037 Evo 2 · engine, gearbox, rear drive, suspension and exhaust | [20-view comparison](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/vespera-226/src/round226/Vespera-SC-226.html) | [Solo 226](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/vespera-226/src/round226/Seed-Rally-86-226-Vespera-Solo.html) |

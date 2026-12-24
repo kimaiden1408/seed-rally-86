@@ -59,7 +59,7 @@ test('Each instrument pack has its own layout, readable dial spacing and crew wh
     assert.equal(gauges[1][0],speedo?12:s.boost==='na'?3:2,s.id);
     if(speedo) assert.equal(speedo,300);
     for(const [i,[dial,x,y,r]] of gauges.entries()){
-      if(i>1)assert.ok([3,9,10,11].includes(dial) || (s.id==='vespera_sc' && dial===20) || (s.id==='ardent_5t' && [14,15].includes(dial)),s.id);
+      if(i>1)assert.ok([3,9,10,11].includes(dial) || (s.id==='petrel_m4' && [20,21].includes(dial)) || (s.id==='vespera_sc' && dial===20) || (s.id==='ardent_5t' && [14,15].includes(dial)),s.id);
       for(const [,u,v,t] of gauges.slice(i+1)) assert.ok(Math.hypot(x-u,y-v)>=r+t+2*bezel,s.id);
     }
   }
@@ -165,4 +165,54 @@ test('037 tach hood joins the rolled lip with opposite inner and outer normals',
     assert.equal(mesh.degenerate,0);
     assert.equal(mesh.conflicts,0);
   }
+});
+
+const petrel=new Function(source('const PE_METERS229=', 'function pePrint229(')+
+  'return {meters:PE_METERS229,angle:peAngle229,aux:peAux229,uv:peUV229,alarm:peAlarm229};')();
+
+test('Petrel · C209 separates the driver instruments from the lower service row',()=>{
+  const s=factory.find(c=>c.id==='petrel_m4'),p=profiles[s.id],look=driver(s,{wheel:{}});
+  const [tach,boost,oil,water,pressure,fuel]=p.gauges;
+  assert.deepEqual(p.gauges.map(g=>g[0]),[1,2,3,9,21,20]);
+  assert.ok(tach[1]>oil[1]&&oil[1]>boost[1]);
+  assert.ok(tach[3]>oil[3]&&boost[3]>oil[3]);
+  assert.ok(water[2]>tach[2]+tach[3]&&water[2]===pressure[2]&&pressure[2]===fuel[2]);
+  assert.ok(water[1]>pressure[1]&&pressure[1]>fuel[1]);
+  assert.equal(look.wheel.works,'peT16');
+  assert.equal(look.colors.belt,'#d20f28');
+  assert.equal(look.colors.seatS,'#b47849');
+});
+
+test('Petrel · six scale centres and needle sweeps agree with the T16 artwork',()=>{
+  const {meters,angle,uv}=petrel,cells=new Set();
+  for(const [i,x,y,r] of profiles.petrel_m4.gauges){
+    const [cell,lo,hi]=meters[i];
+    const map=uv([cell*256+3,3,250,250],[x,y,0],2*r,2*r,1);
+    assert.deepEqual(map([x,y,0]),[(cell+.5)/8,.875,59,1]);
+    assert.ok(map([x+r,y,0])[0]<map([x-r,y,0])[0]);
+    assert.equal(angle(i,lo-50),angle(i,lo));
+    assert.equal(angle(i,hi+50),angle(i,hi));
+    assert.ok(angle(i,lo)>angle(i,hi));
+    cells.add(cell);
+  }
+  assert.equal(cells.size,6);
+  assert.equal(angle(1,5),0);
+  assert.equal(angle(2,1),0);
+  assert.ok(Math.abs(angle(2,0)-angle(2,3)-Math.PI*2)<1e-10);
+});
+
+test('Petrel · engine pressure, coolant and fuel feeds respect zeros and missing values',()=>{
+  const {angle,aux}=petrel;
+  for(const [dial,key,v] of [[3,'oilP',5],[9,'water',90],[21,'fuelPressure',4],[20,'fuelFraction',.5]]){
+    assert.equal(aux(dial,{[key]:v}),0);
+    assert.equal(aux(dial,{[key]:0,rpm:1500}),angle(dial,0));
+    assert.ok(Number.isFinite(aux(dial,{})));
+  }
+  assert.equal(aux(21,{rpm:0}),angle(21,0));
+  assert.equal(aux(21,{rpm:4100}),angle(21,3));
+  assert.equal(aux(20,{}),angle(20,.75));
+  assert.equal(petrel.alarm(0,0,78),0);
+  assert.equal(petrel.alarm(8200,6,90),0);
+  assert.equal(petrel.alarm(6300,0,80),1);
+  assert.equal(petrel.alarm(1200,2,111),1);
 });
