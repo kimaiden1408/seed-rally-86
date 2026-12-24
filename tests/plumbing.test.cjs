@@ -9,12 +9,12 @@ function block(a,b){
   return html.slice(i,j);
 }
 const cars=new Function(block('<script id="sr86core">','</script>').split('>').slice(1).join('>')+'\nreturn CARS;')().filter(c=>c.cls==='B');
-const {layout,cast,sweep,v}=new Function([
+const {layout,cast,sweep,v,exhaust}=new Function([
   block('const WORKS110 =','function groupB107('),
   block('const cv3 = {','// two-bone reach:'),
-  'function ckBox(){} function ckCyl(){}',
+  'function ckBox(s,p,b,c,r){s.box?.(p,b,r)} function ckCyl(){} function ex43Geo(){return null}',
   block('function sweep111(','function transmission110('),
-  'return {layout:layout110,cast:cast110,sweep:sweep111,v:cv3};'
+  'return {layout:layout110,cast:cast110,sweep:sweep111,v:cv3,exhaust:exhaust111};'
 ].join('\n'))();
 const same=(a,b)=>v.len(v.sub(a,b))<1e-7;
 function reachable(graph,a,b){
@@ -81,4 +81,57 @@ for(const car of cars)test(car.id+' induction, collectors and service lines',()=
     }
   }
   if(d.cross||d.name==='maxi')assert.ok(reachable(g,'radiator','cooler')&&reachable(g,'cooler','radiator'));
+});
+
+function ardent(){
+  const car=cars.find(c=>c.id==='ardent_5t'),F=.48*car.wb,R=F-car.wb;
+  const d=layout(car.id,car,F,R,F+1,R-.808,-.62,()=>.787,.28);
+  const boxes=[],s={tag:'',unit:'',begin(){},end(){},tri(){},quad(){},
+    box(p,b,r){boxes.push({tag:this.tag,p,b,r});}};
+  cast(s,d,false);
+  cast(s,d,true);
+  assert.equal(s.tag,'');
+  assert.equal(s.unit,'');
+  return {car,d,s,boxes};
+}
+test('Ardent canted five shares the same centres on the block, intake and exhaust',()=>{
+  const {d,boxes}=ardent(),{zc,flow111:g}=d;
+  const bank=boxes.find(b=>b.tag==='crankcase'&&b.r);
+  assert.ok(Math.abs(bank.r[2]*180/Math.PI-27.5)<1e-9);
+  const normal=v.rot([1,0,0],[0,0,1],bank.r[2]);
+  for(let i=0;i<5;i++){
+    const inlet=g.find(q=>q.to==='in'+i).path.at(-1);
+    const port=g.find(q=>q.from==='ex'+i).path[0];
+    for(const p of [inlet,port])assert.ok(Math.abs(p[2]-zc-(i-2)*.088)<1e-9);
+    assert.ok(v.dot(v.norm(v.sub(inlet,port)),normal)>.999);
+  }
+  assert.ok(reachable(g,'plenum','turbine'));
+  for(const [from,to] of [['block','radiator'],['radiator','block']]){
+    const p=g.find(q=>q.from===from&&q.to===to).path;
+    assert.ok(Math.min(p[0][2],p.at(-1)[2])<d.R);
+    assert.ok(Math.max(p[0][2],p.at(-1)[2])>d.F);
+  }
+  assert.ok(d.coolers[0][2]>d.E.z0);
+  assert.ok(reachable(g,'sump','tank')&&reachable(g,'tank','gallery'));
+});
+test('Ardent front transaxle and single outlet stay on their respective sides of the shaft',()=>{
+  const {car,d,s}=ardent(),{drive,F,R,input,end,shafts}=d;
+  assert.equal(shafts.length,1);
+  assert.equal(drive.f.nose,null);
+  assert.ok(Math.abs(d.E.z1-input)<1e-9&&input>F&&end<F);
+  assert.deepEqual(shafts[0].a,[0,drive.f.y,end]);
+  assert.deepEqual(shafts[0].b,drive.r.nose);
+  const out={works110:d,rear:[]},tip=[-.199,.285,R-.868];
+  exhaust(s,out,{X:{r:.04},tips:[tip]},car,d.tail);
+  const {boxes,runs,ends}=out.exhaust;
+  assert.equal(boxes.length,1);
+  assert.ok(same(runs[0][0],d.E.ex[0]));
+  assert.ok(same(runs.at(-1)[1],ends[0]));
+  assert.equal(ends[0][0],tip[0]);
+  assert.equal(ends[0][1],tip[1]);
+  for(const [a,b] of runs){
+    assert.ok(a[0]<-.15&&b[0]<-.15);
+    assert.ok(b[2]<=a[2]+1e-9);
+    if(a[2]>=R&&b[2]<=R)assert.ok(Math.min(a[1],b[1])>drive.r.y+.09);
+  }
 });
