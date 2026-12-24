@@ -158,3 +158,44 @@ test('Ardent quarter sections meet the roof and rear deck and keep glass inside 
   // The quarter surround must have clearance at its trailing corners.
   for(const [z,y] of d.windows[0].pts.filter(([u])=>u<roof.z))assert.ok(at(z)[0][1]-y>.055);
 });
+
+test('Vespera SC · Evo 2 chin, open rear, wheelbase and glass stations',()=>{
+  const {raw,make,quarter,width}=new Function(
+    section('const GB108 = {','// Group B competition cars.')+
+    'return {raw:vespera223,make:groupB108,quarter:quarter220,width:archWidth223};')();
+  const input={...raw(),gb107:'vespera_sc'};
+  const d=make(input),mm=v=>Math.round(1000*v);
+  const [f,r]=[d.ribs[0],d.ribs.at(-1)];
+  assert.equal(mm(f.z+d.fit.ends[0])-1220,895);
+  assert.equal(mm(-r.z+d.fit.ends[1])-1220,642);
+  assert.equal(mm(f.z-r.z+d.fit.ends[0]+d.fit.ends[1]),3977);
+  assert.equal(mm(d.fit.W),1820);
+  assert.equal(mm(Math.max(...d.ribs.filter(q=>q.r).map(q=>q.r+.02+q.rc))),1240);
+  assert.equal(mm(r.f),542);
+  assert.equal(mm(2*width(false,d.flareHW[0],0)),1740);
+  assert.equal(mm(2*width(true,d.flareHW[1],1)),1820);
+  assert.equal(mm(2*width(true,d.flareHW[1],0)),1810);
+  assert.ok(width(true,d.flareHW[1],-1)<.905);
+  assert.deepEqual(d.aero.map(([name])=>name),['worksBody107','coachwork108']);
+  assert.deepEqual(input.aero,[]);
+  assert.equal(d.mudflaps,false);
+  assert.equal(d.lamps.front[1],4);
+  assert.equal(d.lamps.rear[2],d.lamps.rear[3]);
+  const [door,quarterWindow]=d.windows.map(v=>v.pts);
+  assert.ok(Math.min(...door.map(p=>p[0]))>Math.max(...quarterWindow.map(p=>p[0])));
+  const roof=d.ribs.filter(q=>q.r).at(-1),s=d.sail223;
+  assert.equal(roof.z,s[0][0]);
+  assert.equal(mm(s[0][1]),mm(roof.wr/2));
+  assert.equal(mm(s[0][3]),mm(roof.wr/2-d.glIn));
+  assert.equal(mm(s[0][6]),mm(roof.r+.02+roof.rc));
+  const deck=d.ribs.find(q=>q.z===s.at(-1)[0]);
+  assert.equal(mm(s.at(-1)[6]),mm(deck.b+.055+deck.dc));
+  for(let i=1;i<s.length;i++){
+    const a=s[i-1][0],b=s[i][0];
+    assert.ok(a>b);
+    for(const z of [a,(a+b)/2,b]){
+      const points=quarter(s,z,[[],[],[.19],[]]);
+      assert.ok(points.every(([x,y],j)=>!j||(x<points[j-1][0]&&y>=points[j-1][1])));
+    }
+  }
+});
