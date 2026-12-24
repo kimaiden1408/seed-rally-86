@@ -59,9 +59,48 @@ test('Each instrument pack has its own layout, readable dial spacing and crew wh
     assert.equal(gauges[1][0],speedo?12:s.boost==='na'?3:2,s.id);
     if(speedo) assert.equal(speedo,300);
     for(const [i,[dial,x,y,r]] of gauges.entries()){
-      if(i>1)assert.ok([3,9,10,11].includes(dial) || (s.id==="ardent_5t" && dial===14),s.id);
+      if(i>1)assert.ok([3,9,10,11].includes(dial) || (s.id==='ardent_5t' && [14,15].includes(dial)),s.id);
       for(const [,u,v,t] of gauges.slice(i+1)) assert.ok(Math.hypot(x-u,y-v)>=r+t+2*bezel,s.id);
     }
   }
   assert.equal(layouts.size,factory.length);
+});
+
+test('S1 E2 clock centres clear the bezel rims, shelf and bottom rail',()=>{
+  const p=profiles.ardent_5t;
+  const look=driver({cls:'B',id:'ardent_5t'},{wheel:{}});
+  assert.equal(look.wheel.works,'s1');
+  assert.equal(look.wheel.mark,false);
+  assert.equal(look.colors.belt,'#db1227');
+  const centers=Object.fromEntries(p.gauges.map(([dial,x,y,r])=>[dial,{x,y,r}]));
+  assert.deepEqual(Object.keys(centers).map(Number),[1,2,3,9,10,11,14,15]);
+  assert.ok(centers[14].x>centers[3].x&&centers[3].x>centers[1].x);
+  assert.ok(centers[1].r>centers[14].r);
+  assert.equal(centers[10].x,centers[2].x);
+  for(const {x,y,r} of Object.values(centers)){
+    assert.ok(x-r-5>=p.brow[0]&&x+r+5<=p.brow[1]);
+    assert.ok(y-r-5>=15&&y+r+5<=142);
+  }
+});
+
+test('S1 E2 dial UVs and the six auxiliary movements use the same scales',()=>{
+  const {faces,uv,read}=new Function(source('const AR_FACES221=', 'function arPrint221(')+
+    'return {faces:AR_FACES221,uv:arUV221,read:arReading221}')();
+  const tiles=new Set();
+  for(const [dial,x,y,r] of profiles.ardent_5t.gauges){
+    const f=faces[dial], at=uv(f,[x,y,0],2*r,2*r,1);
+    tiles.add(f[0]);
+    const [u,v,ink]=at([x,y,0]);
+    assert.equal(ink,56);
+    assert.equal(u,(f[0]+.5)/8);
+    assert.equal(v,.75);
+    assert.ok(at([x+r,y-r,0])[0]>f[0]/8&&at([x-r,y+r,0])[0]<(f[0]+1)/8);
+    assert.ok(at([x,y-r,0])[1]<v&&at([x,y+r,0])[1]>v);
+  }
+  assert.equal(tiles.size,8);
+  const s={speed:100,oilP:5,oilT:100,water:85,volts:12,Tiat:60};
+  for(const [dial] of profiles.ardent_5t.gauges.slice(2))assert.equal(read(dial,s),.5);
+  assert.equal(read(14,{speed:200}),1);
+  assert.equal(read(3,{oilP:0}),0);
+  assert.equal(read(15,{Tiat:0}),0);
 });
