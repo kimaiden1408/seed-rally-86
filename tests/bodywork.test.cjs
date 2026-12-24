@@ -282,3 +282,52 @@ test('Petrel M4 · both halves of the exhaust fairing close at the centre and at
     for(const [edge,uses] of edges)assert.deepEqual(uses.sort(),[-1,1],edge);
   }
 });
+
+test('Petrel M4 · bonnet press returns to the cowl and leading edge, leaving both wing shoulders intact',()=>{
+  const {press,car}=new Function(section('const GB108 = {','// Group B competition cars.')+
+    'return {press:bonnet228,car:petrel227()};')();
+  const level=[[.74,.788],[.62,.79],[.32,.799],[0,.802]];
+  for(const z of [.815,1.688,1.779])assert.deepEqual(press(z,level),level);
+  for(const {z} of car.ribs.filter(r=>r.z>=.815)){
+    const row=press(z,level);
+    assert.deepEqual(row[0],level[0]);
+    assert.ok(row.every(([x],i)=>!i||x<row[i-1][0]));
+    assert.equal(row[3][0],0);
+  }
+  const nose=press(1.485,level);
+  assert.equal(Math.round((level[3][1]-nose[3][1])*1000),42);
+  assert.equal(Math.round((nose[1][0]-nose[2][0])*1000),61);
+  assert.equal(car.sail227.length,8);
+  assert.ok(car.sail227.at(-1)[3]<car.sail227.at(-2)[3]);
+});
+
+test('Petrel M4 · lamp glass stays convex for clipping, with a raked inner edge and full outer amber band',()=>{
+  const {lens,lamps}=new Function(section('const GB108 = {','// Group B competition cars.')+
+    'return {lens:petrelLens228,lamps:petrel227().lamps};')();
+  for(const [kind,w,h] of [['head',lamps.front[3],lamps.front[4]],['tail',lamps.rear[2],lamps.rear[3]]]){
+    const pts=lens(kind,w,h);
+    for(const [i,size] of [[0,w],[1,h]]){
+      const values=pts.map(p=>p[i]);
+      assert.equal(Math.max(...values)-Math.min(...values),size);
+    }
+    for(let i=0;i<pts.length;i++){
+      const [x,y]=pts[i],[u,v]=pts[(i+1)%pts.length],[a,b]=pts[(i+2)%pts.length];
+      assert.ok((u-x)*(b-v)>(v-y)*(a-u),kind+' corner '+i);
+    }
+    if(kind==='head')assert.ok(Math.min(...pts.filter(p=>p[1]===h/2).map(p=>p[0]))>-.34*w);
+  }
+  assert.deepEqual(cells.petrel_m4.find(c=>c[0]==='tamb'),['tamb','none',.645,1,0,1]);
+  assert.deepEqual(cells.petrel_m4.find(c=>c[0]==='rev'),['rev','rev',0,.265,0,.45]);
+});
+
+test('Petrel M4 · fluted headlamp fits both day and night halves of each lens atlas',()=>{
+  const layout=new Function('lamp37Big','cnv',section('const LENS_U =','\n')+
+    section('const LENS_LAYOUT =','  const rgba = (r, gg, b, a) =>')+
+    'return {cells,Gp,W,half};}return lensCanvas();');
+  for(const big of [false,true]){
+    const {cells:{peBeam,csDip},Gp,W,half}=layout(()=>big,()=>[]);
+    assert.ok(peBeam.x>=csDip.x+csDip.w+2*Gp);
+    assert.ok(peBeam.w>=20&&peBeam.x+peBeam.w+Gp<=W);
+    assert.ok(peBeam.y+peBeam.h+Gp<=half);
+  }
+});
