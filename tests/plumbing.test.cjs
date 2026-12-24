@@ -135,3 +135,82 @@ test('Ardent front transaxle and single outlet stay on their respective sides of
     if(a[2]>=R&&b[2]<=R)assert.ok(Math.min(a[1],b[1])>drive.r.y+.09);
   }
 });
+
+function vespera(){
+  const car=cars.find(s=>s.id==='vespera_sc'),R=-.4*car.wb,F=R+car.wb;
+  const d=layout(car.id,car,F,R,F+.789,R-.553,R+.369,()=>.88,.28);
+  const boxes=[],s={tag:'',unit:'',begin(){},end(){},tri(){},quad(){},
+    box(p,b){boxes.push({tag:this.tag,p,b});}};
+  cast(s,d,false);
+  cast(s,d,true);
+  assert.equal(s.tag,'');
+  assert.equal(s.unit,'');
+  return {car,d,s,boxes};
+}
+
+test('Vespera crank, dry sump and four intake and exhaust ports share the rear engine datum',()=>{
+  const {d,boxes}=vespera(),g=d.flow111;
+  assert.ok(d.zc>d.R&&d.input>d.end&&Math.abs(d.E.z1-d.input)<1e-7);
+  assert.ok(d.drive.r.y<d.y&&d.drive.r.z===d.R);
+  assert.equal(d.drive.f,undefined);
+  assert.deepEqual(d.shafts,[]);
+  assert.ok(boxes.some(b=>b.tag==='front radiator'&&b.p[2]>d.F));
+  assert.ok(boxes.some(b=>b.tag==='dry sump'&&b.p[1]<d.y));
+  assert.ok(reachable(g,'sump','tank')&&reachable(g,'tank','gallery'));
+  for(const [a,b] of [['filter','rotary valve'],['rotary valve','blower'],['blower','plenum']])
+    assert.ok(reachable(g,a,b));
+  const intake=g.filter(q=>q.tag==='intake runner'),hot=g.filter(q=>q.tag==='primary');
+  assert.equal(intake.length,4);
+  assert.equal(hot.length,4);
+  for(let j=0;j<4;j++){
+    const a=intake[j].path.at(-1),b=hot[j].path[0];
+    assert.ok(a[0]>0&&b[0]<0&&a[2]===b[2]);
+    assert.ok(a[2]>d.E.z1&&a[2]<d.E.z0);
+    if(j)assert.ok(a[2]-intake[j-1].path.at(-1)[2]>.085);
+  }
+});
+
+test('Vespera has one high crosswise silencer with two distinct right-hand returns',()=>{
+  const {car,d,s}=vespera(),out={works110:d,rear:[]};
+  const tips=[-.39,-.303].map(x=>[x,.247,d.tail-.062]);
+  exhaust(s,out,{X:{r:.035,rT:.025},tips},car,d.tail);
+  const {boxes,runs,ends}=out.exhaust;
+  assert.equal(boxes.length,1);
+  const [left,right,low,high,front,rear]=boxes[0];
+  assert.ok(left<0&&right>0&&right-left>front-rear);
+  assert.ok(front<d.R&&low>d.E.gb.top-.05&&high<d.E.top);
+  assert.ok(same(runs[0][0],d.E.ex[0]));
+  assert.equal(ends.length,2);
+  for(const [i,end] of ends.entries()){
+    assert.equal(end[0],tips[i][0]);
+    assert.equal(end[1],tips[i][1]);
+    assert.ok(runs.some(([a,b])=>same(b,end)&&a[2]>b[2]));
+  }
+  assert.equal(runs.filter(([a])=>a[0]===left&&a[1]>low&&a[1]<high).length,2);
+  assert.equal(s.unit,'');
+});
+
+test('Vespera uses two rear dampers per carrier and exactly one coil per corner',()=>{
+  const corner=new Function(block('function veLinks226(','function arStrut222(')+'return veLinks226;')();
+  for(let i=0;i<4;i++){
+    const front=i<2,z=front?1.464:-.976,parts=[],coils=[];
+    const q=(x,y,u)=>[.75-x,.31+y,z+u],qb=(x,y,u)=>[x,y,u];
+    const span=(a,b)=>v.len(v.sub(b,a));
+    const along=(a,b,l)=>v.lerp(a,b,l/span(a,b));
+    corner({i,front,z,q,qn:q,qb,tube:(a,b,r,c,o)=>parts.push({a,b,key:o.ve226}),
+      LBJ:q(.075,-.14,0),C:{},along,mix:v.lerp,spring:(a,b)=>coils.push([a,b]),
+      span,kpAxis(){},tc:0,ly:-.14,K:{sp:{}},rimR:.2});
+    const by=k=>parts.filter(p=>p.key===k);
+    assert.equal(by('upper arm').length,2);
+    assert.equal(by('lower arm').length,2);
+    assert.equal(by('trailing link').length,front?0:2);
+    assert.equal(by('damper barrel').length,front?1:2);
+    assert.equal(coils.length,1);
+    for(const {a,b} of parts)assert.ok(span(a,b)>0);
+    if(!front){
+      const [a,b]=by('damper barrel');
+      assert.ok(a.a[2]<z&&b.a[2]>z);
+      assert.ok(coils[0][0][1]>.31);
+    }
+  }
+});
