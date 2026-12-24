@@ -1,11 +1,12 @@
-# Seed Rally 86 · Build 226
+# Seed Rally 86 · Build 227
 
-[Latest progress](https://github.com/kimaiden1408/seed-rally-86/tree/models/progress) · [Current round](https://github.com/kimaiden1408/seed-rally-86/tree/models/vespera-226/src/round226) · [Download build 226 Solo](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/vespera-226/src/round226/Seed-Rally-86-226-Vespera-Solo.html)
+[Latest progress](https://github.com/kimaiden1408/seed-rally-86/tree/models/progress) · [Current round](https://github.com/kimaiden1408/seed-rally-86/tree/models/petrel-227/src/round227) · [Download build 227 Solo](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/petrel-227/src/round227/Seed-Rally-86-227-Petrel-Solo.html)
 
 Open the downloaded HTML file in a browser to play that round. The [public game](https://kimaiden1408.github.io/seed-rally-86/) follows a separate release schedule.
 
 | Build | What changed | Review | Play offline |
 |---|---|---|---|
+| [227 · Petrel M4](src/round227/README.md) | Peugeot 205 Turbo 16 Evo 2 · body, glazing, lamps, grilles, intakes, bumpers and wing | [26-view comparison](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/petrel-227/src/round227/Petrel-M4-227.html) | [Solo 227](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/petrel-227/src/round227/Seed-Rally-86-227-Petrel-Solo.html) |
 | [226 · Vespera SC](src/round226/README.md) | Lancia Rally 037 Evo 2 · engine, gearbox, rear drive, suspension and exhaust | [20-view comparison](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/vespera-226/src/round226/Vespera-SC-226.html) | [Solo 226](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/vespera-226/src/round226/Seed-Rally-86-226-Vespera-Solo.html) |
 | [225 · Vespera SC](src/round225/README.md) | Lancia Rally 037 Evo 2 · cockpit, instruments, controls, seats and roll cage | [20-view comparison](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/vespera-225/src/round225/Vespera-SC-225.html) | [Solo 225](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/vespera-225/src/round225/Seed-Rally-86-225-Vespera-Solo.html) |
 | [224 · Vespera SC](src/round224/README.md) | Lancia Rally 037 Evo 2 · door glass, C-pillars, lamp optics, wing contours and photo overlays | [26-view comparison](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/vespera-224/src/round224/Vespera-SC-224.html) | [Solo 224](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/vespera-224/src/round224/Seed-Rally-86-224-Vespera-Solo.html) |

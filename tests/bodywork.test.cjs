@@ -218,3 +218,67 @@ test('Vespera SC · Evo 2 chin, open rear, wheelbase and glass stations',()=>{
     }
   }
 });
+
+test('Petrel M4 · B-262 mounts, bumper width, rear track section and hatch seams',()=>{
+  const {raw,quarter,aprons}=new Function(
+    section('const GB108 = {','// Group B competition cars.')+
+    section('function sweep219(','// The outer panels are straight sided')+
+    section('function aprons227(','function arch227(')+
+    'return {raw:petrel227,quarter:quarter220,aprons:aprons227};')();
+  const input={...raw(),gb107:'petrel_m4'},d=fit(input),mm=v=>Math.round(v*1000);
+  const f=d.ribs[0],r=d.ribs.at(-1);
+  // Measure the actual surfaces, including the separate corner blades.
+  const xyz=[],sink={begin(){},end(){},quad(a,b,c,e){xyz.push(a,b,c,e)}};
+  aprons(sink,{},f.z,r.z);
+  const front=Math.max(...xyz.map(p=>p[2])),rear=Math.min(...xyz.map(p=>p[2]));
+  assert.deepEqual([mm(front)-1270,-mm(rear)-1270],[671,614]);
+  assert.equal(mm(front-rear),3825);
+  assert.equal(mm(front-rear),mm(d.fit.L));
+  assert.equal(mm(Math.max(...xyz.map(p=>2*Math.abs(p[0])))),1770);
+  assert.equal(mm(2*d.flareHW[1]),1737);
+  assert.equal(mm(Math.max(...d.ribs.filter(q=>q.r).map(q=>q.r+.02+q.rc))),1353);
+  assert.deepEqual(d.aero.map(([name])=>name),['worksBody107','coachwork108']);
+  assert.deepEqual(input.aero,[]);
+  assert.equal(d.noRearWiper,true);
+  assert.equal(d.lamps.front[1],2);
+  const [door,rearSide]=d.windows.map(w=>w.pts);
+  assert.ok(Math.min(...door.map(p=>p[0]))-Math.max(...rearSide.map(p=>p[0]))>.04);
+  const roof=d.ribs.filter(q=>q.r).at(-1),s=d.sail227;
+  assert.equal(roof.z,s[0][0]);
+  assert.equal(mm(roof.wr/2),mm(s[0][1]));
+  assert.equal(mm(roof.r+.02+roof.rc),mm(s[0][6]));
+  const deck=d.ribs.find(q=>q.z===s.at(-1)[0]);
+  assert.equal(mm(s.at(-1)[6]),mm(deck.b+.055+deck.dc));
+  for(let i=1;i<s.length;i++){
+    const a=s[i-1][0],b=s[i][0];
+    assert.ok(a>b);
+    for(const u of [a,(a+b)/2,b]){
+      const points=quarter(s,u,[[],[],[.19],[]]);
+      assert.ok(points.every(([x,y],j)=>!j||(x<points[j-1][0]&&y>=points[j-1][1])));
+    }
+  }
+});
+
+test('Petrel M4 · both halves of the exhaust fairing close at the centre and at the outer cheek',()=>{
+  const fairing=new Function(
+    section('function sweep219(','// The outer panels are straight sided')+
+    section('function fairing227(','function exterior227(')+
+    'return fairing227;')();
+  for(const side of [-1,1]){
+    const edges=new Map();
+    const tri=(a,b,c)=>{
+      for(const [p,q] of [[a,b],[b,c],[c,a]]){
+        assert.equal(Math.sign(p[0]),side);
+        const i=p.join(','),j=q.join(',');
+        assert.notEqual(i,j);
+        const key=[i,j].sort().join('/');
+        const row=edges.get(key)||[];
+        row.push(i<j?1:-1);
+        edges.set(key,row);
+      }
+    };
+    fairing({begin(){},end(){},tri,quad(a,b,c,d){tri(a,b,c);tri(a,c,d)}},.1016,side,[0,.2,.7]);
+    assert.ok(edges.size>0);
+    for(const [edge,uses] of edges)assert.deepEqual(uses.sort(),[-1,1],edge);
+  }
+});
