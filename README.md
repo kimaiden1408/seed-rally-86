@@ -1,11 +1,12 @@
-# Seed Rally 86 · Build 223
+# Seed Rally 86 · Build 224
 
-[Latest progress](https://github.com/kimaiden1408/seed-rally-86/tree/models/progress) · [Current round](https://github.com/kimaiden1408/seed-rally-86/tree/models/vespera-223/src/round223) · [Download build 223 Solo](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/vespera-223/src/round223/Seed-Rally-86-223-Vespera-Solo.html)
+[Latest progress](https://github.com/kimaiden1408/seed-rally-86/tree/models/progress) · [Current round](https://github.com/kimaiden1408/seed-rally-86/tree/models/vespera-224/src/round224) · [Download build 224 Solo](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/vespera-224/src/round224/Seed-Rally-86-224-Vespera-Solo.html)
 
 Open the downloaded HTML file in a browser to play that round. The [public game](https://kimaiden1408.github.io/seed-rally-86/) follows a separate release schedule.
 
 | Build | What changed | Review | Play offline |
 |---|---|---|---|
+| [224 · Vespera SC](src/round224/README.md) | Lancia Rally 037 Evo 2 · door glass, C-pillars, lamp optics, wing contours and photo overlays | [26-view comparison](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/vespera-224/src/round224/Vespera-SC-224.html) | [Solo 224](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/vespera-224/src/round224/Seed-Rally-86-224-Vespera-Solo.html) |
 | [223 · Vespera SC](src/round223/README.md) | Lancia Rally 037 Evo 2 · profile, glazing, lamps, cooling ducts and open tail | [26-view comparison](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/vespera-223/src/round223/Vespera-SC-223.html) | [Solo 223](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/vespera-223/src/round223/Seed-Rally-86-223-Vespera-Solo.html) |
 | [222 · Ardent 5T](src/round222/README.md) | Sport quattro S1 E2 · engine, rear cooling, transaxle, suspension and exhaust | [18-view comparison](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/ardent-222/src/round222/Ardent-5T-222.html) | [Solo 222](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/ardent-222/src/round222/Seed-Rally-86-222-Ardent-Solo.html) |
 | [221 · Ardent 5T](src/round221/README.md) | Sport quattro S1 E2 · RE10 instruments, wheel, relay panel, navigation equipment, seats and cage | [20-view comparison](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/ardent-221/src/round221/Ardent-5T-221.html) | [Solo 221](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/ardent-221/src/round221/Seed-Rally-86-221-Ardent-Solo.html) |

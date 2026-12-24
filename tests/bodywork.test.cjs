@@ -182,7 +182,26 @@ test('Vespera SC · Evo 2 chin, open rear, wheelbase and glass stations',()=>{
   assert.equal(d.lamps.front[1],4);
   assert.equal(d.lamps.rear[2],d.lamps.rear[3]);
   const [door,quarterWindow]=d.windows.map(v=>v.pts);
-  assert.ok(Math.min(...door.map(p=>p[0]))>Math.max(...quarterWindow.map(p=>p[0])));
+  // Compare the two sides of the raked post at the same height. The
+  // upper aft corner of the door is behind the lower corner of the quarter.
+  const intersections=(pts,y)=>pts.flatMap(([z0,y0],i)=>{
+    const [z1,y1]=pts[(i+1)%pts.length];
+    if(y0===y1)return y===y0?[z0,z1]:[];
+    const t=(y-y0)/(y1-y0);
+    return t>=0&&t<=1?[z0+t*(z1-z0)]:[];
+  });
+  const lower=Math.max(...d.windows.map(w=>Math.min(...w.pts.map(p=>p[1]))));
+  const upper=Math.min(...d.windows.map(w=>Math.max(...w.pts.map(p=>p[1]))));
+  assert.ok(upper-lower>.31);
+  // Both outlines are piecewise linear, so each extremum is at a knot.
+  for(const y of [lower,upper,...door.concat(quarterWindow).map(p=>p[1])]){
+    if(y<lower||y>upper)continue;
+    const gap=Math.min(...intersections(door,y))-Math.max(...intersections(quarterWindow,y));
+    assert.ok(gap>=.03&&gap<=.041,`B-pillar gap ${gap} at height ${y}`);
+  }
+  assert.equal(d.archSteps,18);
+  assert.equal(d.wheelArch.r,.368);
+  assert.equal(mm(d.lamps.rear[2]),142);
   const roof=d.ribs.filter(q=>q.r).at(-1),s=d.sail223;
   assert.equal(roof.z,s[0][0]);
   assert.equal(mm(s[0][1]),mm(roof.wr/2));
