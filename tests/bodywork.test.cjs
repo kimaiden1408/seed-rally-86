@@ -344,10 +344,15 @@ test('Halberd X4 · A posts, door glass and rear screen meet the roof and deck i
   }
   const [frame,glass]=d.windows;
   assert.equal(frame.kind,'black');
-  for(const [i,[z,h]] of glass.pts.entries()){
-    const [f,y]=frame.pts[i];
-    assert.ok(i<5?z<f:z>f);
-    assert.ok(i<=1||i===7?h>y:h<y);
+  // With a raked post, a glass corner can be lower than the matching
+  // frame corner. Check its perpendicular clearance from every edge of
+  // the convex opening, including the short facets at the header.
+  for(const [z,h] of glass.pts){
+    for(const [i,[x,y]] of frame.pts.entries()){
+      const [u,v]=frame.pts[(i+1)%frame.pts.length];
+      const gap=((u-x)*(h-y)-(v-y)*(z-x))/Math.hypot(u-x,v-y);
+      assert.ok(gap>.015,`glass at ${z},${h} near frame edge ${i}`);
+    }
   }
   const rows=d.sail231;
   assert.equal(rows[0][0],roof.at(-1).z);
@@ -387,4 +392,46 @@ test('Halberd X4 · B-280 bumper returns, axle widths and rear lamp divisions',(
   assert.deepEqual(cells.halberd_x4.map(v=>v.slice(0,4)),[
     ['tred','tail',0,.26],['rev','rev',.26,.401],['tred','tail',.401,.8],['tamb','none',.8,1]
   ]);
+});
+
+test('Halberd X4 · the wing skin and its underside share the quarter return on both sides',()=>{
+  const halves=[];
+  const sweep=(_,kind,sign,rows)=>{
+    if(kind==='quarter return')halves.push({rail:rows,side:-sign});
+    if(kind==='wing')halves.at(-1).foil=rows;
+  };
+  const wing=new Function('sweep219','ckPrism','f2Panel','f2Oct',
+    section('function wing232(','function glazing232(')+'return wing232;')(sweep,()=>{},()=>{},()=>[]);
+  const mesh={begin(){},end(){},tri(){}};
+  wing({body:mesh,trim:mesh,C:{base:[1,1,1]},K0:[0,0,0],zOff:0,
+    lowAt:()=>({b:.88}),surfX:()=>.811,fine:false});
+  assert.deepEqual(halves.map(p=>p.side),[-1,1]);
+  for(const {rail,foil,side} of halves){
+    const edge=foil.at(-1),n=(edge.length-1)/2;
+    assert.ok(n>=6);
+    assert.deepEqual(edge[0],edge.at(-1));
+    for(const [i,row] of rail.slice(-n).entries()){
+      assert.deepEqual(edge[i],row[3]);
+      assert.deepEqual(edge[2*n-1-i],row[2]);
+      assert.ok(row[3][1]>row[2][1] && row[3][0]*side>0);
+      if(i)assert.ok(edge[i-1][2]>edge[i][2]);
+    }
+    assert.equal(Math.round(1000*Math.max(...foil.flat().map(p=>p[1]))),1082);
+  }
+});
+
+test('Halberd X4 · the rear lens wraps evenly around both amber corners',()=>{
+  const {tail232,f2BendAt}=new Function(section('function tail232(','function seams108(')+
+    section('function f2BendAt(','function f2BendShift(')+'return {tail232,f2BendAt};')();
+  const left=tail232(1),right=tail232(-1);
+  for(const {bend} of [left,right]){
+    assert.ok(bend.us.every((x,i)=>!i||x>bend.us[i-1]));
+    assert.ok(bend.vs.every((y,i)=>!i||y>bend.vs[i-1]));
+  }
+  const outline=left.shape();
+  assert.equal(Math.round(1000*(Math.max(...outline.map(v=>v[0]))-Math.min(...outline.map(v=>v[0])))),413);
+  for(const [x,y] of outline)
+    assert.ok(Math.abs(f2BendAt(left.bend,x,y)-f2BendAt(right.bend,-x,y))<1e-9);
+  assert.ok(f2BendAt(left.bend,.206,0)<-.05);
+  assert.ok(Math.abs(f2BendAt(left.bend,-.18,0))<.002);
 });
