@@ -59,7 +59,7 @@ test('Each instrument pack has its own layout, readable dial spacing and crew wh
     assert.equal(gauges[1][0],speedo?12:s.boost==='na'?3:2,s.id);
     if(speedo) assert.equal(speedo,300);
     for(const [i,[dial,x,y,r]] of gauges.entries()){
-      if(i>1)assert.ok([3,9,10,11].includes(dial) || (s.id==='ardent_5t' && [14,15].includes(dial)),s.id);
+      if(i>1)assert.ok([3,9,10,11].includes(dial) || (s.id==='vespera_sc' && dial===20) || (s.id==='ardent_5t' && [14,15].includes(dial)),s.id);
       for(const [,u,v,t] of gauges.slice(i+1)) assert.ok(Math.hypot(x-u,y-v)>=r+t+2*bezel,s.id);
     }
   }
@@ -103,4 +103,66 @@ test('S1 E2 dial UVs and the six auxiliary movements use the same scales',()=>{
   assert.equal(read(14,{speed:200}),1);
   assert.equal(read(3,{oilP:0}),0);
   assert.equal(read(15,{Tiat:0}),0);
+});
+
+test('037 has two driver dials and two lower console instruments on the left-hand-drive shell',()=>{
+  const s=factory.find(c=>c.id==='vespera_sc'), p=profiles[s.id];
+  const look=driver(s,{wheel:{}});
+  assert.equal(look.wheel.works,'ve037');
+  assert.equal(look.wheel.mark,false);
+  assert.equal(look.colors.belt,'#de1028');
+  assert.deepEqual(p.gauges.map(q=>q[0]),[1,2,11,20]);
+  const [tach,boost,volts,fuel]=p.gauges;
+  assert.ok(tach[3]>boost[3]&&tach[1]-58>boost[1]+boost[3]+5);
+  assert.ok(tach[2]-58>34&&tach[2]+58<=155);
+  assert.ok(boost[1]-boost[3]-5>=p.brow[0]);
+  assert.ok(volts[2]===fuel[2]&&volts[2]>200);
+  assert.ok(370+volts[1]>0&&370+fuel[1]<0);
+});
+
+test('037 instrument print cells, voltage endpoints and fuel window follow the live pivots',()=>{
+  const {faces,uv,aux}=new Function(source('function arUV221(', 'function arPrint221(')+
+    source('const VE_FACES225=', 'function vePrint225(')+
+    'return {faces:VE_FACES225,uv:arUV221,aux:veAux225}')();
+  const cells=new Set();
+  for(const [id,x,y,r] of profiles.vespera_sc.gauges){
+    const at=uv(faces[id],[x,y,0],2*r,2*r,1,58);
+    const [u,v,ink]=at([x,y,0]);
+    assert.equal(ink,58);assert.equal(v,.75);
+    assert.equal(u,(faces[id][0]+.5)/8);
+    assert.ok(at([x+r,y,0])[0]<u&&at([x-r,y,0])[0]>u);
+    cells.add(u);
+  }
+  assert.equal(cells.size,4);
+  assert.ok(aux(11,10)>aux(11,13)&&aux(11,13)>aux(11,16));
+  assert.ok(Math.abs(aux(11,13)-Math.PI/2)<1e-9);
+  assert.equal(aux(11,8),aux(11,10));
+  assert.equal(aux(11,17),aux(11,16));
+  assert.equal(aux(20,0,.5),0);
+  assert.equal(aux(20,0,-1),1.04);assert.equal(aux(20,0,2),-1.04);
+  assert.equal(aux(20),aux(20,0,.75));
+});
+
+test('037 tach hood joins the rolled lip with opposite inner and outer normals',()=>{
+  const {sink,rim,analyse}=new Function(
+    source('function ckKey112(', '// The temporary table')+
+    source('const ckSub = (a, b)', '// Euler rotation')+
+    'const CK_DARK=[0,0,0,0];'+
+    source('function ckFace106(', '// A sink\'s triangles')+
+    source('function veRim225(', 'function vePanel225(')+
+    source('const analyse = sets =>', 'const inwardFaces =')+
+    'return {sink:ckSink,rim:veRim225,analyse}')();
+  const [dial,u,y,r]=profiles.vespera_sc.gauges[0];
+  for(const fine of [true,false]){
+    const cab=sink('InteriorMesh'), pos=(x,h,d)=>[x*.001,-h*.001,-d*.001];
+    const black=[0,0,0];
+    rim({cab,pos,pin(){},disc(){},u,y,r,d:21,dial,fine,black,rubber:black,edge:black});
+    const hood=cab.parts.find(p=>p.kind==='hood');
+    const mesh=analyse([{pos:cab.p,start:hood.start,end:hood.end}]);
+    // Only the two separate mounting circles at the dash are open.
+    assert.equal(mesh.open,2*(fine?40:12));
+    assert.equal(mesh.nonManifold,0);
+    assert.equal(mesh.degenerate,0);
+    assert.equal(mesh.conflicts,0);
+  }
 });

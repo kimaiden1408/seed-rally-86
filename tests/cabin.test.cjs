@@ -24,7 +24,8 @@ test('each competition cabin has a photo, wheel, trim and enough switch labels',
     assert.equal(driver({id,cls:'A'},defaults),defaults);
     assert.ok(p.gauges.every(([,x,,r])=>x+r+(p.bezel||5)<=p.brow[1]||x<0),id);
   }
-  assert.deepEqual(refs.filter(q=>profiles[q.id].cut==='twin').map(q=>q.id),['vespera_sc','mamba_tc']);
+  assert.deepEqual(refs.filter(q=>profiles[q.id].cut==='twin').map(q=>q.id),['mamba_tc']);
+  assert.equal(profiles.vespera_sc.cut,'ve037');
   assert.equal(profiles.ardent_5t.gauges.filter(g=>g[0]===14).length,1);
 });
 
