@@ -59,7 +59,7 @@ test('Each instrument pack has its own layout, readable dial spacing and crew wh
     assert.equal(gauges[1][0],speedo?12:s.boost==='na'?3:2,s.id);
     if(speedo) assert.equal(speedo,300);
     for(const [i,[dial,x,y,r]] of gauges.entries()){
-      if(i>1)assert.ok([3,9,10,11].includes(dial) || (s.id==='petrel_m4' && [20,21].includes(dial)) || (s.id==='vespera_sc' && dial===20) || (s.id==='ardent_5t' && [14,15].includes(dial)),s.id);
+      if(i>1)assert.ok([3,9,10,11].includes(dial) || (s.id==='halberd_x4'&&[14,20,21].includes(dial)) || (s.id==='petrel_m4' && [20,21].includes(dial)) || (s.id==='vespera_sc' && dial===20) || (s.id==='ardent_5t' && [14,15].includes(dial)),s.id);
       for(const [,u,v,t] of gauges.slice(i+1)) assert.ok(Math.hypot(x-u,y-v)>=r+t+2*bezel,s.id);
     }
   }
@@ -215,4 +215,83 @@ test('Petrel · engine pressure, coolant and fuel feeds respect zeros and missin
   assert.equal(petrel.alarm(8200,6,90),0);
   assert.equal(petrel.alarm(6300,0,80),1);
   assert.equal(petrel.alarm(1200,2,111),1);
+});
+
+const halberd=new Function(source('function peUV229(', 'function pePrint229(')+
+  source('const HA_FACES233=', 'function haPrint233(')+
+  'return {faces:HA_FACES233,angle:haAngle233,aux:haAux233,map:haFace233,alarm:haAlarm233};')();
+
+test('Halberd · chassis 015 has two distinct four-instrument panels',()=>{
+  const s=factory.find(c=>c.id==='halberd_x4'),look=driver(s,{wheel:{}});
+  assert.equal(look.wheel.works,'haB280');
+  assert.equal(look.colors.belt,'#cc172c');
+  const gauges=profiles[s.id].gauges.slice().sort((a,b)=>b[1]-a[1]);
+  assert.deepEqual(gauges.map(q=>q[0]),[3,9,1,14,20,21,11,2]);
+  const [oil,water,tach,speed,...centre]=gauges;
+  assert.ok(tach[3]>speed[3]&&speed[3]>oil[3]&&oil[3]===water[3]);
+  assert.ok(centre.every(q=>q[2]===centre[0][2]&&q[3]===centre[0][3]));
+  for(const [,offset,y,r] of centre){
+    assert.ok(Math.abs(370+offset)+r+5<141);
+    assert.ok(y-r-5>11&&y+r+5<90);
+  }
+});
+
+test('Halberd · scale limits, handedness and shared texture regions',()=>{
+  const {faces,angle,map}=halberd,used=[];
+  for(const [id,x,y,r] of profiles.halberd_x4.gauges){
+    const [u,v,d,min,max]=faces[id],sample=map(id,[x,y,0],r);
+    assert.deepEqual(sample([x,y,0]).slice(0,3),[(u+d/2)/2048,1-(v+d/2)/1024,59]);
+    assert.ok(sample([x+r,y,0])[0]<sample([x-r,y,0])[0]);
+    assert.ok(u+d<=2048&&v+d<=1024);
+    assert.ok(u>=1536&&v+d<=256||u>=1288&&u+d<=1760&&v>=704);
+    for(const [a,b,w] of used)assert.ok(u+d<=a||a+w<=u||v+d<=b||b+w<=v);
+    used.push([u,v,d]);
+    assert.equal(angle(id,min-100),angle(id,min));
+    assert.equal(angle(id,max+100),angle(id,max));
+    assert.ok(angle(id,min)>angle(id,max));
+  }
+  assert.deepEqual(faces[1].slice(3,5),[0,10000]);
+  assert.deepEqual(faces[14].slice(3,5),[0,240]);
+  assert.deepEqual(faces[2].slice(3,5),[-.5,2]);
+});
+
+test('Halberd · separate fuel, oil, speed, temperature, voltage and warning circuits',()=>{
+  const {aux,angle,alarm}=halberd;
+  for(const [id,key,v] of [[3,'oilP',7],[9,'water',89],[14,'speed',140],[20,'fuelFraction',.22],[21,'fuelPressure',2.6],[11,'volts',12.4]]){
+    assert.equal(aux(id,{[key]:v}),angle(id,v));
+    assert.equal(aux(id,{[key]:0,rpm:3000}),angle(id,0));
+  }
+  assert.equal(aux(21,{rpm:0}),angle(21,0));
+  assert.equal(aux(21,{rpm:4000}),angle(21,4));
+  const lit=[0,1,1,1,0,0,0,0];
+  for(const [rpm,p,t,oil,hot] of [[0,0,80,0,0],[4200,.7,90,1,0],[2000,2,114,0,1],[1000,0,115,1,1],[4800,4,88,0,0]]){
+    alarm(lit,rpm,p,t);
+    assert.deepEqual(lit,[0,1,1,1,0,0,oil,hot]);
+  }
+});
+
+test('Halberd · Ford 02/02 VO hoop, short front legs and rear stays',()=>{
+  const {fit,cage}=new Function('ckBox','ckCyl','f2Panel','f2Oct',
+    source('const cv3 = {','// two-bone reach:')+source('function haHoop233(','function haDoors233(')+
+    'return {fit:haHoop233,cage:haCage233};')(()=>{},()=>{},()=>{},()=>{});
+  const N={stay:[.61,.8,-1.17]},F={},floor=.223;
+  const at=([x,y,z],s)=>[s*x,y,z];
+  for(const s of [-1,1])F[s]={aBase:[.66,.91,.64],leg:[[.54,1.15,.29]],aTop:[.46,1.17,.25]};
+  const leg=(a,b,y)=>a.map((v,i)=>v+(b[i]-v)*(y-a[1])/(b[1]-a[1]));
+  fit(N,F,leg,floor,v=>v);
+  assert.ok(N.aFoot[1]>floor+.3&&N.aFoot[1]<F[1].aBase[1]);
+  const J={H:[.37,.3,-.26],X:[1,0,0],U:[0,1,0],F:[0,0,1],k:1};
+  const members=[],tube=(a,b,r)=>members.push({a,b,mm:2000*r});
+  cage({}, {}, N,F,at,tube,10,{J:{D:J,C:J},look:{}},true,
+    f=>[[N.aFoot,f.aBase],[f.aBase,f.leg[0]],[f.leg[0],f.aTop]],
+    f=>[[f.aTop,N.top]]);
+  const same=(a,b)=>a.every((v,i)=>v===b[i]);
+  const ends=(a,mm)=>members.filter(t=>t.mm===mm&&(same(t.a,a)||same(t.b,a))).length;
+  for(const s of [-1,1]){
+    assert.equal(ends(at(N.foot,s),38),1);
+    assert.equal(ends(at(N.top,s),38),2);
+    assert.equal(ends(at(N.aFoot,s),35),1);
+    assert.equal(ends(at(N.stay,s),35),1);
+  }
+  assert.ok(members.every(t=>t.mm===38||t.mm===35));
 });

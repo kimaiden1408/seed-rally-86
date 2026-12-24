@@ -1,11 +1,12 @@
-# Seed Rally 86 · Build 232
+# Seed Rally 86 · Build 233
 
-[Latest progress](https://github.com/kimaiden1408/seed-rally-86/tree/models/progress) · [Current round](https://github.com/kimaiden1408/seed-rally-86/tree/models/halberd-232/src/round232) · [Download build 232 Solo](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/halberd-232/src/round232/Seed-Rally-86-232-Halberd-Solo.html)
+[Latest progress](https://github.com/kimaiden1408/seed-rally-86/tree/models/progress) · [Current round](https://github.com/kimaiden1408/seed-rally-86/tree/models/halberd-233/src/round233) · [Download build 233 Solo](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/halberd-233/src/round233/Seed-Rally-86-233-Halberd-Solo.html)
 
 Open the downloaded HTML file in a browser to play that round. The [public game](https://kimaiden1408.github.io/seed-rally-86/) follows a separate release schedule.
 
 | Build | What changed | Review | Play offline |
 |---|---|---|---|
+| [233 · Halberd X4](src/round233/README.md) | Ford RS200 Group B · chassis 015 cockpit, eight live instruments, controls, seats and homologated cage layout | [26-view comparison](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/halberd-233/src/round233/Halberd-X4-233.html) | [Solo 233](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/halberd-233/src/round233/Seed-Rally-86-233-Halberd-Solo.html) |
 | [232 · Halberd X4](src/round232/README.md) | Ford RS200 Group B · refined silhouette, A posts, wing returns, curved rear lenses and selectable drawing outlines | [32-view comparison](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/halberd-232/src/round232/Halberd-X4-232.html) | [Solo 232](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/halberd-232/src/round232/Seed-Rally-86-232-Halberd-Solo.html) |
 | [231 · Halberd X4](src/round231/README.md) | Ford RS200 Group B · works car 015 body, glass, lighting, intakes, bumpers, rear wing and photo outlines | [26-view comparison](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/halberd-231/src/round231/Halberd-X4-231.html) | [Solo 231](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/halberd-231/src/round231/Seed-Rally-86-231-Halberd-Solo.html) |
 | [230 · Petrel M4](src/round230/README.md) | Peugeot 205 Turbo 16 Evo 2 · transverse engine, transmission, four-wheel drive, suspension and exhaust | [22-view comparison](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/petrel-230/src/round230/Petrel-M4-230.html) | [Solo 230](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/petrel-230/src/round230/Seed-Rally-86-230-Petrel-Solo.html) |

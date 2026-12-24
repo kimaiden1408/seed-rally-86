@@ -67,7 +67,7 @@ test('full pedal strokes carry the shoe contact point with the plate',()=>{
     for(let i=0;i<3;i++){
       const x=.37+f.pedX[i];
       const pd=pedal(f,i,v.add([x,f.ankY,f.zMax],sole),Y,N,f.ankY);
-      assert.equal(pd.floor,p.name==='911');
+      assert.equal(pd.floor,p.name==='911'||(p.name==='rs200'&&i===2));
       assert.equal(pd.angle>0,pd.floor);
       let last=-1;
       for(let n=0;n<=20;n++){
