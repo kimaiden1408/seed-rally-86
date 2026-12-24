@@ -331,3 +331,60 @@ test('Petrel M4 · fluted headlamp fits both day and night halves of each lens a
     assert.ok(peBeam.y+peBeam.h+Gp<=half);
   }
 });
+
+const halberd=()=>fit({gb107:'halberd_x4',fit:{L:4},exhaust:{},track:[1.502,1.497]});
+
+test('Halberd X4 · A posts, door glass and rear screen meet the roof and deck in order',()=>{
+  const d=halberd(), quarter=new Function(section('function quarter220(','function sailPaint220(')+'return quarter220')();
+  const roof=d.ribs.filter(r=>r.r!==undefined);
+  assert.ok(d.visorZ>roof[0].z && d.visorZ<profiles.halberd_x4.nose.at(-1)[0]/1000);
+  for(const [i,[z,h]] of d.pillarK.entries()){
+    const prev=i?d.pillarK[i-1]:[d.visorZ,.76];
+    assert.ok(z<prev[0]&&h>prev[1]);
+  }
+  const [frame,glass]=d.windows;
+  assert.equal(frame.kind,'black');
+  for(const [i,[z,h]] of glass.pts.entries()){
+    const [f,y]=frame.pts[i];
+    assert.ok(i<5?z<f:z>f);
+    assert.ok(i<=1||i===7?h>y:h<y);
+  }
+  const rows=d.sail231;
+  assert.equal(rows[0][0],roof.at(-1).z);
+  assert.equal(rows.at(-1)[0],profiles.halberd_x4.tail[0][0]/1000);
+  for(const [i,[z,x,h,w,y,a,b]] of rows.entries()){
+    if(i)assert.ok(z<rows[i-1][0]);
+    assert.ok(x>w && w>.19 && y>h);
+    const U=quarter(rows,z,[[],[],[.19,0],[]]);
+    assert.deepEqual(U.map(p=>p.map(q=>Math.round(q*10000))),[[x,h],[w,y],[.19,a],[0,b]].map(p=>p.map(q=>Math.round(q*10000))));
+  }
+});
+
+test('Halberd X4 · B-280 bumper returns, axle widths and rear lamp divisions',()=>{
+  const d=halberd(),waves=[];
+  const sweep=(s,k,sign,rows)=>waves.push({tag:s.tag,sign,rows});
+  const aprons=new Function('sweep219',section('function aprons231(','function exterior231(')+'return aprons231;')(sweep);
+  aprons({}, {},d.ribs[0].z,d.ribs.at(-1).z);
+  assert.equal(waves.length,4);
+  for(const dir of [1,-1]){
+    const [left,right]=waves.filter(w=>w.tag===(dir>0?'bumperF':'bumperR'));
+    assert.equal(left.sign,-right.sign);
+    for(const [i,row] of left.rows.entries()){
+      for(const [j,[x,y,z]] of row.entries()){
+        const [a,b,c]=right.rows[i][j];
+        assert.ok(x+a===0&&y===b&&z===c);
+      }
+    }
+    const overhang=Math.max(...left.rows.flat().map(p=>dir*p[2]))-1.265;
+    assert.equal(Math.round(overhang*1000),dir>0?778:692);
+    if(dir<0)assert.ok(left.rows[0][1][1]-left.rows[6][1][1]>.09);
+  }
+  const flare=new Function('sweep219',section('function arch231(','function mirror231(')+'return arch231;')(sweep);
+  for(const [i,z] of [1.265,-1.265].entries()){
+    flare({},[[z,.7]],z,1,{},()=>.83,d.flareHW[i]);
+    assert.equal(Math.round(2000*Math.max(...waves.at(-1).rows[0].map(p=>p[0]))),[1772,1785][i]);
+  }
+  assert.deepEqual(cells.halberd_x4.map(v=>v.slice(0,4)),[
+    ['tred','tail',0,.26],['rev','rev',.26,.401],['tred','tail',.401,.8],['tamb','none',.8,1]
+  ]);
+});
