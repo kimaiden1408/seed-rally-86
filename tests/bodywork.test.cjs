@@ -667,7 +667,65 @@ test('Bantam 6X · the two hatch corners meet the roof and belt exactly',()=>{
   assert.equal(b[0],bottom.z);
   assert.ok(Math.abs(b[1]-bottom.wb/2+.05)<1e-7);
   assert.ok(Math.abs(b[2]-bottom.b-.03)<1e-7);
-  const [door,quarter]=d.windows.map(w=>w.pts.map(p=>p[0]));
-  assert.ok(Math.min(...door)-Math.max(...quarter)>.08);
+  // An inclined post must be measured across the panes at equal heights.
+  const [door,quarter]=d.windows.map(w=>w.pts);
+  const zAt=([u,y],[v,t],h)=>u+(v-u)*(h-y)/(t-y);
+  for(const h of [.875,1.071,1.271]){
+    const front=zAt(door.at(-1),door.at(-2),h),rear=zAt(quarter[0],quarter[1],h);
+    assert.ok(front-rear>.08 && front-rear<.09);
+  }
   assert.deepEqual(cells.bantam_6x.map(c=>c[1]),['rev','none','tail','stop']);
+});
+
+test('Bantam 6X · the two roof rails meet the screen and taper to the hatch',()=>{
+  const d=bantam(),r=d.ribs.filter(q=>q.r),[door,quarter]=d.windows.map(q=>q.pts);
+  const [header,foot]=[d.sail243[0],d.sail243.at(-1)];
+  assert.equal(d.pillarK.at(-2)[0],r[0].z);
+  assert.equal(d.pillarK.at(-2)[1],r[0].r);
+  assert.ok(Math.abs(header[3]-(r.at(-1).wr/2-d.glIn))<1e-8);
+  for(let i=1;i<d.sail243.length;i++){
+    const [z,x,h,w,y,c]=d.sail243[i],prev=d.sail243[i-1];
+    assert.ok(z<prev[0] && x>prev[1] && h<prev[2]);
+    assert.ok(x-w>=.05 && y>h && c>y);
+  }
+  assert.ok(foot[1]>header[1]);
+  for(const pane of [door,quarter]){
+    const heights=pane.map(p=>p[1]);
+    assert.ok(Math.max(...heights)-Math.min(...heights)>.39);
+  }
+  assert.ok(quarter[0][0]<d.shut[1] && d.shut[1]<door.at(-1)[0]);
+  assert.ok(quarter[1][0]<quarter[0][0] && door.at(-2)[0]<door.at(-1)[0]);
+});
+
+test('Bantam 6X · each rear lens rounds the outboard corner and keeps its inboard reverse section',()=>{
+  const lamp=new Function(section('function bantamLens244(','function mambaLens236(')+'return bantamLens244;')();
+  const [left,right]=[1,-1].map(sd=>lamp('tail',sd,.229,.151));
+  assert.deepEqual(left.shape(),right.shape());
+  assert.equal(left.bend.d.length,3);
+  for(let i=0;i<3;i++)assert.deepEqual(left.bend.d[i],right.bend.d[i].slice().reverse());
+  assert.ok(left.bend.d[1][0]-left.bend.d[1].at(-1)>.02);
+  const [[,,a,b],[,,c,d]]=cells.bantam_6x;
+  assert.deepEqual([a,b,c,d],[0,.39,.39,1]);
+  const head=lamp('head',1,.215,.151).shape();
+  assert.ok(Math.max(...head.filter(p=>p[1]>0).map(p=>p[0]))<Math.max(...head.map(p=>p[0])));
+});
+
+test('Bantam 6X · the radiator ramp falls into the bonnet between two raised shoulders',()=>{
+  const shape=new Function(section('function bonnet244(','function bantamLens244(')+'return bonnet244;')();
+  const sectionAt=u=>shape(u,[[.69,.82],[.64,.84],[.19,.85],[0,.85]]);
+  const lip=sectionAt(1.4),well=sectionAt(1.365);
+  assert.ok(lip[2][1]-well[2][1]>.05 && well[2][1]<sectionAt(1.292)[2][1]);
+  assert.ok(well[1][1]>well[0][1] && well[1][0]>well[2][0]);
+  assert.equal(well[2][1],well[3][1]);
+  assert.equal(well[2][0]*2000,748);
+});
+
+test('Bantam 6X · factory assembly builds one set of intakes, glass seals and wing plates',()=>{
+  const works=new Function(section('const GB107 = {','// Cabin fittings are built')+
+    'return groupB107;')();
+  const s={id:'bantam_6x',cls:'B'};
+  const base={...bantam(),lamps:{rear:['pair',.671,.229,.151]},cockpit:{}};
+  const car=fit(works(s,base));
+  assert.deepEqual(car.aero.map(([name])=>name),['worksBody107','coachwork108']);
+  assert.deepEqual(fit(car).aero,car.aero);
 });
