@@ -689,3 +689,98 @@ test('Bantam 6X · front A arms and rear parallelograms use the fixed frame pick
     for(const p of parts)assert.ok([...p.a,...p.b].every(Number.isFinite));
   }
 });
+
+function corbeau250(){
+  const car=cars.find(s=>s.id==='corbeau_maxi'),R=-car.wf*car.wb,F=R+car.wb;
+  const d=layout(car.id,car,F,R,F+.46,R-.552,R+.508,()=>.88,.28);
+  const parts=new Set(),s={tag:'',unit:'',begin(){parts.add(this.tag)},end(){},tri(){},quad(){},
+    box(){parts.add(this.tag)},recordCylinder(tag){parts.add(tag)}};
+  cast(s,d,false);
+  const coarse=new Set(parts);
+  parts.clear();
+  cast(s,d,true);
+  assert.equal(s.tag,'');
+  assert.equal(s.unit,'');
+  return {car,d,s,coarse,parts,g:d.flow111};
+}
+test('Corbeau Maxi · the rear face of the longitudinal four meets the five-speed ahead of both outputs',()=>{
+  const {car,d,coarse}=corbeau250();
+  assert.equal(d.gears,5);
+  assert.equal(car.diff.r.ramp,.4);
+  assert.ok(!d.drive.f&&!d.shafts.length);
+  assert.ok(Math.abs(d.E.z1-d.input)<1e-8);
+  const r=d.drive.r;
+  assert.equal(d.E.gb.z0,d.input);
+  assert.ok(d.end<r.z&&r.z<d.input&&d.input<d.zc);
+  assert.equal(r.x,d.E.gb.x1);
+  assert.ok(r.y<d.y&&r.y>d.E.gb.y0);
+  for(const part of ['clutch','gearbox','rear final drive','rocker cover','alternator','heat shield'])assert.ok(coarse.has(part),part);
+});
+test('Corbeau Maxi · the SECAN core bridges the gearbox and feeds the four left-hand inlet ports',()=>{
+  const {d,g}=corbeau250(),[core]=d.coolers;
+  assert.ok(Math.abs(core[0])<.016&&core[1]>d.E.gb.top&&core[2]<d.R&&core[2]>d.end);
+  for(const [a,b] of [['ambient','filter'],['filter','compressor'],['compressor','cooler'],['cooler','plenum']])
+    assert.ok(g.some(q=>q.from===a&&q.to===b));
+  for(let i=0;i<4;i++){
+    const p=g.find(q=>q.to==='in'+i).path.at(-1),q=g.find(q=>q.from==='ex'+i).path[0];
+    assert.ok(p[0]>0&&q[0]<0);
+    assert.ok(Math.abs(p[2]-q[2])<1e-8&&Math.abs(p[2]-d.zc-(i-1.5)*.086)<1e-8);
+  }
+  const inlet=g.find(q=>q.from==='ambient').path[0];
+  assert.ok(inlet[0]<0&&inlet[2]<core[2]);
+});
+test('Corbeau Maxi · the turbo oil return, dry sump and twin cooling circuits have distinct paths',()=>{
+  const {d,g,parts}=corbeau250();
+  for(const key of ['front radiator','brake reservoirs','injection tank','dry sump reservoir','electronics','expansion tank'])assert.ok(parts.has(key));
+  for(const [a,b] of [['sump','tank'],['tank','gallery'],['gallery','bearing'],['bearing','sump'],['pump','plenum']])
+    assert.ok(g.some(q=>q.from===a&&q.to===b));
+  const pipes=g.filter(q=>q.tag==='coolant pipes');
+  assert.equal(pipes.length,4);
+  assert.equal(new Set(pipes.map(q=>q.r)).size,2);
+  for(const key of ['block','cooler'])for(const [a,b] of [[key,'radiator'],['radiator',key]]){
+    const route=pipes.find(q=>q.from===a&&q.to===b).path;
+    assert.ok(Math.min(...route.map(p=>p[2]))<d.E.z0&&Math.max(...route.map(p=>p[2]))>d.F);
+  }
+});
+test('Corbeau Maxi · manifold wastegate and turbine share one outlet to the right sill',()=>{
+  const {car,d,s,g}=corbeau250(),out={works110:d,rear:[]};
+  const tip=[-.878,.265,d.R+.49],dir=[-.94,-.06,-.33],inn=v.madd(tip,dir,-.2);
+  exhaust(s,out,{tips:[tip],dir,side:{inn},X:{r:.038,d:72}},car,d.tail);
+  const {boxes,runs,ends}=out.exhaust;
+  const gate=g.find(q=>q.tag==='wastegate');
+  assert.equal(gate.from,'manifold');
+  assert.ok(same(gate.path[0],g.find(q=>q.to==='manifold').path.at(-1)));
+  assert.ok(same(gate.path.at(-1),runs[0][0])&&same(runs[0][0],d.E.ex[0]));
+  assert.equal(boxes.length,1);
+  assert.ok(boxes[0][1]<0&&boxes[0][5]>d.R+.32);
+  assert.ok(runs.every(q=>q.every(([x,y,z])=>x<0&&y>.22&&z>d.R)));
+  assert.ok(same(runs.at(-1)[1],inn)&&same(ends[0],inn));
+  assert.ok(v.dot(v.norm(v.sub(inn,runs.at(-1)[0])),v.norm(dir))>.999);
+});
+test('Corbeau Maxi · paired wishbones and coil seats stay attached through bump and rebound',()=>{
+  const {coStation250,coLinks250}=new Function(
+    block('function coStation250(','function coFrames250(')+block('function coLinks250(','function bnStrut246(')+
+    'return {coStation250,coLinks250};')();
+  const {d}=corbeau250(),along=(a,b,l)=>v.lerp(a,b,l/v.len(v.sub(a,b)));
+  for(let i=0;i<4;i++){
+    let last=Infinity;
+    for(const travel of [-.095,0,.09,.145]){
+      const front=i<2,z=front?d.F:d.R,{x,y,l,a,h,u,t,H,dz}=coStation250(front);
+      const parts=[],q=(u,H,V)=>[(front?.695:.745)-u,.31+H+travel,z+V],coils=[];
+      coLinks250({i,front,z,q,qn:q,qb:(...p)=>p,LBJ:q(.075,-.14,0),K:{sp:{kpi:10}},ly:-.14,rimR:.1905,
+        kpAxis(){},tc:0,C:{},along,mix:v.lerp,tube:(a,b,r,k,o)=>parts.push({a,b,name:o.co250}),spring:(a,b)=>coils.push(v.len(v.sub(a,b)))});
+      const by=k=>parts.filter(p=>p.name===k);
+      for(const j of [-1,1]){
+        assert.ok(by('lower arm').some(p=>same(p.b,[x,y,z+l*j])));
+        assert.ok(by('upper arm').some(p=>same(p.b,[a,h,z+u*j])));
+      }
+      assert.ok(same(by('piston')[0].b,[t,H,z+dz]));
+      assert.equal(by('diagonal').length,front?0:1);
+      assert.equal(by('spring seat').length,2);
+      assert.equal(coils.length,1);
+      assert.ok(coils[0]>0&&coils[0]<last);
+      last=coils[0];
+      assert.ok(parts.every(p=>[...p.a,...p.b].every(Number.isFinite)));
+    }
+  }
+});

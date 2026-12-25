@@ -1,11 +1,12 @@
-# Seed Rally 86 · Build 249
+# Seed Rally 86 · Build 250
 
-[Latest progress](https://github.com/kimaiden1408/seed-rally-86/tree/models/progress) · [Current round](https://github.com/kimaiden1408/seed-rally-86/tree/models/corbeau-249/src/round249) · [Download build 249 Solo](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/corbeau-249/src/round249/Seed-Rally-86-249-Corbeau-Solo.html)
+[Latest progress](https://github.com/kimaiden1408/seed-rally-86/tree/models/progress) · [Current round](https://github.com/kimaiden1408/seed-rally-86/tree/models/corbeau-250/src/round250) · [Download build 250 Solo](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/corbeau-250/src/round250/Seed-Rally-86-250-Corbeau-Solo.html)
 
 Open the downloaded HTML file in a browser to play that round. The [public game](https://kimaiden1408.github.io/seed-rally-86/) follows a separate release schedule.
 
 | Build | What changed | Review | Play offline |
 |---|---|---|---|
+| [250 · Corbeau Maxi](src/round250/README.md) | 1985 Renault Maxi 5 Turbo · engine bay, five-speed transaxle, suspension, cooling and right-side exhaust | [30-view comparison](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/corbeau-250/src/round250/Corbeau-Maxi-250.html) | [Solo](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/corbeau-250/src/round250/Seed-Rally-86-250-Corbeau-Solo.html) |
 | [249 · Corbeau Maxi](src/round249/README.md) | 1985 Renault Maxi 5 Turbo · instruments, steering, navigator’s computer, seats, floor controls and Matter cage | [30-view comparison](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/corbeau-249/src/round249/Corbeau-Maxi-249.html) | [Solo](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/corbeau-249/src/round249/Seed-Rally-86-249-Corbeau-Solo.html) |
 | [248 · Corbeau Maxi](src/round248/README.md) | 1985 Renault Maxi 5 Turbo · roofline, pillars, wheel arches, lamp lenses, cooling openings and photo outlines | [32-view comparison](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/corbeau-248/src/round248/Corbeau-Maxi-248.html) | [Solo](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/corbeau-248/src/round248/Seed-Rally-86-248-Corbeau-Solo.html) |
 | [247 · Corbeau Maxi](src/round247/README.md) | 1985 Renault Maxi 5 Turbo · dedicated shell, glass, flared wings, side intakes, lighting and bumpers | [32-view comparison](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/corbeau-247/src/round247/Corbeau-Maxi-247.html) | [Solo](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/corbeau-247/src/round247/Seed-Rally-86-247-Corbeau-Solo.html) |
