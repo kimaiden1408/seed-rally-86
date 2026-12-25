@@ -41,6 +41,11 @@ test('each reviewed car maps to one reference and leaves cached factory data unt
       assert.deepEqual(D.lamps.front,['rect',2,.638,.174,.128,.607]);
       assert.deepEqual(D.lamps.rear,['pair',.747,.139,.217]);
     }
+    if(id==='bantam_6x'){
+      assert.deepEqual(D.rim,['dish',6,'#f3f1e9']);
+      assert.deepEqual(D.lamps.front,['rect',2,.627,.217,.147,.548]);
+      assert.deepEqual(D.lamps.rear,['pair',.668,.213,.142]);
+    }
     if(id==='halberd_x4'){
       assert.deepEqual(D.rim,['rsfive',5,'#b5b5ae']);
       assert.deepEqual(D.lamps.front,['round',2,.608,.0895,0,.551]);

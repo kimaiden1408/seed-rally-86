@@ -629,3 +629,45 @@ test('Tasman 6R · the reverse pane separates red and amber on both rear corners
     for(let i=1;i<bands.length;i++)assert.ok(centre(bands[i-1])<centre(bands[i]));
   }
 });
+
+const bantam=new Function(section('const GB108 = {','// Group B competition cars.')+
+  'return bantam243;')();
+
+test('Bantam 6X · B-277 overhangs include the airfoil and rear bumper',()=>{
+  const d=bantam(),mm=x=>Math.round(x*1000),ends=[],points=[];
+  const sweep=(s,kind,sd,rows)=>points.push(...rows.flat());
+  const prism=(s,poly,x0,x1,k,kind)=>{if(kind==='splitter')ends.push(...poly.map(p=>p[0]));};
+  const make=new Function('sweep219','ckPrism',section('function aprons243(','function rim243(')+
+    'return aprons243;')(sweep,prism);
+  make({}, {},d.ribs[0].z,d.ribs.at(-1).z);
+  const front=mm(Math.max(...ends)),rear=mm(Math.min(...points.map(p=>p[2])));
+  assert.deepEqual([front-1206,-1206-rear,front-rear],[755,490,3657]);
+  assert.equal(Math.max(...d.ribs.filter(p=>p.r).map(p=>mm(p.r+.02+p.rc))),1350);
+});
+test('Bantam 6X · 05/01 ER rear axle width and front trailing flare are distinct',()=>{
+  const d=bantam(),widths=[],runs=[];
+  const sweep=(s,k,sd,rows)=>{if(k==='flare')runs.push(rows.flat());};
+  const arch=new Function('sweep219',section('function arch243(','function aprons243(')+
+    'return arch243;')(sweep);
+  for(const ai of [0,1]){
+    const {r,cy,cyR}=d.wheelArch;
+    const path=[[r,.222],[0,r+(ai?cyR:cy)],[-r,ai?.428:.222]];
+    for(const sd of [1,-1])arch({},path,0,ai,sd,{},d.flareHW[ai]);
+    const [left,right]=runs.splice(0);
+    assert.deepEqual(right,left.map(([x,y,z])=>[-x,y,z]));
+    const width=points=>Math.round(Math.max(...points.map(p=>p[0]))*2000);
+    widths.push(width(left.filter(p=>p[2]===0)),width(left));
+  }
+  assert.deepEqual(widths,[1810,1860,1846,1846]);
+});
+test('Bantam 6X · the two hatch corners meet the roof and belt exactly',()=>{
+  const d=bantam(),top=d.ribs.filter(p=>p.r).at(-1),bottom=d.ribs.find(p=>p.z<0&&!p.r);
+  const [a,b]=[d.sail243[0],d.sail243.at(-1)];
+  assert.deepEqual(a.slice(0,3),[top.z,top.wr/2,top.r]);
+  assert.equal(b[0],bottom.z);
+  assert.ok(Math.abs(b[1]-bottom.wb/2+.05)<1e-7);
+  assert.ok(Math.abs(b[2]-bottom.b-.03)<1e-7);
+  const [door,quarter]=d.windows.map(w=>w.pts.map(p=>p[0]));
+  assert.ok(Math.min(...door)-Math.max(...quarter)>.08);
+  assert.deepEqual(cells.bantam_6x.map(c=>c[1]),['rev','none','tail','stop']);
+});
