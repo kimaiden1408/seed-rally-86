@@ -1,11 +1,12 @@
-# Seed Rally 86 · Build 245
+# Seed Rally 86 · Build 246
 
-[Latest progress](https://github.com/kimaiden1408/seed-rally-86/tree/models/progress) · [Current round](https://github.com/kimaiden1408/seed-rally-86/tree/models/bantam-245/src/round245) · [Download build 245 Solo](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/bantam-245/src/round245/Seed-Rally-86-245-Bantam-Solo.html)
+[Latest progress](https://github.com/kimaiden1408/seed-rally-86/tree/models/progress) · [Current round](https://github.com/kimaiden1408/seed-rally-86/tree/models/bantam-246/src/round246) · [Download build 246 Solo](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/bantam-246/src/round246/Seed-Rally-86-246-Bantam-Solo.html)
 
 Open the downloaded HTML file in a browser to play that round. The [public game](https://kimaiden1408.github.io/seed-rally-86/) follows a separate release schedule.
 
 | Build | What changed | Review | Play offline |
 |---|---|---|---|
+| [246 · Bantam 6X](src/round246/README.md) | MG Metro 6R4 International · V64V, five-speed gearbox, four-wheel drive, struts and exhaust | [28-view comparison](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/bantam-246/src/round246/Bantam-6X-246.html) | [Solo](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/bantam-246/src/round246/Seed-Rally-86-246-Bantam-Solo.html) |
 | [245 · Bantam 6X](src/round245/README.md) | MG Metro 6R4 International · right-hand drive, centre instruments, navigator controls, seats and cage | [30-view comparison](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/bantam-245/src/round245/Bantam-6X-245.html) | [Solo](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/bantam-245/src/round245/Seed-Rally-86-245-Bantam-Solo.html) |
 | [244 · Bantam 6X](src/round244/README.md) | MG Metro 6R4 International · roof and pillar profiles, bonnet outlet, lamp clusters, grille and hatch | [32-view comparison](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/bantam-244/src/round244/Bantam-6X-244.html) | [Solo](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/bantam-244/src/round244/Seed-Rally-86-244-Bantam-Solo.html) |
 | [243 · Bantam 6X](src/round243/README.md) | MG Metro 6R4 International · box flares, sliding windows, door intakes, lights, front airfoil and high rear wing | [26-view comparison](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/bantam-243/src/round243/Bantam-6X-243.html) | [Solo](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/bantam-243/src/round243/Seed-Rally-86-243-Bantam-Solo.html) |

@@ -592,3 +592,100 @@ test('Tasman 6R · fixed torsion pivots and articulated rear spring plates follo
     }
   }
 });
+
+function metro246(){
+  const car=cars.find(s=>s.id==='bantam_6x'),R=-car.wf*car.wb,F=R+car.wb;
+  const d=layout(car.id,car,F,R,F+.5,R-.409,-.69,()=>.95,.28);
+  const shapes=[],s={tag:'',unit:'',begin(kind){shapes.push([this.tag,kind]);},end(){},tri(){},quad(){}};
+  cast(s,d,false);
+  cast(s,d,true);
+  assert.equal(s.tag,'');
+  assert.equal(s.unit,'');
+  return {car,d,s,shapes};
+}
+test('Bantam 6X · two filters, six independent throats and two three-into-one headers',()=>{
+  const {d,shapes}=metro246(),g=d.flow111;
+  assert.equal(shapes.filter(([k])=>k==='foam filter').length,2);
+  assert.equal(g.filter(q=>q.tag==='individual throttle').length,6);
+  for(let i=0;i<6;i++){
+    const k=i<3?0:1,side=k?1:-1;
+    const port=g.find(p=>p.to==='in'+i),branch=g.find(p=>p.from==='ex'+i);
+    const neck=g.find(p=>p.from==='filter'+i);
+    assert.ok(same(neck.path.at(-1),port.path[0]));
+    assert.equal(branch.to,'collector'+k);
+    assert.ok(same(branch.path.at(-1),d.E.ex[k]));
+    assert.equal(branch.path[0][2],port.path.at(-1)[2]);
+    assert.ok(side*branch.path[0][0]>side*port.path.at(-1)[0]);
+    assert.ok(!reachable(g,'filter'+i,'in'+(i+1)%6));
+  }
+});
+test('Bantam 6X · dry sump and front cooling circuit have separate supply and return lines',()=>{
+  const {d}=metro246(),g=d.flow111;
+  assert.ok(reachable(g,'tank','filter')&&reachable(g,'filter','sump')&&reachable(g,'sump','tank'));
+  assert.ok(!reachable(g,'tank','radiator'));
+  assert.ok(reachable(g,'radiator','pump housing')&&reachable(g,'pump housing','radiator'));
+  const pipes=g.filter(p=>p.tag==='coolant lines');
+  assert.equal(pipes.length,2);
+  for(const q of pipes){
+    assert.ok(Math.abs(Math.max(...q.path.map(p=>p[2]))-d.F-.309)<1e-7);
+    assert.ok(Math.min(...q.path.map(p=>p[2]))<d.E.z0);
+  }
+});
+test('Bantam 6X · the forward box drives a front pinion and a shorter offset return to the sump',()=>{
+  const {d,car}=metro246(),[prop,back]=d.shafts;
+  assert.equal(d.gears,5);
+  assert.equal(car.fs,.35);
+  assert.equal(d.input,d.E.gb.z1);
+  assert.ok(Math.abs(d.input-d.E.z0)<1e-7&&d.y>d.axleY+.14);
+  assert.ok(d.E.z1<d.drive.r.z&&d.drive.r.z<d.E.z0);
+  assert.ok(d.drive.r.y>d.E.y0&&d.drive.r.y<d.y);
+  for(const [q,axle] of [[prop,d.drive.f],[back,d.drive.r]]){
+    assert.ok(same(q.b,axle.nose));
+    assert.ok(q.a[2]>=d.input&&q.a[2]<=d.end);
+    assert.equal(q.a[1],axle.y);
+    assert.equal(q.a[0],q.b[0]);
+  }
+  assert.ok(prop.b[2]>prop.a[2]&&back.b[2]<back.a[2]);
+  assert.ok(back.a[0]<prop.a[0]&&back.a[2]<prop.a[2]);
+});
+test('Bantam 6X · stacked silencers cross to opposite sockets regardless of outlet ordering',()=>{
+  for(const order of [[1,-1],[-1,1]]){
+    const {car,d,s}=metro246(),out={works110:d,rear:[]};
+    const tips=order.map(sd=>[.49*sd,.25,d.R-.465]);
+    exhaust(s,out,{tips,X:{r:.0305,d:57}},car,d.tail);
+    const {boxes,runs,ends}=out.exhaust;
+    assert.equal(boxes.length,2);
+    assert.ok(boxes[0][2]>boxes[1][3]);
+    for(const [i,[l,r,lo,hi,front,rear]] of boxes.entries()){
+      const x=i?r:l,y=(lo+hi)/2,z=(front+rear)/2;
+      const inlet=runs.find(([a])=>same(a,d.E.ex[i]));
+      assert.ok(inlet&&runs.some(([,b])=>same(b,[x,y,z])));
+      const index=runs.findIndex(([a])=>same(a,[-x,y,z]));
+      assert.ok(index>0);
+      let p=runs[index][1];
+      for(let j=index+1;j<runs.length&&same(p,runs[j][0]);j++)p=runs[j][1];
+      assert.ok(same(p,ends.find(e=>x*e[0]<0)));
+    }
+  }
+});
+test('Bantam 6X · front A arms and rear parallelograms use the fixed frame pickups through travel',()=>{
+  const {bnStation246,bnStrut246}=new Function(
+    block('function bnStation246(','function bnFrames246(')+block('function bnStrut246(','function maLinks238(')+
+    'return {bnStation246,bnStrut246};')();
+  const {d}=metro246(),along=(a,b,l)=>v.lerp(a,b,l/v.len(v.sub(a,b)));
+  for(let i=0;i<4;i++)for(const travel of [-.095,0,.09,.145]){
+    const front=i<2,z=front?d.F:d.R,{x,y,a,b,t,h,dz}=bnStation246(front);
+    const parts=[],q=(u,H,V)=>[.755-u,.31+H+travel,z+V];
+    bnStrut246({i,front,z,q,qn:q,qb:(...p)=>p,LBJ:q(.14,-.14,0),sc:q(.17,.13,0),seat:q(.2,.19,0),
+      top:[t,h,dz+z],C:{},along,mix:v.lerp,tube:(a,b,r,k,o)=>parts.push({a,b,name:o.bn246})});
+    const by=k=>parts.filter(p=>p.name===k);
+    const [f,r]=by(front?'front wishbone':'rear wishbone');
+    assert.ok(same(f.a,[x,y,z+a])&&same(r.a,[x,y,z+b]));
+    assert.equal(same(f.b,r.b),front);
+    assert.equal(by('radius rod').length,front?0:1);
+    assert.equal(by('rear web').length,front?0:2);
+    if(!front)assert.ok(same(by('radius rod')[0].b,[.514,.222,z+.436]));
+    assert.equal(by('upper seat').length,1);
+    for(const p of parts)assert.ok([...p.a,...p.b].every(Number.isFinite));
+  }
+});
