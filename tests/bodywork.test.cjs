@@ -546,7 +546,7 @@ const coupe911=new Function(
   section('const xeMix165=', 'const xeArc165=')+
   section('function keStyle198()', 'function keHull198(')+
   section('const GB_ON_G4 =', '// Preserve Corbeau Maxi')+
-  'return {tasman:GB_ON_G4.tasman_6r.style(),ketch:keStyle198(),row:keSection198,stations:keU198};')();
+  'return {tasman:GB_ON_G4.tasman_6r.style(),ketch:keStyle198(),row:keSection198,stations:keU198,screen:tsScreen240,span:keSpan198};')();
 
 test('Tasman 6R · the 954 has its own wings and end panels on the shared 911 shell',()=>{
   const {tasman,ketch,row,stations}=coupe911;
@@ -586,9 +586,41 @@ test('Tasman 6R · the pillar strips turn outwards around the quarter glass and 
   assert.ok(top[2]>2272&&top[2]<2350);
 });
 
+test('Tasman 6R · the screen joins follow both crowns and the pillars meet the waist',()=>{
+  const {row,screen,span,stations}=coupe911;
+  const shell=u=>row(u,true).pts;
+  for(const [u,rear,t] of [[680,false,0],[706,false,.32],[729,false,.72],[749,false,1],
+    [2272,true,0],[2371,true,.31],[2451,true,.67],[2516,true,1]]){
+    assert.deepEqual(shell(u).slice(14),span.map(r=>screen(rear,t,r)));
+  }
+  const width=j=>shell(1693)[j][2]-shell(1657)[j][2];
+  assert.ok(Math.abs(width(10)-width(11))<3);
+  assert.ok(shell(749)[11][2]-shell(749)[10][2]>270);
+  const aft=stations.filter(u=>u>=1693&&u<=2272).map(shell);
+  const height=ring=>ring[11][1]-ring[10][1];
+  for(let i=1;i<aft.length;i++){
+    assert.ok(height(aft[i])<height(aft[i-1]));
+    assert.ok(aft[i][10][1]>=aft[i-1][10][1]);
+  }
+  const [foot,head]=shell(2272).slice(10,12);
+  assert.ok(Math.abs(foot[2]-head[2])<6);
+});
+
+test('Tasman 6R · the front lid sits in a channel between the lamp housings',()=>{
+  const {row,tasman,ketch,stations}=coupe911;
+  assert.notDeepEqual(tasman.keHood,ketch.keHood);
+  for(const u of stations.filter(u=>u>=-777&&u<=0)){
+    const r=row(u,true).pts;
+    assert.ok(r[11][1]>r[19][1]&&r[11][0]>r[14][0]);
+    assert.ok(r[14][1]<r[19][1]);
+  }
+  assert.ok(row(-728,true).pts[11][1]-row(-728,true).pts[19][1]>200);
+  for(const [u,y] of tasman.keHood)assert.equal(row(u,true).pts[19][1],y);
+});
+
 test('Tasman 6R · the reverse pane separates red and amber on both rear corners',()=>{
-  const units=[1,-1].map(sd=>({kind:'tail',p:[sd*.6155,.564,-1.913],
-    n:[0,0,-1],w:.301,h:.1,cells:cells.tasman_6r}));
+  const units=[1,-1].map(sd=>({kind:'tail',p:[sd*.6075,.563,-1.913],
+    n:[0,0,-1],w:.313,h:.09,cells:cells.tasman_6r}));
   for(const lamp of units){
     const bands=segments([lamp]);
     assert.deepEqual(bands.map(s=>s.g),[kinds.tail,kinds.stop,kinds.rev,kinds.none]);

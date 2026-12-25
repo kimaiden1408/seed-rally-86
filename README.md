@@ -1,11 +1,12 @@
-# Seed Rally 86 · Build 239
+# Seed Rally 86 · Build 240
 
-[Latest progress](https://github.com/kimaiden1408/seed-rally-86/tree/models/progress) · [Current round](https://github.com/kimaiden1408/seed-rally-86/tree/models/tasman-239/src/round239) · [Download build 239 Solo](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/tasman-239/src/round239/Seed-Rally-86-239-Tasman-Solo.html)
+[Latest progress](https://github.com/kimaiden1408/seed-rally-86/tree/models/progress) · [Current round](https://github.com/kimaiden1408/seed-rally-86/tree/models/tasman-240/src/round240) · [Download build 240 Solo](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/tasman-240/src/round240/Seed-Rally-86-240-Tasman-Solo.html)
 
 Open the downloaded HTML file in a browser to play that round. The [public game](https://kimaiden1408.github.io/seed-rally-86/) follows a separate release schedule.
 
 | Build | What changed | Review | Play offline |
 |---|---|---|---|
+| [240 · Tasman 6R](src/round240/README.md) | Porsche 911 SC/RS Group B · Type 954 roof and pillars, front lid, H4 lamps, inset indicators and wraparound rear lenses | [32-view comparison](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/tasman-240/src/round240/Tasman-6R-240.html) | [Solo](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/tasman-240/src/round240/Seed-Rally-86-240-Tasman-Solo.html) |
 | [239 · Tasman 6R](src/round239/README.md) | Porsche 911 SC/RS Group B · Type 954 wings, glass, lights, one-piece bumpers, ducts and rear spoiler | [26-view comparison](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/tasman-239/src/round239/Tasman-6R-239.html) | [Solo](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/tasman-239/src/round239/Seed-Rally-86-239-Tasman-Solo.html) |
 | [238 · Mamba TC](src/round238/README.md) | Lancia Delta S4 Group B · inclined twincharged four, forward gearbox, two final drives, suspension and exhaust | [29-view comparison](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/mamba-238/src/round238/Mamba-TC-238.html) | [Solo 238](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/mamba-238/src/round238/Seed-Rally-86-238-Mamba-Solo.html) |
 | [237 · Mamba TC](src/round237/README.md) | Lancia Delta S4 Group B · works cockpit, four live dials, switch and fuse panels, blue buckets and FIA cage | [30-view comparison](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/mamba-237/src/round237/Mamba-TC-237.html) | [Solo 237](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/mamba-237/src/round237/Seed-Rally-86-237-Mamba-Solo.html) |
