@@ -12,7 +12,7 @@ const cars=new Function(block('<script id="sr86core">','</script>').split('>').s
 const {layout,cast,sweep,v,exhaust}=new Function([
   block('const WORKS110 =','function groupB107('),
   block('const cv3 = {','// two-bone reach:'),
-  'function ckBox(s,p,b,c,r){s.box?.(p,b,r)} function ckCyl(){} function ex43Geo(){return null}',
+  'function ckBox(s,p,b,c,r){s.box?.(p,b,r)} function ckCyl(s){s.recordCylinder?.(s.tag)} function ex43Geo(){return null}',
   block('function sweep111(','function transmission110('),
   'return {layout:layout110,cast:cast110,sweep:sweep111,v:cv3,exhaust:exhaust111};'
 ].join('\n'))();
@@ -501,6 +501,94 @@ test('Mamba TC · a front coil-over and a separate spring between the rear dampe
           assert.ok(Math.abs(a[2]-eye.a[2])>r+.023&&Math.abs(b[2]-top[2])>r+.023);
         }
       }
+    }
+  }
+});
+
+function tasman(){
+  const car=cars.find(c=>c.id==='tasman_6r'),R=-.88608,seen=new Set();
+  const d=layout(car.id,car,R+car.wb,R,2.213,-1.82408,-.6,()=>.88,.28);
+  const s={tag:'',unit:'',recordCylinder:k=>seen.add(k),begin(){seen.add(this.tag)},end(){},tri(){},quad(){}};
+  cast(s,d,false);
+  cast(s,d,true);
+  return {car,d,s,seen};
+}
+test('Tasman 6R · the 915 sits ahead of the crankcase and drives only the rear hubs',()=>{
+  const {car,d,seen}=tasman();
+  assert.equal(d.gears,5);
+  assert.equal(car.diff.r.ramp,.4);
+  assert.ok(d.zc<d.input&&d.input<d.R&&d.R<d.end);
+  assert.equal(d.input,d.E.gb.z1);
+  assert.equal(d.end,d.E.gb.z0);
+  assert.deepEqual(d.drive,{r:{x:.156,y:.302,z:d.R,nose:null}});
+  assert.equal(d.shafts.length,0);
+  for(const k of ['five speed','bellhousing','final drive','gear oil circuit','clutch release','torsion carrier'])assert.ok(seen.has(k),k);
+});
+test('Tasman 6R · the mechanical injection feeds two banks of three above the cooling fan',()=>{
+  const {d,seen}=tasman();
+  for(const k of ['fan wheel','fan pulley','injection pump','throttle cross shaft','intake housing','cylinder fins','front oil cooler'])assert.ok(seen.has(k),k);
+  const throttles=d.flow111.filter(p=>p.tag==='individual throttle');
+  assert.equal(throttles.length,6);
+  for(const [bank,sign] of [-1,1].entries()){
+    const bankPipes=throttles.filter(p=>p.from==='bank'+bank);
+    assert.equal(new Set(bankPipes.map(p=>p.path.at(-1)[2])).size,3);
+    for(const p of bankPipes){
+      const [x,y,z]=p.path.at(-1);
+      assert.equal(Math.sign(x),sign);
+      assert.ok(y>d.y&&z<d.input&&z>d.E.z1);
+    }
+  }
+});
+test('Tasman 6R · six 48 mm primaries, corrected 60.5 mm outlets and twin tail pipes',()=>{
+  const {d,car,s}=tasman(),out={works110:d,rear:[]};
+  const tips=[1,-1].map(sign=>[sign*.376,.315,-1.88808]);
+  exhaust(s,out,{tips,X:{r:.027,d:54}},car,d.tail);
+  const {runs,boxes,ends,seq}=out.exhaust;
+  assert.equal(boxes.length,1);
+  assert.equal(ends.length,2);
+  for(const bank of [0,1]){
+    const primaries=d.flow111.filter(p=>p.to==='branch'+bank);
+    const merge=d.flow111.find(p=>p.to==='collector'+bank);
+    assert.equal(primaries.length,3);
+    assert.ok(primaries.every(p=>p.r===.024&&same(p.path.at(-1),merge.path[0])));
+    assert.equal(merge.r,.03025);
+    assert.ok(same(merge.path.at(-1),d.E.ex[bank]));
+    assert.ok(runs.some(r=>same(r[0],d.E.ex[bank])&&r.r===merge.r));
+    assert.ok(seq.some(q=>q[0]===2&&same(q[1],primaries[1].path[0])));
+    const [x,y,z]=ends[bank];
+    assert.ok(same([x,y,z],[tips[bank][0],.315,-1.74408]));
+    assert.ok(runs.some(([a,b])=>same(b,ends[bank])&&a[0]===x&&a[2]>z));
+  }
+});
+test('Tasman 6R · fixed torsion pivots and articulated rear spring plates follow suspension travel',()=>{
+  const {keFront200,keRearArm200}=new Function(
+    block('function keFront200(','function keStyle198(')+'return {keFront200,keRearArm200};')();
+  const {d}=tasman();
+  const span=(a,b)=>v.len(v.sub(a,b)),along=(a,b,l)=>v.lerp(a,b,l/span(a,b));
+  for(const side of [-1,1]){
+    let last=Infinity;
+    for(const travel of [-.095,0,.09,.145]){
+      const parts=[],qb=(x,y,z)=>[x*side,y,z],hubY=.31+travel;
+      const qn=(x,y,z)=>qb(.735-x,hubY+y,d.R+z);
+      const tube=(a,b,r,p,key)=>parts.push({a,b,tag:key.ke200});
+      const by=name=>parts.filter(p=>p.tag===name);
+      const common={rs:true,qn,qb,tube,along,mix:v.lerp,C:{}};
+      keRearArm200({...common,i:2,z:d.R,damper:(a,b)=>{
+        assert.ok(same(a,qn(.214,-.079,-.105))&&same(b,qb(.46,.751,-.992)));
+        assert.ok(span(a,b)<last);
+        last=span(a,b);
+      }});
+      assert.equal(by('damper collar').length,2);
+      const [first,second]=by('banana arm');
+      assert.ok(same(first.b,second.a)&&same(second.b,qn(.163,-.016,.074)));
+      const plate=by('spring plate')[1];
+      assert.ok(same(plate.a,qb(.565,.27,d.R+.47))&&same(plate.b,qn(.144,-.008,.058)));
+      const top=qb(.385,.754,d.F-.041),LBJ=qb(.542,hubY-.14,d.F+.012);
+      keFront200({...common,i:0,z:d.F,qn:(x,y,z)=>qb(.715-x,hubY+y,d.F+z),top,LBJ,sc:along(LBJ,top,.13)});
+      const [bar]=by('torsion tube');
+      assert.ok(same(bar.a,qb(.315,.212,d.F-.14))&&same(bar.b,qb(.315,.212,d.F+.386)));
+      assert.ok(same(by('arm')[0].b,LBJ));
+      assert.equal(by('strut collar').length,3);
     }
   }
 });
