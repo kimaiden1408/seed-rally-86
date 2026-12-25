@@ -729,3 +729,83 @@ test('Bantam 6X · factory assembly builds one set of intakes, glass seals and w
   assert.deepEqual(car.aero.map(([name])=>name),['worksBody107','coachwork108']);
   assert.deepEqual(fit(car).aero,car.aero);
 });
+
+const corbeau=new Function(section('const GB108 = {','// Group B competition cars.')+
+  'return corbeau247;')();
+
+test('Corbeau Maxi · the bumper planes give the two overhangs on B-267 01/01 ET',()=>{
+  const d=corbeau(),points=[];
+  const sweep=(s,name,sd,rows)=>{if(name==='apron')points.push(...rows.flat());};
+  const aprons=new Function('sweep219',section('function aprons247(','function rim247(')+
+    'return aprons247;')(sweep);
+  aprons({},{},d.ribs[0].z,d.ribs.at(-1).z);
+  const mm=points.map(p=>Math.round(1000*p[2]));
+  const f=Math.max(...mm),r=Math.min(...mm);
+  assert.deepEqual([f-1215,-1215-r,f-r],[602,668,3700]);
+  assert.equal(Math.max(...d.ribs.filter(q=>q.r).map(q=>Math.round(1000*(q.r+q.rc+.02)))),1320);
+});
+
+test('Corbeau Maxi · front and rear sections measure 1599 and 1769 mm through the arches',()=>{
+  const d=corbeau(),{r,cy,cyR,open}=d.wheelArch;
+  const runs=[],widths=[];
+  const sweep=(s,k,sd,rows)=>{if(k==='flare')runs.push(rows.flat());};
+  const arch=new Function('sweep219',section('function arch247(','function aprons247(')+
+    'return arch247;')(sweep);
+  for(const ai of [0,1]){
+    const path=[[r,open],[r,cy],[0,(ai?cyR:cy)+r],[-r,cy],[-r,open]];
+    for(const sd of [1,-1])arch({},path,0,ai,sd,{},d.flareHW[ai]);
+    const [a,b]=runs.splice(0);
+    assert.deepEqual(b,a.map(([x,h,z])=>[-x,h,z]));
+    const width=points=>Math.round(Math.max(...points.map(p=>p[0]))*2000);
+    widths.push(width(a.filter(p=>p[2]===0)),width(a));
+  }
+  assert.deepEqual(widths,[1599,1599,1769,1769]);
+});
+
+test('Corbeau Maxi · hatch posts join both roof corners and leave a continuous centre pillar',()=>{
+  const d=corbeau(),top=d.ribs.filter(p=>p.r).at(-1),bottom=d.ribs.find(p=>p.z<0&&!p.r);
+  const a=d.sail247[0],b=d.sail247.at(-1);
+  const mm=q=>q.map(x=>Math.round(x*1000));
+  assert.deepEqual(mm(a),mm([top.z,top.wr/2,top.r,top.wr/2-d.glIn,top.r+.012+top.rc/2,
+    top.r+.02+top.rc,top.r+.02+top.rc]));
+  assert.deepEqual(mm(b.slice(0,3)),mm([bottom.z,bottom.wb/2-.05,bottom.b+.03]));
+  for(let i=1;i<d.sail247.length;i++){
+    const [z,x,h,w,y,c]=d.sail247[i],prev=d.sail247[i-1];
+    assert.ok(z<prev[0]&&x>prev[1]&&h<prev[2]&&w<x&&h<y&&y<c);
+  }
+  const [door,quarter]=d.windows.map(w=>w.pts);
+  const zAt=([x,y],[u,v],h)=>x+(u-x)*(h-y)/(v-y);
+  for(const h of [.88,1.06,1.24]){
+    const gap=zAt(door.at(-1),door.at(-2),h)-zAt(quarter[0],quarter[1],h);
+    assert.ok(gap>.059&&gap<.07);
+  }
+});
+
+test('Corbeau Maxi · the two auxiliary pairs and two fog lamps stay on the car by day',()=>{
+  const source=section("    case 'corbeau_maxi': {\n      const Y=C.pin","\n      break;");
+  const calls=[];
+  const record=(kind,x,y,z,w,h)=>calls.push({kind,x,y,z,w,h});
+  const build=new Function('lens','head','mir','on','L37','sweep219','ckCyl','ckBox','flat','grill',
+    'const ckLerp=(a,b,t)=>a+(b-a)*t,body={begin(){},end(){},quad(){}},trim={},C={},B=[],K0=[],fine=false,zf=1.686,zr=-1.767;'+
+    "switch('corbeau_maxi'){"+source+'\n}}');
+  const noop=()=>{};
+  build(record,(x,y,w,h)=>[-1,1].forEach(s=>record('head',s*x,y,0,w,h)),
+    fn=>[-1,1].forEach(fn),(k,fn)=>fn(),{ts:'own',fg:'own'},noop,noop,noop,noop,noop);
+  for(const [kind,n] of Object.entries({head:2,aux:4,fog:2,tail:2,rfog:2})){
+    const group=calls.filter(q=>q.kind===kind);
+    assert.equal(group.length,n);
+    for(const l of group)assert.ok(group.some(q=>q.x===-l.x&&q.y===l.y&&q.z===l.z));
+  }
+  assert.deepEqual(cells.corbeau_maxi.map(c=>c[1]),['tail','stop','none']);
+});
+
+test('Corbeau Maxi · the Group B assembly retains the dedicated roof and has no duplicate pods',()=>{
+  const works=new Function(section('const GB107 = {','// Cabin fittings are built')+
+    'return groupB107;')();
+  const d=corbeau(),s={id:'corbeau_maxi',cls:'B'};
+  const car=fit(works(s,{...d,lamps:{rear:['pair',.727,.081,.25]},cockpit:{}}));
+  assert.deepEqual(car.aero.map(([name])=>name),['worksBody107','coachwork108']);
+  assert.deepEqual(car.ribs,d.ribs);
+  assert.deepEqual(car.wheelArch,d.wheelArch);
+  assert.deepEqual(fit(car).aero,car.aero);
+});
