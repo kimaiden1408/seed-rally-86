@@ -488,3 +488,56 @@ test('Mamba TC · vertical rear lights have two red cells below the separate amb
   assert.ok(rear.every(q=>q[2]===0&&q[3]===1));
   assert.deepEqual(rear.map(q=>q[5]),[.4,.626,1]);
 });
+
+test('Mamba TC · the rear inlet leaves the quarter light clear at the shoulder',()=>{
+  const d=mamba(),[door,quarter]=d.windows;
+  const source=section('function exterior235(','    const skin=duct.map');
+  const rows=new Function(source.slice(source.indexOf('const duct=['))+'return duct;')();
+  const width=(p,i)=>Math.abs(p[i][0]-p[i+1][0]);
+  assert.ok(width(quarter.pts,1)>.37&&door.pts.at(-2)[1]>1.26);
+  assert.equal(rows.at(-1)[0],1.338);
+  for(const [i,[h,lip,back,outer,inner]] of rows.entries()){
+    if(i)assert.ok(h>rows[i-1][0]);
+    assert.ok(lip>back&&inner<outer&&outer<=d.flareHW[1]);
+    if(h>.9&&h<1.23){
+      const base=quarter.pts[0][0],top=quarter.pts[1][0];
+      const post=base+(top-base)*(h-quarter.pts[0][1])/(quarter.pts[1][1]-quarter.pts[0][1]);
+      assert.ok(post-lip>.454,'The scoop must stay aft of the visible pane');
+    }
+  }
+});
+
+test('Mamba TC · inner and outer reflectors fit in the cowl with separate beam circuits',()=>{
+  const lamps=section('      // Each ring follows the same axis','      for(const [x,y,w,d,out] of lamps)');
+  const pairs=new Function(lamps+'return lamps;')();
+  const [[x,y,r,z,a],[X,Y,R,Z,A]]=pairs;
+  assert.equal(pairs.length,2);
+  assert.ok(z>Z&&A>a&&Math.abs(y-Y)<.003);
+  assert.ok(X-x>(r+R)/2+.008);
+  assert.ok(X+R/2+.006<mamba().flareHW[0]);
+  const units=[-1,1].flatMap(sd=>pairs.map(([x,h,w,d])=>({
+    kind:'head',p:[sd*x,h,d],r:w/2,n:[0,0,1]
+  })));
+  const pieces=segments(units);
+  assert.equal(pieces.length,4);
+  for(const p of pieces)assert.equal(p.g,Math.abs(p.l.p[0])===x?kinds.main:kinds.head);
+});
+
+test('Mamba TC · the three rear cells share a convex lens with a raised centre',()=>{
+  const optic=new Function(section('function mambaLens236(','function seams108(')+'return mambaLens236;')();
+  const {shape,bend}=optic(.113,.185),p=shape();
+  assert.equal(p.length,16);
+  for(let i=0;i<p.length;i++){
+    const [x,y]=p[i],[a,b]=p[(i+1)%p.length],[c,d]=p[(i+2)%p.length];
+    assert.ok((a-x)*(d-b)-(b-y)*(c-a)>0);
+    assert.ok(Math.abs(x)<bend.us.at(-1)&&Math.abs(y)<bend.vs.at(-1));
+  }
+  const [lower,centre,upper]=bend.d;
+  assert.deepEqual(lower,upper);
+  assert.equal(centre[0],centre[2]);
+  assert.ok(centre[1]>centre[0]&&centre[1]>lower[1]);
+  const pieces=segments([{kind:'tail',p:[.697,.711,-2],n:[0,0,-1],
+    poly:p,w:.113,h:.185,cells:cells.mamba_tc,bend}]);
+  assert.deepEqual(pieces.map(s=>s.cell),['tred','tred','tamb']);
+  for(let i=1;i<pieces.length;i++)assert.equal(pieces[i-1].y1,pieces[i].y0);
+});
