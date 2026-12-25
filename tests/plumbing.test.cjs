@@ -408,3 +408,99 @@ test('Halberd · two lower-arm coilovers per wheel clear the upper fork and half
     for(let j=0;j<2;j++)for(let n=1;n<lengths.length;n++)assert.ok(lengths[n][j]<lengths[n-1][j]);
   }
 });
+
+function mamba(){
+  const car=cars.find(c=>c.id==='mamba_tc'),R=-1.098,F=car.wb+R;
+  const d=layout(car.id,car,F,R,2.052,R-.769,-.769,()=>1.16,.28);
+  const boxes=[],s={tag:'',unit:'',begin(){},end(){},tri(){},quad(){},
+    box(p,size,rot){boxes.push({p,size,rot,tag:this.tag})}};
+  cast(s,d,false);
+  cast(s,d,true);
+  return {d,car,s,boxes};
+}
+test('Mamba TC · inclined four, twin rear cores, Volumex bypass and port spacing',()=>{
+  const {d,boxes}=mamba(),g=d.flow111;
+  const deck=boxes.find(b=>b.tag==='crankcase'&&b.size[1]===.011);
+  assert.equal(deck.rot[2],-20*Math.PI/180);
+  assert.ok(same(deck.p,[d.xc-.207*Math.sin(d.lean),d.y+.207*Math.cos(d.lean),d.zc]));
+  const blades=boxes.filter(p=>p.tag==='front radiator'&&same(p.size,[.101,.038,.009]));
+  for(const side of [-1,1])assert.equal(blades.filter(p=>p.p[0]*side>0).length,7);
+  const [a,b]=d.coolers;
+  assert.ok(a[0]>.19&&same(b,[-a[0],a[1],a[2]])&&a[2]<d.E.z1-.29);
+  assert.equal(boxes.filter(p=>p.tag==='charge cooler'&&p.size[1]>.09&&p.size[0]>.38).length,2);
+  for(let i=0;i<4;i++){
+    const intake=g.find(v=>v.to==='in'+i).path.at(-1);
+    const exhaust=g.find(v=>v.from==='ex'+i).path[0];
+    assert.equal(exhaust[2],d.zc+(i-1.5)*.097);
+    assert.equal(intake[2],exhaust[2]);
+    assert.ok(exhaust[0]>intake[0]&&exhaust[1]<intake[1]);
+  }
+  const omit=n=>g.filter(q=>q.from!==n&&q.to!==n);
+  for(const part of ['first core','second core','compressor'])assert.ok(!reachable(omit(part),'ambient','plenum'));
+  assert.ok(reachable(omit('blower'),'ambient','plenum'));
+  assert.ok(reachable(g,'block','radiator')&&reachable(g,'radiator','block'));
+});
+test('Mamba TC · forward gearbox and separate outputs align with both final drives',()=>{
+  const {d,car}=mamba(),[front,rear]=d.shafts;
+  assert.equal(d.gears,5);
+  assert.equal(car.diff.c.type,'viscous');
+  assert.equal(d.shafts.length,2);
+  assert.ok(d.E.z0<d.input&&d.input<d.end&&d.end<0);
+  assert.ok(d.E.y0>d.axleY+.11);
+  assert.equal(front.a[2],d.end);
+  assert.ok(rear.a[0]>.1&&rear.a[2]<front.a[2]);
+  assert.ok(same(front.b,d.drive.f.nose)&&same(rear.b,d.drive.r.nose));
+  assert.ok(front.b[2]>front.a[2]&&rear.b[2]<rear.a[2]);
+  assert.equal(d.drive.f.z-d.drive.r.z,car.wb);
+});
+test('Mamba TC · one transverse silencer feeds both low outlets',()=>{
+  const {d,car,s}=mamba(),out={works110:d,rear:[]};
+  const tips=[-1,1].map(side=>[side*.43,.237,d.R-.8]);
+  exhaust(s,out,{tips,X:{r:.043,rT:.037,d:70}},car,d.tail);
+  const {boxes,runs,ends}=out.exhaust;
+  assert.equal(boxes.length,1);
+  const [l,r,low,high,front,back]=boxes[0];
+  assert.equal(l,-r);
+  assert.ok(front<d.R-.4&&high<d.y&&low>.14);
+  assert.ok(same(runs[0][0],d.E.ex[0]));
+  assert.equal(ends.length,2);
+  for(const [i,tip] of ends.entries()){
+    assert.ok(tip[2]<back&&same(tip,v.add(tips[i],[0,0,.14])));
+    assert.ok(runs.some(([a,b])=>same(b,tip)));
+    assert.ok(runs.some(([a])=>same(a,[i?r:l,(low+high)/2,(front+back)/2])));
+  }
+});
+test('Mamba TC · a front coil-over and a separate spring between the rear dampers follow travel',()=>{
+  const {maStation238,maLinks238}=new Function(
+    block('function maStation238(','function maFrames238(')+block('function maLinks238(','function haLinks234(')+
+    'return {maStation238,maLinks238};')();
+  const {d}=mamba(),span=(a,b)=>v.len(v.sub(b,a)),along=(a,b,l)=>v.lerp(a,b,l/span(a,b));
+  for(let i=0;i<4;i++){
+    const front=i<2,z=front?d.F:d.R,station=maStation238(!front),hub=front?.755:.7675;
+    const tc=front?Math.tan(5*Math.PI/180):0;
+    let prior=Infinity;
+    for(const travel of [-.095,0,.09,.145]){
+      const parts=[],coils=[],q=(x,y,u)=>[hub+.025-x,.31+y+travel,z+u];
+      maLinks238({i,front,z,q,qn:(x,y,u)=>q(x+.025,y,u),qb:(...p)=>p,LBJ:q(.075,-.146,.146*tc),
+        tube:(a,b,r,c,o)=>parts.push({a,b,r,key:o.ma238}),spring:(a,b,r,w)=>coils.push({a,b,r:r+w}),
+        C:{},along,mix:v.lerp,span,kpAxis(){},tc,ly:-.146,K:{sp:{}},rimR:.2032});
+      const by=k=>parts.filter(p=>p.key===k);
+      assert.equal(by('toe control').length,front?0:1);
+      assert.equal(by('damper barrel').length,front?1:2);
+      assert.equal(coils.length,1);
+      const {a,b,r}=coils[0];
+      assert.ok(span(a,b)<prior);
+      prior=span(a,b);
+      for(const [j,eye] of by('lower eye').entries()){
+        const lo=by('lower arm')[front?1:j],top=by('top mount')[j].b;
+        assert.ok(same(top,[station.t,station.H,z+(front||j?1:-1)*station.gap]));
+        assert.ok(same(eye.a,v.lerp(lo.a,lo.b,.48)));
+        if(!front){
+          const link=by('upper arm')[j];
+          assert.ok(same(by('spring saddle')[j].b,v.lerp(link.a,link.b,.373)));
+          assert.ok(Math.abs(a[2]-eye.a[2])>r+.023&&Math.abs(b[2]-top[2])>r+.023);
+        }
+      }
+    }
+  }
+});
