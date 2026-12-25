@@ -59,7 +59,7 @@ test('Each instrument pack has its own layout, readable dial spacing and crew wh
     assert.equal(gauges[1][0],speedo?12:s.boost==='na'?3:2,s.id);
     if(speedo) assert.equal(speedo,300);
     for(const [i,[dial,x,y,r]] of gauges.entries()){
-      if(i>1)assert.ok([3,9,10,11].includes(dial) || (s.id==='halberd_x4'&&[14,20,21].includes(dial)) || (s.id==='petrel_m4' && [20,21].includes(dial)) || (['vespera_sc','bantam_6x'].includes(s.id) && dial===20) || (s.id==='ardent_5t' && [14,15].includes(dial)),s.id);
+      if(i>1)assert.ok([3,9,10,11].includes(dial) || (s.id==='corbeau_maxi'&&[14,20,21,22].includes(dial)) || (s.id==='halberd_x4'&&[14,20,21].includes(dial)) || (s.id==='petrel_m4' && [20,21].includes(dial)) || (['vespera_sc','bantam_6x'].includes(s.id) && dial===20) || (s.id==='ardent_5t' && [14,15].includes(dial)),s.id);
       for(const [,u,v,t] of gauges.slice(i+1)) assert.ok(Math.hypot(x-u,y-v)>=r+t+2*bezel,s.id);
     }
   }
@@ -326,7 +326,7 @@ test('Bantam 6X · needle travel matches face markings and independent sender li
 
 test('Bantam 6X · only the left hand leaves the rim for either tunnel control',()=>{
   const {jobs}=new Function('crewFeet73','return {'+source('  jobs(dt, s) {','\n});')+'};')(()=>{});
-  for(const name of ['6r4','911'])for(const hb of [false,true]){
+  for(const name of ['6r4','911','maxi'])for(const hb of [false,true]){
     const moved=[];
     const anim={R:{works110:{name},hb:{kind:'hyd'}},hand:{L:{side:'L'},R:{side:'R'}},
       DR:{xfer:.25},lever:'H',gate:{1:[0,1]},gearSeen:1,paddle:{L:0,R:0},hbK:0,
@@ -356,4 +356,84 @@ test('Bantam 6X · the 03-02 VO cage has two single door bars and a common rear 
     assert.equal(bars.length,1);
     assert.deepEqual(bars[0][1],at(N.doorR,side));
   }
+});
+
+const maxi=new Function('clamp',source('const CO_BAR249=','function coPrint249(')+
+  'return {read:coAngle249,value:coValue249,lamps:coLamps249,bar:CO_BAR249};')((v,a,b)=>Math.max(a,Math.min(b,v)));
+
+test('Corbeau Maxi · B-267 photo X has eight driver instruments and two separate manometers',()=>{
+  const p=profiles.corbeau_maxi;
+  assert.equal(p.cut,'co267');
+  assert.equal(p.gauges.length,10);
+  // The actual outer ring is 1.095 times the nominal dial radius at high detail.
+  for(const [i,[,x,y,r]] of p.gauges.entries()){
+    for(const [,u,v,t] of p.gauges.slice(i+1))assert.ok(Math.hypot(x-u,y-v)>1.095*(r+t)+3);
+  }
+  const order=p.gauges.filter(q=>q[1]>0).sort((a,b)=>b[1]-a[1]||a[2]-b[2]);
+  assert.deepEqual(order.map(q=>q[0]),[9,10,3,11,14,1,20,2]);
+  assert.equal(order[4][3],order[5][3]);
+  assert.ok(order[4][1]>347&&order[5][1]<347);
+  assert.deepEqual(p.gauges.filter(q=>q[1]<0).map(q=>q[0]),[21,22]);
+  assert.equal(p.legends.split(' ').length,13);
+});
+
+test('Corbeau Maxi · speed and engine speed follow independent printed scales and hard stops',()=>{
+  for(const [dial,max,a,b] of [[14,220,142,-142],[1,8000,140,-108]]){
+    for(const v of [-.01,0,.35,.5,.875,1,1.15]){
+      const degrees=maxi.read(dial,v*max)*180/Math.PI;
+      assert.ok(Math.abs(degrees-a-(b-a)*Math.max(0,Math.min(1,v)))<1e-6);
+    }
+  }
+  assert.ok(Math.abs(maxi.value(14,{speed:110}))<1e-6);
+});
+
+test('Corbeau Maxi · gauge and absolute pressure agree at rest and under boost',()=>{
+  assert.equal(maxi.bar,1.85);
+  assert.ok(Math.abs(maxi.value(22,{bar:0}))<1e-9);
+  for(const bar of [-1,0,.84,maxi.bar,3]){
+    assert.equal(maxi.value(21,{bar}),maxi.read(21,bar));
+    assert.equal(maxi.value(22,{bar}),maxi.read(22,bar+1));
+    assert.ok(Number.isFinite(maxi.read(2,bar)));
+  }
+});
+
+test('Corbeau Maxi · oil, temperature, battery and fuel senders move only their own needles',()=>{
+  const dials=[3,9,10,11,20],sample={oilP:5,water:93,oilT:118,volts:14,fuelFraction:.375};
+  for(const [i,k] of Object.keys(sample).entries())for(const [j,d] of dials.entries()){
+    assert.equal(maxi.value(d,sample)!==maxi.value(d,{...sample,[k]:0}),i===j);
+  }
+});
+
+test('Corbeau Maxi · amber rev warning and red engine warning can light separately or together',()=>{
+  const lamps=[0,1,0,0,0,0,0,0];
+  for(const [rpm,oil,water,expected] of [[0,0,40,[1,0]],[5000,5,90,[0,0]],[7500,6,90,[0,1]],[7600,6,111,[1,1]],[2300,.8,87,[1,0]]]){
+    maxi.lamps(lamps,rpm,7800,oil,water);
+    assert.deepEqual(lamps.slice(6),expected);
+    assert.equal(lamps[1],1);
+  }
+});
+
+test('Corbeau Maxi · Matter 04/03 VO has 40 mm tubing, low door bars and twin rear stays',()=>{
+  const noop=()=>{},vec={at:()=>[0,0,0],lerp:()=>[0,0,0],norm:noop,sub:noop,cross:noop,len:noop};
+  const build=new Function('ckCyl','ckBox','cv3','f2Panel','f2Oct',
+    source('function coCage249(','function crewControls(')+'return coCage249;')(noop,noop,vec,noop,noop);
+  const N={foot:[.595,.25,-.5334],top:[.532,1.249,-.5334],aFoot:[.595,.25,.813],aLow:[.605,.812,.853]};
+  const leg={aBase:[.595,.946,.753],leg:[],aTop:[.515,1.255,.412],aRail:[.547,1.254,.017]};
+  const at=([x,y,z],s)=>[s*x,y,z],J={k:1},tubes=[];
+  build({}, {},N,{1:leg,'-1':leg},at,(a,b,r)=>tubes.push([a,b,r]),8,{J:{D:J,C:J},look:{}},true);
+  assert.ok(tubes.every(([,,r])=>2000*r===40));
+  for(const side of [-1,1]){
+    const bars=tubes.filter(([a,b])=>a[0]*side>0&&b[0]*side>0&&a[2]-b[2]>1&&Math.max(a[1],b[1])<.5);
+    assert.equal(bars.length,1);
+    const rear=tubes.filter(([a,b])=>a[0]*side>0&&b[0]*side>0&&b[2]<-1);
+    assert.equal(rear.length,1);
+    assert.deepEqual(rear[0][0],at(N.top,side));
+  }
+});
+
+test('Corbeau Maxi · the gear knob and shift animation place reverse left and back',()=>{
+  const gate=new Function(source('const CO_GATE249 =','class CrewAnim {')+'return CO_GATE249;')();
+  assert.deepEqual([1,3,5].map(i=>gate[i]),[[0,1],[1,1],[2,1]]);
+  assert.deepEqual([-1,2,4].map(i=>gate[i]),[[-1,-1],[0,-1],[1,-1]]);
+  assert.equal(gate[6],undefined);
 });
