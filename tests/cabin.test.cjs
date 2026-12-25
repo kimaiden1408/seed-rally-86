@@ -131,3 +131,46 @@ test('Mamba TC · six distinct rocker faces in two rows and two live navigator d
   assert.equal(new Set(rockers.map(([,,u,v])=>[u,v].join())).size,6);
   assert.deepEqual(readouts,[15,16]);
 });
+
+const sc=new Function('clamp',html.slice(html.indexOf('function keAngle199('),html.indexOf('function kePrint199('))+
+  'return {sweep:tsAngle241,compound:tsValue241,tiles:TS_PRINT241};')((v,a,b)=>Math.max(a,Math.min(b,v)));
+
+test('Tasman 6R · Type 954 instrument sleeves, wheel and printed scales',()=>{
+  const p=profiles.tasman_6r;
+  const wheel=driver({cls:'B',id:'tasman_6r'},{wheel:{}}).wheel;
+  assert.equal(wheel.works,'ts954');
+  assert.equal(wheel.mark,false);
+  assert.equal(p.speedo,300);
+  const order=p.gauges.slice().sort((a,b)=>b[1]-a[1]);
+  assert.deepEqual(order.map(row=>row[0]),[10,3,1,12,11]);
+  assert.equal(order[2][1],0);
+  for(let i=1;i<5;i++){
+    const [,x,y,r]=order[i-1],[,u,v,t]=order[i];
+    assert.ok(Math.hypot(x-u,y-v)>(r+t)*1.09);
+  }
+  for(const [dial,start,end] of [[1,-126,120],[2,-132,122]]){
+    for(const t of [-1,0,.5,.8,1,2]){
+      const angle=sc.sweep(dial,t)*180/Math.PI;
+      assert.ok(Math.abs(angle-(start+(end-start)*Math.min(1,Math.max(0,t))))<1e-6);
+    }
+  }
+  const tiles=Object.values(sc.tiles);
+  for(const [i,[x,y,w,h]] of tiles.entries()){
+    assert.ok((x>=1600||y>=320)&&x+w<=2048&&y+h<=512);
+    for(const [a,b,c,d] of tiles.slice(i+1))assert.ok(x+w<=a||a+c<=x||y+h<=b||b+d<=y);
+  }
+});
+
+test('Tasman 6R · the two compound gauges have opposing scales and independent inputs',()=>{
+  const read=(dial,state)=>Math.round(sc.compound(dial,state)*180/Math.PI*10)/10;
+  assert.deepEqual([20,21,22,23].map(i=>read(i,{})),[72.5,-55,101.7,-125]);
+  const low={fuelFraction:0,oil:0,oilT:60,oilP:0};
+  const high={fuelFraction:1,oil:1,oilT:150,oilP:5};
+  for(const [i,name] of Object.keys(low).entries()){
+    const state={...low,[name]:high[name]};
+    for(let j=0;j<4;j++){
+      const expected=(j%2?-1:1)*(i===j?55:125);
+      assert.equal(read(20+j,state),expected);
+    }
+  }
+});
