@@ -59,7 +59,7 @@ test('Each instrument pack has its own layout, readable dial spacing and crew wh
     assert.equal(gauges[1][0],speedo?12:s.boost==='na'?3:2,s.id);
     if(speedo) assert.equal(speedo,300);
     for(const [i,[dial,x,y,r]] of gauges.entries()){
-      if(i>1)assert.ok([3,9,10,11].includes(dial) || (s.id==='halberd_x4'&&[14,20,21].includes(dial)) || (s.id==='petrel_m4' && [20,21].includes(dial)) || (s.id==='vespera_sc' && dial===20) || (s.id==='ardent_5t' && [14,15].includes(dial)),s.id);
+      if(i>1)assert.ok([3,9,10,11].includes(dial) || (s.id==='halberd_x4'&&[14,20,21].includes(dial)) || (s.id==='petrel_m4' && [20,21].includes(dial)) || (['vespera_sc','bantam_6x'].includes(s.id) && dial===20) || (s.id==='ardent_5t' && [14,15].includes(dial)),s.id);
       for(const [,u,v,t] of gauges.slice(i+1)) assert.ok(Math.hypot(x-u,y-v)>=r+t+2*bezel,s.id);
     }
   }
@@ -294,4 +294,66 @@ test('Halberd · Ford 02/02 VO hoop, short front legs and rear stays',()=>{
     assert.equal(ends(at(N.stay,s),35),1);
   }
   assert.ok(members.every(t=>t.mm===38||t.mm===35));
+});
+
+const metro=new Function('clamp',source('const BN_SCALE245=', 'function bnPrint245(')+
+  'return {read:bnAngle245,aux:bnValue245,keys:BN_KEY245};')((t,a,b)=>Math.min(b,Math.max(a,t)));
+
+test('Bantam 6X · centre stack, recessed navigator clocks and 20-key trip',()=>{
+  const p=profiles.bantam_6x;
+  assert.equal(p.cut,'bn277');
+  assert.deepEqual(p.gauges.map(q=>q[0]),[1,3,9,10,20]);
+  const [tach,oil,water,aux,fuel]=p.gauges;
+  assert.ok(tach[1]<0 && oil[1]>0 && oil[1]===water[1] && water[2]>oil[2]);
+  assert.ok(tach[3]>oil[3] && fuel[1]>200 && aux[1]>fuel[1]);
+  assert.equal(metro.keys.length,20);
+  assert.deepEqual([4,8,12].map(i=>metro.keys.slice(i,i+3).join('')),['789','456','123']);
+});
+
+test('Bantam 6X · needle travel matches face markings and independent sender limits',()=>{
+  const degrees=r=>Math.round(r*180/Math.PI*100)/100;
+  for(const [id,lo,hi,a,b] of [[1,0,10000,150,-105],[3,0,10,57,-57],[9,40,120,57,-57],[10,50,150,57,-57],[20,0,1,55,-55]]){
+    for(const u of [-1,0,.25,.5,.75,1,2]){
+      const needle=metro.read(id,lo+u*(hi-lo));
+      assert.ok(Math.abs(degrees(needle)-(a+(b-a)*Math.min(1,Math.max(0,u))))<1e-6);
+    }
+  }
+  const gauge=s=>[9,10,20].map(n=>degrees(metro.aux(n,s))||0);
+  assert.deepEqual(gauge({water:80,oilT:50,fuelFraction:0}),[0,57,55]);
+  assert.deepEqual(gauge({Tc:120,oilT:100,fuelFraction:1}),[-57,0,-55]);
+  assert.deepEqual(gauge({}),[57,57,-27.5]);
+});
+
+test('Bantam 6X · only the left hand leaves the rim for either tunnel control',()=>{
+  const {jobs}=new Function('crewFeet73','return {'+source('  jobs(dt, s) {','\n});')+'};')(()=>{});
+  for(const name of ['6r4','911'])for(const hb of [false,true]){
+    const moved=[];
+    const anim={R:{works110:{name},hb:{kind:'hyd'}},hand:{L:{side:'L'},R:{side:'R'}},
+      DR:{xfer:.25},lever:'H',gate:{1:[0,1]},gearSeen:1,paddle:{L:0,R:0},hbK:0,
+      anticipate:()=>false,onWheel:()=>true,moveTo:h=>{moved.push(h.side);h.mode='move';}};
+    jobs.call(anim,1/60,{gear:hb?1:2,hb});
+    assert.deepEqual(moved,[name==='6r4'?'L':'R']);
+    assert.equal(anim.job.k,hb?'hb':'gear');
+  }
+});
+
+test('Bantam 6X · the 03-02 VO cage has two single door bars and a common rear pickup',()=>{
+  const cage=new Function('ckCyl','ckBox','cv3','f2Panel','f2Oct','ckRot',
+    source('function bnCage245(','function crewControls(')+'return bnCage245;');
+  const noop=()=>{},vec={at:()=>[0,0,0],add:noop,lerp:()=>[0,0,0],norm:noop,sub:noop,cross:noop,len:noop};
+  const build=cage(noop,noop,vec,noop,noop,noop), tubes=[];
+  const N={foot:[.65,.25,-.59],top:[.56,1.28,-.59],aFoot:[.65,.25,.81],aLow:[.65,.82,.85],doorR:[.61,.75,-.59]};
+  const leg={aBase:[.63,.98,.73],leg:[],aTop:[.53,1.29,.31],doorF:[.65,.41,.79]};
+  const at=([x,y,z],s)=>[s*x,y,z],J={k:1};
+  build({}, {},N,{1:leg,'-1':leg},at,(a,b,r)=>tubes.push([a,b,r]),6,{J:{D:J,C:J},look:{}},false);
+  assert.ok(tubes.every(([,,r])=>Math.abs(2000*r-34.925)<1e-6));
+  const stays=tubes.filter(([a,b])=>a[2]===N.top[2]&&b[2]<N.top[2]);
+  assert.equal(stays.length,2);
+  assert.deepEqual(stays[0][1],stays[1][1]);
+  assert.equal(stays[0][1][0],0);
+  for(const side of [-1,1]){
+    const bars=tubes.filter(([a,b])=>a[0]===side*leg.doorF[0]&&a[1]===leg.doorF[1]&&b[2]===N.doorR[2]);
+    assert.equal(bars.length,1);
+    assert.deepEqual(bars[0][1],at(N.doorR,side));
+  }
 });
