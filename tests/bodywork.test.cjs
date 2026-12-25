@@ -809,3 +809,66 @@ test('Corbeau Maxi · the Group B assembly retains the dedicated roof and has no
   assert.deepEqual(car.wheelArch,d.wheelArch);
   assert.deepEqual(fit(car).aero,car.aero);
 });
+
+test('Corbeau Maxi · hatch glass ends above the lamp panel with a painted border on all sides',()=>{
+  const {sail247,hatchBand,hatchGlass:[top,base]}=corbeau();
+  const opening=sail247.filter(([z])=>z<=top&&z>=base);
+  assert.equal(opening[0][0],top);
+  assert.equal(opening.at(-1)[0],base);
+  assert.ok(top<sail247[0][0]&&base>sail247.at(-1)[0]);
+  for(const [,x,,w] of opening)assert.ok(x-w>.13);
+  const [z,,height]=profiles.corbeau_maxi.tail.find(([mm])=>mm===Math.round(hatchBand*1000));
+  assert.ok(z<base*1000);
+  assert.ok(opening.at(-1)[6]-height/1000>.1);
+  assert.ok(opening[0][6]-opening.at(-1)[6]>.33);
+  assert.ok(opening.at(-1)[3]>opening[0][3]);
+});
+
+test('Corbeau Maxi · the centre of the bonnet drops into the outlet and rises to meet the lip',()=>{
+  const sectionAt=new Function('ckLerp',section('function bonnet248(','function maxiLens248(')+'return bonnet248;')(
+    (a,b,t)=>a+(b-a)*t);
+  for(const [z,depth] of [[1.081,0],[1.227,29],[1.281,29],[1.309,0]]){
+    const row=sectionAt(z,[[.64,.78],[.588,.79],[.175,.8],[0,.8]]);
+    assert.equal(Math.round((.8-row[3][1])*1000),depth);
+    for(let i=1;i<row.length;i++)assert.ok(row[i-1][0]>row[i][0]);
+    if(depth)assert.ok(row[1][1]>row[2][1]+.03);
+  }
+});
+
+test('Corbeau Maxi · mirrored main lenses and rear clusters wrap towards the wing',()=>{
+  const lamp=new Function(section('function maxiLens248(','function maxiOpening248(')+'return maxiLens248;')();
+  for(const [kind,w,h] of [['tail',.081,.247],['head',.238,.151]]){
+    const left=lamp(kind,1,w,h),right=lamp(kind,-1,w,h);
+    const {us,vs,d}=left.bend;
+    assert.ok(us[0]<-w/2&&us.at(-1)>w/2&&vs[0]<-h/2&&vs.at(-1)>h/2);
+    assert.deepEqual(us,right.bend.us.map(x=>-x).reverse());
+    for(const [i,row] of d.entries()){
+      assert.deepEqual(row,[...right.bend.d[i]].reverse());
+      assert.ok(row.at(-1)<row[0]);
+    }
+    assert.ok(left.shape().every(([x,y])=>Math.abs(x)<=w/2&&Math.abs(y)<=h/2));
+  }
+});
+
+test('Corbeau Maxi · front and rear arch crowns clear the running tyre through the full opening',()=>{
+  const {r,cy,cyR}=corbeau().wheelArch;
+  const opening=new Function(section('function maxiOpening248(','function arch247(')+'return maxiOpening248;')();
+  for(const [rear,h] of [[false,cy],[true,cyR]]){
+    assert.ok(opening(rear,0,h,r)<h+r);
+    for(let i=0;i<=100;i++){
+      const d=.31*i/100,y=opening(rear,d/r,h,r);
+      assert.equal(y,opening(rear,-d/r,h,r));
+      assert.ok(y>.31+Math.sqrt(Math.max(0,.31**2-d**2))+.01);
+    }
+  }
+});
+
+test('Corbeau Maxi · reflector cells stay separated from the existing glass and the night atlas',()=>{
+  const layout=new Function('lamp37Big','cnv',section('const LENS_U =','\n')+
+    section('const LENS_LAYOUT =','  const rgba = (r, gg, b, a) =>')+
+    'return {cells,Gp,W,half};}return lensCanvas();');
+  const {cells:{bnBeam,coMain,coDrive},Gp,W,half}=layout(()=>true,()=>[]);
+  assert.ok(coMain.x>=bnBeam.x+bnBeam.w+2*Gp);
+  assert.ok(coDrive.x>=coMain.x+coMain.w+2*Gp);
+  for(const cell of [coMain,coDrive])assert.ok(cell.x+cell.w+Gp<=W&&cell.y+cell.h+Gp<=half);
+});
