@@ -447,6 +447,30 @@ test('ST185 bezel stays on the moving bucket while the parking lamps stay on the
   assert.equal(body.bone,0);
 });
 
+test('ST185 parked covers clear the fixed lamp trays over every matching bonnet facet',()=>{
+  const facets={cover:[],'lamp well':[]};
+  const sink=()=>({
+    begin(tag){this.tag=tag;},end(){this.tag=null;},tri(){},
+    quad(a,b,c,d){if(this.tag in facets)facets[this.tag].push([a,b,c,d]);}
+  });
+  const c={body:sink(),trim:sink(),C:{},mir:fn=>[-1,1].forEach(fn),zf:2.14,base115:12,extras115:[],
+    topAtX:()=>.776,shellTop:(x,z)=>.77-.18*x*x-.32*(z-1.735)**2,lamps:[],headF:[],occupyF(){}};
+  const build=new Function('THREE','f2Lamp','f2V','rake114',section('const f2Oct =','\n')+
+    section('function buckets115(','function optics115(')+'return buckets115;')(
+      {Bone:class {constructor(){this.position={set(){}};}}},(ctx,kind,p)=>ctx.lamps.push({p}),{norm:v=>v},()=>.153);
+  build(c);
+  const {pin,edge,angle}=c.pods,sn=Math.sin(angle),cs=Math.cos(angle);
+  const park=([x,y,z])=>[x,pin+(y-pin)*cs-(z-edge)*sn,edge+(y-pin)*sn+(z-edge)*cs];
+  const key=quad=>quad.map(([x,,z])=>[x.toFixed(6),z.toFixed(6)]).join('/');
+  const covers=new Map(facets.cover.map(q=>{const p=q.map(park);return [key(p),p];}));
+  assert.ok(facets['lamp well'].length>0);
+  for(const q of facets['lamp well']){
+    const lid=covers.get(key(q));
+    assert.ok(lid,'every fixed tray quad needs a matching parked lid quad');
+    for(const [i,p] of lid.entries())assert.ok(Math.abs(p[1]-q[i][1]-.0035)<1e-7);
+  }
+});
+
 test('Sentai tail lenses remain symmetric through the turn from rear face to quarter panel',()=>{
   const build=new Function(section('function stTail256(','function stPaint256(')+'return stTail256;')();
   const left=build(1,.614,.151).bend,right=build(-1,.614,.151).bend;
@@ -524,6 +548,53 @@ test('ST185 glass edges round into both ends of the rear pane without crossing t
     if(i)assert.ok(i<=peak?x>widths[i-1]:x<widths[i-1]);
   });
   assert.ok(widths[0]<.35&&widths[peak]>.62&&widths.at(-1)<.42);
+});
+
+test('ST185 screen bows run to the cowl and the hatch while preserving left and right symmetry',()=>{
+  const {rail}=new Function(section('function stCrown262(','function stSection255(')+'return {rail:stRail262};')();
+  const rows=new Function('return '+section('    sail255:[','    fit:').trim().slice('sail255:'.length,-1))();
+  const offset=-.27775;
+  const sample=z=>{
+    const [,,,w,h,inner,centre]=rows.find(r=>r[0]===z);
+    const P={9:[w,h],10:[.19,inner],11:[0,centre]};
+    const band=rail(P,z+offset,offset);
+    for(const [j,[x,y,u]] of band.entries()){
+      const [a,b,c]=band[band.length-1-j];
+      assert.ok(Math.abs(a+x)+Math.abs(b-y)+Math.abs(c-u)<1e-9);
+      if(j>0)assert.ok(x<band[j-1][0]);
+    }
+    return band;
+  };
+  // The centre of each rubber channel is read from the four-view
+  // drawing. Allow for line width and small differences between cars.
+  for(const [z,target] of [[.809,.978],[.274,.209],[-.831,-.982],[-1.62,-1.813]]){
+    const row=sample(z),centre=row[(row.length-1)/2];
+    assert.ok(Math.abs(centre[2]-offset-target)<.025);
+    assert.ok(centre[1]>row[0][1]);
+    const dir=z===.809?1:-1;
+    for(let i=1;i<=row.length/2;i++)assert.ok(dir*(row[i][2]-row[i-1][2])>0);
+  }
+});
+
+test('ST185 curved roof joins the bonnet and hatch without internal boundary edges',()=>{
+  const roof=new Function(section('function stCrown262(','function stSection255(')+'return stRoof262;')();
+  const strip=(count,z)=>Array.from({length:count},(_,i)=>[1-2*i/(count-1),1,z]);
+  const rows=[strip(4,2),strip(11,1),strip(11,0),strip(4,-1)];
+  const edges=new Map();
+  const mesh={
+    tri(a,b,c){
+      const ny=(b[2]-a[2])*(c[0]-a[0])-(b[0]-a[0])*(c[2]-a[2]);
+      assert.ok(ny>0);
+      for(const [p,q] of [[a,b],[b,c],[c,a]]){
+        const key=[p,q].sort().join('/');
+        edges.set(key,(edges.get(key)||0)+1);
+      }
+    },
+    quad(a,b,c,d){this.tri(a,b,c);this.tri(a,c,d);}
+  };
+  for(let i=1;i<rows.length;i++)roof(mesh,rows[i-1],rows[i],[1,1,1]);
+  assert.equal([...edges.values()].filter(n=>n===1).length,12);
+  assert.ok([...edges.values()].every(n=>n<=2));
 });
 
 test('ST185 external dimensions, low hatch spoiler and axle spacing retain the Group A proportions',()=>{
