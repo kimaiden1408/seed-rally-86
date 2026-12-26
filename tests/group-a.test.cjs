@@ -1057,3 +1057,70 @@ test('GC8 strut carriers connect to the two subframes and the forward trailing l
     assert.ok(links.every(({a,b})=>v.len(v.sub(a,b))>0));
   }
 });
+
+test('Katana alone uses the CP9A single instrument board, cage and wheel',()=>{
+  for(const s of cars){
+    const cp=fit(s,{track:s.track,ribs:[{r:1.32,z:0}],aero:[]}).cockpit;
+    const katana=s.id==='katana_evo';
+    assert.equal(cp.parts==='katanaCab',katana);
+    assert.equal(cp.cage==='cp270',katana);
+    assert.equal(profile[s.id].wheelCut==='cp270',katana);
+    if(katana){
+      assert.deepEqual(cp.gauges.map(g=>[g.x,g.y,g.r,g.bone]),[[0,-.006,.044,2]]);
+      assert.equal(cp.cluster,true);
+    }
+  }
+});
+
+test('CP9A tachometer follows the printed scale and the service display preserves zero readings',()=>{
+  const [angle,read]=new Function('clamp',section('function cpAngle270(','function cpPrint270(')+
+    section('function stRead257(','function stPrint257(')+'return [cpAngle270,cpRead270];')((x,l,h)=>Math.min(h,Math.max(l,x)));
+  for(const [rpm,deg] of [[-1,154],[0,154],[5000,4],[7500,-71],[9000,-116],[11000,-116]])
+    assert.ok(Math.abs(angle(rpm)*180/Math.PI-deg)<1e-6);
+  const d={cp270:{value:{set(...q){this.q=q}}}};
+  read(d,5100,87,5.9,13.7);
+  assert.deepEqual(d.cp270.value.q,[5100,87,5.9,13.7]);
+  read(d,7500,103,0,0);
+  assert.deepEqual(d.cp270.value.q,[7500,103,0,0]);
+  read(d,0);
+  assert.deepEqual(d.cp270.value.q,[0,20,0,11.7]);
+});
+
+test('CP9A dashboard keeps five lamps, six navigator readings and one moving needle at either detail level',()=>{
+  const empty=()=>{};
+  const create=new Function('CK_CABIN','ckCyl','ckBox','ckPrism','f2Panel','f2Oct','cv3',
+    section('function worksFittings270(','// ST185, TTE. Angle from twelve')+'return CK_CABIN.katanaCab;');
+  for(const detail of [true,false]){
+    const digits=[],lamps=[],needles=[];
+    const cab={begin(){},end(){},tri(){},quad(a){
+      if(this.bone)needles.push(this.bone);
+      if(!this.dial)return;
+      const [u,y,k,ch]=this.dial(a);
+      if(k===77)digits.push(ch);
+      if(k===75)assert.ok(u>=0&&u<=1&&y>=0&&y<=1);
+    }};
+    const cylinder=(mesh,a)=>{if(mesh.dial)lamps.push(mesh.dial(a)[3]*2)};
+    const build=create({},cylinder,empty,empty,empty,empty,v);
+    const panel=build({cab,IN:{},detail,xfS:q=>q,col:k=>k,dTop:.9,dashRear:.2199,hw:.68,xd:.37});
+    assert.deepEqual(needles,[2]);
+    assert.deepEqual(digits,[1,2,3,4,5,6]);
+    assert.deepEqual(lamps.sort(),[1,2,3,4,5]);
+    assert.ok(v.len(v.sub(panel.tach.pos,[.37,.894,.2169]))<1e-7);
+    assert.equal(cab.bone,0);
+    assert.equal(cab.dial,null);
+  }
+});
+
+test('CP9A cage uses the two tube diameters on FIA A-5585 sheet 04/03 VO',()=>{
+  const empty=()=>{},tubes=[];
+  const cage=new Function('cv3','ckCyl','ckBox','rearStraps266',
+    section('function cpCage270(','function gcCage266(')+'return cpCage270;')(v,empty,empty,empty);
+  cage({}, {},([x,y,z],s)=>[x*s,y,z],(a,b,r)=>tubes.push([a,b,r]),8,{},true,{1:{aTop:[.52,1.303,-.039]}});
+  for(const [a,b,r] of tubes){
+    assert.ok(v.len(v.sub(a,b))>.03);
+    assert.equal(r,Math.min(a[2],b[2])<-1.4?.0143:.01905);
+  }
+  const stays=tubes.filter(([a,b])=>a[1]>1.25&&b[2]<-1.5);
+  assert.equal(stays.length,3);
+  assert.equal(stays.filter(([a,b])=>a[0]*b[0]<0).length,1);
+});
