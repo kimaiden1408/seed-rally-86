@@ -353,3 +353,53 @@ test('BG8Z lamp contours keep the curved reversing lens and passive reflectors s
   assert.equal(at(699,619).g,LAMP_KIND.none);
   assert.ok(Math.min(...tail.flatMap(q=>q.path.map(v=>v[2])))< -115);
 });
+
+test('A-5448 arch returns meet the pressure-formed shoulders on the axle sections',()=>{
+  const wing=new Function(part('function evoSection251(', 'function evoRim251(')+'return evoSection251;')();
+  const d=fit(cars.find(s=>s.id==='veloce_hr'));
+  const sample=(z,arch)=>{
+    const p=[[0,.25],[.7,.25],[.77,.312],[],[],[],[.78,.85]];
+    wing(p,z,arch,d.flareHW);
+    assert.ok(p.flat().every(Number.isFinite));
+    for(let k=2;k<=7;k++)assert.ok(p[k][1]>p[k-1][1],z+' fold '+k);
+    return p;
+  };
+  const {r,cy}=d.wheelArch;
+  for(const [i,sign] of [1,-1].entries()){
+    for(let j=-350;j<=350;j+=5){
+      const u=j*.001;
+      const h=cy+Math.sqrt(r*r-u*u);
+      const p=sample(sign*1.24+u,h);
+      assert.equal(p[1][1],h);
+      assert.ok(p[4][0]>p[5][0]);
+      assert.ok(p.every(q=>q[0]<=d.flareHW[i]+1e-6));
+      if(j===0)assert.equal(p[3][0],i?.8675:.885);
+    }
+  }
+  assert.ok(sample(-.796,null)[4][0]>sample(-.412,null)[4][0]);
+  assert.equal(d.rimR,.216);
+  assert.ok(d.flareHW.every((x,i)=>x>=d.track[i]/2+d.tyreHalf[i]));
+});
+
+test('Evoluzione glass has continuous rails and painted borders at the hatch',()=>{
+  const d=fit(cars.find(s=>s.id==='veloce_hr')),q=d.sail251;
+  assert.ok(q.every(([z,x,y,w,h,inner,peak],i)=>x>w&&h>y&&peak>=inner&&(!i||z<q[i-1][0])));
+  assert.equal(Math.max(...q.map(row=>row[6])),1.36);
+  const [top,foot]=d.hatchGlass.map(z=>q.findIndex(a=>a[0]===z));
+  assert.ok(foot>top&&foot<q.length-1&&q[top][0]<d.ribs.filter(a=>a.r).at(-1).z);
+  assert.ok(q[foot][3]>q[top][3]);
+  const [,front,rear,fixed]=d.windows.map(a=>a.pts);
+  assert.ok(Math.min(...front.map(a=>a[0]))>Math.max(...rear.map(a=>a[0])));
+  assert.ok(fixed[1][0]-fixed.at(-1)[0]>.28);
+  assert.ok(Math.min(...fixed.map(a=>a[1]))>.93);
+});
+
+test('Evoluzione corner lenses curve around opposite ends of the rear panel',()=>{
+  const stack=new Function(part('function evoStack251(', 'function maxiLens248(')+'return evoStack251;')();
+  const [a,b]=[-1,1].map(sd=>stack(sd,.185,.278).bend);
+  assert.deepEqual(a.us.slice().reverse().map(x=>-x),b.us);
+  for(let j=0;j<a.vs.length;j++){
+    assert.deepEqual([...a.d[j]].reverse(),b.d[j]);
+    assert.ok(b.d[j].at(-1)<b.d[j][1]-.025);
+  }
+});
