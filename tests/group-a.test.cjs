@@ -472,6 +472,42 @@ test('Sentai tail lenses remain symmetric through the turn from rear face to qua
   assert.ok(Math.abs(amber-corner)<.005);
 });
 
+test('ST185 tail glass has a continuous red reflector around a clear reverse window and a two-piece amber return',()=>{
+  const facets=new Function(section('function clipConvex(','// the lamps\' light')+
+    section('function stFacets261(','// One bent lens')+'return stFacets261;')();
+  const outline=contours.sentai_gt4.tail.map(([x,y])=>[x*.00614,y*.00145]);
+  const cells=lens.sentai_gt4;
+  const area=poly=>Math.abs(poly.reduce((s,[x,y],i)=>{
+    const [u,v]=poly[(i+1)%poly.length];
+    return s+x*v-y*u;
+  },0))/2;
+  for(const sd of [-1,1]){
+    const pieces=facets(sd,.614,.145,outline,cells);
+    const byName=name=>pieces.filter(p=>cells[p.index][0]===name);
+    const amber=byName('tamb'),red=byName('tred'),clear=byName('rev');
+    assert.equal(amber.length,2);
+    assert.equal(amber[0].uv[1],amber[1].uv[0]);
+    assert.ok(amber[0].tint[0]>amber[1].tint[0]);
+    assert.equal(clear.length,1);
+    assert.equal(red.filter(p=>p.bulb).length,2);
+    for(const p of red)assert.deepEqual(p.uv,red[0].uv);
+    // Independent of UV placement, every point belongs to one reflector.
+    assert.ok(Math.abs(pieces.reduce((a,p)=>a+area(p.poly),0)-area(outline))<1e-9);
+    for(const {poly} of pieces)assert.ok(poly.length>=3&&area(poly)>0);
+  }
+});
+
+test('ST185 front and rear pillar rails match the revised glass profile',()=>{
+  const [sash,door,quarter]=new Function(section('const A116=','function sections116(')+'return A116.sentai_gt4.glass;')();
+  const extreme=(pts,fn)=>pts.reduce((a,b)=>fn(a[0],b[0])===a[0]?a:b);
+  const [a]=extreme(sash,Math.max),[c]=extreme(sash,Math.min);
+  const [p,y]=extreme(door,Math.min),[q,h]=extreme(quarter,Math.max);
+  assert.ok(Math.abs(a-700)<10&&Math.abs(c+850)<10);
+  const [base]=extreme(quarter.filter(([,v])=>v<950),Math.max);
+  assert.ok(Math.abs((p+base)/2+460)<10);
+  assert.ok(y<950&&h>1200&&q<p);
+});
+
 test('ST185 glass edges round into both ends of the rear pane without crossing the roof stations',()=>{
   const rows=new Function('return '+section('    sail255:[','    fit:').trim().slice('sail255:'.length,-1))();
   assert.equal(Math.max(...rows.map(r=>r[5])),1.3);
