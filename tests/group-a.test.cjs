@@ -214,3 +214,65 @@ test('E30 accelerator rotates about its heel while brake and clutch hang from th
     }
   }
 });
+
+test('The Deltona cockpit and two-spoke steering wheel only fit the Veloce HR',()=>{
+  for(const s of cars){
+    const d=fit(s,{track:s.track,ribs:[{r:1.32,z:0}],aero:[]}).cockpit;
+    const evo=s.id==='veloce_hr';
+    assert.equal(d.parts==='veloceCab',evo);
+    assert.equal(d.cage==='evo253',evo);
+    assert.equal(profile[s.id].wheelCut==='evo253',evo);
+    if(evo){
+      assert.deepEqual(d.leverAt,[[.012,.178,.49],[.017,.419,.433]]);
+      assert.equal(d.gauges[1].bone,3);
+      assert.equal(d.gauges[1].x,-.241);
+    }
+  }
+});
+
+test('Marelli readouts use absolute pressure and independent oil and charge warnings',()=>{
+  const {read,needle}=new Function(section('function evoRead253(','function evoTrim253(')+
+    'return {read:evoRead253,needle:evoNeedle253};')();
+  const sample={set(...a){this.channels=a;this.z=a[2];}};
+  const dash={evo253:{value:sample},lit:{value:Array(8).fill(0)}};
+  const lamps=()=>dash.lit.value.slice(6);
+  read(dash,0,53,0,11.7,0);
+  assert.deepEqual(sample.channels,[0,53,11.7,1]);
+  assert.deepEqual(lamps(),[1,1]);
+  read(dash,5000,87,1.29,13.7,5);
+  assert.deepEqual(sample.channels,[5000,87,13.7,2.29]);
+  assert.deepEqual(lamps(),[0,0]);
+  read(dash,7100,102,1.9,13.7,.6);
+  assert.equal(sample.channels[3],2.9);
+  assert.deepEqual(lamps(),[1,0]);
+  read(dash,3200,89,0,11.4,3);
+  assert.deepEqual(lamps(),[0,1]);
+  for(const [p,angle] of [[-1,1.47],[1,.98],[2,.49],[3,0],[4,-.49],[5,-.735],[6,-.98],[9,-.98]])
+    assert.ok(Math.abs(needle(p)-angle)<1e-6);
+});
+
+test('The Abarth cage uses paired lower V braces and four rear shoulder straps',()=>{
+  const straps=[],tubes=[];
+  const cage=new Function('cv3','ckBox','ckCyl','f2Oct','f2Panel',
+    section('function evoCage253(','function crewControls(')+'return evoCage253;')(
+      v,()=>{},()=>{},()=>{},(...a)=>straps.push(a));
+  const side=([x,y,z],s)=>[x*s,y,z],N={top:[.54,1.3,-.8],foot:[.686,.29,-.8]};
+  const frame={aBase:[.65,.86,.5],leg:[],aTop:[.56,1.28,-.07],aRail:[.55,1.3,-.11]};
+  const joint={H:[0,.33,-.4],X:[1,0,0],U:[0,1,0],F:[0,0,1],k:1};
+  cage({}, {cage:1},N,{'-1':frame,1:frame},side,(a,b,r)=>tubes.push({a,b,r}),8,
+    {look:{belt:1},J:{D:joint,C:joint}},true);
+  assert.equal(straps.length,4);
+  const braces=tubes.filter(t=>t.r===.015);
+  assert.equal(braces.length,6);
+  for(const s of [-1,1]){
+    const foot=side([.664,.301,-.516],s);
+    const ends=braces.filter(t=>t.a[0]*s>0).map(t=>{
+      const [base,end]=t.a[1]<t.b[1]?[t.a,t.b]:[t.b,t.a];
+      assert.deepEqual(base,foot);
+      return end[2];
+    });
+    assert.deepEqual(ends,[.503,-.516,-.8]);
+  }
+  assert.ok(tubes.some(t=>t.r===.02&&t.a[0]===N.top[0]&&t.b[0]===-N.top[0]));
+  assert.ok(tubes.every(t=>[.015,.02].includes(t.r)&&v.len(v.sub(t.a,t.b))>0));
+});
