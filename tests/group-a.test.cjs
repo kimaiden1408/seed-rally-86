@@ -1124,3 +1124,95 @@ test('CP9A cage uses the two tube diameters on FIA A-5585 sheet 04/03 VO',()=>{
   assert.equal(stays.length,3);
   assert.equal(stays.filter(([a,b])=>a[0]*b[0]<0).length,1);
 });
+
+test('CP9A intake passes through the restrictor, front core and plenum to four distinct ports',()=>{
+  const {s,d,sink,faces}=worksAssembly('katana_evo');
+  assert.equal(d.ic,'front');
+  assert.equal(d.restrictorMM,34);
+  assert.equal(d.axis,'x');
+  assert.ok(d.xc<0&&d.input>0&&d.end>d.input);
+  assert.equal(d.gears,6);
+  assert.deepEqual([d.diff.f.type,d.diff.c.type,d.diff.r.type],['plate','active','plate']);
+  assert.equal(s.lever,'sequential');
+  const [core]=d.coolers;
+  assert.ok(core[2]>d.F+.6&&core[1]<.5);
+  assert.ok(faces['cam cover'].flat().every(p=>p[1]<=d.E.top));
+  cast(sink,d,true);
+  const paths=name=>d.flow111.filter(p=>p.tag===name).map(p=>p.path);
+  const [hot]=paths('charge pipe'),[cold]=paths('charge hose');
+  assert.ok(hot.at(-1)[0]<-.26&&cold[0][0]>.26);
+  for(const p of [cold[0],hot.at(-1)])assert.ok(Math.abs(p[2]-core[2])<.01);
+  assert.deepEqual(paths('induction hose')[0].at(-1),hot[0]);
+  const primaries=paths('primary'),intakes=paths('intake runner');
+  assert.equal(primaries.length,4);
+  assert.equal(intakes.length,4);
+  for(let i=0;i<4;i++){
+    const x=d.xc+.094*(i-1.5);
+    assert.equal(primaries[i][0][0],x);
+    assert.equal(intakes[i].at(-1)[0],x);
+    assert.ok(primaries[i][0][2]>d.zc&&intakes[i].at(-1)[2]<d.zc);
+    assert.deepEqual(primaries[i].at(-1),paths('turbine outlet')[0][0]);
+  }
+});
+
+test('CP9A transfer and rear pinion flanges meet the live propeller shaft and both pairs of CV joints',()=>{
+  const {d,faces}=worksAssembly('katana_evo');
+  const [{a,b}]=d.shafts;
+  assert.ok(a[2]<d.drive.f.z&&b[2]>d.drive.r.z);
+  for(const [tag,p,sign] of [['centre differential',a,-1],['rear final drive',b,1]]){
+    const rim=faces[tag].flat().map(q=>q[2]*sign);
+    assert.ok(Math.abs(Math.max(...rim)-p[2]*sign)<1e-6);
+    assert.deepEqual(p.slice(0,2),[0,d.axleY]);
+  }
+  for(const [name,axle] of [['front',d.drive.f],['rear',d.drive.r]]){
+    const xs=faces[name+' final drive'].flat().map(p=>p[0]);
+    assert.deepEqual([Math.min(...xs),Math.max(...xs)],[-axle.x,axle.x]);
+  }
+});
+
+test('CP9A exhaust returns to the original outlet and clears the prop, rear shaft and differential guard',()=>{
+  const {s,d,sink}=worksAssembly('katana_evo'),out={works110:d,rear:[]};
+  const {gas,route}=new Function('cv3','ckCyl','ex43Geo',
+    section('const GAS111 =','const ENG_LAY =')+section('function sweep111(','const motor113=')+
+    'return {gas:GAS111,route:exhaust111};')(v,()=>{},()=>null);
+  const [diam,z]=gas[s.id],[x,y]=profile[s.id].outlet;
+  route(sink,out,{tips:[[x,y,d.R+z]],X:{r:diam*.0005+.002}},s,d.R-.855);
+  const {runs,boxes,ends}=out.exhaust;
+  assert.equal(diam,76);
+  assert.equal(boxes.length,1);
+  assert.equal(ends.length,1);
+  assert.deepEqual(runs[0][0],d.E.ex[0]);
+  assert.deepEqual(runs.at(-1)[1],ends[0]);
+  assert.equal(ends[0][0],x);
+  const [{a,b}]=d.shafts;
+  for(const [p,q] of runs)for(const h of [0,.25,.5,.75,1]){
+    const [u,vv,w]=v.lerp(p,q,h);
+    if(w<a[2]&&w>b[2])assert.ok(Math.hypot(u,vv-d.axleY)>.094);
+    if(Math.abs(w-d.R)<.105)assert.ok(vv+.04<d.axleY-.052&&u-.04>.091);
+  }
+});
+
+test('CP9A front wishbone and rear links pivot on fixed subframe mounts through wheel travel',()=>{
+  const [station,build]=new Function(section('function cpStation271(','function gcStation267(')+
+    'return [cpStation271,cpLinks271];')();
+  const point=(...xyz)=>xyz,along=(a,b,r)=>v.madd(a,v.norm(v.sub(b,a)),r);
+  for(const front of [true,false])for(const dy of [-.039,0,.046]){
+    const links=[],{x,y,a,b,t,H,dz}=station(front);
+    const hub=(x,y,z)=>[.75-x,.31+y+dy,z];
+    build({front,i:front?0:2,z:0,qn:hub,q:hub,qb:point,along,mix:v.lerp,C:{},
+      seat:[.6,.47+dy,0],sc:[.62,.33+dy,0],top:[t,H,dz],LBJ:hub(.12,-.14,0),
+      damper:(p,q)=>links.push({a:p,b:q,name:'damper'}),spring(){},
+      tube(a,b,r,k,opts){links.push({a,b,r,name:opts.cp271});}});
+    const named=name=>links.filter(l=>l.name===name);
+    assert.deepEqual(named(front?'lower arm':'lateral stay')[0].a,[x,y,a]);
+    assert.deepEqual(named(front?'diagonal stay':'lateral link')[0].a,[x,y,b]);
+    assert.equal(named('brake hose').length,2);
+    if(!front){
+      assert.equal(named('upper arm').length,2);
+      assert.equal(named('toe link').length,1);
+      assert.equal(named('trailing link').length,1);
+      assert.deepEqual(named('damper')[0].b,[t,H-.049,dz]);
+    }
+    assert.ok(links.every(({a,b})=>v.len(v.sub(a,b))>.001));
+  }
+});

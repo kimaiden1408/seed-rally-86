@@ -1,11 +1,12 @@
-# Seed Rally 86 · Build 270
+# Seed Rally 86 · Build 271
 
-[Latest progress](https://github.com/kimaiden1408/seed-rally-86/tree/models/progress) · [Current round](src/round270/README.md) · [Build 270 Solo](src/round270/Seed-Rally-86-270-Katana-Solo.html)
+[Latest progress](https://github.com/kimaiden1408/seed-rally-86/tree/models/progress) · [Current round](src/round271/README.md) · [Build 271 Solo](src/round271/Seed-Rally-86-271-Katana-Solo.html)
 
 Open the downloaded HTML file in a browser to play that round. The [public game](https://kimaiden1408.github.io/seed-rally-86/) follows a separate release schedule.
 
 | Build | What changed | Review | Play offline |
 |---|---|---|---|
+| [271 · Katana Evo](src/round271/README.md) | 1998 Mitsubishi Lancer Evolution V Group A · 4G63, gearbox, four-wheel drive, suspension and exhaust | [30 mechanical views](src/round271/Katana-Evo-271.html) | [Solo](src/round271/Seed-Rally-86-271-Katana-Solo.html) |
 | [270 · Katana Evo](src/round270/README.md) | 1998 Mitsubishi Lancer Evolution V Group A · dashboard, instruments, wheel, controls, seats and cage | [30 cockpit views](src/round270/Katana-Evo-270.html) | [Solo](src/round270/Seed-Rally-86-270-Katana-Solo.html) |
 | [269 · Katana Evo](src/round269/README.md) | 1998 Mitsubishi Lancer Evolution V Group A · roof and glass curvature, pillars, wheel arches, lens returns, bumper corners and wing | [40 views and drawing slider](src/round269/Katana-Evo-269.html) | [Solo](src/round269/Seed-Rally-86-269-Katana-Solo.html) |
 | [268 · Katana Evo](src/round268/README.md) | 1998 Mitsubishi Lancer Evolution V Group A · CP9A roof, glass, pillars, arches, lamps, bumper ducts and rear wing | [36 views and four drawing overlays](src/round268/Katana-Evo-268.html) | [Solo](src/round268/Seed-Rally-86-268-Katana-Solo.html) |
