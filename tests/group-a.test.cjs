@@ -650,7 +650,7 @@ test('ST185 service LCD keeps measured zeroes and only estimates missing senders
 test('A-5451 06/06 VO has 40 mm tubes, a single side bar on each door and a rear tower bridge',()=>{
   const empty=()=>{};
   const cage=new Function('cv3','ckCyl','ckBox','f2Panel','f2Oct',
-    section('function stCage257(','function stTower257(')+'return stCage257;')(v,empty,empty,empty,empty);
+    section('function rearStraps266(','function stTower257(')+'return stCage257;')(v,empty,empty,empty,empty);
   const tubes=[],at=([x,y,z],s)=>[x*s,y,z];
   const j={H:[0,0,0],X:[1,0,0],U:[0,1,0],F:[0,0,1],k:1};
   cage({}, {},at,(a,b,r)=>tubes.push([a,b,r]),8,{J:{D:j,C:j},look:{}},true,{1:{aTop:[.463,1.216,-.106]}});
@@ -717,7 +717,7 @@ test('Sentai gravel spare leans towards the hatch and clears the cage tubes',()=
   assert.ok(byY.at(-1)[2]<byY[0][2]-.21);
   assert.ok(byY[0][1]>.379&&byY.at(-1)[1]<1.05);
   const cage=new Function('cv3','ckCyl','ckBox','f2Panel','f2Oct',
-    section('function stCage257(','function stTower257(')+'return stCage257;')(v,empty,empty,empty,empty);
+    section('function rearStraps266(','function stTower257(')+'return stCage257;')(v,empty,empty,empty,empty);
   const J={H:[0,0,0],X:[1,0,0],U:[0,1,0],F:[0,0,1],k:1};
   const tubes=[];
   cage({}, {},([x,y,z],s)=>[x*s,y,z],(a,b,r)=>tubes.push([a,b,r]),8,
@@ -868,4 +868,93 @@ test('The GC8 front beam clears the recessed grille and both bumper covers use t
   apron(sink,D,0,c.zf,1.63,()=>({P:[null,null,null,[.799,.4]]}),[0,0,1]);
   assert.ok(back.length>20);
   assert.ok(Math.min(...back)>face+.005,'beam protrudes into the intake');
+});
+
+test('Only Acrobat gets the Group A GC8 cockpit, drilled wheel and paired gauges',()=>{
+  for(const s of cars){
+    const gc=s.id==='acrobat_2t';
+    const cp=fit(s,{track:s.track,ribs:[{r:1.32,z:0}],aero:[]}).cockpit;
+    assert.equal(cp.parts==='acrobatCab',gc);
+    assert.equal(cp.cage==='gc266',gc);
+    assert.equal(profile[s.id].wheelCut==='gc266',gc);
+    if(gc){
+      assert.deepEqual(cp.gauges.map(g=>[g.x,g.y,g.r,g.bone]),[[0,.003,.053,2],[.105,-.016,.031,3]]);
+      assert.equal(cp.inner.tunnel,'#18479a');
+      assert.equal(cp.cluster,true);
+    }
+  }
+});
+
+test('The clocked GC8 tachometer and water needle travel clockwise and clamp at the printed stops',()=>{
+  const [rpm,water]=new Function('clamp',section('function gcAngle266(','function gcRead266(')+
+    'return [gcAngle266,gcWater266];')((v,a,b)=>Math.max(a,Math.min(v,b)));
+  for(const [read,start,end] of [[rpm,0,8000],[water,40,125]]){
+    assert.equal(read(start-40),read(start));
+    assert.equal(read(end+1),read(end));
+    for(let i=1;i<=50;i++)assert.ok(read(start+(end-start)*i/50)<read(start+(end-start)*(i-1)/50));
+  }
+  assert.ok(Math.abs(rpm(5000)*180/Math.PI+155)<1e-6);
+  assert.equal(water(84),0);
+});
+
+test('GC8 and ST185 service displays hold independent telemetry, including measured zeroes',()=>{
+  const read=new Function(section('function gcRead266(','function gcPrint266(')+
+    section('function stRead257(','function stPrint257(')+'return gcRead266;')();
+  const d={gc266:{value:{set(...q){this.q=q}}},st257:{value:null}};
+  read(d,5200,81,0,0);
+  assert.deepEqual(d.gc266.value.q,[5200,81,0,0]);
+  read(d,0);
+  assert.deepEqual(d.gc266.value.q,[0,20,0,11.7]);
+  assert.equal(d.st257.value,null);
+});
+
+test('Both GC8 detail settings use the same dial pivots, shift lights and navigator channels',()=>{
+  const empty=()=>{};
+  const create=new Function('CK_CABIN','ckCyl','ckBox','ckPrism','f2Panel','f2Oct','cv3','gcTrim266',
+    section('CK_CABIN.acrobatCab =','// ST185, TTE. Angle from twelve')+'return CK_CABIN.acrobatCab;');
+  for(const detail of [true,false]){
+    const digits=[],lamps=[],needles=[];
+    const cab={begin(){},end(){},tri(){},quad(a){
+      if(this.bone)needles.push(this.bone);
+      if(!this.dial)return;
+      const [u,y,k,ch]=this.dial(a);
+      if(k===71)digits.push(ch);
+      if(k===73)assert.ok(u>=0&&u<=1&&y>=0&&y<=1);
+    }};
+    const cylinder=(mesh,a)=>{if(mesh.dial)lamps.push(mesh.dial(a)[3]*2)};
+    // The navigator's header spans the top 32 mm of the carbon board.
+    // No trim block may extend through its face in either detail setting.
+    const block=(mesh,[x,y,z],[w,h,t])=>{
+      const header=x+w/2>-.5975&&x-w/2<-.1745&&y+h/2>.842&&y-h/2<.874;
+      if(header)assert.ok(z-t/2>.3582,'Trim covers the team lettering');
+    };
+    const build=create({},cylinder,block,empty,empty,empty,v,empty);
+    const panel=build({cab,IN:{},detail,xfS:q=>q,col:k=>k,dTop:.882,dashRear:.3692,hw:.68,xd:.37});
+    assert.deepEqual(needles,[2,3]);
+    assert.deepEqual(digits,[7,8,1,2,3]);
+    assert.deepEqual(lamps.sort(),[1,2,2,3,3,4,4,5,6,7]);
+    assert.ok(v.len(v.sub(panel.tach.pos,[.37,.885,.3662]))<1e-7);
+    assert.ok(v.len(v.sub(panel.boost.pos,[.475,.866,.3662]))<1e-7);
+    assert.equal(cab.bone,0);
+    assert.equal(cab.dial,null);
+  }
+});
+
+test('Acrobat has a welded junction in each door X, a rear tower bridge and a recessed scuttle tube',()=>{
+  const empty=()=>{},tubes=[];
+  const cage=new Function('cv3','ckCyl','ckBox','rearStraps266',
+    section('function gcCage266(','function stCage257(')+'return gcCage266;')(v,empty,empty,empty);
+  cage({}, {},([x,y,z],s)=>[x*s,y,z],(a,b,r)=>tubes.push([a,b,r]),8,{},true,{1:{aTop:[.52,1.303,-.039]}});
+  for(const [a,b,r] of tubes){
+    assert.equal(r,.01905);
+    assert.ok(v.len(v.sub(a,b))>.03);
+  }
+  for(const s of [-1,1]){
+    const p=tubes.flatMap(([a,b])=>[a,b]).filter(([x,y,z])=>x*s>.64&&y>.52&&y<.67&&z<0&&z>-.42);
+    assert.equal(p.length,4);
+    for(const q of p)assert.deepEqual(q,p[0]);
+  }
+  const across=tubes.filter(([a,b])=>a[0]*b[0]<0);
+  assert.equal(across.filter(([a,b])=>a[2]<-1.4&&b[2]<-1.4).length,1);
+  assert.ok(across.filter(([a])=>a[2]>0).every(([a,b])=>Math.min(a[2],b[2])>.45));
 });

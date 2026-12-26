@@ -1,11 +1,12 @@
-# Seed Rally 86 · Build 265
+# Seed Rally 86 · Build 266
 
-[Latest progress](https://github.com/kimaiden1408/seed-rally-86/tree/models/progress) · [Current round](src/round265/README.md) · [Build 265 Solo](src/round265/Seed-Rally-86-265-Acrobat-Solo.html)
+[Latest progress](https://github.com/kimaiden1408/seed-rally-86/tree/models/progress) · [Current round](src/round266/README.md) · [Build 266 Solo](src/round266/Seed-Rally-86-266-Acrobat-Solo.html)
 
 Open the downloaded HTML file in a browser to play that round. The [public game](https://kimaiden1408.github.io/seed-rally-86/) follows a separate release schedule.
 
 | Build | What changed | Review | Play offline |
 |---|---|---|---|
+| [266 · Acrobat 2T](src/round266/README.md) | 1995 Subaru Impreza 555 Group A · dashboard, instruments, controls, co-driver equipment, buckets, harnesses and cage | [30 cockpit views](src/round266/Acrobat-2T-266.html) | [Solo](src/round266/Seed-Rally-86-266-Acrobat-Solo.html) |
 | [265 · Acrobat 2T](src/round265/README.md) | 1995 Subaru Impreza 555 Group A · curved screens, pillar and door shapes, wing, lamp covers and bumper contours | [36 views and two drawing overlays](src/round265/Acrobat-2T-265.html) | [Solo](src/round265/Seed-Rally-86-265-Acrobat-Solo.html) |
 | [264 · Acrobat 2T](src/round264/README.md) | 1995 Subaru Impreza 555 Group A · GC8 profile, glass, fluted lights, grille, cooling ducts, pressed bumpers and boot spoiler | [30 views and drawing overlay](src/round264/Acrobat-2T-264.html) | [Solo](src/round264/Seed-Rally-86-264-Acrobat-Solo.html) |
 | [263 · Sentai GT4](src/round263/README.md) | 1993 Toyota Celica GT-Four ST185 Group A · dashboard, instruments, controls, buckets, harnesses, cage and hatch | [30 cockpit views](src/round263/Sentai-GT4-263.html) | [Solo](src/round263/Seed-Rally-86-263-Sentai-Solo.html) |
