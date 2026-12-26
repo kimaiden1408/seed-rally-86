@@ -958,3 +958,102 @@ test('Acrobat has a welded junction in each door X, a rear tower bridge and a re
   assert.equal(across.filter(([a,b])=>a[2]<-1.4&&b[2]<-1.4).length,1);
   assert.ok(across.filter(([a])=>a[2]>0).every(([a,b])=>Math.min(a[2],b[2])>.45));
 });
+
+test('GC8 flat four feeds a skewed air-to-air top mount and a common rear turbo',()=>{
+  const {d,sink,faces}=worksAssembly('acrobat_2t');
+  assert.equal(d.ic,'top');
+  assert.equal(d.restrictorMM,34);
+  assert.equal(d.flat,true);
+  const tray=faces['charge cooler'].flat(),left=tray.filter(p=>p[0]>.2),right=tray.filter(p=>p[0]<0);
+  const avgZ=pts=>pts.reduce((n,p)=>n+p[2],0)/pts.length;
+  assert.ok(avgZ(left)>avgZ(right)+.04);
+  assert.ok(Math.min(...tray.map(p=>p[1]))>.6);
+  cast(sink,d,true);
+  const paths=name=>d.flow111.filter(f=>f.tag===name).map(f=>f.path);
+  const [inlet]=paths('induction hose'),[charge]=paths('charge pipe'),[hot]=paths('turbine outlet');
+  assert.deepEqual(inlet.at(-1),charge[0]);
+  assert.ok(hot[0][0]<-.2&&hot[0][2]<d.F);
+  assert.deepEqual(hot.at(-1),d.E.ex[0]);
+  const exhaust=paths('primary'),runners=paths('intake runner');
+  assert.equal(runners.length,4);
+  assert.equal(exhaust.length,4);
+  for(const side of [-1,1]){
+    const ports=exhaust.filter(p=>side*p[0][0]>0);
+    assert.equal(ports.length,2);
+    assert.ok(Math.abs(ports[0][0][2]-ports[1][0][2]-.113)<1e-6);
+    assert.ok(ports.every(path=>path.some(p=>p[0]>.16&&p[2]>d.F+.42)===(side===1)));
+  }
+  exhaust.forEach((path,i)=>{
+    const p=runners[i].at(-1);
+    assert.ok(path[0][0]*p[0]>0&&path[0][1]<d.y&&p[1]>d.y);
+    assert.equal(path[0][2],p[2]);
+    assert.deepEqual(path.at(-1),hot[0]);
+  });
+  for(const {path} of d.flow111)for(let i=1;i<path.length;i++)
+    assert.ok(v.len(v.sub(path[i],path[i-1]))>1e-6);
+});
+
+test('GC8 longitudinal gearbox and rear pinion share the propshaft centreline',()=>{
+  const {d,faces}=worksAssembly('acrobat_2t');
+  assert.equal(d.gears,6);
+  assert.deepEqual([d.diff.f.type,d.diff.c.type,d.diff.r.type],['active','active','plate']);
+  assert.equal(d.shafts.length,1);
+  const [{a,b}]=d.shafts;
+  assert.deepEqual(b,d.drive.r.nose);
+  assert.equal(a[0],0);
+  assert.equal(b[0],0);
+  assert.ok(d.input>d.F&&a[2]<d.F&&b[2]>d.R);
+  for(const [tag,p,sign] of [['centre differential',a,-1],['rear final drive',b,1]]){
+    const rim=faces[tag].flat().map(q=>q[2]*sign);
+    assert.ok(Math.abs(Math.max(...rim)-p[2]*sign)<1e-6);
+  }
+  for(const [name,axle] of [['front',d.drive.f],['rear',d.drive.r]]){
+    const xs=faces[name+' final drive'].flat().map(p=>p[0]);
+    assert.deepEqual([Math.min(...xs),Math.max(...xs)],[-axle.x,axle.x]);
+  }
+});
+
+test('GC8 exhaust clears the prop and left rear halfshaft on the way to the existing outlet',()=>{
+  const {s,d,sink}=worksAssembly('acrobat_2t'),out={works110:d,rear:[]};
+  const {gas,route}=new Function('cv3','ckCyl','ex43Geo',
+    section('const GAS111 =','const ENG_LAY =')+section('function sweep111(','const motor113=')+
+    'return {gas:GAS111,route:exhaust111};')(v,()=>{},()=>null);
+  const [diam,z]=gas[s.id],[x,y]=profile[s.id].outlet;
+  route(sink,out,{tips:[[x,y,d.R+z]],X:{r:diam*.0005+.002}},s,d.R-.855);
+  const {runs,boxes,ends}=out.exhaust;
+  assert.equal(diam,76);
+  assert.equal(boxes.length,1);
+  assert.equal(ends.length,1);
+  assert.deepEqual(runs[0][0],d.E.ex[0]);
+  assert.deepEqual(runs.at(-1)[1],ends[0]);
+  assert.ok(x>.3&&ends[0][0]===x);
+  const gaps=runs.slice(1).filter(([p],i)=>v.len(v.sub(p,runs[i][1]))>1e-6);
+  assert.equal(gaps.length,1);
+  assert.equal(gaps[0][0][2],boxes[0][5]);
+  const rear=runs.find(([a,b])=>a[2]>=d.R&&b[2]<d.R);
+  assert.ok(rear.every(p=>p[0]>.2&&p[1]+rear.r<d.axleY-.045));
+  const under=runs.find(([a,b])=>a[0]<=0&&b[0]>0);
+  assert.ok(under.every(p=>p[1]+under.r<d.shafts[0].ym-.039));
+});
+
+test('GC8 strut carriers connect to the two subframes and the forward trailing link mounts',()=>{
+  const [station,build]=new Function(section('function gcStation267(','function stStation258(')+
+    'return [gcStation267,gcStrut267];')();
+  const point=(...xyz)=>xyz,along=(a,b,r)=>v.madd(a,v.norm(v.sub(b,a)),r);
+  for(const front of [true,false])for(const dy of [-.039,0,.046]){
+    const links=[],{x,y,a,b,t,H,dz}=station(front);
+    const hub=(x,y,z)=>[.73-x,.31+y+dy,z];
+    build({front,i:front?0:2,z:0,qn:hub,q:hub,qb:point,along,mix:v.lerp,C:{},
+      seat:[.6,.47+dy,0],sc:[.62,.33+dy,0],top:[t,H,dz],LBJ:hub(.12,-.14,0),
+      tube(a,b,r,k,opts){links.push({a,b,r,name:opts.gc267});}});
+    const named=name=>links.filter(l=>l.name===name);
+    const arms=named(front?'front wishbone':'lateral link');
+    assert.deepEqual(arms.map(l=>l.a),[[x,y,a],[x,y,b]]);
+    assert.ok(arms.every(l=>Math.abs(l.b[1]-(.31+dy))<=.141));
+    assert.equal(named('trailing link').length,front?0:1);
+    if(!front)assert.deepEqual(named('trailing link')[0].b,[.536,.227,.554]);
+    assert.equal(named('brake line').length,2);
+    assert.equal(named('strut clevis').length,2);
+    assert.ok(links.every(({a,b})=>v.len(v.sub(a,b))>0));
+  }
+});
