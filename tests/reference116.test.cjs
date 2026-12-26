@@ -602,3 +602,81 @@ test('GC8 side glass has a rising sill, a swept divider and a rounded rear corne
   const spans=d.sail259.filter(([z])=>z>=-.71&&z<=-.166);
   assert.ok(Math.max(...spans.map(q=>q[6]))-Math.min(...spans.map(q=>q[6]))<.007);
 });
+
+const gcScreens=new Function(
+  part('function gcCrown265(', 'function stCrown262(')+
+  part('function stRoof262(', 'function stSection255(')+
+  'return {rail:gcRail265,bridge:stRoof262}'
+)();
+function gcRows(d,zOff){
+  return d.sail259.map(([z,,,x,y,,h])=>{
+    const p=[];
+    p[9]=[x,y];p[11]=[0,h];
+    return [z,gcScreens.rail(p,z+zOff,zOff)];
+  });
+}
+
+test('GC8 wraparound screens land on the pillars and turn smoothly through the roof',()=>{
+  const d=fit(cars.find(s=>s.id==='acrobat_2t')),off=-.1638;
+  const rows=gcRows(d,off);
+  for(const [i,[z,row]] of rows.entries()){
+    const [,,,w,y,,h]=d.sail259[i];
+    assert.equal(row.length,15);
+    assert.deepEqual(row[0],[w,y,z+off]);
+    assert.deepEqual(row[14],[-w,y,z+off]);
+    assert.equal(row[7][1],h);
+    for(let j=0;j<row.length;j++){
+      const [x,y,z]=row[j],[a,b,c]=row[14-j];
+      assert.ok(Math.hypot(x+a,y-b,z-c)<1e-9);
+      if(i)assert.ok(z<rows[i-1][1][j][2],'fold in the longitudinal loft');
+      if(j>0&&j<=7)assert.ok(y>=row[j-1][1]);
+    }
+  }
+  const bow=z=>{
+    const [,r]=rows.find(([u])=>u===z);
+    return Math.round((r[7][2]-r[0][2])*1000);
+  };
+  assert.deepEqual([.886,.155,-.436,-.914,-1.508].map(bow),[144,-24,0,-53,-129]);
+});
+
+test('GC8 wipers track the swept glass from their parked positions to the stops',()=>{
+  const d=fit(cars.find(s=>s.id==='acrobat_2t')),off=-.1638;
+  const {plan115,glass115}=new Function(part('const wiperSpec115=', '// Arm and the four sections')+
+    'return {plan115,glass115}')();
+  const rows=gcRows(d,off).filter(([z])=>z>=.155);
+  const glass=[],sink={quad(a,b,c,d){glass.push(...a,...b,...c,...a,...c,...d);}};
+  for(let i=1;i<rows.length;i++)gcScreens.bridge(sink,rows[i-1][1],rows[i][1]);
+  const info=new Function('zOff','const wsInfo={};'+part('// Start near the parked spindles.', 'Object.assign(rwInfo')+'return wsInfo;')(off);
+  const arms=plan115('acrobat_2t',d,info,glass);
+  assert.equal(arms.length,2);
+  for(const w of arms){
+    const sample=glass115(glass,w),[x,y,z]=w.p0;
+    const s=(y-w.baseY)*w.sn-(z-w.baseZ)*w.cs;
+    assert.ok(w.sweep>1.4&&w.len>.46);
+    for(let step=0;step<=32;step++){
+      const th=w.sweep*step/32-w.park;
+      for(let j=0;j<=16;j++){
+        const distance=w.inner+w.len*j/16;
+        const depth=sample(x-w.sx*Math.cos(th)*distance,s+w.sg*Math.sin(th)*distance);
+        assert.notEqual(depth,null,'blade missed glass');
+        const i=Math.min(3,j>>2),k=step*5+i,u=j/4-i;
+        const gap=w.table[k]*(1-u)+w.table[k+1]*u-depth;
+        assert.ok(gap>.0019&&gap<.005,'blade clearance '+gap);
+      }
+    }
+  }
+});
+
+test('GC8 lamp covers are crowned in elevation as well as swept around the wings',()=>{
+  for(const kind of ['head','tail']){
+    let lens;
+    rallyLamp123({D:{gb107:'acrobat_2t'},zf:2,zr:-2,mir:f=>f(1),occupyF(){},occupyR(){},headF:[],
+      body:{begin(){},end(){},tri(){},quad(){}},addLamp(k,p,n,r,w,h,l){lens=l;}},kind);
+    const at=(x,y)=>f2BendAt(lens.bend,x,y);
+    for(const x of [-.08,0,.08]){
+      const sag=at(x,0)-(at(x,-.056)+at(x,.056))/2;
+      assert.ok(sag>.002&&sag<.006);
+    }
+    assert.ok(at(0,0)-at(kind==='head'?.255:.19,0)>.065);
+  }
+});

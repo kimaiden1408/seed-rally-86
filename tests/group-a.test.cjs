@@ -837,7 +837,7 @@ test('GC8 cooler mouth and rear plate well roll into the bumper skins on both si
       if(!row.has(0))continue;
       const xs=[...row.keys()].filter(x=>x>0).sort((a,b)=>a-b);
       const [inner,rim]=xs;
-      const depth=row.get(rim)-row.get(inner)+(rim-inner)*skin.acrobat_2t.sweep[ai]*.49;
+      const depth=row.get(rim)-row.get(inner)+(rim-inner)*skin.acrobat_2t.apronRake[ai];
       assert.equal(row.get(rim),row.get(-rim));
       assert.equal(row.get(inner),row.get(-inner));
       if(depth>.02)opening.push({y,rim,depth});
@@ -848,4 +848,24 @@ test('GC8 cooler mouth and rear plate well roll into the bumper skins on both si
     assert.ok(ai?width>.64&&width<.68:width>.75&&width<.8);
     assert.ok(ai?depth>.04&&depth<.05:depth>.05&&depth<.06);
   }
+});
+
+test('The GC8 front beam clears the recessed grille and both bumper covers use their own rake',()=>{
+  const D={gb107:'acrobat_2t',sail259:true},c={D,zOff:0,zf:2,zr:-2};
+  const skinRake=skin.acrobat_2t.apronRake;
+  assert.equal(rake(c,2.09),skinRake[0]);
+  assert.equal(rake(c,-2.09),skinRake[1]);
+  assert.equal(rake(c,2),skin.acrobat_2t.sweep[0]);
+  let face;
+  const draw=new Function('D','zf','bfY','beam',section('const setback=D.sail259?', 'beam(zr+.065'));
+  draw(D,c.zf,.415,z=>{face=z;});
+  const back=[];
+  const sink={begin(){},end(){},quad(...pts){
+    for(const [x,y,z] of pts.slice(0,4)){
+      if(y>=.36&&y<=.47&&Math.abs(x)<=.38)back.push(z);
+    }
+  }};
+  apron(sink,D,0,c.zf,1.63,()=>({P:[null,null,null,[.799,.4]]}),[0,0,1]);
+  assert.ok(back.length>20);
+  assert.ok(Math.min(...back)>face+.005,'beam protrudes into the intake');
 });
