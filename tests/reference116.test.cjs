@@ -516,3 +516,71 @@ test('GC8 competition wheels use six flared spokes and five recessed bolt seats'
   assert.equal(spokes.length,6);
   spokes.forEach((a,i)=>assert.ok(Math.abs(a-i*Math.PI/3)<1e-8));
 });
+
+test('GC8 glasshouse crown flattens over the cabin and rolls into the backlight',()=>{
+  const d=fit(cars.find(s=>s.id==='acrobat_2t'));
+  const span=d.sail259;
+  const peak=span.findIndex(q=>q[5]===1.405);
+  assert.ok(peak>0&&span[peak][0]<-.25&&span[peak][0]>-.6);
+  for(let i=1;i<span.length;i++){
+    const a=span[i-1],b=span[i];
+    assert.ok(i<=peak?a[5]<=b[5]:a[5]>=b[5]);
+    assert.ok(Math.abs((b[5]-a[5])/(a[0]-b[0]))<.79);
+  }
+  const centre=span.filter(([z])=>z>=-.71&&z<=-.166);
+  assert.ok(centre.every(row=>row[5]>=1.395));
+  const rear=d.windows.at(-1).pts;
+  const tip=rear.reduce((a,b)=>a[0]<b[0]?a:b);
+  assert.ok(tip[1]>.97&&tip[1]<1.03);
+  assert.ok(rear.filter(([z])=>z< -1.07).length>=4);
+});
+
+test('GC8 arch spoiler rises on the blade and its curved ends settle against the lid',()=>{
+  const draw=new Function('foil115','ckPrism',part('function worksWing115(','function scoop118(')+'return worksWing115;');
+  const D=fit(cars.find(s=>s.id==='acrobat_2t')),opt=D.aero.find(([k])=>k==='archWing')[1];
+  let rows;
+  const ctx={body:{begin(){},quad(){},end(){}},C:{base:[0,0,1]},D,zOff:0,mir:f=>[-1,1].forEach(f),topAtX:()=>.96,zr:-2.115};
+  draw((body,r)=>{rows=r;},()=>{})(ctx,opt);
+  const centre=rows[(rows.length-1)/2],end=rows.at(-1);
+  assert.ok(centre[3]>.28&&centre[3]<.34);
+  assert.ok(centre[4]>.045&&centre[4]<.07);
+  assert.ok(centre[2]-end[2]>.07&&end[1]>centre[1]);
+  assert.ok(ctx.stop119[1]>centre[2]+centre[4]&&ctx.stop119[2]<centre[1]-centre[3]);
+  for(let i=0;i<rows.length;i++){
+    const [x,...a]=rows[i],[y,...b]=rows.at(-1-i);
+    assert.equal(x+y,0);assert.deepEqual(a,b);
+  }
+});
+
+test('GC8 pre-facelift lens corners roll inward under the shoulder and keep their separate circuits',()=>{
+  const front=lamps123('acrobat_2t','head'),tail=lamps123('acrobat_2t','tail');
+  const corner=front[1].path;
+  const peak=corner.reduce((p,q)=>p[0]>q[0]?p:q);
+  assert.ok(peak[1]>655&&peak[1]<702);
+  const lower=corner.filter(p=>p[1]<630);
+  assert.ok(lower.length&&lower.every(p=>p[2]>peak[2]+30));
+  const red=tail.find(p=>p.g===LAMP_KIND.tail&&p.path.some(a=>a[1]>845));
+  assert.ok(red.path.some(pt=>pt[2]<-90));
+  assert.ok(tail.filter(s=>s.g===LAMP_KIND.rev).length===1);
+});
+
+test('GC8 skinned lenses preserve the existing atlas gutters in day and night modes',()=>{
+  const layout=new Function('lamp37Big','cnv',part('const LENS_U =','\n')+
+    part('const LENS_LAYOUT =','  const rgba = (r, gg, b, a) =>')+
+    'return {cells,Gp,W,half};}return lensCanvas();');
+  const keys=['gcDip','gcCorner','gcStop','gcAmber','gcReverse'];
+  for(const big of [true,false]){
+    const {cells,Gp,W,half}=layout(()=>big,()=>[]);
+    if(!big){
+      assert.ok(keys.every(k=>!cells[k]));
+      assert.ok(['hrect','tred','tamb','rev'].every(k=>cells[k]));
+      continue;
+    }
+    for(const k of keys){
+      const p=cells[k];
+      assert.ok(p.x+p.w+Gp<=W&&p.y+p.h+Gp<=half);
+      for(const q of Object.values(cells))if(q!==p)assert.ok(
+        p.x+p.w+2*Gp<=q.x||q.x+q.w+2*Gp<=p.x||p.y+p.h+2*Gp<=q.y||q.y+q.h+2*Gp<=p.y,k);
+    }
+  }
+});

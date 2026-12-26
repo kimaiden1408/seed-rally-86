@@ -1,11 +1,12 @@
-# Seed Rally 86 · Build 259
+# Seed Rally 86 · Build 260
 
-[Latest progress](https://github.com/kimaiden1408/seed-rally-86/tree/models/progress) · [Current round](https://github.com/kimaiden1408/seed-rally-86/tree/models/acrobat-259/src/round259) · [Download build 259 Solo](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/acrobat-259/src/round259/Seed-Rally-86-259-Acrobat-Solo.html)
+[Latest progress](https://github.com/kimaiden1408/seed-rally-86/tree/models/progress) · [Current round](https://github.com/kimaiden1408/seed-rally-86/tree/models/acrobat-260/src/round260) · [Download build 260 Solo](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/acrobat-260/src/round260/Seed-Rally-86-260-Acrobat-Solo.html)
 
 Open the downloaded HTML file in a browser to play that round. The [public game](https://kimaiden1408.github.io/seed-rally-86/) follows a separate release schedule.
 
 | Build | What changed | Review | Play offline |
 |---|---|---|---|
+| [260 · Acrobat 2T](src/round260/README.md) | 1995 Subaru Impreza 555 Group A · GC8 roof and window curves, pressed door lines, arched spoiler and fluted lights | [30-view comparison](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/acrobat-260/src/round260/Acrobat-2T-260.html) | [Solo](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/acrobat-260/src/round260/Seed-Rally-86-260-Acrobat-Solo.html) |
 | [259 · Acrobat 2T](src/round259/README.md) | 1995 Subaru Impreza 555 Group A · four-door silhouette, pillars, lights, scoops, bumpers and boot spoiler | [30-view comparison](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/acrobat-259/src/round259/Acrobat-2T-259.html) | [Solo](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/acrobat-259/src/round259/Seed-Rally-86-259-Acrobat-Solo.html) |
 | [258 · Sentai GT4](src/round258/README.md) | 1993 Toyota Celica GT-Four ST185 · 3S-GTE engine, six-speed transaxle, four-wheel drive, struts and exhaust | [30-view comparison](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/sentai-258/src/round258/Sentai-GT4-258.html) | [Solo](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/sentai-258/src/round258/Seed-Rally-86-258-Sentai-Solo.html) |
 | [257 · Sentai GT4](src/round257/README.md) | 1993 Toyota Celica GT-Four ST185 · works cockpit, single tachometer, navigator instruments, controls, buckets and FIA cage | [30-view comparison](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/sentai-257/src/round257/Sentai-GT4-257.html) | [Solo](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/sentai-257/src/round257/Seed-Rally-86-257-Sentai-Solo.html) |
