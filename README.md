@@ -1,11 +1,12 @@
-# Seed Rally 86 · Build 253
+# Seed Rally 86 · Build 254
 
-[Latest progress](https://github.com/kimaiden1408/seed-rally-86/tree/models/progress) · [Current round](https://github.com/kimaiden1408/seed-rally-86/tree/models/veloce-253/src/round253) · [Download build 253 Solo](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/veloce-253/src/round253/Seed-Rally-86-253-Veloce-Solo.html)
+[Latest progress](https://github.com/kimaiden1408/seed-rally-86/tree/models/progress) · [Current round](https://github.com/kimaiden1408/seed-rally-86/tree/models/veloce-254/src/round254) · [Download build 254 Solo](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/veloce-254/src/round254/Seed-Rally-86-254-Veloce-Solo.html)
 
 Open the downloaded HTML file in a browser to play that round. The [public game](https://kimaiden1408.github.io/seed-rally-86/) follows a separate release schedule.
 
 | Build | What changed | Review | Play offline |
 |---|---|---|---|
+| [254 · Veloce HR](src/round254/README.md) | 1992 Lancia Delta HF Integrale Evoluzione · Group A turbo four, six-speed transmission, four-wheel drive, struts, brakes and exhaust | [30-view comparison](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/veloce-254/src/round254/Veloce-HR-254.html) | [Solo](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/veloce-254/src/round254/Seed-Rally-86-254-Veloce-Solo.html) |
 | [253 · Veloce HR](src/round253/README.md) | 1992 Lancia Delta HF Integrale Evoluzione · Group A digital instruments, steering, navigator panel, buckets and Abarth roll cage | [30-view comparison](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/veloce-253/src/round253/Veloce-HR-253.html) | [Solo](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/veloce-253/src/round253/Seed-Rally-86-253-Veloce-Solo.html) |
 | [252 · Veloce HR](src/round252/README.md) | 1992 Lancia Delta HF Integrale Evoluzione · Group A roofline, pillars, door pressings, lights and hatch | [32-view comparison](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/veloce-252/src/round252/Veloce-HR-252.html) | [Solo](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/veloce-252/src/round252/Seed-Rally-86-252-Veloce-Solo.html) |
 | [251 · Veloce HR](src/round251/README.md) | 1992 Lancia Delta HF Integrale Evoluzione · Group A body, pillars, flared wings, grilles, lamps and bumpers | [32-view comparison](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/veloce-251/src/round251/Veloce-HR-251.html) | [Solo](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/veloce-251/src/round251/Seed-Rally-86-251-Veloce-Solo.html) |
