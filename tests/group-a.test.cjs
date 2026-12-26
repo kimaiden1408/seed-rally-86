@@ -446,3 +446,56 @@ test('ST185 bezel stays on the moving bucket while the parking lamps stay on the
   assert.ok(parts.every(([,bone])=>bone===12));
   assert.equal(body.bone,0);
 });
+
+test('Sentai tail lenses remain symmetric through the turn from rear face to quarter panel',()=>{
+  const build=new Function(section('function stTail256(','function stPaint256(')+'return stTail256;')();
+  const left=build(1,.614,.151).bend,right=build(-1,.614,.151).bend;
+  const cs=1/Math.hypot(1,.6),points=[];
+  assert.ok(left.us.length>=8);
+  for(let i=0;i<left.us.length;i++){
+    const u=left.us[i],j=left.us.length-1-i;
+    assert.ok(Math.abs(u+right.us[j])<1e-9);
+    assert.ok(!i||u>left.us[i-1]);
+    for(let k=0;k<left.vs.length;k++)assert.equal(left.d[k][i],right.d[k][j]);
+    const q=(left.d[1][i]+left.d[2][i])*.5;
+    // Transform the reflector samples back to the car's transverse and
+    // longitudinal axes. Neither coordinate may reverse around the corner.
+    const p=[.5765+cs*(u+.6*q),.142+cs*(.6*u-q)];
+    if(i)assert.ok(p[0]>points[i-1][0]&&p[1]>points[i-1][1]);
+    points.push(p);
+  }
+  assert.ok(points[0][0]>.29&&points[0][0]<.31);
+  assert.ok(points.at(-1)[0]>.83&&points.at(-1)[0]<.8725);
+  assert.ok(points.at(-1)[1]>.25&&points.at(-1)[1]<.31);
+  const [,,amber]=lens.sentai_gt4.find(c=>c[0]==='tamb');
+  const corner=(left.us[3]-left.us[0])/(left.us.at(-1)-left.us[0]);
+  assert.ok(Math.abs(amber-corner)<.005);
+});
+
+test('ST185 glass edges round into both ends of the rear pane without crossing the roof stations',()=>{
+  const rows=new Function('return '+section('    sail255:[','    fit:').trim().slice('sail255:'.length,-1))();
+  assert.equal(Math.max(...rows.map(r=>r[5])),1.3);
+  for(const [i,[z,x,y,w,h,inner,centre]] of rows.entries()){
+    assert.ok(i===0||z<rows[i-1][0]);
+    assert.ok(x>w&&w>.19&&x<.8725);
+    assert.ok(y>0&&h>0&&h<inner&&inner<=centre);
+  }
+  const back=rows.filter(([z])=>z<=-.831&&z>=-1.62);
+  const widths=back.map(row=>row[3]);
+  const peak=widths.indexOf(Math.max(...widths));
+  assert.ok(peak>3&&peak<widths.length-3);
+  widths.forEach((x,i)=>{
+    if(i)assert.ok(i<=peak?x>widths[i-1]:x<widths[i-1]);
+  });
+  assert.ok(widths[0]<.35&&widths[peak]>.62&&widths.at(-1)<.42);
+});
+
+test('ST185 external dimensions, low hatch spoiler and axle spacing retain the Group A proportions',()=>{
+  const s=cars.find(s=>s.id==='sentai_gt4');
+  const {nose,tail}=profile[s.id],{wing}=skin[s.id];
+  assert.deepEqual([nose[0][0]-tail.at(-1)[0]+180,s.width*1000,s.period.heightMM,s.wb*1000],
+    [4410,1745,1300,2525]);
+  assert.ok(wing.y>.94&&wing.y<.98);
+  assert.ok(wing.span>1.5&&wing.span<1.6);
+  assert.ok(wing.z-wing.chord/2>tail.at(-1)[0]/1000);
+});
