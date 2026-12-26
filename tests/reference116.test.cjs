@@ -453,3 +453,66 @@ test('Evoluzione stop and indicator lenses continue past the quarter without cut
     }
   }
 });
+
+test('A-5480 §209 retains the unequal overhangs, GC8 wheelbase and equal axle widths',()=>{
+  const car=cars.find(s=>s.id==='acrobat_2t'),d=fit(car),mm=x=>Math.round(x*1000);
+  const nose=mm(d.ribs[0].z)+90,tail=-mm(d.ribs.at(-1).z)+90,axle=mm(car.wb)/2;
+  assert.deepEqual([nose-axle,2*axle,tail-axle,nose+tail],[875,2520,945,4340]);
+  assert.deepEqual(d.flareHW.map(w=>mm(2*w)),[1690,1690]);
+  assert.equal(mm(Math.max(...d.sail259.map(row=>row[6]))),1405);
+  assert.ok(d.sail259.every(([z,x,y,w,h,i,j],k,a)=>
+    (!k||a[k-1][0]>z)&&x>w&&w>0&&h<=i&&i<=j&&Math.abs(y-h)<.025));
+});
+
+test('GC8 door panes stay inside the seal and both screens share the outer roof sections',()=>{
+  const d=fit(cars.find(s=>s.id==='acrobat_2t'));
+  const [seal,...panes]=d.windows.map(w=>w.pts);
+  const roof=d.ribs.filter(r=>r.r!=null);
+  const stations=d.sail259.map(r=>r[0]);
+  for(const z of [roof[0].z,roof.at(-1).z,...d.hatchGlass])assert.ok(stations.includes(z));
+  for(const pane of panes)for(let j=0;j<pane.length;j++){
+    const [x,y]=pane[j],[a,b]=pane[(j+1)%pane.length];
+    for(const t of [0,.25,.5,.75]){
+      const z=x+t*(a-x),h=y+t*(b-y);
+      let inside=false;
+      seal.forEach(([u,v],i)=>{
+        const [p,q]=seal[(i+1)%seal.length];
+        if((v>h)!==(q>h)&&z<u+(p-u)*(h-v)/(q-v))inside=!inside;
+      });
+      assert.ok(inside,'pane escaped the outer seal');
+    }
+  }
+});
+
+test('The GC8 waist flares at both axles and tucks under the lamp corners',()=>{
+  const shape=new Function(part('function gcSection259(','function gcPaint259(')+'return gcSection259;')();
+  const car=cars.find(s=>s.id==='acrobat_2t'),d=fit(car);
+  const row=(z,arch)=>{
+    const p=[[0,.256],[.716,.256],[.774,.3],[],[],[],[.775,.847],[]];
+    shape(p,z,arch,d.flareHW);
+    for(let j=2;j<8;j++)assert.ok(p[j][1]>p[j-1][1]);
+    assert.ok(p.every(([x])=>x<car.width*.5));
+    return p;
+  };
+  for(const sign of [-1,1]){
+    const well=row(sign*car.wb/2,d.wheelArch.r+d.wheelArch.cy),waist=row(sign*.34,null);
+    assert.equal(well[0][1],well[1][1]);
+    assert.ok(well[4][0]>waist[4][0]+.02);
+    assert.ok(row(sign*2,null)[4][0]<waist[4][0]-.08);
+  }
+});
+
+test('GC8 competition wheels use six flared spokes and five recessed bolt seats',()=>{
+  const rim=new Function(part('function gcRim259(','function stSection255(')+'return gcRim259;')();
+  const spokes=[],studs=[];
+  const mesh={
+    tri(a,b,c){if(a[1]===.231&&a[0]===.005)studs.push(a[2]);},
+    quad(a,b,c,d){
+      if(a[1]===.299&&b[1]===.409&&a[0]===d[0]&&b[0]===c[0])spokes.push((a[2]+d[2])/2);
+    }
+  };
+  rim(mesh,(...p)=>p,0,1,{rim:[1,.6,.1]});
+  assert.equal(new Set(studs).size,5);
+  assert.equal(spokes.length,6);
+  spokes.forEach((a,i)=>assert.ok(Math.abs(a-i*Math.PI/3)<1e-8));
+});
