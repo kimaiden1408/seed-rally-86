@@ -403,3 +403,53 @@ test('Evoluzione corner lenses curve around opposite ends of the rear panel',()=
     assert.ok(b.d[j].at(-1)<b.d[j][1]-.025);
   }
 });
+
+test('Evoluzione rails support the rear flap and keep the black window dividers narrow',()=>{
+  const d=fit(cars.find(s=>s.id==='veloce_hr')),rails=d.sail251;
+  const [,front,rear,quarter]=d.windows.map(q=>q.pts);
+  const limits=(pts,y)=>{
+    const u=[];
+    for(let i=0;i<pts.length;i++){
+      const [a,b]=pts[i],[c,e]=pts[(i+1)%pts.length];
+      if((y<b)!==(y<e))u.push(a+(c-a)*(y-b)/(e-b));
+    }
+    assert.equal(u.length,2);
+    return u.sort((a,b)=>a-b);
+  };
+  for(let j=0;j<=15;j++){
+    const y=.965+.02*j;
+    const [f]=limits(front,y),[left,right]=limits(rear,y),[,last]=limits(quarter,y);
+    assert.ok(f-right>.064&&f-right<.077);
+    assert.ok(left-last>.024&&left-last<.032);
+  }
+  const wing=d.aero.find(([k])=>k==='roofLip')[1];
+  assert.ok(wing.z> d.hatchGlass[0]&&wing.z< -1.13);
+  assert.ok(Math.abs(wing.z+.023-wing.chord*Math.cos(wing.ang)+1.235)<.012);
+  for(const [z] of rails.filter(r=>r[0]<-1.19&&r[0]>-1.6)){
+    const i=rails.findIndex(r=>r[0]===z);
+    assert.ok(rails[i][3]>rails[i-1][3]&&rails[i][3]<rails[i+1][3]);
+  }
+});
+
+test('Evoluzione stop and indicator lenses continue past the quarter without cutting through it',()=>{
+  const stack=new Function(part('function evoStack251(', 'function maxiLens248(')+'return evoStack251;')();
+  const wing=new Function(part('function evoSection251(', 'function evoRim251(')+'return evoSection251;')();
+  const d=fit(cars.find(s=>s.id==='veloce_hr'));
+  for(const sd of [-1,1]){
+    const b=stack(sd,.284,.278).bend;
+    for(const v of [-.115,-.055,0,.055,.111]){
+      let last=-1;
+      for(let i=0;i<=24;i++){
+        const u=.092+.0015*i,r=f2BendAt(b,u*sd,v)+.006;
+        const x=.706+(2*u+r)/Math.sqrt(5);
+        const z=-1.809+(u-2*r)/Math.sqrt(5);
+        assert.ok(z>-1.81&&z< -1.68);
+        const p=[[0,.3],[.7,.3],[.77,.335],[],[],[],[.791,.895]];
+        wing(p,z,null,d.flareHW);
+        assert.ok(x>Math.max(...p.slice(2,7).map(row=>row[0])));
+        assert.ok(x-last>-.0001);
+        last=x;
+      }
+    }
+  }
+});
