@@ -1,11 +1,12 @@
-# Seed Rally 86 · Build 267
+# Seed Rally 86 · Build 268
 
-[Latest progress](https://github.com/kimaiden1408/seed-rally-86/tree/models/progress) · [Current round](src/round267/README.md) · [Build 267 Solo](src/round267/Seed-Rally-86-267-Acrobat-Solo.html)
+[Latest progress](https://github.com/kimaiden1408/seed-rally-86/tree/models/progress) · [Current round](src/round268/README.md) · [Build 268 Solo](src/round268/Seed-Rally-86-268-Katana-Solo.html)
 
 Open the downloaded HTML file in a browser to play that round. The [public game](https://kimaiden1408.github.io/seed-rally-86/) follows a separate release schedule.
 
 | Build | What changed | Review | Play offline |
 |---|---|---|---|
+| [268 · Katana Evo](src/round268/README.md) | 1998 Mitsubishi Lancer Evolution V Group A · CP9A roof, glass, pillars, arches, lamps, bumper ducts and rear wing | [36 views and four drawing overlays](src/round268/Katana-Evo-268.html) | [Solo](src/round268/Seed-Rally-86-268-Katana-Solo.html) |
 | [267 · Acrobat 2T](src/round267/README.md) | 1995 Subaru Impreza 555 Group A · flat four, top-mount intercooler, six-speed gearbox, four-wheel drive, struts and exhaust | [30 mechanical views](src/round267/Acrobat-2T-267.html) | [Solo](src/round267/Seed-Rally-86-267-Acrobat-Solo.html) |
 | [266 · Acrobat 2T](src/round266/README.md) | 1995 Subaru Impreza 555 Group A · dashboard, instruments, controls, co-driver equipment, buckets, harnesses and cage | [30 cockpit views](src/round266/Acrobat-2T-266.html) | [Solo](src/round266/Seed-Rally-86-266-Acrobat-Solo.html) |
 | [265 · Acrobat 2T](src/round265/README.md) | 1995 Subaru Impreza 555 Group A · curved screens, pillar and door shapes, wing, lamp covers and bumper contours | [36 views and two drawing overlays](src/round265/Acrobat-2T-265.html) | [Solo](src/round265/Seed-Rally-86-265-Acrobat-Solo.html) |

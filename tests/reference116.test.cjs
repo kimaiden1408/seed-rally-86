@@ -680,3 +680,52 @@ test('GC8 lamp covers are crowned in elevation as well as swept around the wings
     assert.ok(at(0,0)-at(kind==='head'?.255:.19,0)>.065);
   }
 });
+
+const cpSection = new Function(
+  part('function cpSection268(', 'function cpMesh268(')+
+  'return {body:cpSection268,glass:cpCrown268}'
+)();
+
+test('CP9A roof, cowl and parcel shelf follow continuous paired sections',()=>{
+  const d=fit(cars.find(s=>s.id==='katana_evo')),rows=d.sail268,off=-.2761;
+  assert.equal(Math.round(Math.max(...rows.map(p=>p[6]))*1000),1415);
+  const rails=rows.map(([z,edge,rail,w,h,,centre],i)=>{
+    assert.ok(edge>w&&w>0&&rail<h&&h<centre);
+    const samples=Array.from({length:15},(_,j)=>cpSection.glass(z,w,h,centre,1-j/7,off));
+    assert.deepEqual(samples[0],[w,h,z+off]);
+    assert.deepEqual(samples[14],[-w,h,z+off]);
+    for(let j=0;j<7;j++){
+      const [x,y,u]=samples[j],[a,b,v]=samples[14-j];
+      assert.ok(Math.hypot(x+a,y-b,u-v)<1e-9);
+      assert.ok(y<=samples[j+1][1]);
+    }
+    return samples;
+  });
+  for(let i=1;i<rails.length;i++)for(let j=0;j<15;j++){
+    assert.ok(rails[i-1][j][2]>rails[i][j][2],'fold in roof or screen');
+  }
+  const wrap=rails.map(p=>p[7][2]-p[0][2]);
+  assert.ok(wrap[0]>.15&&wrap.at(-1)<-.14);
+  assert.ok(rails[0][7][1]<1 && rails.at(-1)[7][1]<1.04);
+  assert.ok(d.hatchGlass.every(z=>rows.some(row=>row[0]===z)));
+});
+
+test('CP9A wings flare over the wheels and narrow towards both bumper returns',()=>{
+  const d=fit(cars.find(s=>s.id==='katana_evo'));
+  const shape=z=>{
+    const p=Array.from({length:8},()=>[0,.24]);
+    p[6]=[.812,.898];
+    cpSection.body(p,z,null,d.flareHW);
+    return p;
+  };
+  const f=shape(1.255),r=shape(-1.255),door=shape(0);
+  assert.ok(r[4][0]>f[4][0]&&f[4][0]>door[4][0]);
+  assert.ok(door[4][0]>door[2][0]&&door[5][0]>door[6][0]);
+  for(const sign of [-1,1]){
+    assert.ok(shape(sign*2.05)[4][0]<door[4][0]-.065);
+    const p=shape(sign*1.255);
+    cpSection.body(p,sign*1.255,.68,d.flareHW);
+    assert.deepEqual(p.slice(0,2).map(v=>v[1]),[.68,.68]);
+    assert.ok(p.slice(3).every((v,i)=>v[1]>p[i+2][1]));
+  }
+});
