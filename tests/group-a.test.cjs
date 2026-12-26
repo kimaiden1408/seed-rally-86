@@ -499,3 +499,75 @@ test('ST185 external dimensions, low hatch spoiler and axle spacing retain the G
   assert.ok(wing.span>1.5&&wing.span<1.6);
   assert.ok(wing.z-wing.chord/2>tail.at(-1)[0]/1000);
 });
+
+test('Only Sentai uses the 1993 TTE single instrument, exposed selector and three-spoke wheel',()=>{
+  for(const s of cars){
+    const tte=s.id==='sentai_gt4';
+    const d=fit(s,{track:s.track,ribs:[{r:1.32,z:0}],aero:[]}).cockpit;
+    assert.equal(d.parts==='sentaiCab',tte);
+    assert.equal(d.cage==='tte257',tte);
+    assert.equal(profile[s.id].wheelCut==='tte257',tte);
+    if(!tte)continue;
+    assert.deepEqual(d.gauges.map(g=>[g.dial,g.bone]),[[1,2]]);
+    assert.ok(d.hbAt[1][0]<d.leverAt[1][0]&&d.hbAt[1][2]<d.leverAt[1][2]);
+    assert.ok(d.leverAt[0][1]>.2&&d.leverAt[1][1]>d.leverAt[0][1]);
+  }
+});
+
+test('ST185 tachometer climbs clockwise through twelve and stops at the last tick',()=>{
+  const needle=new Function(section('function stAngle257(','function stRead257(')+'return stAngle257;')();
+  const degrees=r=>Math.round(needle(r)*180/Math.PI);
+  assert.deepEqual([0,1000,3000,6000,8000].map(degrees),[216,183,117,18,-48]);
+  assert.equal(needle(-10),needle(0));
+  assert.equal(needle(10000),needle(8400));
+  for(let i=0;i<8400;i+=100)assert.ok(needle(i)>needle(i+100));
+});
+
+test('ST185 service LCD keeps measured zeroes and only estimates missing senders',()=>{
+  const read=new Function('smooth','clamp',section('function stRead257(','function stPrint257(')+'return stRead257;')(
+    (a,b,t)=>t>=b?1:0,(x,a,b)=>Math.max(a,Math.min(b,x)));
+  let data;
+  const dash={st257:{value:{set(...v){data=v;}}}};
+  read(dash,6200,104,0,0);
+  assert.deepEqual(data,[6200,104,0,0]);
+  read(dash,6200,87,4.8,13.3);
+  assert.deepEqual(data,[6200,87,4.8,13.3]);
+  read(dash,0,68);
+  assert.deepEqual(data,[0,68,0,11.7]);
+  read(dash,6200,93);
+  assert.deepEqual(data,[6200,93,6,13.8]);
+  read(dash,6200,93,undefined,12,0);
+  assert.ok(Math.abs(data[2]-1.2)<1e-8);
+});
+
+test('A-5451 06/06 VO has 40 mm tubes, a single side bar on each door and a rear tower bridge',()=>{
+  const empty=()=>{};
+  const cage=new Function('cv3','ckCyl','ckBox','f2Panel','f2Oct',
+    section('function stCage257(','function stTower257(')+'return stCage257;')(v,empty,empty,empty,empty);
+  const tubes=[],at=([x,y,z],s)=>[x*s,y,z];
+  const j={H:[0,0,0],X:[1,0,0],U:[0,1,0],F:[0,0,1],k:1};
+  cage({}, {},at,(a,b,r)=>tubes.push([a,b,r]),8,{J:{D:j,C:j},look:{}},true,{1:{aTop:[.463,1.216,-.106]}});
+  for(const [a,b,r] of tubes){
+    assert.equal(r*2,.04);
+    assert.ok(v.len(v.sub(a,b))>.03);
+  }
+  for(const s of [-1,1]){
+    const bars=tubes.filter(([a,b])=>s*a[0]>.6&&s*b[0]>.6&&a[2]>.25&&b[2]<-.8);
+    assert.equal(bars.length,1);
+    assert.ok(bars[0][0][1]<.35&&bars[0][1][1]>.6);
+  }
+  assert.equal(tubes.filter(([a,b])=>a[2]<-1.4&&b[2]<-1.4&&a[0]*b[0]<0).length,1);
+});
+
+test('ST185 binnacle leaves the upper switch plate and tachometer unobstructed',()=>{
+  const start=html.indexOf('CK_CABIN.sentaiCab = o => {');
+  const data=html.slice(start,html.indexOf('  const A=(j,d',start));
+  const arc=JSON.parse(data.slice(data.indexOf('const arc=')+10).trim().slice(0,-1));
+  // The upper plate spans x = -2 to 152 mm. Allow for the 5 mm padded lip.
+  for(const [x,y] of arc)if(y>=0)assert.ok(x-5>152);
+  for(let i=0;i<arc.length-1;i++){
+    const [x,y]=arc[i+1],[u,w]=arc[i],dx=x-u,dy=y-w;
+    const t=Math.max(0,Math.min(1,((396-u)*dx+(31-w)*dy)/(dx*dx+dy*dy)));
+    assert.ok(Math.hypot(u+t*dx-396,w+t*dy-31)>51+5);
+  }
+});
