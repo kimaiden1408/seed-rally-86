@@ -679,6 +679,58 @@ test('ST185 binnacle leaves the upper switch plate and tachometer unobstructed',
   }
 });
 
+test('Sentai has three trip counters, three service readings and nine independent warning lamps',()=>{
+  const empty=()=>{}, CK_CABIN={};
+  const build=new Function('CK_CABIN','ckCyl','ckBox','ckPrism','f2Panel','f2Oct','cv3','stTrim257',
+    section('CK_CABIN.sentaiCab =','CK_CABIN.ketchCab =')+'return CK_CABIN.sentaiCab;');
+  for(const detail of [true,false]){
+    const digits=[],lamps=[],buttons=[];
+    const cab={begin:empty,end:empty,tri:empty,quad(a,b,c){
+      if(!this.dial)return;
+      const [,,type,ch]=this.dial(a);
+      if(type===71)digits.push(ch);
+      if(type===70&&Math.abs(v.len(v.sub(a,c))-.02475)<.0002)buttons.push(a);
+    }};
+    const cylinder=(mesh,a)=>{if(mesh.dial)lamps.push(mesh.dial(a)[3]*2)};
+    const create=build(CK_CABIN,cylinder,empty,empty,empty,empty,v,empty);
+    const cluster=create({cab,IN:{needle:[1,1,1]},detail,xfS:q=>q,col:k=>k,dTop:.87,dashRear:.02725,hw:.68,xd:.37});
+    assert.deepEqual(digits,[1,2,3,4,5,6]);
+    assert.deepEqual(lamps.sort((a,b)=>a-b),[1,2,3,4,5,6,7,8,9]);
+    assert.equal(buttons.length,detail?18:0);
+    assert.equal(cab.bone,0);
+    assert.equal(cab.dial,null);
+    assert.equal(cluster.aux.length,0);
+    assert.ok(v.len(v.sub(cluster.tach.pos,[.396,.839,-.01305]))<1e-7);
+  }
+});
+
+test('Sentai gravel spare leans towards the hatch and clears the cage tubes',()=>{
+  const empty=()=>{},casing=[];
+  const trim=new Function('cv3','ckCyl','ckBox','f2Oct','f2Ring','f2Panel','tunnel110',
+    section('function stTrim257(','CK_CABIN.sentaiCab =')+'return stTrim257;')(v,empty,empty,empty,empty,empty,empty);
+  let kind;
+  const cab={begin(k){kind=k},quad(a,b,c,d){if(kind==='spare casing')casing.push(a,b,c,d)},end(){kind=null}};
+  trim({cab,CR:{rests:[],hb:{base:[-.104,.459,-.526]}},IN:{},floorY:.31,seatZ:-.69275,
+    cabF:.4,cardX:.69,detail:true,col:k=>k},{});
+  assert.ok(casing.length>100);
+  const byY=casing.sort((a,b)=>a[1]-b[1]);
+  assert.ok(byY.at(-1)[2]<byY[0][2]-.21);
+  assert.ok(byY[0][1]>.379&&byY.at(-1)[1]<1.05);
+  const cage=new Function('cv3','ckCyl','ckBox','f2Panel','f2Oct',
+    section('function stCage257(','function stTower257(')+'return stCage257;')(v,empty,empty,empty,empty);
+  const J={H:[0,0,0],X:[1,0,0],U:[0,1,0],F:[0,0,1],k:1};
+  const tubes=[];
+  cage({}, {},([x,y,z],s)=>[x*s,y,z],(a,b,r)=>tubes.push([a,b,r]),8,
+    {J:{D:J,C:J},look:{}},true,{1:{aTop:[.463,1.216,-.106]}});
+  for(const [a,b,r] of tubes){
+    const d=v.sub(b,a);
+    for(const p of casing){
+      const t=Math.min(1,Math.max(0,v.dot(v.sub(p,a),d)/v.dot(d,d)));
+      assert.ok(v.len(v.sub(p,v.lerp(a,b,t)))>r);
+    }
+  }
+});
+
 test('A-5451 engine leans 24° rearwards with the water cooler over the head',()=>{
   const {d,sink,faces}=worksAssembly('sentai_gt4');
   const centre=(qs,i)=>v.mul(qs.map(q=>q[i]).reduce(v.add),1/qs.length);
