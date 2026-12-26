@@ -365,3 +365,84 @@ test('Veloce uses front wishbones and paired rear transverse links with trailing
     assert.ok(links.every(({a,b})=>v.len(v.sub(a,b))>0));
   }
 });
+
+test('ST185 front and rear shoulders blend into the two-door waist inside the rolled arch',()=>{
+  const shape=new Function(section('function stSection255(','function stRim255(')+'return stSection255;')();
+  const car=cars.find(s=>s.id==='sentai_gt4');
+  const radius=car.width*.5,axle=car.wb*.5;
+  assert.equal(axle,1.2625);
+  const row=(z,h)=>{
+    const p=[[0,.27],[.72,.27],[.79,.34],[],[],[],[.79,.836],[]];
+    shape(p,z,h,[radius,radius]);
+    for(let i=2;i<8;i++)assert.ok(p[i][1]>p[i-1][1]);
+    assert.ok(p.every(([x,y])=>x<radius&&Number.isFinite(y)));
+    return p;
+  };
+  for(const dir of [-1,1]){
+    const wing=row(dir*axle,.674),door=row(.32*dir,null);
+    assert.equal(wing[0][1],wing[1][1]);
+    assert.ok(Math.abs(wing[4][0]-radius+.009)<1e-6);
+    assert.ok(wing[4][0]>door[4][0]+.04);
+    assert.ok(row(dir*1.99,null)[4][0]<door[4][0]);
+  }
+});
+
+test('ST185 fixed quarter and door glass stay inside one surround with a continuous B post',()=>{
+  const [outer,door,rear]=new Function(section('const A116=','function sections116(')+'return A116.sentai_gt4.glass;')();
+  const inside=([z,y])=>{
+    let n=0;
+    outer.forEach(([u,v],j)=>{
+      const [a,b]=outer[(j+1)%outer.length];
+      if((v>y)!==(b>y)&&z<u+(a-u)*(y-v)/(b-v))n++;
+    });
+    return n%2===1;
+  };
+  for(const pane of [door,rear])pane.forEach(([z,y],i)=>{
+    const [u,v]=pane[(i+1)%pane.length];
+    for(let t=0;t<1;t+=.125)assert.ok(inside([z+(u-z)*t,y+(v-y)*t]));
+  });
+  assert.ok(Math.min(...door.map(a=>a[0]))-Math.max(...rear.map(a=>a[0]))>=25);
+});
+
+test('ST185 pop-up reflectors and their light origin return to the same pose after repeated cycles',()=>{
+  const rotate=new Function(section('function retract115(','function drive115(')+'return retract115;')();
+  const lamps=[-1,1].map(sd=>{
+    const home=[sd*.503,.785,1.96];
+    return {home,light:{p:home.slice(),n:[0,0,1],ay:[0,1,0]}};
+  });
+  const pods={lamps,angle:.672,bone:{rotation:{}},edge:1.735,pin:.79};
+  const rig={pods,_lampAt:{head:[0,0,0]}};
+  for(const f of [0,.25,.5,.75,1,.66,.12,0,1]){
+    rotate(rig,f);
+    for(const {home,light} of lamps){
+      assert.equal(light.p[0],home[0]);
+      assert.deepEqual(light.p.slice(1),rig._lampAt.head.slice(1));
+      const r=p=>Math.hypot(p[1]-pods.pin,p[2]-pods.edge);
+      assert.ok(Math.abs(r(home)-r(light.p))<1e-9);
+      if(f===1)assert.deepEqual(light.p,home);
+      if(f===0)assert.ok(light.p[1]<home[1]-.1);
+    }
+  }
+});
+
+test('ST185 bezel stays on the moving bucket while the parking lamps stay on the nose',()=>{
+  const faces=[],parts=[];
+  const body={bone:0,begin(kind){parts.push([kind,this.bone]);},tri(){},quad(){},end(){}};
+  const c={body,C:{},mir:fn=>[-1,1].forEach(fn),zf:2.14,base115:12,extras115:[],
+    topAtX:()=>.776,shellTop:(x,z)=>.776-.32*(z-1.735),lamps:[],headF:[],
+    occupyF(){}};
+  const add=(ctx,kind,p,n,w,h,k,o)=>{
+    faces.push([kind,ctx.body.bone,o.rim]);
+    ctx.lamps.push({p});
+  };
+  const build=new Function('THREE','f2Lamp','f2V','rake114',section('const f2Oct =','\n')+
+    section('function buckets115(','function optics115(')+'return buckets115;')(
+      {Bone:class {constructor(){this.position={set(){}};}}},add,{norm:v=>v},()=>.154);
+  build(c);
+  // A positive generic rim would leave a black, unskinned trim panel over the shut lid.
+  assert.deepEqual(faces,[['head',12,0],['position',0,.008],['head',12,0],['position',0,.008]]);
+  assert.equal(c.pods.lamps.length,2);
+  assert.equal(parts.filter(([tag])=>tag==='retainer').length,2);
+  assert.ok(parts.every(([,bone])=>bone===12));
+  assert.equal(body.bone,0);
+});
