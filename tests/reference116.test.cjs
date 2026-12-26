@@ -10,7 +10,7 @@ function part(a,b) {
   assert.ok(start>=0 && end>start,a);
   return html.slice(start,end);
 }
-const {cars,designs,fit,A116,cockpit116,lens113,outline114,cp9aTail122,lampSegments,clipConvex,rallyLamp123,LAMP_KIND,f2BendAt}=new Function([
+const {cpRoll269,cars,designs,fit,A116,cockpit116,lens113,outline114,cp9aTail122,lampSegments,clipConvex,rallyLamp123,LAMP_KIND,f2BendAt}=new Function([
   part('<script id="sr86core">','</script>').slice('<script id="sr86core">'.length),
   part('const ckLerp =','\n'),
   part('const mm110 =','\n'),
@@ -27,7 +27,7 @@ const {cars,designs,fit,A116,cockpit116,lens113,outline114,cp9aTail122,lampSegme
   part('function lampSegments(', 'const LAMP_K ='),
   part('function lamp37Faces(', 'const lamp37Big'),
   part('const cockpit116=','function instruments107('),
-  'return {cars:CARS_A,designs:GA_CARS,fit:s=>groupA113(s,ckFitDesign(GA_CARS[s.id],s)),A116,cockpit116,lens113,outline114,cp9aTail122,lampSegments,clipConvex,rallyLamp123,LAMP_KIND,f2BendAt};'
+  'return {cpRoll269,cars:CARS_A,designs:GA_CARS,fit:s=>groupA113(s,ckFitDesign(GA_CARS[s.id],s)),A116,cockpit116,lens113,outline114,cp9aTail122,lampSegments,clipConvex,rallyLamp123,LAMP_KIND,f2BendAt};'
 ].join('\n'))();
 
 test('Each Group A fit uses its own body, glass, lamps, instruments and reference set',()=>{
@@ -464,25 +464,27 @@ test('A-5480 §209 retains the unequal overhangs, GC8 wheelbase and equal axle w
     (!k||a[k-1][0]>z)&&x>w&&w>0&&h<=i&&i<=j&&Math.abs(y-h)<.025));
 });
 
-test('GC8 door panes stay inside the seal and both screens share the outer roof sections',()=>{
-  const d=fit(cars.find(s=>s.id==='acrobat_2t'));
-  const [seal,...panes]=d.windows.map(w=>w.pts);
-  const roof=d.ribs.filter(r=>r.r!=null);
-  const stations=d.sail259.map(r=>r[0]);
-  for(const z of [roof[0].z,roof.at(-1).z,...d.hatchGlass])assert.ok(stations.includes(z));
-  for(const pane of panes)for(let j=0;j<pane.length;j++){
-    const [x,y]=pane[j],[a,b]=pane[(j+1)%pane.length];
-    for(const t of [0,.25,.5,.75]){
-      const z=x+t*(a-x),h=y+t*(b-y);
-      let inside=false;
-      seal.forEach(([u,v],i)=>{
-        const [p,q]=seal[(i+1)%seal.length];
-        if((v>h)!==(q>h)&&z<u+(p-u)*(h-v)/(q-v))inside=!inside;
-      });
-      assert.ok(inside,'pane escaped the outer seal');
+for(const [id,model] of [['acrobat_2t','GC8'],['katana_evo','CP9A']]){
+  test(model+' door panes stay inside the seal and both screens share the outer roof sections',()=>{
+    const d=fit(cars.find(s=>s.id===id));
+    const [seal,...panes]=d.windows.map(w=>w.pts);
+    const roof=d.ribs.filter(r=>r.r!=null);
+    const stations=(d.sail259||d.sail268).map(r=>r[0]);
+    for(const z of [roof[0].z,roof.at(-1).z,...d.hatchGlass])assert.ok(stations.includes(z));
+    for(const pane of panes)for(let j=0;j<pane.length;j++){
+      const [x,y]=pane[j],[a,b]=pane[(j+1)%pane.length];
+      for(const t of [0,.25,.5,.75]){
+        const z=x+t*(a-x),h=y+t*(b-y);
+        let inside=false;
+        seal.forEach(([u,v],i)=>{
+          const [p,q]=seal[(i+1)%seal.length];
+          if((v>h)!==(q>h)&&z<u+(p-u)*(h-v)/(q-v))inside=!inside;
+        });
+        assert.ok(inside,'pane escaped the outer seal');
+      }
     }
-  }
-});
+  });
+}
 
 test('The GC8 waist flares at both axles and tucks under the lamp corners',()=>{
   const shape=new Function(part('function gcSection259(','function gcPaint259(')+'return gcSection259;')();
@@ -609,10 +611,10 @@ const gcScreens=new Function(
   'return {rail:gcRail265,bridge:stRoof262}'
 )();
 function gcRows(d,zOff){
-  return d.sail259.map(([z,,,x,y,,h])=>{
+  return (d.sail259||d.sail268).map(([z,,,x,y,,h])=>{
     const p=[];
     p[9]=[x,y];p[11]=[0,h];
-    return [z,gcScreens.rail(p,z+zOff,zOff)];
+    return [z,gcScreens.rail(p,z+zOff,zOff,d.sail268?cpSection.glass:undefined)];
   });
 }
 
@@ -639,33 +641,38 @@ test('GC8 wraparound screens land on the pillars and turn smoothly through the r
   assert.deepEqual([.886,.155,-.436,-.914,-1.508].map(bow),[144,-24,0,-53,-129]);
 });
 
-test('GC8 wipers track the swept glass from their parked positions to the stops',()=>{
-  const d=fit(cars.find(s=>s.id==='acrobat_2t')),off=-.1638;
-  const {plan115,glass115}=new Function(part('const wiperSpec115=', '// Arm and the four sections')+
-    'return {plan115,glass115}')();
-  const rows=gcRows(d,off).filter(([z])=>z>=.155);
-  const glass=[],sink={quad(a,b,c,d){glass.push(...a,...b,...c,...a,...c,...d);}};
-  for(let i=1;i<rows.length;i++)gcScreens.bridge(sink,rows[i-1][1],rows[i][1]);
-  const info=new Function('zOff','const wsInfo={};'+part('// Start near the parked spindles.', 'Object.assign(rwInfo')+'return wsInfo;')(off);
-  const arms=plan115('acrobat_2t',d,info,glass);
-  assert.equal(arms.length,2);
-  for(const w of arms){
-    const sample=glass115(glass,w),[x,y,z]=w.p0;
-    const s=(y-w.baseY)*w.sn-(z-w.baseZ)*w.cs;
-    assert.ok(w.sweep>1.4&&w.len>.46);
-    for(let step=0;step<=32;step++){
-      const th=w.sweep*step/32-w.park;
-      for(let j=0;j<=16;j++){
-        const distance=w.inner+w.len*j/16;
-        const depth=sample(x-w.sx*Math.cos(th)*distance,s+w.sg*Math.sin(th)*distance);
-        assert.notEqual(depth,null,'blade missed glass');
-        const i=Math.min(3,j>>2),k=step*5+i,u=j/4-i;
-        const gap=w.table[k]*(1-u)+w.table[k+1]*u-depth;
-        assert.ok(gap>.0019&&gap<.005,'blade clearance '+gap);
+for(const [model,id,off,header,minLength,maxGap,anchor] of [
+  ['GC8','acrobat_2t',-.1638,.155,.46,.005,'// Start near the parked spindles.'],
+  ['CP9A','katana_evo',-.2761,.129,.44,.0055,'Object.assign(wsInfo,{zBase:zOff+.927']
+]){
+  test(model+' wipers track the swept glass from their parked positions to the stops',()=>{
+    const d=fit(cars.find(s=>s.id===id));
+    const {plan115,glass115}=new Function(part('const wiperSpec115=', '// Arm and the four sections')+
+      'return {plan115,glass115}')();
+    const rows=gcRows(d,off).filter(([z])=>z>=header);
+    const glass=[],sink={quad(a,b,c,d){glass.push(...a,...b,...c,...a,...c,...d);}};
+    for(let i=1;i<rows.length;i++)gcScreens.bridge(sink,rows[i-1][1],rows[i][1]);
+    const info=new Function('zOff','const wsInfo={};'+part(anchor, 'Object.assign(rwInfo')+'return wsInfo;')(off);
+    const arms=plan115(id,d,info,glass);
+    assert.equal(arms.length,2);
+    for(const w of arms){
+      const sample=glass115(glass,w),[x,y,z]=w.p0;
+      const s=(y-w.baseY)*w.sn-(z-w.baseZ)*w.cs;
+      assert.ok(w.sweep>1.4&&w.len>minLength);
+      for(let step=0;step<=32;step++){
+        const th=w.sweep*step/32-w.park;
+        for(let j=0;j<=16;j++){
+          const distance=w.inner+w.len*j/16;
+          const depth=sample(x-w.sx*Math.cos(th)*distance,s+w.sg*Math.sin(th)*distance);
+          assert.notEqual(depth,null,'blade missed glass');
+          const i=Math.min(3,j>>2),k=step*5+i,u=j/4-i;
+          const gap=w.table[k]*(1-u)+w.table[k+1]*u-depth;
+          assert.ok(gap>.0019&&gap<maxGap,'blade clearance '+gap);
+        }
       }
     }
-  }
-});
+  });
+}
 
 test('GC8 lamp covers are crowned in elevation as well as swept around the wings',()=>{
   for(const kind of ['head','tail']){
@@ -727,5 +734,49 @@ test('CP9A wings flare over the wheels and narrow towards both bumper returns',(
     cpSection.body(p,sign*1.255,.68,d.flareHW);
     assert.deepEqual(p.slice(0,2).map(v=>v[1]),[.68,.68]);
     assert.ok(p.slice(3).every((v,i)=>v[1]>p[i+2][1]));
+  }
+});
+
+test('CP9A screen edges meet the posts and follow the roof crown through both headers',()=>{
+  const d=fit(cars.find(s=>s.id==='katana_evo')),off=-.2761;
+  let previous;
+  const bows=new Map();
+  for(const [z,,,w,y,,h] of d.sail268){
+    const p=[];
+    p[9]=[w,y];p[11]=[0,h];
+    const row=gcScreens.rail(p,z+off,off,cpSection.glass);
+    assert.equal(row.length,19);
+    assert.deepEqual(row[0],[w,y,z+off]);
+    assert.deepEqual(row[18],[-w,y,z+off]);
+    assert.equal(row[9][1],h);
+    if(previous)assert.ok(row.every((q,j)=>q[2]<previous[j][2]));
+    bows.set(z,Math.round((row[9][2]-row[0][2])*1000));
+    previous=row;
+  }
+  assert.deepEqual([.821,.129,-.965,-1.523].map(z=>bows.get(z)),[178,-36,-81,-162]);
+});
+
+test('CP9A bumper returns follow a continuous curve into the wings at every depth',()=>{
+  for(const end of [0,1])for(const d of [-.14,-.04,0]){
+    const points=Array.from({length:51},(_,j)=>cpRoll269(j/50,end,d));
+    assert.equal(points[0],0);
+    assert.equal(points.at(-1),(end?.437:.415)+d);
+    const steps=points.slice(1).map((x,j)=>x-points[j]);
+    assert.ok(steps.every((x,j)=>x>0&&(!j||x>steps[j-1])));
+  }
+});
+
+test('CP9A lenses wrap into the front and rear wings and crown above the bulb',()=>{
+  const body={begin(){},end(){},tri(){},quad(){}};
+  const lamps={};
+  const c={D:{gb107:'katana_evo'},zf:2.055,zr:-2.115,mir:f=>f(1),body,
+    occupyF(){},occupyR(){},headF:[],addLamp(k,p,n,r,w,h,l){lamps[k]=l.bend;}};
+  rallyLamp123(c,'head');
+  cp9aTail122(c);
+  for(const [key,tip] of [['head',.305],['tail',.232]]){
+    const at=(u,v)=>f2BendAt(lamps[key],u,v);
+    assert.ok(at(0,0)-at(tip,0)>.16);
+    for(const x of [0,.1,.2])assert.ok(2*at(x,0)>at(x,.055)+at(x,-.055));
+    for(let j=1;j<=16;j++)assert.ok(at(tip*j/16,0)<at(tip*(j-1)/16,0));
   }
 });
