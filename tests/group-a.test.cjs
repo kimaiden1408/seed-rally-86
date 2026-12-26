@@ -820,3 +820,32 @@ test('ST185 struts use reinforced front arms, rear radius rods and four-piston b
     assert.ok(links.every(({a,b})=>v.len(v.sub(a,b))>0));
   }
 });
+
+test('GC8 cooler mouth and rear plate well roll into the bumper skins on both sides',()=>{
+  const D={gb107:'acrobat_2t',sail259:true};
+  for(const ai of [0,1]){
+    const dir=ai?-1:1,rows=new Map();
+    const sink={begin(){},end(){},quad(...face){
+      for(const [x,y,z] of face.slice(0,4)){
+        if(!rows.has(y))rows.set(y,new Map());
+        rows.get(y).set(x,z*dir);
+      }
+    }};
+    apron(sink,D,ai,dir*2,dir*1.63,()=>({P:[null,null,null,[.799,.4]]}),[0,0,1]);
+    const opening=[];
+    for(const [y,row] of rows){
+      if(!row.has(0))continue;
+      const xs=[...row.keys()].filter(x=>x>0).sort((a,b)=>a-b);
+      const [inner,rim]=xs;
+      const depth=row.get(rim)-row.get(inner)+(rim-inner)*skin.acrobat_2t.sweep[ai]*.49;
+      assert.equal(row.get(rim),row.get(-rim));
+      assert.equal(row.get(inner),row.get(-inner));
+      if(depth>.02)opening.push({y,rim,depth});
+    }
+    assert.ok(opening.length>=5);
+    assert.ok(opening[0].rim<Math.max(...opening.map(r=>r.rim)));
+    const width=Math.max(...opening.map(r=>r.rim*2)),depth=Math.max(...opening.map(r=>r.depth));
+    assert.ok(ai?width>.64&&width<.68:width>.75&&width<.8);
+    assert.ok(ai?depth>.04&&depth<.05:depth>.05&&depth<.06);
+  }
+});

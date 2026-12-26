@@ -584,3 +584,21 @@ test('GC8 skinned lenses preserve the existing atlas gutters in day and night mo
     }
   }
 });
+
+test('GC8 side glass has a rising sill, a swept divider and a rounded rear corner',()=>{
+  const d=fit(cars.find(s=>s.id==='acrobat_2t'));
+  const [,front,rear]=d.windows.map(q=>q.pts);
+  const divider=pts=>pts.filter(([z])=>z<-.2&&z>-.4).sort((a,b)=>a[1]-b[1]);
+  const [a,b]=divider(front),[c,e]=divider(rear);
+  const lean=([z,y],[u,h])=>(z-u)/(h-y);
+  assert.ok(lean(a,b)>.12&&lean(a,b)<.16);
+  assert.ok(Math.abs(lean(a,b)-lean(c,e))<.01);
+  const low=pts=>Math.min(...pts.map(p=>p[1]));
+  assert.ok(low(rear)>low(front)+.012);
+  const corner=rear.filter(([z])=>z< -1.09);
+  assert.ok(corner.length>=5);
+  const tip=corner.reduce((p,q)=>p[0]<q[0]?p:q);
+  assert.ok(tip[1]>.98&&tip[1]<1.01&&tip[0]< -1.11);
+  const spans=d.sail259.filter(([z])=>z>=-.71&&z<=-.166);
+  assert.ok(Math.max(...spans.map(q=>q[6]))-Math.min(...spans.map(q=>q[6]))<.007);
+});
