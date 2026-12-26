@@ -1,11 +1,12 @@
-# Seed Rally 86 · Build 257
+# Seed Rally 86 · Build 258
 
-[Latest progress](https://github.com/kimaiden1408/seed-rally-86/tree/models/progress) · [Current round](https://github.com/kimaiden1408/seed-rally-86/tree/models/sentai-257/src/round257) · [Download build 257 Solo](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/sentai-257/src/round257/Seed-Rally-86-257-Sentai-Solo.html)
+[Latest progress](https://github.com/kimaiden1408/seed-rally-86/tree/models/progress) · [Current round](https://github.com/kimaiden1408/seed-rally-86/tree/models/sentai-258/src/round258) · [Download build 258 Solo](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/sentai-258/src/round258/Seed-Rally-86-258-Sentai-Solo.html)
 
 Open the downloaded HTML file in a browser to play that round. The [public game](https://kimaiden1408.github.io/seed-rally-86/) follows a separate release schedule.
 
 | Build | What changed | Review | Play offline |
 |---|---|---|---|
+| [258 · Sentai GT4](src/round258/README.md) | 1993 Toyota Celica GT-Four ST185 · 3S-GTE engine, six-speed transaxle, four-wheel drive, struts and exhaust | [30-view comparison](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/sentai-258/src/round258/Sentai-GT4-258.html) | [Solo](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/sentai-258/src/round258/Seed-Rally-86-258-Sentai-Solo.html) |
 | [257 · Sentai GT4](src/round257/README.md) | 1993 Toyota Celica GT-Four ST185 · works cockpit, single tachometer, navigator instruments, controls, buckets and FIA cage | [30-view comparison](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/sentai-257/src/round257/Sentai-GT4-257.html) | [Solo](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/sentai-257/src/round257/Seed-Rally-86-257-Sentai-Solo.html) |
 | [256 · Sentai GT4](src/round256/README.md) | 1993 Toyota Celica GT-Four ST185 · roof and hatch contours, pillar profiles, retractable headlights and wraparound rear lights | [30-view comparison](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/sentai-256/src/round256/Sentai-GT4-256.html) | [Solo](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/sentai-256/src/round256/Seed-Rally-86-256-Sentai-Solo.html) |
 | [255 · Sentai GT4](src/round255/README.md) | 1993 Toyota Celica GT-Four ST185 · Group A liftback body, pop-up lamps, RC cooling openings, rear light clusters and spoiler | [30-view comparison](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/sentai-255/src/round255/Sentai-GT4-255.html) | [Solo](https://github.com/kimaiden1408/seed-rally-86/raw/refs/heads/models/sentai-255/src/round255/Seed-Rally-86-255-Sentai-Solo.html) |

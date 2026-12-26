@@ -277,8 +277,8 @@ test('The Abarth cage uses paired lower V braces and four rear shoulder straps',
   assert.ok(tubes.every(t=>[.015,.02].includes(t.r)&&v.len(v.sub(t.a,t.b))>0));
 });
 
-function veloceAssembly(){
-  const s=cars.find(c=>c.id==='veloce_hr'),F=(1-s.wf)*s.wb,R=F-s.wb;
+function worksAssembly(id){
+  const s=cars.find(c=>c.id===id),F=(1-s.wf)*s.wb,R=F-s.wb;
   const d=layout(s.id,s,F,R,F+.675,R-.565,0,()=>.795,.28);
   const faces={};
   const sink={begin(){},end(){},tri(){},quad(a,b,c,d){
@@ -289,7 +289,7 @@ function veloceAssembly(){
 }
 
 test('The transverse Delta head leans 18 degrees forward and feeds four distinct ports',()=>{
-  const {d,sink,faces}=veloceAssembly();
+  const {d,sink,faces}=worksAssembly('veloce_hr');
   const cover=faces['cam cover'];
   const centre=(ring,i)=>v.mul(ring.map(q=>q[i]).reduce(v.add),1/ring.length);
   const axis=v.sub(centre(cover.slice(-8),3),centre(cover.slice(0,8),0));
@@ -309,7 +309,7 @@ test('The transverse Delta head leans 18 degrees forward and feeds four distinct
 });
 
 test('Delta transfer, pinion and four axle flanges meet the rotating shafts',()=>{
-  const {d,faces}=veloceAssembly();
+  const {d,faces}=worksAssembly('veloce_hr');
   assert.equal(d.gears,6);
   const [shaft]=d.shafts;
   for(const [part,point] of [['transfer case',shaft.a],['rear final drive',shaft.b]]){
@@ -326,7 +326,7 @@ test('Delta transfer, pinion and four axle flanges meet the rotating shafts',()=
 });
 
 test('The Delta downpipe crosses above the rear shaft and feeds a single right outlet',()=>{
-  const {s,d,sink}=veloceAssembly(),out={works110:d,rear:[]};
+  const {s,d,sink}=worksAssembly('veloce_hr'),out={works110:d,rear:[]};
   const {gas,route}=new Function('cv3','ckCyl','ex43Geo',
     section('const GAS111 =','const ENG_LAY =')+section('function sweep111(','const motor113=')+
     'return {gas:GAS111,route:exhaust111};')(v,()=>{},()=>null);
@@ -569,5 +569,95 @@ test('ST185 binnacle leaves the upper switch plate and tachometer unobstructed',
     const [x,y]=arc[i+1],[u,w]=arc[i],dx=x-u,dy=y-w;
     const t=Math.max(0,Math.min(1,((396-u)*dx+(31-w)*dy)/(dx*dx+dy*dy)));
     assert.ok(Math.hypot(u+t*dx-396,w+t*dy-31)>51+5);
+  }
+});
+
+test('A-5451 engine leans 24° rearwards with the water cooler over the head',()=>{
+  const {d,sink,faces}=worksAssembly('sentai_gt4');
+  const centre=(qs,i)=>v.mul(qs.map(q=>q[i]).reduce(v.add),1/qs.length);
+  const block=faces['engine block'];
+  const axis=v.sub(centre(block.slice(-8),3),centre(block.slice(0,8),0));
+  assert.ok(Math.abs(Math.atan2(axis[2],axis[1])*180/Math.PI+24)<1e-6);
+  assert.ok(Math.abs(axis[0])<1e-8);
+  const cooler=d.coolers[0];
+  assert.ok(cooler[1]>d.y+.34&&Math.abs(cooler[2]-d.F)<.15);
+  assert.ok(faces['air cleaner'].flat().every(p=>p[0]>d.input));
+  assert.equal(d.restrictorMM,38);
+  cast(sink,d,true);
+  const line=name=>d.flow111.find(p=>p.tag===name).path;
+  assert.deepEqual(line('induction hose').at(-1),line('charge pipe')[0]);
+  assert.ok(line('charge pipe').at(-1)[2]>cooler[2]);
+  assert.ok(line('charge hose')[0][2]<cooler[2]);
+  const runners=d.flow111.filter(p=>p.tag==='intake runner');
+  const pipes=d.flow111.filter(p=>p.tag==='primary');
+  assert.equal(runners.length,4);
+  assert.equal(pipes.length,4);
+  for(let i=0;i<4;i++){
+    assert.ok(runners[i].path.at(-1)[2]<d.zc&&pipes[i].path[0][2]>d.zc);
+    if(i)assert.ok(Math.abs(pipes[i].path[0][0]-pipes[i-1].path[0][0]-.091)<1e-6);
+  }
+  const entries=pipes.map(p=>p.path.at(-1));
+  assert.deepEqual(entries[0],entries[3]);
+  assert.deepEqual(entries[1],entries[2]);
+  assert.notDeepEqual(entries[0],entries[1]);
+});
+
+test('Sentai Xtrac and rear pinion terminate at the four halfshafts and supported prop',()=>{
+  const {d,faces}=worksAssembly('sentai_gt4'),[shaft]=d.shafts;
+  assert.equal(d.gears,6);
+  assert.ok(d.drive.f.z<d.F&&shaft.a[2]<d.drive.f.z&&shaft.b[2]>d.R);
+  for(const [part,point] of [['transfer case',shaft.a],['rear final drive',shaft.b]]){
+    const ring=faces[part].flat().filter(q=>Math.abs(q[2]-point[2])<1e-7);
+    assert.ok(ring.length>=14);
+    assert.ok(v.len(v.sub(v.mul(ring.reduce(v.add),1/ring.length),point))<1e-6);
+  }
+  for(const [name,axle] of [['front',d.drive.f],['rear',d.drive.r]]){
+    const xs=faces[name+' final drive'].flat().map(p=>p[0]);
+    assert.deepEqual([Math.min(...xs),Math.max(...xs)],[-axle.x,axle.x]);
+  }
+});
+
+test('ST185 single exhaust passes under the front shaft, beside the prop and above the rear shaft',()=>{
+  const {s,d,sink}=worksAssembly('sentai_gt4'),out={works110:d,rear:[]};
+  const {gas,route}=new Function('cv3','ckCyl','ex43Geo',
+    section('const GAS111 =','const ENG_LAY =')+section('function sweep111(','const motor113=')+
+    'return {gas:GAS111,route:exhaust111};')(v,()=>{},()=>null);
+  const [diam,z,y]=gas[s.id],[x]=profile[s.id].outlet;
+  assert.ok(x<0);
+  route(sink,out,{tips:[[x,y,d.R+z]],X:{r:diam*.0005+.002}},s,d.tail);
+  const {runs,boxes,ends}=out.exhaust;
+  assert.equal(boxes.length,0);
+  assert.equal(ends.length,1);
+  assert.deepEqual(runs[0][0],d.E.ex[0]);
+  assert.deepEqual(runs.at(-1)[1],ends[0]);
+  for(let j=1;j<runs.length;j++)assert.deepEqual(runs[j][0],runs[j-1][1]);
+  for(const [axle,sign] of [[d.drive.f,-1],[d.drive.r,1]]){
+    const seg=runs.find(([a,b])=>a[2]>=axle.z&&b[2]<axle.z);
+    assert.ok(seg.every(p=>sign*(p[1]-axle.y)>.048+seg.r));
+  }
+  for(const line of runs)for(const p of line){
+    if(p[2]>d.shafts[0].b[2]&&p[2]<d.shafts[0].a[2])assert.ok(p[0]<-(.05+line.r));
+  }
+});
+
+test('ST185 struts use reinforced front arms, rear radius rods and four-piston brakes on both axles',()=>{
+  const build=new Function(section('function stStation258(','function bnStrut246(')+'return stStrut258;')();
+  const point=(...xyz)=>xyz,along=(a,b,r)=>v.madd(a,v.norm(v.sub(b,a)),r);
+  for(const front of [true,false]){
+    const links=[];
+    build({front,i:front?0:2,z:0,qn:point,q:point,qb:point,along,mix:v.lerp,C:{},
+      seat:[.6,.47,0],sc:[.62,.33,0],top:[.54,.766,0],LBJ:[.65,.17,0],
+      tube(a,b,r,k,opts){links.push({a,b,r,name:opts.tte258});}});
+    const byName=name=>links.filter(l=>l.name===name);
+    assert.equal(byName('front wishbone').length,front?2:0);
+    assert.equal(byName('transverse link').length,front?0:2);
+    assert.equal(byName('trailing arm').length,front?0:1);
+    if(!front)assert.ok(byName('trailing arm')[0].b[2]>.5);
+    const piston=byName('piston housing');
+    assert.equal(piston.length,4);
+    assert.deepEqual(piston.map(p=>Math.round(p.r*20000)),front?[380,380,412,412]:[318,318,350,350]);
+    assert.equal(byName('brake hose').length,2);
+    assert.equal(byName('remote reservoir').length,1);
+    assert.ok(links.every(({a,b})=>v.len(v.sub(a,b))>0));
   }
 });
