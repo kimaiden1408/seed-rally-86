@@ -561,8 +561,8 @@ function prepare({level,night,images,render,groupB,groupA,wrc,detail,damage,body
           if (p.hid) continue;
           if (summary.competition && p.t==='coil') {
             const n=geo.attributes.normal.array;
-            // The Kaiser uses the same high-resolution coils in the workshop and on the road.
-            const steps=id==='kaiser_3r'?16:level==='vlow'?4:6;
+            // Ronin and Kaiser keep their workshop coil resolution on the road.
+            const steps=id==='kaiser_3r'?16:id==='ronin_tx'?9:level==='vlow'?4:6;
             if (p.steps!==steps || p.nv!==3*(1+Math.round(p.turns*steps))) throw Error(id+' spring length');
             for (let j=3*p.o;j<3*(p.o+p.nv);j+=3) {
               if (Math.abs(Math.hypot(n[j],n[j+1],n[j+2])-1)>1e-5) throw Error(id+' spring normal');
