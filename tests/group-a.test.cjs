@@ -1225,3 +1225,83 @@ test('CP9A front wishbone and rear links pivot on fixed subframe mounts through 
     assert.ok(links.every(({a,b})=>v.len(v.sub(a,b))>.001));
   }
 });
+
+test('Only Bastion uses the K200 FMC instrument recess, cage and open steering boss',()=>{
+  for(const s of cars){
+    const cp=fit(s,{track:s.track,ribs:[{r:1.32,z:0}],aero:[]}).cockpit;
+    const escort=s.id==='bastion_rs';
+    assert.equal(cp.parts==='bastionCab',escort);
+    assert.equal(cp.cage==='rs274',escort);
+    assert.equal(profile[s.id].wheelCut==='rs274',escort);
+    if(escort){
+      assert.equal(cp.cluster,true);
+      assert.equal(cp.gauges.length,1);
+      assert.equal(profile[s.id].wheel[0],175);
+      assert.equal(profile[s.id].rimMark,false);
+      assert.ok(cp.leverAt[1][1]<.40);
+      assert.ok(cp.hbAt[1][1]<cp.leverAt[0][1]);
+    }
+  }
+});
+
+test('Escort LCD preserves stopped engine and zero sender readings',()=>{
+  const read=new Function(section('function rsRead274(','function rsPrint274(')+
+    section('function stRead257(','function stPrint257(')+'return rsRead274;')();
+  const d={rs274:{value:{set(...q){this.q=q}}}};
+  read(d,5100,87,5.9,13.7);
+  assert.deepEqual(d.rs274.value.q,[5100,87,5.9,13.7]);
+  read(d,7080,106,0,0);
+  assert.deepEqual(d.rs274.value.q,[7080,106,0,0]);
+  read(d,0);
+  assert.deepEqual(d.rs274.value.q,[0,20,0,11.7]);
+});
+
+test('Escort has three live LCD fields, four lamps and four relay blocks on both detail levels',()=>{
+  const noop=()=>{};
+  const make=new Function('CK_CABIN','ckCyl','ckBox','ckPrism','f2Panel','f2Oct','cv3',
+    section('function worksFittings270(','// ST185, TTE. Angle from twelve')+'return CK_CABIN.bastionCab;');
+  for(const detail of [false,true]){
+    const fields=[],lamps=[],relays=[];
+    const vertex=function(a){
+      assert.ok(a.every(Number.isFinite));
+      if(!this.dial)return;
+      const [u,y,k,ch]=this.dial(a);
+      if(k===78)fields.push(ch);
+      else assert.ok(k===75&&u>=0&&u<=1&&y>=0&&y<=1);
+    };
+    const cab={begin(){},end(){},tri:vertex,quad:vertex};
+    const cyl=(g,a)=>{if(g.dial)lamps.push(g.dial(a)[3]*2)};
+    const box=(g,c,size,k)=>{if(k==='#ffc110'&&size[0]>.03)relays.push(c)};
+    const build=make({},cyl,box,noop,noop,noop,v);
+    const panel=build({cab,IN:{},detail,col:k=>k,spec:{id:'bastion_rs'},cardX:.724,
+      tilt:.369,dTop:.909,dashRear:.09,hw:.585,xd:.37,wy:.858,wz:-.123});
+    assert.deepEqual(fields,[1,2,3]);
+    assert.deepEqual(lamps,[1,2,3,4]);
+    assert.equal(relays.length,4);
+    assert.equal(cab.dial,null);
+    assert.equal(cab.tag,'');
+    assert.deepEqual(panel.aux,[]);
+    // Sight from the driver's eye through the rim to both top corners of the glass.
+    const eye=[.37,1.1645,-.54],centre=[.37,.858,-.123],normal=[0,-Math.sin(.369),Math.cos(.369)];
+    for(const sign of [-1,1]){
+      const corner=v.add(panel.tach.pos,[sign*.079,.014,0]),ray=v.sub(corner,eye);
+      const hit=v.madd(eye,ray,v.dot(normal,v.sub(centre,eye))/v.dot(normal,ray));
+      assert.ok(v.len(v.sub(hit,centre))<.145);
+    }
+  }
+});
+
+test('Escort rear braces meet at the centre, stay clear of the harnesses and tie both turrets together',()=>{
+  const noop=()=>{},bars=[],web=[];
+  const cage=new Function('cv3','ckCyl','ckBox','ckPrism','rearStraps266',
+    section('function rsCage274(','function cpCage270(')+'return rsCage274;')(v,noop,noop,noop,
+    (cab,crew,s,lod,sleeve,k,y,z)=>web.push([s,y,z(.391*s)]));
+  cage({}, {},([x,y,z],s)=>[x*s,y,z],(a,b,r)=>bars.push([a,b,r]),8,{look:{belt:[]}},true,{1:{aTop:[.46,1.34,-.138]}});
+  assert.ok(bars.every(([a,b])=>v.len(v.sub(a,b))>.03));
+  const stays=bars.filter(([a,b])=>a[2]<-1.4&&b[1]>1.1&&b[0]===0);
+  assert.equal(stays.length,2);
+  assert.deepEqual(stays[0][1],stays[1][1]);
+  assert.ok(bars.some(([a,b])=>a[2]<-1.4&&a[0]>.5&&b[0]<-.5));
+  assert.equal(web.length,2);
+  for(const [,y,z] of web)assert.ok(y<stays[0][1][1]&&z>stays[0][1][2]);
+});
