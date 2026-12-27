@@ -371,7 +371,10 @@ function prepare({level,night,images,render,groupB,groupA,wrc,detail,damage,body
               vertices.set(key,(vertices.get(key)||0)+1);
             }
             const mouths=[...vertices].filter(([,n])=>n===12).map(([p])=>mm(+p.split('/')[0])).sort((a,b)=>a-b);
-            if(mouths.length!==4||mouths[1]>=0||mouths[2]<=0||mouths[3]-mouths[0]<400)
+            // On the restored RAC car the four centres are roughly 46 px apart
+            // in the 1300 px front view. At the intake plane that is about 120 mm.
+            const targets=[-180,-60,60,180];
+            if(mouths.length!==targets.length||mouths.some((x,i)=>Math.abs(x-targets[i])>5))
               throw Error(id+' N14 bonnet openings '+mouths);
             // The side flashes must finish on the wing, clear of both tyres.
             const arch=r.design.wheelArch;

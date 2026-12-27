@@ -344,7 +344,7 @@ function groupAWheels(id){
           const match=samples.every((v,i)=>{
             // Fog selects the small position bulbs inside the headlight reflectors.
             if(name==='fog'&&k==='head')return v>off.head[i]&&v<states.dip.head[i]-8;
-            if(id==='hiryu_18t'&&(k==='indicator'||k==='reflector'))return v===off[k][i];
+            if((id==='hiryu_18t'||id==='ronin_tx')&&(k==='indicator'||k==='reflector'))return v===off[k][i];
             // Other cars carry 8% of the adjacent tail intensity on IF[7].
             // Bound the visible spill by the red lens response in this frame.
             if(k==='clear'){

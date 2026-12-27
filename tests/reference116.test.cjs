@@ -10,7 +10,7 @@ function part(a,b) {
   assert.ok(start>=0 && end>start,a);
   return html.slice(start,end);
 }
-const {nCrown280,nSection280,mWidth276,mSection276,mCrown276,ends114,rsRoll272,rsLens272,cpRoll269,cars,designs,fit,A116,cockpit116,lens113,outline114,cp9aTail122,lampSegments,clipConvex,rallyLamp123,LAMP_KIND,f2BendAt}=new Function([
+const {nCrown280,nSection280,apron114,mWidth276,mSection276,mCrown276,ends114,rsRoll272,rsLens272,cpRoll269,cars,designs,fit,A116,cockpit116,lens113,outline114,cp9aTail122,lampSegments,clipConvex,rallyLamp123,LAMP_KIND,f2BendAt}=new Function([
   part('<script id="sr86core">','</script>').slice('<script id="sr86core">'.length),
   part('const ckLerp =','\n'),
   part('const mm110 =','\n'),
@@ -28,7 +28,7 @@ const {nCrown280,nSection280,mWidth276,mSection276,mCrown276,ends114,rsRoll272,r
   part('function lampSegments(', 'const LAMP_K ='),
   part('function lamp37Faces(', 'const lamp37Big'),
   part('const cockpit116=','function instruments107('),
-  'return {nCrown280,nSection280,mWidth276,mSection276,mCrown276,ends114,rsRoll272,rsLens272,cpRoll269,cars:CARS_A,designs:GA_CARS,fit:s=>groupA113(s,ckFitDesign(GA_CARS[s.id],s)),A116,cockpit116,lens113,outline114,cp9aTail122,lampSegments,clipConvex,rallyLamp123,LAMP_KIND,f2BendAt};'
+  'return {nCrown280,nSection280,apron114,mWidth276,mSection276,mCrown276,ends114,rsRoll272,rsLens272,cpRoll269,cars:CARS_A,designs:GA_CARS,fit:s=>groupA113(s,ckFitDesign(GA_CARS[s.id],s)),A116,cockpit116,lens113,outline114,cp9aTail122,lampSegments,clipConvex,rallyLamp123,LAMP_KIND,f2BendAt};'
 ].join('\n'))();
 
 test('Each Group A fit uses its own body, glass, lamps, instruments and reference set',()=>{
@@ -208,12 +208,13 @@ test('CP9A lamp faces follow the diagonal lid gap and fill both housings without
   for(const [x,y] of quarter.flat())assert.ok(x>485+(y-666)*.51);
 });
 
-function lamps123(id,kind){
+function lamps123(id,kind,inspect){
   const lamps=[];
   rallyLamp123({D:{gb107:id},zf:2,zr:-2,mir:fn=>[1,-1].forEach(fn),occupyF(){},occupyR(){},headF:[],
     body:{begin(){},end(){},tri(){},quad(){}},
     addLamp(kind,p,n,r,w,h,opts){lamps.push({kind,p,n,r,w,h,...opts});}},kind);
   assert.equal(lamps.length,2);
+  if(inspect)lamps.forEach(inspect);
   const views=lamps.map(l=>lampSegments([l]).map(s=>({
     cell:s.cell,g:s.g,path:s.poly.map(([u,v])=>
       [Math.abs(l.p[0]+u)*1000,(l.p[1]+v)*1000,f2BendAt(l.bend,u,v)*1000])
@@ -436,6 +437,75 @@ test('Ronin side panes stay below the curved rail and clear the sloping B-pillar
   assert.ok(Math.min(...quarter.map(([z])=>z))< -1.3);
   assert.ok(d.wheelArch.cyR<d.wheelArch.cy);
   assert.ok(d.mudflaps.xMax<d.fit.W/2);
+});
+
+test('RNN14 bumper rolls over the single exhaust and stays low on the opposite side',()=>{
+  const d=fit(cars.find(s=>s.id==='ronin_tx')),out=d.exhaust;
+  const pts=[];
+  const sink={begin(){},end(){},quad(a,b,c,e){pts.push(a,b,c,e)}};
+  apron114(sink,d,1,d.ribs.at(-1).z,-1.215-d.wheelArch.r,()=>({P:[,,, [.834]]}),[1,1,1]);
+  // Intersect the bottom edge of each transverse row with the outlet plane.
+  const lipAt=x=>{
+    const heights=[];
+    for(let i=0;i<pts.length;i+=4){
+      const [a,b]=pts.slice(i,i+2);
+      if(a[0]<b[0]&&a[0]<=x&&x<=b[0])
+        heights.push(a[1]+(b[1]-a[1])*(x-a[0])/(b[0]-a[0]));
+    }
+    assert.ok(heights.length>0);
+    return Math.min(...heights);
+  };
+  assert.ok(lipAt(out.x)>out.y+out.tip/2);
+  assert.ok(lipAt(-out.x)<out.y+.01);
+  assert.ok(lipAt(out.x-.09)<.25&&lipAt(out.x+.09)<.25);
+});
+
+test('RNN14 window sill rises into the quarter and both seals lean with the door post',()=>{
+  const d=fit(cars.find(s=>s.id==='ronin_tx'));
+  const [frame,door,quarter]=d.windows.map(w=>w.pts);
+  const cuts=(p,h)=>p.flatMap(([z,y],i)=>{
+    const [a,b]=p[(i+1)%p.length];
+    return (b-h)*(y-h)<0?[z+(a-z)*(h-y)/(b-y)]:[];
+  });
+  const gap=h=>{
+    const fore=Math.min(...cuts(door,h)),aft=Math.max(...cuts(quarter,h));
+    assert.ok(fore-aft>.098&&fore-aft<.123);
+    return (fore+aft)*.5;
+  };
+  const sweep=gap(.959)-gap(1.296);
+  assert.ok(sweep>.05&&sweep<.063);
+  const sill=z=>Math.min(...cuts(frame.map(([u,h])=>[h,u]),z));
+  assert.ok(sill(.53)>.89&&sill(-1.18)-sill(.53)>.038);
+  const [a,b]=d.hatchGlass.map(z=>d.sail280.find(r=>r[0]===z));
+  const point=([z,,,w,h,,c])=>nCrown280(z,w,h,c,0,0);
+  const rise=point(a)[1]-point(b)[1],run=point(a)[2]-point(b)[2];
+  assert.ok(rise>.37&&rise<.39&&run>.19&&run<.21);
+});
+
+test('RNN14 curved lens coordinates span the returns and meet at the circuit boundaries',()=>{
+  for(const kind of ['head','tail']){
+    lamps123('ronin_tx',kind,l=>{
+      const arc=l.bend.arc;
+      const pos=u=>f2BendAt(arc,u,0);
+      for(let i=1;i<arc.us.length;i++)
+        assert.ok(pos(arc.us[i])-pos(arc.us[i-1])>=arc.us[i]-arc.us[i-1]-1e-9);
+      const {us}=arc, edge=l.p[0]>0?us.length-1:0, next=edge?edge-1:1;
+      assert.ok(Math.abs(pos(us[edge])-pos(us[next]))>.04);
+      const panes=lampSegments([l]);
+      const sameSpan=(a,b)=>assert.deepEqual([a.x0,a.x1,a.y0,a.y1],[b.x0,b.x1,b.y0,b.y1]);
+      if(kind==='head'){
+        sameSpan(panes[1],panes[2]);
+        sameSpan(panes[2],panes[3]);
+        assert.equal(l.optics.rev,l.optics.tamb);
+      }else{
+        sameSpan(panes[0],panes[1]);
+        sameSpan(panes[1],panes[2]);
+        sameSpan(panes[3],panes[4]);
+        assert.equal(panes[0].y1,panes[3].y0);
+        assert.notEqual(panes[3].g,panes[4].g);
+      }
+    });
+  }
 });
 
 test('RNN14 front corners and two-level rear clusters wrap without gaps or double coverage',()=>{
