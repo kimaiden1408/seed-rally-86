@@ -286,7 +286,7 @@ function groupAWheels(id){
     WheelViz.on=true;
     const c={w:r.wheels.map(()=>({Fz:3000,omega:0,surf:'tarmac'}))};
     wvTick(r,c,P,S,.02,true);
-    const [style,count]=id==='hiryu_18t'?['bg',6]:id==='ronin_tx'?['nme',8]:id==='kaiser_3r'?['prodrive',5]:id==='bastion_rs'?['monte',20]:id==='katana_evo'?['cp9a',5]:['evo',20];
+    const [style,count]=id==='hiryu_18t'?['bg',6]:id==='ronin_tx'?['nme',24]:id==='kaiser_3r'?['prodrive',5]:id==='bastion_rs'?['monte',20]:id==='katana_evo'?['cp9a',5]:['evo',20];
     if(!r.wv||r.wv.W.length!==4||r.design.rim[0]!==style||r.design.rim[1]!==count)
       throw Error(id+' stage wheel fit');
     const triangles=m=>{

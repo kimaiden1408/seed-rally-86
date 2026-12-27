@@ -357,13 +357,33 @@ function prepare({level,night,images,render,groupB,groupA,wrc,detail,damage,body
             const aux=r.lamps.filter(l=>l.kind==='aux'),tips=summary.works.plumbing.outletsMM;
             if(heads.length!==2||tails.length!==2||fog.length!==2||aux.length!==(night?4:0)||
                 heads.some(l=>!l.cells.some(c=>c[0]==='tamb'))||
-                tails.some(l=>!l.cells.some(c=>c[1]==='rev'&&c[4]>.6))||
-                fog.some(l=>!!l.shield119===night||mm(Math.abs(l.p[0]))!==(night?452:632)))
+                tails.some(l=>!l.cells.some(c=>c[1]==='rev'&&c[4]===.595))||
+                fog.some(l=>!!l.shield119===night||mm(Math.abs(l.p[0]))!==(night?508:626)))
               throw Error(id+' RNN14 lamps');
-            for(const [mesh,kind,n] of [[g,'spoiler foot',2],[trim,'charge inlet',4],[g,'intercooler scoop',1]])
+            for(const [mesh,kind,n] of [[g,'spoiler foot',3],[g,'roof inlet',2],[g,'bonnet vent',2],[g,'intercooler scoop',1]])
               if(count(mesh,kind)!==n)throw Error(id+' '+kind+' count '+count(mesh,kind));
+            // Four recessed ducts are built into the scoop. Each has a
+            // twelve-sided back plate with its own centre on the rising face.
+            const scoop=g.userData.gb.parts.find(p=>p.kind==='intercooler scoop');
+            const pos=g.attributes.position,vertices=new Map();
+            for(let i=3*scoop.start;i<3*scoop.end;i++){
+              const key=[pos.getX(i),pos.getY(i),pos.getZ(i)].join('/');
+              vertices.set(key,(vertices.get(key)||0)+1);
+            }
+            const mouths=[...vertices].filter(([,n])=>n===12).map(([p])=>mm(+p.split('/')[0])).sort((a,b)=>a-b);
+            if(mouths.length!==4||mouths[1]>=0||mouths[2]<=0||mouths[3]-mouths[0]<400)
+              throw Error(id+' N14 bonnet openings '+mouths);
+            // The side flashes must finish on the wing, clear of both tyres.
+            const arch=r.design.wheelArch;
+            for(const panel of g.userData.gb.parts.filter(p=>p.kind==='paint')){
+              for(let j=panel.start*3;j<panel.end*3;j++)for(const [axle,z] of axles.entries()){
+                const h=axle?arch.cyR:arch.cy;
+                if(Math.hypot(pos.getZ(j)-z,Math.max(0,pos.getY(j)-h))<arch.r-.001)
+                  throw Error(id+' side paint inside the wheel opening');
+              }
+            }
             if(tips.length!==1||tips[0][0]!==-469||tips[0][1]!==235)throw Error(id+' right outlet');
-            summary.n14={...measured,auxMM:locations(aux),outletsMM:tips};
+            summary.n14={...measured,mouthsMM:mouths,auxMM:locations(aux),outletsMM:tips};
           }else if(e30){
             const forward300MM=widthAt(axles[1]+.3);
             if(forward300MM!==1680)throw Error(id+' forward quarter section '+forward300MM);

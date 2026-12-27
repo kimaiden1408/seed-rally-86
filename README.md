@@ -1,11 +1,12 @@
-# Seed Rally 86 · Build 279
+# Seed Rally 86 · Build 280
 
-[Latest progress](https://github.com/kimaiden1408/seed-rally-86/tree/models/progress) · [Current round](src/round279/README.md) · [Build 279 Solo](src/round279/Seed-Rally-86-279-Kaiser-Solo.html)
+[Latest progress](https://github.com/kimaiden1408/seed-rally-86/tree/models/progress) · [Current round](src/round280/README.md) · [Build 280 Solo](src/round280/Seed-Rally-86-280-Ronin-Solo.html)
 
 Open the downloaded HTML file in a browser to play that round. The [public game](https://kimaiden1408.github.io/seed-rally-86/) follows a separate release schedule.
 
 | Build | What changed | Review | Play offline |
 |---|---|---|---|
+| [280 · Ronin TX](src/round280/README.md) | Pulsar GTI-R Group A · curved glass, pillars, bonnet inlets, lamps, bumpers, RAC wheels and rear wing | [48 exterior views](src/round280/Ronin-TX-280.html) | [Solo](src/round280/Seed-Rally-86-280-Ronin-Solo.html) |
 | [279 · Kaiser 3R](src/round279/README.md) | E30 M3 Group A · S14, Getrag five-speed, rear drive, suspension and twin exhaust | [32 mechanical views](src/round279/Kaiser-3R-279.html) | [Solo](src/round279/Seed-Rally-86-279-Kaiser-Solo.html) |
 | [278 · Kaiser 3R](src/round278/README.md) | E30 M3 Group A · Prodrive cockpit, Stack instruments, Halda computer, switch panels, seats and cage | [36 cockpit views](src/round278/Kaiser-3R-278.html) | [Solo](src/round278/Seed-Rally-86-278-Kaiser-Solo.html) |
 | [277 · Kaiser 3R](src/round277/README.md) | E30 M3 Group A · Revised wing profiles, pillars, glazing, four-lamp grille and rear valance | [52 exterior views](src/round277/Kaiser-3R-277.html) | [Solo](src/round277/Seed-Rally-86-277-Kaiser-Solo.html) |
