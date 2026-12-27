@@ -10,13 +10,13 @@ function part(a,b) {
   assert.ok(start>=0 && end>start,a);
   return html.slice(start,end);
 }
-const {nCrown280,nSection280,apron114,mWidth276,mSection276,mCrown276,ends114,rsRoll272,rsLens272,cpRoll269,cars,designs,fit,A116,cockpit116,lens113,outline114,cp9aTail122,lampSegments,clipConvex,rallyLamp123,LAMP_KIND,f2BendAt}=new Function([
+const {bgCrown284,bgSection284,nCrown280,nSection280,apron114,mWidth276,mSection276,mCrown276,ends114,rsRoll272,rsLens272,cpRoll269,cars,designs,fit,A116,cockpit116,lens113,outline114,cp9aTail122,lampSegments,clipConvex,rallyLamp123,LAMP_KIND,f2BendAt}=new Function([
   part('<script id="sr86core">','</script>').slice('<script id="sr86core">'.length),
   part('const ckLerp =','\n'),
   part('const mm110 =','\n'),
   part('const gaRib =','const GA_BUDGET ='),
   part('function ckFitDesign(', '// ---------- the running gear'),
-  part('function nSection280(', '// Boreham Escort. The pressed'),
+  part('function bgSection284(', '// Boreham Escort. The pressed'),
   part('const GA113 =','const GB107 ='),
   part('function section108(','function groupB108('),
   part('const lens113 =','const lens108 ='),
@@ -28,7 +28,7 @@ const {nCrown280,nSection280,apron114,mWidth276,mSection276,mCrown276,ends114,rs
   part('function lampSegments(', 'const LAMP_K ='),
   part('function lamp37Faces(', 'const lamp37Big'),
   part('const cockpit116=','function instruments107('),
-  'return {nCrown280,nSection280,apron114,mWidth276,mSection276,mCrown276,ends114,rsRoll272,rsLens272,cpRoll269,cars:CARS_A,designs:GA_CARS,fit:s=>groupA113(s,ckFitDesign(GA_CARS[s.id],s)),A116,cockpit116,lens113,outline114,cp9aTail122,lampSegments,clipConvex,rallyLamp123,LAMP_KIND,f2BendAt};'
+  'return {bgCrown284,bgSection284,nCrown280,nSection280,apron114,mWidth276,mSection276,mCrown276,ends114,rsRoll272,rsLens272,cpRoll269,cars:CARS_A,designs:GA_CARS,fit:s=>groupA113(s,ckFitDesign(GA_CARS[s.id],s)),A116,cockpit116,lens113,outline114,cp9aTail122,lampSegments,clipConvex,rallyLamp123,LAMP_KIND,f2BendAt};'
 ].join('\n'))();
 
 test('Each Group A fit uses its own body, glass, lamps, instruments and reference set',()=>{
@@ -527,6 +527,40 @@ test('BG8Z uses A-5473 overhangs and different front and rear arch widths',()=>{
   assert.deepEqual(d.rim.slice(0,2),['bg',6]);
   assert.equal(d.aero[0][0],'roofLip');
   assert.equal(d.exhaust.twin,0);
+});
+
+test('Hiryu screen bows taper towards the roof without crossing adjacent sections',()=>{
+  const d=fit(cars.find(s=>s.id==='hiryu_18t')),rows=d.sail284;
+  const at=([z,,,w,h,,c],t)=>bgCrown284(z,w,h,c,t,0);
+  assert.equal(Math.max(...rows.map(r=>at(r,0)[1])),1.39);
+  for(const [i,r] of rows.entries()){
+    const [z,x,y,w,h,,c]=r;
+    assert.ok(x>w&&y<h&&h<c);
+    for(const t of [-1,1])assert.deepEqual(at(r,t),[t*w,h,z]);
+    for(let j=0;j<12;j++){
+      const t=j/12,p=at(r,t),q=at(r,-t);
+      assert.deepEqual(p,[-q[0],q[1],q[2]]);
+      assert.ok(p[1]>h&&p[1]<=c);
+      if(i)assert.ok(at(rows[i-1],t)[2]>p[2]);
+    }
+  }
+  const bow=z=>Math.round((at(rows.find(r=>r[0]===z),0)[2]-z)*1000);
+  assert.deepEqual([.882,.207,...d.hatchGlass].map(bow),[113,46,-45,-96]);
+});
+
+test('Hiryu waist rolls into the tail while the arch lip clears the wheel opening',()=>{
+  const d=fit(cars.find(s=>s.id==='hiryu_18t'));
+  for(const r of d.ribs){
+    for(const arch of [null,.63]){
+      const p=[[0,0]];
+      bgSection284(p,r.z,arch,r);
+      assert.equal(p[1][1],arch??r.f);
+      for(let i=2;i<=5;i++)assert.ok(p[i][1]>p[i-1][1]);
+      assert.ok(p[2][0]<p[3][0]&&p[3][0]<p[4][0]);
+      assert.ok(p[4][0]<=r.ws/2+.001);
+      if(r===d.ribs.at(-1))assert.ok(p[4][0]<r.ws/2-.02);
+    }
+  }
 });
 
 test('BG8Z lamp contours keep the curved reversing lens and passive reflectors separate',()=>{
