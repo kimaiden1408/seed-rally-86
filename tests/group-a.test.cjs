@@ -1305,3 +1305,104 @@ test('Escort rear braces meet at the centre, stay clear of the harnesses and tie
   assert.equal(web.length,2);
   for(const [,y,z] of web)assert.ok(y<stays[0][1][1]&&z>stays[0][1][2]);
 });
+
+test('Bastion YB has a longitudinal head with four separate ports and a 38 mm inlet',()=>{
+  const {d,sink,faces}=worksAssembly('bastion_rs');
+  assert.equal(d.axis,'z');
+  assert.equal(d.gears,7);
+  assert.equal(d.restrictorMM,38);
+  assert.ok(faces['cam cover'].flat().every(p=>p[1]<=d.E.top));
+  cast(sink,d,true);
+  const routes=name=>d.flow111.filter(p=>p.tag===name),path=name=>routes(name)[0].path;
+  const gas=routes('primary'),air=routes('intake runner'),[core]=d.coolers;
+  assert.equal(gas.length,4);
+  assert.equal(air.length,4);
+  assert.equal(routes('inlet throat')[0].r,.019);
+  assert.deepEqual(path('induction hose').at(-1),path('inlet throat')[0]);
+  assert.deepEqual(path('inlet throat').at(-1),path('charge pipe')[0]);
+  assert.ok(core[2]>d.F+.6);
+  for(const [p,sign] of [[path('charge pipe').at(-1),-1],[path('charge hose')[0],1]]){
+    assert.ok(sign*p[0]>.3&&Math.abs(core[2]-p[2])<.01);
+  }
+  for(let j=0;j<4;j++){
+    const a=gas[j].path[0],b=air[j].path.at(-1);
+    assert.ok(a[0]<0&&b[0]>0);
+    assert.equal(a[2],b[2]);
+    assert.ok(Math.abs(a[2]-d.zc-(1.5-j)*.1016)<1e-6);
+    assert.deepEqual(gas[j].path.at(-1),path('turbine outlet')[0]);
+  }
+  assert.deepEqual(path('turbine outlet').at(-1),d.E.ex[0]);
+});
+
+test('Bastion return and main shaft ends sit on the four case flanges',()=>{
+  const {d,faces}=worksAssembly('bastion_rs'),[main,forward]=d.shafts;
+  assert.equal(forward.b,d.drive.f.nose);
+  assert.ok(forward.b[2]>forward.a[2]&&forward.a[0]<d.E.gb.x0+.06);
+  assert.ok(main.a[2]>main.b[2]&&main.a[0]===0);
+  for(const [name,p,dir] of [['centre differential',main.a,-1],['rear final drive',main.b,1],
+    ['transfer case',forward.a,1],['front final drive',forward.b,-1]]){
+    const rim=faces[name].flat().filter(q=>Math.abs(q[2]-p[2])<1e-6);
+    assert.ok(rim.length>=12);
+    assert.ok(rim.every(q=>Math.abs(Math.hypot(q[0]-p[0],q[1]-p[1])-.045)<.003));
+    assert.ok(faces[name].flat().every(q=>(q[2]-p[2])*dir<1e-6));
+  }
+  for(const [name,axle] of [['front',d.drive.f],['rear',d.drive.r]]){
+    const xs=faces[name+' final drive'].flat().map(p=>p[0]);
+    assert.deepEqual([Math.min(...xs),Math.max(...xs)],[-axle.x,axle.x]);
+  }
+});
+
+test('Bastion downpipe clears both props, crosses under the main shaft and arches over the rear axle',()=>{
+  const {s,d,sink}=worksAssembly('bastion_rs'),out={works110:d,rear:[]};
+  const {gas,route}=new Function('cv3','ckCyl','ex43Geo',
+    section('const GAS111 =','const ENG_LAY =')+section('function sweep111(','const motor113=')+
+    'return {gas:GAS111,route:exhaust111};')(v,()=>{},()=>null);
+  const [diam,z]=gas[s.id],[x,y]=profile[s.id].outlet;
+  route(sink,out,{tips:[[x,y,d.R+z]],X:{r:diam*.0005+.002}},s,d.R-.855);
+  const {runs,boxes,ends}=out.exhaust;
+  assert.equal(diam,76);
+  assert.equal(boxes.length,1);
+  assert.deepEqual(runs[0][0],d.E.ex[0]);
+  assert.deepEqual(runs.at(-1)[1],ends[0]);
+  assert.deepEqual(ends[0].slice(0,2),[x,y]);
+  let crossed=false,over=false;
+  for(const [p,q] of runs)for(let j=0;j<=12;j++){
+    const [u,h,w]=v.lerp(p,q,j/12);
+    for(const {a,b} of d.shafts){
+      const t=(w-a[2])/(b[2]-a[2]);
+      if(t<0||t>1)continue;
+      const [sx,sy]=v.lerp(a,b,t);
+      assert.ok(Math.hypot(u-sx,h-sy)>.092);
+      if(!sx&&Math.abs(u)<.025){assert.ok(h<sy-.09);crossed=true;}
+    }
+    if(Math.abs(w-d.R)<.08){
+      assert.ok(h>d.axleY+.117&&u>.133);
+      over=true;
+    }
+  }
+  assert.ok(crossed&&over);
+});
+
+test('Bastion strut stays and both legs of each semi-trailing arm retain the beam pickups at bump and droop',()=>{
+  const [station,build]=new Function(section('function rsStation275(','function cpStation271(')+
+    'return [rsStation275,rsLinks275];')();
+  const point=(...xyz)=>xyz,along=(a,b,r)=>v.madd(a,v.norm(v.sub(b,a)),r);
+  for(const front of [true,false])for(const dy of [-.039,0,.046]){
+    const links=[],{x,xo,y,a,b,t,H,dz}=station(front);
+    const hub=(x,y,z)=>[.75-x,.31+y+dy,z];
+    build({front,i:front?0:2,z:0,qn:hub,q:hub,qb:point,along,mix:v.lerp,C:{},
+      seat:[.6,.47+dy,0],sc:[.62,.33+dy,0],top:[t,H,dz],LBJ:hub(.12,-.14,0),
+      damper:(p,q)=>links.push({a:p,b:q,name:'damper'}),spring(){},
+      tube(a,b,r,k,opts){links.push({a,b,r,name:opts.rs275});}});
+    const named=name=>links.filter(l=>l.name===name);
+    assert.deepEqual(named(front?'track control arm':'inner trailing arm')[0].a,[x,y,a]);
+    assert.deepEqual(named(front?'compression strut':'outer trailing arm')[0].a,[xo,y,b]);
+    assert.equal(named('brake hose').length,2);
+    if(!front){
+      assert.ok(b>a&&a>0&&xo>x);
+      assert.deepEqual(named('damper')[0].b,[t,H-.049,dz]);
+      assert.deepEqual(named('damper')[0].a,hub(.174,-.051,-.103));
+    }
+    assert.ok(links.every(({a,b})=>v.len(v.sub(a,b))>.001));
+  }
+});
