@@ -1451,3 +1451,105 @@ test('E30 clocking, senders and instrument stops agree with the printed scales',
   assert.ok(angles().every(Number.isFinite));
   assert.deepEqual(d.bm278.value.state,[0,20,0,11.7]);
 });
+
+test('Kaiser S14 leans right 30 degrees and pairs cylinders 1/4 and 2/3',()=>{
+  const {d,sink,faces}=worksAssembly('kaiser_3r'),head=faces['cylinder head'];
+  const centre=(ring,i)=>v.mul(ring.map(q=>q[i]).reduce(v.add),1/ring.length);
+  const axis=v.sub(centre(head.slice(-8),3),centre(head.slice(0,8),0));
+  assert.ok(Math.abs(Math.atan2(-axis[0],axis[1])-Math.PI/6)<1e-7);
+  assert.ok(Math.abs(axis[2])<1e-7);
+  cast(sink,d,true);
+  const paths=name=>d.flow111.filter(p=>p.tag===name).map(p=>p.path);
+  const intake=paths('intake runner'),exhaust=paths('primary'),legs=paths('secondary');
+  assert.equal(legs.length,2);
+  for(const [ports,end] of [[intake,-1],[exhaust,0]]){
+    assert.equal(ports.length,4);
+    ports.forEach((p,i)=>assert.ok(Math.abs(p.at(end)[2]-d.zc-(1.5-i)*.1)<1e-7));
+  }
+  assert.deepEqual(exhaust.map(p=>p.at(-1)),[legs[0][0],legs[1][0],legs[1][0],legs[0][0]]);
+  assert.deepEqual(legs.map(p=>p.at(-1)),d.E.ex);
+});
+
+test('Kaiser five-speed and rear axle flanges meet the prop and both half-shafts',()=>{
+  const {d,faces}=worksAssembly('kaiser_3r');
+  assert.equal(d.gears,5);
+  assert.equal(d.shafts.length,1);
+  assert.equal(d.drive.f,undefined);
+  const [shaft]=d.shafts;
+  assert.deepEqual(shaft.a,[0,d.y,d.end]);
+  assert.deepEqual(shaft.b,d.drive.r.nose);
+  assert.ok(Math.abs(d.input-d.end-.539)<1e-7);
+  const diff=faces['rear final drive'].flat();
+  for(const [i,target] of [[2,shaft.b],[0,[-d.drive.r.x,d.axleY,d.R]],[0,[d.drive.r.x,d.axleY,d.R]]]){
+    const ring=diff.filter(p=>Math.abs(p[i]-target[i])<1e-7);
+    assert.ok(ring.length>=12);
+    assert.ok(v.len(v.sub(v.mul(ring.reduce(v.add),1/ring.length),target))<1e-6);
+  }
+});
+
+test('Kaiser twin exhaust keeps two distinct legs below the prop and rear joints',()=>{
+  const {d,s,sink}=worksAssembly('kaiser_3r');
+  const route=new Function('cv3','ckCyl','ex43Geo',section('function sweep111(','const motor113=')+
+    section('function case267(','// E30 M3, FIA A-5327')+'return exhaust111;')(v,()=>{},()=>null);
+  const out={works110:d,rear:[]},tips=[.553,.476].map(x=>[x,.227,d.R-.989]);
+  route(sink,out,{tips,X:{r:.038,rT:.028}},s,d.R-1);
+  const {ends,runs,boxes}=out.exhaust;
+  assert.equal(boxes.length,3);
+  assert.ok(boxes[1][1]<boxes[2][0]);
+  assert.ok(runs.every(r=>r.r===.028));
+  const split=runs.findIndex(r=>v.len(v.sub(r[0],d.E.ex[1]))<1e-8);
+  assert.ok(split>0);
+  const lanes=[runs.slice(0,split),runs.slice(split)];
+  for(const [i,lane] of lanes.entries()){
+    assert.deepEqual(lane[0][0],d.E.ex[i]);
+    assert.deepEqual(lane.at(-1)[1],ends[1-i]);
+    for(const [x,y,z] of lane.flat()){
+      if(Math.abs(x)<.07)assert.ok(y+.028<d.axleY-.044);
+      if(Math.abs(z-d.R)<.075)assert.ok(y+.028<d.axleY-.048);
+    }
+  }
+  for(const p of lanes[0].flat())for(const q of lanes[1].flat())assert.ok(v.len(v.sub(p,q))>.056);
+});
+
+test('Kaiser front L-arms and both legs of each semi-trailing arm retain the beam pickups at bump and droop',()=>{
+  const [station,build]=new Function(section('function bmStation279(','function rsStation275(')+
+    'return [bmStation279,bmLinks279];')();
+  const point=(...xyz)=>xyz,along=(a,b,r)=>v.madd(a,v.norm(v.sub(b,a)),r);
+  for(const front of [true,false])for(const dy of [-.039,0,.046]){
+    const links=[],{x,xo,y,a,b,t,H,dz}=station(front);
+    const hub=(x,y,z)=>[.75-x,.31+y+dy,z];
+    build({front,i:front?0:2,z:0,qn:hub,q:hub,qb:point,along,mix:v.lerp,C:{},
+      seat:[.6,.47+dy,0],sc:[.62,.33+dy,0],top:[t,H,dz],LBJ:hub(.12,-.14,0),
+      damper:(p,q)=>links.push({a:p,b:q,name:'damper'}),spring(){},
+      tube(a,b,r,k,opts){links.push({a,b,r,name:opts.bm279});}});
+    const named=name=>links.filter(l=>l.name===name);
+    assert.deepEqual(named(front?'lower arm':'inner trailing arm')[0].a,[x,y,a]);
+    assert.deepEqual(named(front?'adjustable stay':'outer trailing arm')[0].a,[xo,y,b]);
+    assert.equal(named('brake hose').length,2);
+    if(!front){
+      assert.ok(b>a&&a>0&&xo>x);
+      assert.deepEqual(named('damper')[0].b,[t,H-.05,dz]);
+      assert.deepEqual(named('damper')[0].a,hub(.167,-.054,-.098));
+    }
+    assert.ok(links.every(({a,b})=>v.len(v.sub(a,b))>.001));
+  }
+});
+
+test('Kaiser axle inspection excludes the prop and restores both moving draw lists',()=>{
+  const prepare=new Function('b','m',section(' const axleIndices=b.bm279?', ' let detailCount=Infinity')+
+    'return axleIndices;');
+  function gear(){
+    const array=new Uint16Array([0,1,2,3,4,5,6,7,8,9,10,11]);
+    const geometry={index:{array},attributes:{position:{getZ:i=>i<6?1:-1}},
+      setDrawRange(start,n){this.visible=Array.from(array.slice(start,start+n));}};
+    const P=[{},{prop110:true},{spin:'prop'},{}].map((p,i)=>({...p,o:3*i,nv:3}));
+    return {mesh:{geometry},P,nv:array.length};
+  }
+  const m={mech:gear(),motion169:gear()};
+  const selectors=prepare({bm279:true},m);
+  assert.equal(selectors.length,2);
+  for(const [key,expected] of [['rear',[9,10,11]],['front',[0,1,2]],['drive',[0,1,2,3,4,5,6,7,8,9,10,11]]]){
+    selectors.forEach(select=>select(key));
+    for(const part of Object.values(m))assert.deepEqual(part.mesh.geometry.visible,expected);
+  }
+});
