@@ -1,11 +1,12 @@
-# Seed Rally 86 · Build 275
+# Seed Rally 86 · Build 276
 
-[Latest progress](https://github.com/kimaiden1408/seed-rally-86/tree/models/progress) · [Current round](src/round275/README.md) · [Build 275 Solo](src/round275/Seed-Rally-86-275-Bastion-Solo.html)
+[Latest progress](https://github.com/kimaiden1408/seed-rally-86/tree/models/progress) · [Current round](src/round276/README.md) · [Build 276 Solo](src/round276/Seed-Rally-86-276-Kaiser-Solo.html)
 
 Open the downloaded HTML file in a browser to play that round. The [public game](https://kimaiden1408.github.io/seed-rally-86/) follows a separate release schedule.
 
 | Build | What changed | Review | Play offline |
 |---|---|---|---|
+| [276 · Kaiser 3R](src/round276/README.md) | 1988 BMW M3 E30 Group A · Box wings, curved glazing, four round headlights, early rear lamps and fixed spoiler | [48 exterior views](src/round276/Kaiser-3R-276.html) | [Solo](src/round276/Seed-Rally-86-276-Kaiser-Solo.html) |
 | [275 · Bastion RS](src/round275/README.md) | 1993 Ford Escort RS Cosworth Group A · YB turbo, seven-speed gearbox, four-wheel drive, suspension and exhaust | [32 mechanical views](src/round275/Bastion-RS-275.html) | [Solo](src/round275/Seed-Rally-86-275-Bastion-Solo.html) |
 | [274 · Bastion RS](src/round274/README.md) | 1993 Ford Escort RS Cosworth Group A · K200 FMC dashboard, working LCD, switch banks, seats and cage | [36 cockpit views](src/round274/Bastion-RS-274.html) | [Solo](src/round274/Seed-Rally-86-274-Bastion-Solo.html) |
 | [273 · Bastion RS](src/round273/README.md) | 1993 Ford Escort RS Cosworth Group A · silhouette, pillars, glass, mirrors, lamp returns and both spoilers | [48 exterior views](src/round273/Bastion-RS-273.html) | [Solo](src/round273/Seed-Rally-86-273-Bastion-Solo.html) |

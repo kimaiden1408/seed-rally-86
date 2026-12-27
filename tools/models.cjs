@@ -111,7 +111,7 @@ function prepare({level,night,images,render,groupB,groupA,wrc,detail,damage,body
           const index=geo.index.array,used=new Uint8Array(size),p=attrs.position.array;
           let next=0;
           for(const g of geo.groups){
-            if(g.start!==next || g.count%3 || !m.material[g.materialIndex])throw Error(id+' crew draw range');
+            if(g.start!==next || g.count%3 || !(Array.isArray(m.material)?m.material[g.materialIndex]:m.material))throw Error(id+' crew draw range');
             next+=g.count;
           }
           if(next!==index.length||geo.groups.length>2)throw Error(id+' crew coverage');
@@ -369,10 +369,12 @@ function prepare({level,night,images,render,groupB,groupA,wrc,detail,damage,body
             if(tips.length!==2||tips[0][0]!==553||tips[1][0]!==476||tips.some(p=>p[1]!==227))
               throw Error(id+' twin exhaust');
             if(heads.length!==4||heads.some(l=>l.w||!l._fv?.length||
-                (Math.abs(l.p[0])<.5)!==(l.tint?.[2]===.23))||
+                mm(l.r)!==73||l.face!=='caH4'||l.tint?.[2]!==1.82)||
                 fog.length!==2||fog.some(l=>!l._fv?.length||!l.w||!!l.shield119===night)||
-                tails.length!==2||tails.some(l=>!l.cells.some(a=>a[1]==='rev'&&a[4]>.45))||
-                count(g,'wing pedestal')!==2||count(g,'mirror shell')!==2)
+                tails.length!==2||tails.some(l=>!l.cells.some(a=>a[1]==='rev'&&a[4]===0&&a[5]===1)||
+                  !l.cells.some(a=>a[0]==='tamb'&&a[4]===0&&a[5]===1))||
+                count(g,'wing pedestal')!==2||count(g,'mirror shell')!==2||
+                count(g,'kidney surround')!==2||count(g,'lamp socket')!==4)
               throw Error(id+' M3 lamp or body fit');
             summary.e30={...measured,forward300MM,outletsMM:tips};
           }else if(id==='bastion_rs'){
@@ -487,7 +489,14 @@ function prepare({level,night,images,render,groupB,groupA,wrc,detail,damage,body
       summary.shell=check.shell;
       summary.issues=check.issues;
       summary.render=check.render;
-      summary.authored=check.triangles;
+      // Buffered competition models report the worst road view separately
+      // from the complete authored meshes used by this inspection.
+      summary.authored=check.sourceTriangles??check.triangles;
+      if(check.roadHeadings){
+        if(check.roadHeadings.length!==32||!check.withinTriangleBudget||!check.withinDrawCallBudget)
+          throw Error(id+' road views outside budget');
+        summary.roadPeak=check.triangles;
+      }
       summary.untagged=check.submeshes.reduce((n,row)=>n+row.untagged,0);
       const cockpit=r.root.getObjectByName('InteriorMesh').geometry;
       if (summary.authored!==summary.exterior+cockpit.attributes.position.count/3)
@@ -1367,7 +1376,7 @@ function prepare({level,night,images,render,groupB,groupA,wrc,detail,damage,body
         const {summary:q,image}=await page.evaluate(data=>captureCar(data),{...item,num,total:list.length});
         failures.push(...q.failures); delete q.failures;
         report.push(q);
-        if (q.bad || q.collapsed || q.shell.nonManifoldEdges || q.shell.windingConflicts || q.meshes!==3 || !q.exterior || (!night && q.exterior>item.before))
+        if (q.bad || q.collapsed || q.shell.nonManifoldEdges || q.shell.windingConflicts || q.meshes!==3 || !q.exterior || (!night && (q.roadPeak??q.exterior)>item.before))
           failures.push({id:q.id,bad:q.bad,collapsed:q.collapsed,meshes:q.meshes,triangles:q.exterior,shell:q.shell});
         if (image) fs.writeFileSync(path.join(out,(detail||carId?item.id:cls)+'.jpg'),Buffer.from(image,'base64'));
         console.log(item.id,q.exterior,q.bad,q.collapsed);

@@ -10,12 +10,13 @@ function part(a,b) {
   assert.ok(start>=0 && end>start,a);
   return html.slice(start,end);
 }
-const {ends114,rsRoll272,rsLens272,cpRoll269,cars,designs,fit,A116,cockpit116,lens113,outline114,cp9aTail122,lampSegments,clipConvex,rallyLamp123,LAMP_KIND,f2BendAt}=new Function([
+const {mWidth276,mSection276,mCrown276,ends114,rsRoll272,rsLens272,cpRoll269,cars,designs,fit,A116,cockpit116,lens113,outline114,cp9aTail122,lampSegments,clipConvex,rallyLamp123,LAMP_KIND,f2BendAt}=new Function([
   part('<script id="sr86core">','</script>').slice('<script id="sr86core">'.length),
   part('const ckLerp =','\n'),
   part('const mm110 =','\n'),
   part('const gaRib =','const GA_BUDGET ='),
   part('function ckFitDesign(', '// ---------- the running gear'),
+  part('function mWidth276(', '// Boreham Escort. The pressed'),
   part('const GA113 =','const GB107 ='),
   part('function section108(','function groupB108('),
   part('const lens113 =','const lens108 ='),
@@ -27,7 +28,7 @@ const {ends114,rsRoll272,rsLens272,cpRoll269,cars,designs,fit,A116,cockpit116,le
   part('function lampSegments(', 'const LAMP_K ='),
   part('function lamp37Faces(', 'const lamp37Big'),
   part('const cockpit116=','function instruments107('),
-  'return {ends114,rsRoll272,rsLens272,cpRoll269,cars:CARS_A,designs:GA_CARS,fit:s=>groupA113(s,ckFitDesign(GA_CARS[s.id],s)),A116,cockpit116,lens113,outline114,cp9aTail122,lampSegments,clipConvex,rallyLamp123,LAMP_KIND,f2BendAt};'
+  'return {mWidth276,mSection276,mCrown276,ends114,rsRoll272,rsLens272,cpRoll269,cars:CARS_A,designs:GA_CARS,fit:s=>groupA113(s,ckFitDesign(GA_CARS[s.id],s)),A116,cockpit116,lens113,outline114,cp9aTail122,lampSegments,clipConvex,rallyLamp123,LAMP_KIND,f2BendAt};'
 ].join('\n'))();
 
 test('Each Group A fit uses its own body, glass, lamps, instruments and reference set',()=>{
@@ -300,14 +301,58 @@ test('E30 uses the A-5327 overhangs, two-door glass, fixed bridge and five-arm w
   assert.equal(d.exhaust.twin,.077);
 });
 
-test('E30 rear lenses separate the upper reversing and amber units from the lower red band',()=>{
+test('E30 early rear lights have full-height clear and amber ends with an inset reflector',()=>{
   const cells=lens113.kaiser_3r;
   const at=(x,y)=>cells.filter(([,,l,r,b,t])=>x>l&&x<r&&y>b&&y<t).map(([k,f])=>[k,f]);
-  assert.deepEqual(at(.125,.75),[['rev','rev']]);
+  for(const h of [.04,.25,.75,.96]){
+    assert.deepEqual(at(.125,h),[['rev','rev']]);
+    assert.deepEqual(at(.83,h),[['tamb','none']]);
+    for(const x of [.24,.7])assert.deepEqual(at(x,h),[['tred','tail']]);
+  }
   assert.deepEqual(at(.48,.75),[['tred','tail']]);
-  assert.deepEqual(at(.83,.75),[['tamb','none']]);
   assert.deepEqual(at(.48,.25),[['tref','none']]);
-  for(const x of [.13,.85])assert.deepEqual(at(x,.25),[['tred','tail']]);
+  for(let i=0;i<100;i++)for(const y of [.25,.75])assert.equal(at((i+.5)/100,y).length,1);
+});
+
+test('E30 box wings reach FIA A-5327 width ahead of the rear hub and taper at both returns',()=>{
+  const d=fit(cars.find(s=>s.id==='kaiser_3r')),w=d.flareHW;
+  for(const [z,mm] of [[1.28275,1662],[-1.28275,1661],[-.98275,1680]]){
+    assert.equal(Math.round(2000*mWidth276(z,w)),mm);
+  }
+  for(let i=-2192;i<=1982;i++){
+    const z=i*.001,wide=mWidth276(z,w);
+    assert.ok(wide<=.84&&wide>.735);
+    for(const arch of [null,.643]){
+      const P=Array.from({length:8},()=>[.787,.848]);
+      P[1][1]=.244;P[2][1]=.307;
+      mSection276(P,z,arch,w);
+      assert.equal(P[4][0],wide);
+      assert.ok(P.slice(2).every((p,k)=>p[1]>P[k+1][1]));
+    }
+  }
+  for(const z of [1.98,-2.19,0])assert.ok(mWidth276(z,w)<.8);
+});
+
+test('Kaiser glass and seals share the bow between the raised rear deck and bonnet',()=>{
+  const d=fit(cars.find(s=>s.id==='kaiser_3r')),rows=d.sail276;
+  const centre=([z,,,w,h,,c],u)=>mCrown276(z,w,h,c,u,0);
+  assert.equal(Math.max(...rows.map(row=>centre(row,0)[1])),d.fit.H);
+  for(const [i,r] of rows.entries()){
+    const [z,,,w,h,,c]=r;
+    assert.deepEqual(centre(r,1),[w,h,z]);
+    assert.deepEqual(centre(r,-1),[-w,h,z]);
+    for(let j=0;j<=9;j++){
+      const p=centre(r,j/9);
+      assert.ok(p[1]>=h-1e-9&&p[1]<=c+1e-9);
+      if(i)assert.ok(centre(rows[i-1],j/9)[2]>p[2]);
+    }
+  }
+  assert.ok(centre(rows[0],0)[2]-rows[0][0]>.11);
+  assert.ok(centre(rows.at(-2),0)[2]-rows.at(-2)[0]<-.06);
+  assert.ok(d.hatchGlass.every(z=>rows.some(q=>q[0]===z)));
+  const quarter=d.windows[2].pts;
+  const corner=quarter.reduce((p,q)=>p[0]<q[0]?p:q);
+  assert.ok(corner[1]>Math.min(...quarter.map(q=>q[1]))+.045);
 });
 
 test('RNN14 sits between the two A-5427 overhangs and wears eight-arm wheels',()=>{
