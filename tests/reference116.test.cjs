@@ -10,7 +10,7 @@ function part(a,b) {
   assert.ok(start>=0 && end>start,a);
   return html.slice(start,end);
 }
-const {cpRoll269,cars,designs,fit,A116,cockpit116,lens113,outline114,cp9aTail122,lampSegments,clipConvex,rallyLamp123,LAMP_KIND,f2BendAt}=new Function([
+const {rsRoll272,rsLens272,cpRoll269,cars,designs,fit,A116,cockpit116,lens113,outline114,cp9aTail122,lampSegments,clipConvex,rallyLamp123,LAMP_KIND,f2BendAt}=new Function([
   part('<script id="sr86core">','</script>').slice('<script id="sr86core">'.length),
   part('const ckLerp =','\n'),
   part('const mm110 =','\n'),
@@ -27,7 +27,7 @@ const {cpRoll269,cars,designs,fit,A116,cockpit116,lens113,outline114,cp9aTail122
   part('function lampSegments(', 'const LAMP_K ='),
   part('function lamp37Faces(', 'const lamp37Big'),
   part('const cockpit116=','function instruments107('),
-  'return {cpRoll269,cars:CARS_A,designs:GA_CARS,fit:s=>groupA113(s,ckFitDesign(GA_CARS[s.id],s)),A116,cockpit116,lens113,outline114,cp9aTail122,lampSegments,clipConvex,rallyLamp123,LAMP_KIND,f2BendAt};'
+  'return {rsRoll272,rsLens272,cpRoll269,cars:CARS_A,designs:GA_CARS,fit:s=>groupA113(s,ckFitDesign(GA_CARS[s.id],s)),A116,cockpit116,lens113,outline114,cp9aTail122,lampSegments,clipConvex,rallyLamp123,LAMP_KIND,f2BendAt};'
 ].join('\n'))();
 
 test('Each Group A fit uses its own body, glass, lamps, instruments and reference set',()=>{
@@ -464,12 +464,12 @@ test('A-5480 §209 retains the unequal overhangs, GC8 wheelbase and equal axle w
     (!k||a[k-1][0]>z)&&x>w&&w>0&&h<=i&&i<=j&&Math.abs(y-h)<.025));
 });
 
-for(const [id,model] of [['acrobat_2t','GC8'],['katana_evo','CP9A']]){
+for(const [id,model] of [['acrobat_2t','GC8'],['katana_evo','CP9A'],['bastion_rs','Escort']]){
   test(model+' door panes stay inside the seal and both screens share the outer roof sections',()=>{
     const d=fit(cars.find(s=>s.id===id));
     const [seal,...panes]=d.windows.map(w=>w.pts);
     const roof=d.ribs.filter(r=>r.r!=null);
-    const stations=(d.sail259||d.sail268).map(r=>r[0]);
+    const stations=(d.sail259||d.sail268||d.sail272).map(r=>r[0]);
     for(const z of [roof[0].z,roof.at(-1).z,...d.hatchGlass])assert.ok(stations.includes(z));
     for(const pane of panes)for(let j=0;j<pane.length;j++){
       const [x,y]=pane[j],[a,b]=pane[(j+1)%pane.length];
@@ -611,10 +611,10 @@ const gcScreens=new Function(
   'return {rail:gcRail265,bridge:stRoof262}'
 )();
 function gcRows(d,zOff){
-  return (d.sail259||d.sail268).map(([z,,,x,y,,h])=>{
+  return (d.sail259||d.sail268||d.sail272).map(([z,,,x,y,,h])=>{
     const p=[];
     p[9]=[x,y];p[11]=[0,h];
-    return [z,gcScreens.rail(p,z+zOff,zOff,d.sail268?cpSection.glass:undefined)];
+    return [z,gcScreens.rail(p,z+zOff,zOff,d.sail268?cpSection.glass:d.sail272?rsSection.glass:undefined)];
   });
 }
 
@@ -643,6 +643,7 @@ test('GC8 wraparound screens land on the pillars and turn smoothly through the r
 
 for(const [model,id,off,header,minLength,maxGap,anchor] of [
   ['GC8','acrobat_2t',-.1638,.155,.46,.005,'// Start near the parked spindles.'],
+  ['Escort','bastion_rs',-.15306,.119,.46,.0055,'Object.assign(wsInfo,{zBase:zOff+.944'],
   ['CP9A','katana_evo',-.2761,.129,.44,.0055,'Object.assign(wsInfo,{zBase:zOff+.927']
 ]){
   test(model+' wipers track the swept glass from their parked positions to the stops',()=>{
@@ -778,5 +779,60 @@ test('CP9A lenses wrap into the front and rear wings and crown above the bulb',(
     assert.ok(at(0,0)-at(tip,0)>.16);
     for(const x of [0,.1,.2])assert.ok(2*at(x,0)>at(x,.055)+at(x,-.055));
     for(let j=1;j<=16;j++)assert.ok(at(tip*j/16,0)<at(tip*(j-1)/16,0));
+  }
+});
+
+const rsSection=new Function(part('function rsSection272(', 'function cpSection268(')+
+  'return {body:rsSection272,glass:rsCrown272}')();
+
+test('Escort cowl, roof and hatch stay continuous from the glass centre to both posts',()=>{
+  const d=fit(cars.find(s=>s.id==='bastion_rs')),off=-.15306;
+  const rows=gcRows(d,off),bow=new Map();
+  for(let i=0;i<rows.length;i++){
+    const [z,r]=rows[i],[,,,x,y,,h]=d.sail272[i];
+    assert.equal(r.length,19);
+    assert.deepEqual(r[0],[x,y,z+off]);
+    assert.deepEqual(r[18],[-x,y,z+off]);
+    assert.equal(r[9][1],h);
+    if(i)assert.ok(r.every((p,j)=>p[2]<rows[i-1][1][j][2]));
+    bow.set(z,Math.round((r[9][2]-r[0][2])*1000));
+  }
+  assert.deepEqual([.865,.119,-1.106,-1.653].map(z=>bow.get(z)),[147,-28,-58,-112]);
+  assert.equal(Math.max(...rows.map(([,r])=>r[9][1])),d.fit.H);
+});
+
+test('Escort flanks widen at the wheels and tuck in under the hatch and nose',()=>{
+  const d=fit(cars.find(s=>s.id==='bastion_rs'));
+  const at=(z,h=null)=>{
+    const p=[[0,.24],[.7,.24],[.79,.28],[],[],[],[.806,.879],[]];
+    rsSection.body(p,z,h,d.flareHW);
+    assert.ok(p.slice(3).every((v,i)=>v[1]>p[i+2][1]));
+    return p;
+  };
+  for(const sign of [-1,1]){
+    const a=at(sign*1.2755,.704);
+    assert.equal(a[1][1],a[0][1]);
+    assert.ok(a[4][0]>at(0)[4][0]+.018);
+    assert.ok(a[4][0]<d.flareHW[sign>0?0:1]);
+    assert.ok(at(sign*1.99)[4][0]<at(0)[4][0]-.06);
+  }
+});
+
+test('Escort bumper returns recede smoothly and both lamp covers follow the wings',()=>{
+  for(const rear of [false,true]){
+    for(const d of [-.122,-.04,0]){
+      const z=Array.from({length:33},(_,i)=>rsRoll272(i/32,rear,d));
+      assert.equal(z[0],0);
+      assert.equal(z.at(-1),(rear?.281:.24)+d);
+      for(let j=2;j<z.length;j++)assert.ok(z[j]-z[j-1]>z[j-1]-z[j-2]);
+    }
+    const l=rsLens272(-1,rear),r=rsLens272(1,rear);
+    const at=(x,h)=>f2BendAt(r.bend,x,h);
+    assert.ok(at(0,0)-at(r.w/2,0)>(rear?.14:.045));
+    for(const u of [-.25,0,.25]){
+      const x=r.w*u;
+      assert.ok(2*at(x,0)>at(x,.048)+at(x,-.048));
+      assert.ok(Math.abs(at(x,.03)-f2BendAt(l.bend,-x,.03))<1e-8);
+    }
   }
 });

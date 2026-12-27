@@ -850,6 +850,16 @@ test('GC8 cooler mouth and rear plate well roll into the bumper skins on both si
   }
 });
 
+const drawFrontBeam=new Function('D','zf','bfY','beam',section('const setback=D.', 'beam(zr+.065'));
+
+test('The Escort front beam sits behind the deep intake without moving the standard beam',()=>{
+  for(const [D,depth] of [[{sail272:true},.098],[{},.005]]){
+    const beams=[];
+    drawFrontBeam(D,2,.415,(...args)=>beams.push(args));
+    assert.deepEqual(beams,[[2-depth,2-depth-.06,.415,true]]);
+  }
+});
+
 test('The GC8 front beam clears the recessed grille and both bumper covers use their own rake',()=>{
   const D={gb107:'acrobat_2t',sail259:true},c={D,zOff:0,zf:2,zr:-2};
   const skinRake=skin.acrobat_2t.apronRake;
@@ -857,8 +867,7 @@ test('The GC8 front beam clears the recessed grille and both bumper covers use t
   assert.equal(rake(c,-2.09),skinRake[1]);
   assert.equal(rake(c,2),skin.acrobat_2t.sweep[0]);
   let face;
-  const draw=new Function('D','zf','bfY','beam',section('const setback=D.sail259?', 'beam(zr+.065'));
-  draw(D,c.zf,.415,z=>{face=z;});
+  drawFrontBeam(D,c.zf,.415,z=>{face=z;});
   const back=[];
   const sink={begin(){},end(){},quad(...pts){
     for(const [x,y,z] of pts.slice(0,4)){
