@@ -242,9 +242,11 @@ function prepare({level,night,images,render,groupB,groupA,wrc,detail,damage,body
         if(!r.trip109 || 2+r.I.g35.length!==expected)throw Error(id+' incomplete instrument set');
         readTrip109(r.trip109,12340,480,25,0);
         if(r.trip109.x!==12.34||r.trip109.y!==90||r.trip109.z!==480)throw Error(id+' trip readings');
-        const inks=new Set();
+        const e30=id==='kaiser_3r',inks=new Set();
         for(let i=0;i<mesh.attributes.aDial.count;i++) inks.add(mesh.attributes.aDial.getZ(i));
-        if(![13,15,16].every(d=>inks.has(d)))throw Error(id+' missing printed panel or trip display');
+        // Kaiser uses separate channels for the two Halda windows, printed fascia and warning lamps.
+        const requiredInks=e30?[71,80,81]:[13,15,16];
+        if(!requiredInks.every(d=>inks.has(d)))throw Error(id+' missing printed panel or trip display');
         const wheel=crewGeo.attributes.skinIndex, wi=r.root.getObjectByName('CrewMesh').skeleton.bones.indexOf(r.I.wheel);
         let wheelFaces=0;
         for(let i=0;i<crewGeo.index.count;i+=3)if(wheel.getX(crewGeo.index.getX(i))===wi)wheelFaces++;
@@ -309,7 +311,7 @@ function prepare({level,night,images,render,groupB,groupA,wrc,detail,damage,body
           if(summary.lengthMM!==4410||summary.widthMM!==1745||summary.roofMM!==1300||
              Math.round(summary.wheelbase*1000)!==2525)throw Error(id+' ST185 envelope');
         }
-        const e30=id==='kaiser_3r',n14=id==='ronin_tx',bg=id==='hiryu_18t';
+        const n14=id==='ronin_tx',bg=id==='hiryu_18t';
         if(id==='veloce_hr'||id==='katana_evo'||id==='bastion_rs'||e30||n14||bg){
           // A-5448, A-5585, A-5466, A-5327, A-5427 and A-5473 §202–209. Read both axle stations on the built
           // lips so an accidentally uniform flare width is caught.
@@ -435,13 +437,15 @@ function prepare({level,night,images,render,groupB,groupA,wrc,detail,damage,body
             tailMM:tails.map(l=>mm(l.p)),stopMM:mm(stop[0].p)};
         }
         const dials=[r.I.tach,r.I.boost,...r.I.g35.map(g=>g.bone)];
-        const rig={I:r.I,speedo:r.speedo};
+        const rig={I:r.I,speedo:r.speedo,bmDash278:r.bmDash278};
+        if(e30 && (!rig.bmDash278||r.speedo||summary.gauges.join()!=='10,23,24,25,26,27'))throw Error(id+' Prodrive cluster and trip');
         const read=c=>{
           animateInterior(rig,c,s,0.2,false,false);
           return dials.map(d=>d.rotation.z);
         };
-        const rest=read({u:0,rpm:0,boost:0,es:{Tc:50}});
-        const run=read({u:150/3.6,rpm:5000,lastThr:1,boost:0.7,es:{Tc:100}});
+        const rest=read({u:0,rpm:0,boost:0,es:{Tc:50},fuelFraction:0});
+        const run=read({u:150/3.6,rpm:5000,lastThr:1,boost:0.7,es:{Tc:100},fuelFraction:.75});
+        if(e30 && Math.abs(run[0]-138*Math.PI/180)>1e-5)throw Error(id+' tachometer sweep');
         if(run.some((n,j)=>!Number.isFinite(n)||Math.abs(n-rest[j])<1e-6)) throw Error(id+' unresponsive dial');
         const auxSpeed=r.I.g35.findIndex(g=>g.dial===14);
         if(auxSpeed>=0 && Math.abs(run[auxSpeed+2]+Math.PI*0.375)>1e-5)throw Error(id+' supplementary speed indication');

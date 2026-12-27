@@ -1406,3 +1406,48 @@ test('Bastion strut stays and both legs of each semi-trailing arm retain the bea
     assert.ok(links.every(({a,b})=>v.len(v.sub(a,b))>.001));
   }
 });
+
+test('Kaiser alone uses the eight analogue instruments, wheel and cage of EDZ 4364',()=>{
+  for(const s of cars){
+    const c=fit(s,{track:s.track,ribs:[{r:1.32,z:0}],aero:[]}).cockpit;
+    const bm=s.id==='kaiser_3r',p=profile[s.id];
+    assert.equal(c.parts==='kaiserCab',bm);
+    assert.equal(c.cage==='bm278',bm);
+    assert.equal(p.wheelCut==='bm278',bm);
+    if(!bm)continue;
+    assert.equal(c.speedo,0);
+    assert.equal(c.cluster,true);
+    assert.equal(p.wheel[0],175);
+    assert.equal(p.gauges.length,8);
+    assert.equal(p.gauges[0][1],0);
+    for(const [j,[,x,y,r]] of p.gauges.entries()){
+      for(const [,u,w,b] of p.gauges.slice(j+1))
+        assert.ok(Math.hypot(x-u,y-w)>r+b+5,'overlapping bezels');
+    }
+    assert.ok(c.hbAt[1][1]<c.leverAt[1][1]);
+  }
+});
+
+test('E30 clocking, senders and instrument stops agree with the printed scales',()=>{
+  const [tach,small,read,faces]=new Function('clamp','smooth',section('function bmAngle278(','function bmPrint278(')+
+    'return [bmAngle278,bmSmall278,bmRead278,bmAux278]')((x,a,b)=>Math.min(b,Math.max(a,x)),(a,b,v)=>v>=b?1:0);
+  assert.deepEqual(faces.map(v=>v[0]),profile.kaiser_3r.gauges.slice(1).map(v=>v[0]));
+  assert.equal(tach(-15),tach(0));
+  assert.equal(tach(9400),tach(9000));
+  assert.equal(tach(4000),Math.PI);
+  assert.ok(tach(8000)>0&&tach(8500)<0);
+  for(let i=1;i<=90;i++)assert.ok(tach(i*100)<tach((i-1)*100));
+  assert.ok(tach(4000)-tach(5000)>tach(0)-tach(4000));
+  const bone=()=>({rotation:{z:0}}),d={bm278:{value:{set(...v){this.state=v}}}};
+  const I={tach:bone(),boost:bone(),g35:faces.slice(1).map(([dial])=>({dial,bone:bone()}))};
+  const angles=()=>[I.boost,...I.g35.map(g=>g.bone)].map(b=>b.rotation.z);
+  read(I,d,8100,80,{oilP:4,oilT:100,diffT:80,fuelPressure:2.5,volts:12,fuelFraction:.5},1);
+  assert.equal(I.tach.rotation.z,tach(8100));
+  assert.deepEqual(angles(),Array(7).fill(0));
+  read(I,d,8300,106,{oilP:0,volts:0,fuelPressure:0,fuelFraction:0},1);
+  assert.deepEqual(d.bm278.value.state,[8300,106,0,0]);
+  for(const i of [0,3,5,6])assert.equal(angles()[i],small(0,0,1));
+  read(I,d,0,20,{},1);
+  assert.ok(angles().every(Number.isFinite));
+  assert.deepEqual(d.bm278.value.state,[0,20,0,11.7]);
+});

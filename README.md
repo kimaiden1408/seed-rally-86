@@ -1,11 +1,12 @@
-# Seed Rally 86 · Build 277
+# Seed Rally 86 · Build 278
 
-[Latest progress](https://github.com/kimaiden1408/seed-rally-86/tree/models/progress) · [Current round](src/round277/README.md) · [Build 277 Solo](src/round277/Seed-Rally-86-277-Kaiser-Solo.html)
+[Latest progress](https://github.com/kimaiden1408/seed-rally-86/tree/models/progress) · [Current round](src/round278/README.md) · [Build 278 Solo](src/round278/Seed-Rally-86-278-Kaiser-Solo.html)
 
 Open the downloaded HTML file in a browser to play that round. The [public game](https://kimaiden1408.github.io/seed-rally-86/) follows a separate release schedule.
 
 | Build | What changed | Review | Play offline |
 |---|---|---|---|
+| [278 · Kaiser 3R](src/round278/README.md) | E30 M3 Group A · Prodrive cockpit, Stack instruments, Halda computer, switch panels, seats and cage | [36 cockpit views](src/round278/Kaiser-3R-278.html) | [Solo](src/round278/Seed-Rally-86-278-Kaiser-Solo.html) |
 | [277 · Kaiser 3R](src/round277/README.md) | E30 M3 Group A · Revised wing profiles, pillars, glazing, four-lamp grille and rear valance | [52 exterior views](src/round277/Kaiser-3R-277.html) | [Solo](src/round277/Seed-Rally-86-277-Kaiser-Solo.html) |
 | [276 · Kaiser 3R](src/round276/README.md) | 1988 BMW M3 E30 Group A · Box wings, curved glazing, four round headlights, early rear lamps and fixed spoiler | [48 exterior views](src/round276/Kaiser-3R-276.html) | [Solo](src/round276/Seed-Rally-86-276-Kaiser-Solo.html) |
 | [275 · Bastion RS](src/round275/README.md) | 1993 Ford Escort RS Cosworth Group A · YB turbo, seven-speed gearbox, four-wheel drive, suspension and exhaust | [32 mechanical views](src/round275/Bastion-RS-275.html) | [Solo](src/round275/Seed-Rally-86-275-Bastion-Solo.html) |
