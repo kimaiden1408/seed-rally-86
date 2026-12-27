@@ -1,11 +1,12 @@
-# Seed Rally 86 · Build 272
+# Seed Rally 86 · Build 273
 
-[Latest progress](https://github.com/kimaiden1408/seed-rally-86/tree/models/progress) · [Current round](src/round272/README.md) · [Build 272 Solo](src/round272/Seed-Rally-86-272-Bastion-Solo.html)
+[Latest progress](https://github.com/kimaiden1408/seed-rally-86/tree/models/progress) · [Current round](src/round273/README.md) · [Build 273 Solo](src/round273/Seed-Rally-86-273-Bastion-Solo.html)
 
 Open the downloaded HTML file in a browser to play that round. The [public game](https://kimaiden1408.github.io/seed-rally-86/) follows a separate release schedule.
 
 | Build | What changed | Review | Play offline |
 |---|---|---|---|
+| [273 · Bastion RS](src/round273/README.md) | 1993 Ford Escort RS Cosworth Group A · silhouette, pillars, glass, mirrors, lamp returns and both spoilers | [48 exterior views](src/round273/Bastion-RS-273.html) | [Solo](src/round273/Seed-Rally-86-273-Bastion-Solo.html) |
 | [272 · Bastion RS](src/round272/README.md) | 1993 Ford Escort RS Cosworth Group A · body, glass, twin spoilers, lights and bumpers | [40 exterior views](src/round272/Bastion-RS-272.html) | [Solo](src/round272/Seed-Rally-86-272-Bastion-Solo.html) |
 | [271 · Katana Evo](src/round271/README.md) | 1998 Mitsubishi Lancer Evolution V Group A · 4G63, gearbox, four-wheel drive, suspension and exhaust | [30 mechanical views](src/round271/Katana-Evo-271.html) | [Solo](src/round271/Seed-Rally-86-271-Katana-Solo.html) |
 | [270 · Katana Evo](src/round270/README.md) | 1998 Mitsubishi Lancer Evolution V Group A · dashboard, instruments, wheel, controls, seats and cage | [30 cockpit views](src/round270/Katana-Evo-270.html) | [Solo](src/round270/Seed-Rally-86-270-Katana-Solo.html) |

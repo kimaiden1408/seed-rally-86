@@ -10,7 +10,7 @@ function part(a,b) {
   assert.ok(start>=0 && end>start,a);
   return html.slice(start,end);
 }
-const {rsRoll272,rsLens272,cpRoll269,cars,designs,fit,A116,cockpit116,lens113,outline114,cp9aTail122,lampSegments,clipConvex,rallyLamp123,LAMP_KIND,f2BendAt}=new Function([
+const {ends114,rsRoll272,rsLens272,cpRoll269,cars,designs,fit,A116,cockpit116,lens113,outline114,cp9aTail122,lampSegments,clipConvex,rallyLamp123,LAMP_KIND,f2BendAt}=new Function([
   part('<script id="sr86core">','</script>').slice('<script id="sr86core">'.length),
   part('const ckLerp =','\n'),
   part('const mm110 =','\n'),
@@ -27,7 +27,7 @@ const {rsRoll272,rsLens272,cpRoll269,cars,designs,fit,A116,cockpit116,lens113,ou
   part('function lampSegments(', 'const LAMP_K ='),
   part('function lamp37Faces(', 'const lamp37Big'),
   part('const cockpit116=','function instruments107('),
-  'return {rsRoll272,rsLens272,cpRoll269,cars:CARS_A,designs:GA_CARS,fit:s=>groupA113(s,ckFitDesign(GA_CARS[s.id],s)),A116,cockpit116,lens113,outline114,cp9aTail122,lampSegments,clipConvex,rallyLamp123,LAMP_KIND,f2BendAt};'
+  'return {ends114,rsRoll272,rsLens272,cpRoll269,cars:CARS_A,designs:GA_CARS,fit:s=>groupA113(s,ckFitDesign(GA_CARS[s.id],s)),A116,cockpit116,lens113,outline114,cp9aTail122,lampSegments,clipConvex,rallyLamp123,LAMP_KIND,f2BendAt};'
 ].join('\n'))();
 
 test('Each Group A fit uses its own body, glass, lamps, instruments and reference set',()=>{
@@ -797,7 +797,7 @@ test('Escort cowl, roof and hatch stay continuous from the glass centre to both 
     if(i)assert.ok(r.every((p,j)=>p[2]<rows[i-1][1][j][2]));
     bow.set(z,Math.round((r[9][2]-r[0][2])*1000));
   }
-  assert.deepEqual([.865,.119,-1.106,-1.653].map(z=>bow.get(z)),[147,-28,-58,-112]);
+  assert.deepEqual([.865,.119,-1.106,-1.653].map(z=>bow.get(z)),[147,24,-58,-112]);
   assert.equal(Math.max(...rows.map(([,r])=>r[9][1])),d.fit.H);
 });
 
@@ -814,7 +814,14 @@ test('Escort flanks widen at the wheels and tuck in under the hatch and nose',()
     assert.equal(a[1][1],a[0][1]);
     assert.ok(a[4][0]>at(0)[4][0]+.018);
     assert.ok(a[4][0]<d.flareHW[sign>0?0:1]);
-    assert.ok(at(sign*1.99)[4][0]<at(0)[4][0]-.06);
+    // Measure the corner after the final squeeze beneath the lamp
+    // and bumper, as it appears on the assembled body.
+    const z=sign*1.99;
+    const p=[3,4,5].flatMap(i=>[...at(z)[i],z]);
+    const before=p[3];
+    ends114({parts:[{kind:'shell',start:0,end:1}],p},d,d.ribs[0].z,d.ribs.at(-1).z);
+    assert.ok(p[3]<before&&p[3]<at(0)[4][0]-.06);
+    assert.ok(Math.abs(p[5])<Math.abs(z));
   }
 });
 
@@ -828,11 +835,75 @@ test('Escort bumper returns recede smoothly and both lamp covers follow the wing
     }
     const l=rsLens272(-1,rear),r=rsLens272(1,rear);
     const at=(x,h)=>f2BendAt(r.bend,x,h);
-    assert.ok(at(0,0)-at(r.w/2,0)>(rear?.14:.045));
+    // K200 FMC side views show a short return with an upright outer edge.
+    const wrap=at(0,0)-at(r.w/2,0);
+    assert.ok(rear ? wrap>.1&&wrap<.119 : wrap>.06&&wrap<.09);
     for(const u of [-.25,0,.25]){
       const x=r.w*u;
       assert.ok(2*at(x,0)>at(x,.048)+at(x,-.048));
       assert.ok(Math.abs(at(x,.03)-f2BendAt(l.bend,-x,.03))<1e-8);
     }
+  }
+});
+
+test('Escort door glass clears the painted B-pillar and rear window with a tapered rear channel',()=>{
+  const d=fit(cars.find(s=>s.id==='bastion_rs'));
+  const [seal,front,rear]=d.windows.map(p=>p.pts);
+  const spans=(pts,h)=>{
+    const hits=[];
+    for(let i=0;i<pts.length;i++){
+      const [x,y]=pts[i],[u,v]=pts[(i+1)%pts.length];
+      if((h>y)!==(h>v))hits.push(x+(u-x)*(h-y)/(v-y));
+    }
+    return hits.sort((a,b)=>a-b);
+  };
+  for(const y of [.981,1.1,1.26,1.293]){
+    const cuts=spans(seal,y),[,,b]=cuts;
+    const [z]=spans(front,y),[,side]=spans(rear,y);
+    assert.equal(cuts.length,4);
+    const post=b-cuts[1],channel=z-b,bead=cuts[1]-side;
+    assert.ok(post>.065&&post<.088);
+    assert.ok(channel>.055&&channel<.077);
+    assert.ok(bead>.018&&bead<.033);
+    assert.ok(side<d.shut[1]&&d.shut[1]<z);
+  }
+  const opening=h=>spans(rear,h)[0];
+  assert.ok(opening(.984)<-1.425);
+  assert.ok(opening(1.28)>-.94);
+  assert.ok(opening(1.1)<opening(1.2));
+});
+
+test('Escort retains a slightly lower rear arch and an amber return over the red tail light',()=>{
+  const d=fit(cars.find(s=>s.id==='bastion_rs')),a=d.wheelArch;
+  assert.deepEqual([a.cy+a.r,a.cyR+a.r].map(x=>Math.round(x*1000)),[712,678]);
+  const lens=rsLens272(1,true);
+  const edge=h=>Math.max(...outline114.bastion_rs.tail.filter(([,v])=>v>=h).map(([u])=>u));
+  const side=u=>f2BendAt(lens.bend,lens.w*u/100,0);
+  assert.ok(side(edge(26))-side(edge(-38))<.027);
+  assert.ok(lens.y-lens.h/2>.625);
+  assert.ok(lens.y+lens.h/2>.82);
+  assert.ok(lens113.bastion_rs.some(([k,,a,b])=>k==='tamb'&&a<.4&&b===1));
+});
+
+test('Escort mirror bead is a closed outward-facing surface on both doors',()=>{
+  const draw=new Function('CK74','ckCyl',part('function rsMirror273(', 'function cpMirror269(')+
+    'return rsMirror273;')({mirror:[]},()=>{});
+  for(const sd of [-1,1]){
+    const edges=new Map(),triangles=[];
+    const mesh={begin(){},end(){},tri(a,b,c){triangles.push([a,b,c]);},
+      quad(a,b,c,d){this.tri(a,b,c);this.tri(a,c,d);}};
+    draw(mesh,{begin(){},quad(){},end(){}},sd,.529,.8,.88,{base:[]},[]);
+    let volume=0;
+    for(const [a,b,c] of triangles){
+      for(const [p,q] of [[a,b],[b,c],[c,a]]){
+        const key=p+'|'+q;
+        assert.notEqual(p.join(),q.join());
+        assert.ok(!edges.has(key),'duplicate directed edge');
+        edges.set(key,q+'|'+p);
+      }
+      volume+=a[0]*(b[1]*c[2]-c[1]*b[2])+a[1]*(b[2]*c[0]-c[2]*b[0])+a[2]*(b[0]*c[1]-c[0]*b[1]);
+    }
+    assert.ok(volume>0);
+    for(const reverse of edges.values())assert.ok(edges.has(reverse),'open rim');
   }
 });
