@@ -368,13 +368,18 @@ function prepare({level,night,images,render,groupB,groupA,wrc,detail,damage,body
             const tips=summary.works.plumbing.outletsMM;
             if(tips.length!==2||tips[0][0]!==553||tips[1][0]!==476||tips.some(p=>p[1]!==227))
               throw Error(id+' twin exhaust');
-            if(heads.length!==4||heads.some(l=>l.w||!l._fv?.length||
-                mm(l.r)!==73||l.face!=='caH4'||l.tint?.[2]!==1.82)||
+            // f2Lamp places the visible face 6 mm along the normal of each
+            // raked lens. Measure the sockets at the grille plane.
+            const sockets=heads.map(l=>mm(Math.abs(l.p[0]-.006*l.n[0]))).sort((a,b)=>a-b);
+            if(sockets.join('/')!=='427/427/612/612'||heads.some(l=>l.w||!l._fv?.length||
+                mm(l.r)!==73||mm(l.p[1])!==641||l.face!==(Math.abs(l.p[0])<.5?'bmMain':'bmH4'))||
                 fog.length!==2||fog.some(l=>!l._fv?.length||!l.w||!!l.shield119===night)||
                 tails.length!==2||tails.some(l=>!l.cells.some(a=>a[1]==='rev'&&a[4]===0&&a[5]===1)||
                   !l.cells.some(a=>a[0]==='tamb'&&a[4]===0&&a[5]===1))||
                 count(g,'wing pedestal')!==2||count(g,'mirror shell')!==2||
-                count(g,'kidney surround')!==2||count(g,'lamp socket')!==4)
+                count(g,'kidney surround')!==2||count(g,'lamp socket')!==4||
+                count(g,'nose corner')!==2||count(g,'nose sill')!==2||
+                (level==='high'&&count(trim,'window bead')!==2))
               throw Error(id+' M3 lamp or body fit');
             summary.e30={...measured,forward300MM,outletsMM:tips};
           }else if(id==='bastion_rs'){

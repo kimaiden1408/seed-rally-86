@@ -355,6 +355,41 @@ test('Kaiser glass and seals share the bow between the raised rear deck and bonn
   assert.ok(corner[1]>Math.min(...quarter.map(q=>q[1]))+.045);
 });
 
+test('Kaiser profile keeps the lower rear opening, sill and window frames separated',()=>{
+  const d=fit(cars.find(s=>s.id==='kaiser_3r'));
+  const {cy,cyR,r}=d.wheelArch;
+  assert.equal(Math.round(1000*(cy+r)),665);
+  assert.equal(Math.round(1000*(cyR+r)),633);
+  for(const pane of d.windows){
+    for(const [z,y] of pane.pts){
+      const k=d.sail276.findIndex(a=>a[0]<=z);
+      assert.ok(k>0);
+      const a=d.sail276[k-1],b=d.sail276[k],f=(z-a[0])/(b[0]-a[0]);
+      assert.ok(y<a[2]+f*(b[2]-a[2]),'glass above the rain rail');
+    }
+  }
+  const [frame,door,quarter]=d.windows.map(w=>w.pts);
+  const low=p=>Math.min(...p.map(q=>q[1]));
+  assert.ok(low(frame)<low(door)&&low(frame)<low(quarter));
+  const edge=p=>p.reduce((a,b)=>a[0]<b[0]?a:b);
+  assert.ok(edge(quarter)[0]-edge(frame)[0]>.04);
+  assert.equal(d.mudflaps.color,'pin');
+  assert.ok(d.mudflaps.xMax<d.fit.W/2);
+});
+
+test('Kaiser high beam and outer H4 have independent atlas space in both lighting states',()=>{
+  const {cells,Gp,W,half}=new Function('lamp37Big','cnv',part('const LENS_U =','\n')+
+    part('const LENS_LAYOUT =','  const rgba = (r, gg, b, a) =>')+
+    'return {cells,Gp,W,half};}return lensCanvas();')(()=>true,()=>[]);
+  for(const c of [cells.bmH4,cells.bmMain]){
+    assert.equal(c.w,c.h);
+    assert.ok(c.x+c.w+Gp<=W&&c.y+c.h+Gp<=half);
+    for(const [name,v] of Object.entries(cells))if(v!==c)
+      assert.ok(c.x>=v.x+v.w+2*Gp||v.x>=c.x+c.w+2*Gp||
+        c.y>=v.y+v.h+2*Gp||v.y>=c.y+c.h+2*Gp,'overlapping '+name);
+  }
+});
+
 test('RNN14 sits between the two A-5427 overhangs and wears eight-arm wheels',()=>{
   const s=cars.find(s=>s.id==='ronin_tx'),d=fit(s),mm=x=>Math.round(1000*x);
   assert.deepEqual([mm(d.ribs[0].z+.09-s.wb/2),mm(s.wb),mm(-d.ribs.at(-1).z+.09-s.wb/2)],[815,2430,730]);
