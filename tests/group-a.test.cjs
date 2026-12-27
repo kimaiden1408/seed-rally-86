@@ -1553,3 +1553,45 @@ test('Kaiser axle inspection excludes the prop and restores both moving draw lis
     for(const part of Object.values(m))assert.deepEqual(part.mesh.geometry.visible,expected);
   }
 });
+
+const nme282=new Function('clamp',section('function nAngle282(', 'function nPrint282(')
+  +'\nreturn {tach:nAngle282,boost:nBoost282,read:nRead282,labels:nLegends282};')((x,a,b)=>Math.min(b,Math.max(a,x)));
+
+test('J5 NME pairs a clocked Stack and boost gauge with the seven switch positions',()=>{
+  const p=profile.ronin_tx;
+  assert.deepEqual(p.gauges.map(g=>g[0]),[1,2]);
+  const [tach,boost]=p.gauges;
+  assert.equal(tach[1],0);
+  assert.ok(boost[1]+boost[3]<-tach[3]);
+  assert.equal(p.wheelCut,'nme282');
+  assert.deepEqual(nme282.labels.slice(0,7),['INNER','OUTER','LOWER','REAR FOG','HAZARD','BLOWER','RAD FAN']);
+  assert.equal(control.ronin_tx.shift[1][1],344);
+  assert.equal(control.ronin_tx.brake[0][0],control.ronin_tx.brake[1][0]);
+  assert.ok(cars.every(s=>(profile[s.id].wheelCut==='nme282')===(s.id==='ronin_tx')));
+});
+
+test('Ronin needles follow the printed stops and share the replay and stage response',()=>{
+  const {tach,boost,read}=nme282;
+  const I={tach:{rotation:{z:0}},boost:{rotation:{z:0}}};
+  let state;
+  const d={n282:{value:{set:(...v)=>state=v}}};
+  assert.equal(tach(0),tach(2500));
+  assert.equal(tach(8750),tach(9200));
+  assert.ok(tach(7000)>0&&tach(8000)<0);
+  assert.equal(boost(2),boost(3));
+  assert.equal(boost(-1),boost(-2));
+  read(I,d,5000,.7,86,5.6,.64,13.7,1);
+  assert.deepEqual(state,[5000,86,5.6,.64]);
+  assert.ok(Math.abs(I.tach.rotation.z*180/Math.PI-112.25)<1e-9);
+  assert.equal(I.boost.rotation.z,boost(1.19));
+  read(I,null,6000,1,106,0,0,0,.5);
+  assert.ok(Math.abs(I.tach.rotation.z-tach(5500))<1e-8);
+  assert.deepEqual(state,[5000,86,5.6,.64]);
+  read(I,d,1500,.25,90,4,.75,11.6,1);
+  assert.deepEqual(state,[1500,90,4,-1.75]);
+  read(I,d,1500,.25,90,4,0,13.7,1);
+  assert.deepEqual(state,[1500,90,4,0]);
+  read(I,d,0,0,0,0,0,11.6,1);
+  assert.deepEqual(state,[0,0,0,-1]);
+  assert.ok(Math.abs(I.boost.rotation.z-boost(0))<1e-12);
+});

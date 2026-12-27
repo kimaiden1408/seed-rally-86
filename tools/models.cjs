@@ -244,8 +244,8 @@ function prepare({level,night,images,render,groupB,groupA,wrc,detail,damage,body
         if(r.trip109.x!==12.34||r.trip109.y!==90||r.trip109.z!==480)throw Error(id+' trip readings');
         const e30=id==='kaiser_3r',inks=new Set();
         for(let i=0;i<mesh.attributes.aDial.count;i++) inks.add(mesh.attributes.aDial.getZ(i));
-        // Kaiser uses separate channels for the two Halda windows, printed fascia and warning lamps.
-        const requiredInks=e30?[71,80,81]:[13,15,16];
+        // Kaiser and Ronin each have trip windows, a printed fascia and separate warning lamps.
+        const requiredInks=e30?[71,80,81]:id==='ronin_tx'?[71,82,83]:[13,15,16];
         if(!requiredInks.every(d=>inks.has(d)))throw Error(id+' missing printed panel or trip display');
         const wheel=crewGeo.attributes.skinIndex, wi=r.root.getObjectByName('CrewMesh').skeleton.bones.indexOf(r.I.wheel);
         let wheelFaces=0;
@@ -460,7 +460,7 @@ function prepare({level,night,images,render,groupB,groupA,wrc,detail,damage,body
             tailMM:tails.map(l=>mm(l.p)),stopMM:mm(stop[0].p)};
         }
         const dials=[r.I.tach,r.I.boost,...r.I.g35.map(g=>g.bone)];
-        const rig={I:r.I,speedo:r.speedo,bmDash278:r.bmDash278};
+        const rig={I:r.I,speedo:r.speedo,nDash282:r.nDash282,bmDash278:r.bmDash278};
         if(e30 && (!rig.bmDash278||r.speedo||summary.gauges.join()!=='10,23,24,25,26,27'))throw Error(id+' Prodrive cluster and trip');
         const read=c=>{
           animateInterior(rig,c,s,0.2,false,false);
@@ -468,6 +468,12 @@ function prepare({level,night,images,render,groupB,groupA,wrc,detail,damage,body
         };
         const rest=read({u:0,rpm:0,boost:0,es:{Tc:50},fuelFraction:0});
         const run=read({u:150/3.6,rpm:5000,lastThr:1,boost:0.7,es:{Tc:100},fuelFraction:.75});
+        if(id==='ronin_tx'){
+          if(!rig.nDash282||r.speedo||summary.gauges.length||dials.length!==2)throw Error('J5 NME instrument layout');
+          const degrees=180/Math.PI;
+          if(Math.abs(run[0]*degrees-112.25)>1e-5||Math.abs(run[1]*degrees+62.86)>1e-5)
+            throw Error('J5 NME tach and boost sweep '+run);
+        }
         if(e30 && Math.abs(run[0]-138*Math.PI/180)>1e-5)throw Error(id+' tachometer sweep');
         if(run.some((n,j)=>!Number.isFinite(n)||Math.abs(n-rest[j])<1e-6)) throw Error(id+' unresponsive dial');
         const auxSpeed=r.I.g35.findIndex(g=>g.dial===14);
@@ -478,7 +484,8 @@ function prepare({level,night,images,render,groupB,groupA,wrc,detail,damage,body
         if(night && summary.lamps.filter(k=>k==='aux').length<4) throw Error(id+' night equipment');
         for(const a of Object.values(mesh.attributes)) for(const x of a.array) if(!Number.isFinite(x)) summary.bad++;
         for(const bone of mesh.attributes.skinIndex.array) if (bone>=cab.skeleton.bones.length) throw Error(id+' gauge skin index');
-        if(!summary.gauges.length || !summary.interior) throw Error(id+' instrumentation');
+        // The Ronin has only the two main needles. The summary lists auxiliary gauges.
+        if(!summary.interior || dials.length!==expected || dials.some(d=>!d?.rotation)) throw Error(id+' instrumentation');
       }
       if(groupB||groupA){
         // Exercise actual high / distant bones before capturing the neutral pose.
