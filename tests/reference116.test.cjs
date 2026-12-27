@@ -563,6 +563,50 @@ test('Hiryu waist rolls into the tail while the arch lip clears the wheel openin
   }
 });
 
+test('Hiryu rear quarters taper into the lamp band below the swept rear glass',()=>{
+  const d=fit(cars.find(s=>s.id==='hiryu_18t'));
+  const tail=d.ribs.slice(-4);
+  for(let i=1;i<tail.length;i++){
+    assert.ok(tail[i].wb<tail[i-1].wb);
+    assert.ok(tail[i].b<tail[i-1].b);
+  }
+  const [a,b]=d.hatchGlass.map(z=>d.sail284.find(r=>r[0]===z));
+  const centre=([z,,,w,h,,c])=>bgCrown284(z,w,h,c,0,0);
+  const run=centre(a)[2]-centre(b)[2],fall=centre(a)[1]-centre(b)[1];
+  assert.ok(run>.6&&run<.62&&fall>.41&&fall<.43);
+  assert.ok(b[3]-a[3]>.09&&b[4]<.89);
+  const [,door,quarter]=d.windows.map(q=>q.pts);
+  const top=pts=>Math.min(...pts.filter(([,y])=>y>1.28).map(([z])=>z));
+  assert.ok(top(door)<-.52&&top(door)>-.55);
+  assert.ok(Math.max(...quarter.map(([z])=>z))<top(door)-.03);
+});
+
+test('BG8Z lens returns lean inward without folding the shared lens and gasket grid',()=>{
+  for(const kind of ['head','tail'])lamps123('hiryu_18t',kind,l=>{
+    const {lateral,us,vs}=l.bend;
+    assert.deepEqual(lateral.us,us);
+    assert.deepEqual(lateral.vs,vs);
+    const sd=Math.sign(l.p[0]);
+    const x=(u,v)=>u+f2BendAt(lateral,u,v);
+    const edge=sd>0?us.at(-1):us[0],centre=sd>0?us[0]:us.at(-1);
+    assert.ok(sd*(x(edge,-.05)-x(edge,.05))>.015);
+    assert.equal(x(centre,.05),centre);
+    for(const v of vs)for(let j=1;j<us.length;j++)
+      assert.ok(x(us[j],v)>x(us[j-1],v));
+    if(kind==='head')assert.equal(l.optics.hrect,'bgH4');
+  });
+});
+
+test('The Hiryu H4 strip clears its atlas neighbours in both lighting states',()=>{
+  const {cells,W,half,Gp}=new Function('lamp37Big','cnv',part('const LENS_U =','\n')+
+    part('const LENS_LAYOUT =','  const rgba = (r, gg, b, a) =>')+
+    'return {cells,Gp,W,half};}return lensCanvas();')(()=>true,()=>[]);
+  const p=cells.bgH4;
+  assert.ok(p.x+p.w+Gp<=W&&p.y+p.h+Gp<=half);
+  for(const [k,q] of Object.entries(cells))if(p!==q)assert.ok(
+    p.x+p.w+2*Gp<=q.x||q.x+q.w+2*Gp<=p.x||p.y+p.h+2*Gp<=q.y||q.y+q.h+2*Gp<=p.y,k);
+});
+
 test('BG8Z lamp contours keep the curved reversing lens and passive reflectors separate',()=>{
   const head=lamps123('hiryu_18t','head'),tail=lamps123('hiryu_18t','tail');
   assert.deepEqual(head.map(s=>s.cell),['hrect','rev','tamb']);
