@@ -58,3 +58,35 @@ for(const [id,K] of Object.entries(KIT136))if(K.arc294){
     }
   });
 }
+
+test('a stripe crossing an opening stays split between the door and the fixed quarter',()=>{
+  const {ckSink,kitPaint294,mount155}=new Function([
+    ...['ckSub','ckCross','ckDot'].map(n=>cut('const '+n+' =',';')),
+    ...['ckFace106','ckSink','kitPaint294','mount155'].map(n=>cut('function '+n+'(','\n}')),
+    'const DETACH={};return {ckSink,kitPaint294,mount155}'
+  ].join('\n'))();
+  const body=ckSink('BodyMesh'),trim=ckSink('TrimMesh'),ink=[.1,.2,.3];
+  body.panelOf=(a,b,c)=>a[2]+b[2]+c[2]>0?3:0;
+  body.partPanel=()=>3;
+  body.begin('shell',null,false,true);
+  for(const t of [0,-.2]){
+    body.quad([.8,.3,t+.2],[.8,.3,t],[.8,.7,t],[.8,.7,t+.2],ink);
+  }
+  body.end();
+  body.tag='kitBody136';
+  const paint=kitPaint294({body,axles:[[1]]},1);
+  paint('side graphic',[[.835,.34,.56],[1.11,.43,.62]],ink);
+  const mark=body.parts.at(-1);
+  assert.equal(mark.kind,'side graphic');
+  const span=body.pn.slice(mark.start,mark.end);
+  assert.deepEqual([...new Set(span)].sort(),[0,3]);
+  // Position the uncut edge slightly off the body seam. A centre-based
+  // fitting assignment would send some of the rear paint with the door.
+  mount155('pavane_2s',{body,trim,D:{}},[{id:'hood',n:1,z0:.4},
+    {id:'tail',n:2,z0:-.4,hatch:true},{id:'doorFL',n:3,sd:1,zF:.3,zR:-.08}],[],[]);
+  assert.deepEqual(body.pn.slice(mark.start,mark.end),span);
+  for(let i=mark.start;i<mark.end;i++){
+    const z=body.p[9*i+2]+body.p[9*i+5]+body.p[9*i+8];
+    assert.equal(body.pn[i],z>0?3:0);
+  }
+});

@@ -85,3 +85,23 @@ test('a van jamb stays fixed, with the return and inside trim assigned to the mo
   assert.ok(triangles.some((t,i)=>pn[i]===0&&t.slice(1).some(p=>p[2]>-2.5)));
   assert.ok(triangles.some((t,i)=>pn[i]===5&&t[0]==='shell'&&t.slice(1).every(p=>p[2]===-2.56)));
 });
+test('broad graphics ride above the distant shell without pulling the body outwards',()=>{
+  for(const side of [1,-1]){
+    const panels=stream(side*.1,0,'shell'),field=stream(side*.11,0,'wing stripe');
+    panels.setAttribute('position',new THREE.Float32BufferAttribute([
+      ...panels.attributes.position.array,...field.attributes.position.array
+    ],3));
+    panels.setAttribute('skinIndex',new THREE.Uint16BufferAttribute(new Uint16Array(24),4));
+    panels.setIndex([0,1,2,3,4,5]);
+    panels.userData.gb.parts.push({start:1,end:2,kind:'wing stripe',followSkin297:true});
+    const full=[panels,stream(-.51,1,'wheel'),stream(.25,0,'seat'),stream(side*.1,0,'glass')];
+    const q={rig:{id:'pavane_2s'},full,src:full.map(g=>g.clone()),
+      far:full.slice(0,3).map(g=>g.clone()),bits:new Uint32Array(4).fill(0xffffffff)};
+    distance291(q,74);
+    const view=q.far[0].attributes.position;
+    assert.equal(view.getX(0),Math.fround(side*.1));
+    assert.ok(Math.abs(view.getX(3)-view.getX(0)-side*.0034)<1e-7);
+    assert.equal(panels.attributes.position.getX(3),Math.fround(side*.11));
+    assert.deepEqual([...q.bits],Array(4).fill(0xffffffff));
+  }
+});

@@ -17,7 +17,7 @@ const k=new Function([
   section('function sweep111(','function transmission110('),
   section('function kitFrames293(','function bgStation287('),
   'function ex43Geo(){return null}',
-  'return {kitBeam296,kitBridge296,kitStation293,kitLayout293,ckSink,cast110,kitFrames293,transmission110,exhaust111,flowPart111}'
+  'return {kitLinks293,kitBeam296,kitBridge296,kitStation293,kitLayout293,ckSink,cast110,kitFrames293,transmission110,exhaust111,flowPart111}'
 ].join('\n'))();
 function parts(id){
   const S=cars.find(c=>c.id===id),F=.38*S.wb,R=F-S.wb;
@@ -167,5 +167,34 @@ test('Sorrel twist beam follows the hubs with the spring tops and pivots fixed',
     const travel=loaded.map['twist beam'][0][i][1]-rest.map['twist beam'][0][i][1];
     assert.equal(Math.sign(travel),i?-1:1);
     assert.ok(Math.abs(travel)<.03);
+  }
+});
+
+test('Pavane ducts face the bulkhead, headers face the radiator and rear links pick up at the carrier',()=>{
+  const {d,road,out}=parts('pavane_2s');
+  assert.equal(out.sub.length,2);
+  assert.ok(out.rear.includes('struts')&&!out.rear.includes('torsion bars'));
+  const throttle=road.parts.filter(v=>v.tag==='individual throttle');
+  assert.equal(throttle.length,4);
+  for(const p of throttle)for(let j=p.start*9+2;j<p.end*9;j+=3)assert.ok(road.p[j]<d.F-.081);
+  const pipes=road.parts.filter(v=>v.tag==='exhaust manifold'&&v.kind==='tube');
+  assert.ok(pipes.length>=7);
+  for(const p of pipes.slice(0,4))assert.ok(road.p[p.start*9+2]>d.F+.083);
+  const mix=(a,b,t)=>a.map((v,i)=>v+t*(b[i]-v));
+  const along=(a,b,m)=>mix(a,b,m/Math.hypot(...a.map((v,i)=>v-b[i])));
+  for(const q of [-1,1])for(const travel of [-.039,.061]){
+    const qb=(x,y,z)=>[x*q,y,z],qn=(x,y,z)=>qb(.725-x,.31+y+travel,d.R+z);
+    const parts=new Map(),tube=(a,b,r,m,o)=>{
+      assert.ok([...a,...b,r].every(Number.isFinite));
+      parts.set(o.kit293,[a,b]);
+    };
+    const {xt,yT,z0}=out.tops169[1],top=qb(xt,yT-.05,z0);
+    k.kitLinks293({i:q===1?2:3,front:false,d,qn,qb,tube,mix,along,z:d.R,top,C:{},
+      seat:qn(.175,.19,0),sc:qn(.153,.05,.015),LBJ:qn(.136,-.09,0)});
+    for(const [s,u,v] of [['toe rod',-.097,-.068],['lateral link',.072,.063]]){
+      assert.deepEqual(parts.get(s),[qb(.194,.215,d.R+u),qn(.147,-.108,v)]);
+    }
+    assert.deepEqual(parts.get('trailing rod'),[qb(d.cfg.arm,.211,d.R+d.cfg.beam),qn(.147,-.108,.063)]);
+    assert.ok(!parts.has('trailing arm'));
   }
 });
