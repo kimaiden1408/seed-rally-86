@@ -1535,9 +1535,9 @@ test('Kaiser front L-arms and both legs of each semi-trailing arm retain the bea
   }
 });
 
-for(const [car,bay] of [['Ronin',{n283:true}],['Kaiser',{bm279:true}]])
+for(const [car,bay] of [['Hiryu',{bg287:true}],['Ronin',{n283:true}],['Kaiser',{bm279:true}]])
 test(car+' axle inspection excludes the prop and restores both moving draw lists',()=>{
-  const prepare=new Function('b','m',section(' const axleIndices=b.n283||b.bm279?', ' let detailCount=Infinity')+
+  const prepare=new Function('b','m',section(' const axleIndices=b.bg287||b.n283||b.bm279?', ' let detailCount=Infinity')+
     'return axleIndices;');
   function gear(){
     const array=new Uint16Array([0,1,2,3,4,5,6,7,8,9,10,11]);
@@ -1764,4 +1764,105 @@ test('FIA A-5473 Heigo cage has 38 mm tubes, two stays, a diagonal and paired sh
   const rear=rails.filter(([a,b])=>a[1]>1.25&&b[2]<-1.2);
   assert.equal(rear.length,3);
   assert.equal(rear.filter(([a,b])=>a[0]*b[0]<0).length,1);
+});
+
+// Round 287. Mazda BG8Z and A-5473 competition options.
+test('Hiryu Group A induction and exhaust share the BPD ports and turbo centres',()=>{
+  const {d,faces,sink}=worksAssembly('hiryu_18t');
+  assert.equal(d.axis,'x');
+  assert.equal(d.ic,'front');
+  assert.equal(d.restrictorMM,38);
+  const [[x,y,z]]=d.coolers;
+  assert.deepEqual([x,y,z],[.032,.353,d.F+.649]);
+  assert.ok(faces['cam cover'].flat().every(p=>p[2]<z-.2));
+  cast(sink,d,true);
+  const paths=name=>d.flow111.filter(q=>q.tag===name).map(q=>q.path);
+  const [air]=paths('air duct'),[inlet]=paths('induction hose'),[charge]=paths('charge pipe');
+  assert.ok(air[0][0]>d.end);
+  assert.deepEqual(air.at(-1),inlet[0]);
+  assert.deepEqual(inlet.at(-1),charge[0]);
+  assert.deepEqual(charge.at(-1),[-.257,.359,z]);
+  const [returnPipe]=paths('charge hose'),[outlet]=paths('turbine outlet');
+  assert.deepEqual(returnPipe[0],[.321,.357,z]);
+  assert.ok(returnPipe.some(([u,h])=>u>d.input&&h>d.E.gb.top));
+  assert.ok(returnPipe.at(-1)[2]<d.F);
+  assert.deepEqual(outlet.at(-1),d.E.ex[0]);
+  for(const [name,end] of [['intake runner',-1],['primary',0]]){
+    const ports=paths(name);
+    assert.equal(ports.length,4);
+    ports.forEach((path,i)=>{
+      assert.ok(Math.abs(path.at(end)[0]-d.xc-(i-1.5)*.09)<1e-7);
+      if(end===0)assert.deepEqual(path.at(-1),outlet[0]);
+      else assert.ok(path[0][2]<d.F);
+    });
+  }
+});
+
+test('Hiryu six-speed, transfer, two prop flanges and four inner CVs meet their castings',()=>{
+  const {d,faces}=worksAssembly('hiryu_18t');
+  assert.equal(d.gears,6);
+  assert.equal(d.shafts.length,1);
+  const [shaft]=d.shafts;
+  assert.deepEqual(shaft.b,d.drive.r.nose);
+  assert.ok(shaft.a[2]>shaft.zm&&shaft.zm>shaft.b[2]);
+  const flange=(name,i,target)=>{
+    const ring=faces[name].flat().filter(p=>Math.abs(p[i]-target[i])<1e-7);
+    assert.ok(ring.length>=12,name);
+    assert.ok(v.len(v.sub(v.mul(ring.reduce(v.add),1/ring.length),target))<1e-6,name);
+  };
+  flange('bellhousing',0,[d.input,d.y,d.zc]);
+  flange('gearbox casing',0,[d.end,d.y,d.zc]);
+  flange('centre differential',2,shaft.a);
+  flange('rear final drive',2,shaft.b);
+  for(const [name,p] of [['front final drive',d.drive.f],['rear final drive',d.drive.r]]){
+    for(const sd of [-1,1])flange(name,0,[sd*p.x,p.y,p.z]);
+  }
+});
+
+test('Hiryu downpipe passes below the front axle and above the rear CV to a longitudinal silencer',()=>{
+  const {d,s,sink}=worksAssembly('hiryu_18t');
+  const route=new Function('cv3','ckCyl','ex43Geo',section('function sweep111(','const motor113=')+
+    'return exhaust111;')(v,()=>{},()=>null);
+  const out={works110:d,rear:[]},tips=[[-.392,.212,d.R-.735]];
+  route(sink,out,{tips,X:{r:.035,rT:.04}},s,d.R-.675);
+  const {ends,runs,boxes}=out.exhaust;
+  assert.deepEqual(runs[0][0],d.E.ex[0]);
+  assert.deepEqual(runs.at(-1)[1],ends[0]);
+  assert.equal(boxes.length,1);
+  const [[x0,x1,y0,y1,z0,z1]]=boxes;
+  assert.ok(x1<0&&x1-x0<z0-z1&&z0<d.R-.25&&y1<.399&&y0>.199);
+  for(const r of runs)for(const [x,y,z] of r){
+    assert.ok(x+r.r<-.039);
+    if(Math.abs(z-d.F)<.115)assert.ok(y+r.r<d.axleY-.048);
+    if(Math.abs(z-d.R)<.09)assert.ok(y-r.r>d.axleY+.075);
+  }
+});
+
+test('Hiryu front arms, rear links and brake hoses follow each upright through suspension travel',()=>{
+  const [station,build]=new Function(section('function bgStation287(','// A-5427, 03/03 VO and 09/09 VO.')+
+    'return [bgStation287,bgLinks287];')();
+  const along=(a,b,r)=>v.madd(a,v.norm(v.sub(b,a)),r);
+  for(const front of [true,false])for(const dy of [-.039,0,.046]){
+    const links=[],{x,y,a,b,t,H,dz}=station(front);
+    const hub=(u,h,z)=>[(front?.7225:.7175)-u,.31+h+dy,z];
+    build({front,i:front?0:2,z:0,qn:hub,q:hub,qb:(...p)=>p,along,mix:v.lerp,C:{},hw:{d:front?.295:.28},
+      seat:[.6,.47+dy,0],sc:[.62,.33+dy,0],top:[t,H,dz],LBJ:hub(.12,-.14,0),
+      tube(a,b,r,k,opts){links.push({a,b,...opts});}});
+    const named=k=>links.filter(l=>l.bg287===k);
+    const [fore]=named(front?'front arm':'front lateral'),[aft]=named(front?'rear arm':'toe link');
+    assert.deepEqual(fore.a,[x,y,a]);
+    assert.deepEqual(aft.a,[x,y,b]);
+    assert.equal(named('piston housing').length,4);
+    assert.equal(named('strut clevis').length,2);
+    assert.equal(named('brake hose').length,2);
+    assert.ok(links.every(p=>v.len(v.sub(p.a,p.b))>0));
+    if(front)assert.deepEqual(fore.b,hub(.12,-.14,0));
+    else{
+      const [rod]=named('trailing rod');
+      assert.deepEqual(rod.a,fore.b);
+      assert.deepEqual(rod.b,[.536,.21,.471]);
+      assert.equal(named('rod end').length,6);
+      assert.equal(named('damper canister').length,1);
+    }
+  }
 });
