@@ -1,11 +1,12 @@
-# Seed Rally 86 · Build 291
+# Seed Rally 86 · Build 292
 
-[Latest progress](https://github.com/kimaiden1408/seed-rally-86/tree/models/progress) · [Current round](src/round291/README.md) · [Build 291 Solo](src/round291/Seed-Rally-86-291-Fleet-Solo.html)
+[Latest progress](https://github.com/kimaiden1408/seed-rally-86/tree/models/progress) · [Current round](src/round292/README.md) · [Build 292 Solo](src/round292/Seed-Rally-86-292-Fleet-Solo.html)
 
 Open the downloaded HTML file in a browser to play that round. The [public game](https://kimaiden1408.github.io/seed-rally-86/) follows a separate release schedule.
 
 | Build | What changed | Review | Play offline |
 |---|---|---|---|
+| [292 · Esker KR](src/round292/README.md) | Seven-speed controls, live instruments, shell seats and welded cage | [Cabin views](src/round292/cockpit.html) | [Solo](src/round292/Seed-Rally-86-292-Fleet-Solo.html) |
 | [291 · Distance detail](src/round291/README.md) | Closes four special-vehicle shells and brings all 54 stock cars inside their road budgets. | [Compare](src/round291/distance.html) | [Solo](src/round291/Seed-Rally-86-291-Fleet-Solo.html) |
 | [290 · Team marks](src/round290/README.md) | Original insignia, engine casting and cockpit lettering, fictional technical cards and a smaller road mesh archive | [Compare 27 pairs](src/round290/team-marks.html) | [Solo](src/round290/Seed-Rally-86-290-Fleet-Solo.html) |
 | [289 · Fleet impact physics](src/round289/README.md) | A deformable frame, moving crash beams, local glass cuts and cabin contact checks across 54 vehicles | [Impact study](src/round289/impact-study.html) | [Solo](src/round289/Seed-Rally-86-289-Fleet-Solo.html) |
