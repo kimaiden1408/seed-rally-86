@@ -275,3 +275,39 @@ test('Linnet locates each rear spring on the arm and keeps the exhaust saddle ab
     assert.ok(Math.hypot(...p.map((v,i)=>v-q[i]))<.002);
   }
 });
+
+test('Rhodon locates the rear beam laterally while its two ends follow the hubs',()=>{
+  const {d,road,stand}=parts('rhodon_kx');
+  const tags=new Set([...road.parts,...stand.parts].map(p=>p.tag));
+  for(const t of ['oil level','ignition','individual throttle','inlet','filter box','exhaust manifold'])
+    assert.ok(tags.has(t),t);
+  const mix=(a,b,t)=>a.map((x,i)=>x+(b[i]-x)*t);
+  const along=(a,b,m)=>mix(a,b,m/Math.hypot(...a.map((x,i)=>x-b[i])));
+  const sample=travel=>{
+    const links={},legs=[];
+    const tube=(a,b,r,c,o)=>{
+      assert.ok([...a,...b,r].every(Number.isFinite));
+      links[o.kit293]=[a,b];
+    };
+    const [l,r]=travel.map((v,j)=>{
+      const sd=j?-1:1;
+      return k.kitBeam296({i:j+2,z:d.R,d,C:{},mix,along,tube,spring:()=>{},
+        damper:(a,b)=>legs.push([a,b]),qn:(x,y,z)=>[sd*(.795-x),.31+y+v,d.R+z],
+        qb:(x,y,z)=>[sd*x,y,z]});
+    });
+    k.kitBridge296({l,r,tube,C:{},mix,along});
+    const beam=links['rear beam'];
+    assert.deepEqual(beam,[l.shaft,r.shaft]);
+    assert.deepEqual(links['lateral tower'][0],mix(...beam,.371));
+    assert.deepEqual(links['lateral rocker'][0],links['lateral tower'][1]);
+    assert.deepEqual(links['short lateral link'][0],links['lateral rocker'][1]);
+    assert.deepEqual(links['lateral rod'][0],links['lateral tower'][1]);
+    return {beam,legs,ends:[links['short lateral link'][1],links['lateral rod'][1]]};
+  };
+  const before=sample([0,0]),travel=[.06,-.045],after=sample(travel);
+  assert.deepEqual(before.ends,after.ends);
+  for(const i of [0,1]){
+    assert.ok(Math.abs(after.beam[i][1]-before.beam[i][1]-travel[i])<1e-6);
+    assert.deepEqual(before.legs[i][1],after.legs[i][1]);
+  }
+});

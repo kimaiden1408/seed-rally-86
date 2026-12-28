@@ -1,11 +1,12 @@
-# Seed Rally 86 · Build 299
+# Seed Rally 86 · Build 300
 
-[Latest progress](https://github.com/kimaiden1408/seed-rally-86/tree/models/progress) · [Current round](src/round299/README.md) · [Build 299 Solo](src/round299/Seed-Rally-86-299-Fleet-Solo.html)
+[Latest progress](https://github.com/kimaiden1408/seed-rally-86/tree/models/progress) · [Current round](src/round300/README.md) · [Build 300 Solo](src/round300/Seed-Rally-86-300-Fleet-Solo.html)
 
 Open the downloaded HTML file in a browser to play that round. The [public game](https://kimaiden1408.github.io/seed-rally-86/) follows a separate release schedule.
 
 | Build | What changed | Review | Play offline |
 |---|---|---|---|
+| [300 · Rhodon KX](src/round300/README.md) | Three-door shell, reinforced door bars, transverse four and laterally located rear beam | [Compare views](src/round300/study.html) | [Solo](src/round300/Seed-Rally-86-300-Fleet-Solo.html) |
 | [299 · Linnet 20V](src/round299/README.md) | Three-door shell, four analogue gauges, transverse four and separate rear springs | [Compare views](src/round299/study.html) | [Solo](src/round299/Seed-Rally-86-299-Fleet-Solo.html) |
 | [298 · Torvo 20](src/round298/README.md) | Curved hatchback, revised cockpit, crossed rear links and side exhaust | [Compare views](src/round298/study.html) | [Solo](src/round298/Seed-Rally-86-298-Fleet-Solo.html) |
 | [297 · Pavane 2S](src/round297/README.md) | Revised liftback, curved glazing, crew controls, transverse four and independent rear struts. | [Compare views](src/round297/study.html) | [Solo](src/round297/Seed-Rally-86-297-Fleet-Solo.html) |
