@@ -198,3 +198,40 @@ test('Pavane ducts face the bulkhead, headers face the radiator and rear links p
     assert.ok(!parts.has('trailing arm'));
   }
 });
+
+test('Torvo follows the sill outlet and the long rear links cross between moving hubs',()=>{
+  const {d,S,out}=parts('torvo_20'),road=k.ckSink('BodyMesh');
+  assert.ok(out.rear.includes('crossed radius arms'));
+  const tip=[-.899,.161,d.R+.45],inn=[-.711,.173,tip[2]+.066];
+  k.exhaust111(road,out,{X:{exit:'side',r:.039},side:{inn},tips:[tip]},S,d.tail);
+  const {runs,boxes,ends}=out.exhaust;
+  assert.deepEqual(ends,[inn]);
+  assert.equal(boxes.length,1);
+  assert.ok(runs.every(q=>q[1][2]>d.R+.46));
+  assert.deepEqual(runs[0][0],d.E.ex[0]);
+  assert.deepEqual(runs.at(-1)[1],inn);
+  const mix=(a,b,t)=>a.map((v,i)=>v+t*(b[i]-v));
+  const along=(a,b,m)=>mix(a,b,m/Math.hypot(...a.map((v,i)=>v-b[i])));
+  function axle(offset){
+    const bars=[],z=d.R;
+    const tube=(a,b,r,k,o)=>{
+      assert.ok(a.concat(b,r).every(Number.isFinite));
+      if(o.kit293==='long rear link')bars.push([a,b]);
+    };
+    const [l,r]=offset.map((travel,j)=>{
+      const sd=j?-1:1;
+      return k.kitBeam296({i:j+2,d,z,mix,along,tube,C:{},spring(){},damper(){},
+        qb:(x,y,w)=>[sd*x,y,w],qn:(x,y,w)=>[sd*(.774-x),.306+travel+y,z+w]});
+    });
+    k.kitBridge296({l,r,tube,C:{},mix,along});
+    assert.equal(bars.length,2);
+    for(const [a,b] of bars)assert.ok(a[0]*b[0]<0);
+    return bars;
+  }
+  const base=axle([0,0]),bump=axle([.067,-.052]);
+  for(const j of [0,1]){
+    assert.deepEqual(base[j][0],bump[j][0]);
+    const v=bump[j][1][1]-base[j][1][1];
+    assert.ok(Math.abs(v-(j?.067:-.052))<1e-6);
+  }
+});
