@@ -1,11 +1,12 @@
-# Seed Rally 86 · Build 302
+# Seed Rally 86 · Build 303
 
-[Latest progress](https://github.com/kimaiden1408/seed-rally-86/tree/models/progress) · [Current round](src/round302/README.md) · [Build 302 Solo](src/round302/Seed-Rally-86-302-Fleet-Solo.html)
+[Latest progress](https://github.com/kimaiden1408/seed-rally-86/tree/models/progress) · [Current round](src/round303/README.md) · [Build 303 Solo](src/round303/Seed-Rally-86-303-Fleet-Solo.html)
 
 Open the downloaded HTML file in a browser to play that round. The [public game](https://kimaiden1408.github.io/seed-rally-86/) follows a separate release schedule.
 
 | Build | What changed | Review | Play offline |
 |---|---|---|---|
+| [303 · Brenik 4T](src/round303/README.md) | Bowed glass, split paint, column shift, front turbo, tunnel six-speed and multilink rear | [Compare views](src/round303/study.html) | [Solo](src/round303/Seed-Rally-86-303-Fleet-Solo.html) |
 | [302 · Quintel 4T](src/round302/README.md) | Curved liftback, divided lamps, 40 mm cage, inclined turbo four and transverse six-speed | [Compare views](src/round302/study.html) | [Solo](src/round302/Seed-Rally-86-302-Fleet-Solo.html) |
 | [301 · Vireo 4T](src/round301/README.md) | Bowed glass, separate lamp returns, instrument pods, turbo four and five-speed four-wheel drive | [Compare views](src/round301/study.html) | [Solo](src/round301/Seed-Rally-86-301-Fleet-Solo.html) |
 | [300 · Rhodon KX](src/round300/README.md) | Three-door shell, reinforced door bars, transverse four and laterally located rear beam | [Compare views](src/round300/study.html) | [Solo](src/round300/Seed-Rally-86-300-Fleet-Solo.html) |

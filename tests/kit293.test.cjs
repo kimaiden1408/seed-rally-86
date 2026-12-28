@@ -377,3 +377,39 @@ test('Quintel 4T locates the transverse six-speed beside the block and connects 
   assert.equal(road.parts.filter(p=>p.tag==='individual throttle').length,4);
   assert.equal(road.parts.filter(p=>p.tag==='exhaust manifold').length,4);
 });
+
+test('Brenik 4T has a high twin clutch, tunnel gearbox, forward exhaust and independent rear links',()=>{
+  const {d,stand,road,out}=parts('brenik_4t');
+  assert.equal(d.gears,6);
+  assert.equal(d.axis,'x');
+  assert.equal(d.E.gb.along,true);
+  assert.equal(d.E.gb.z1,out.prop.a[2]);
+  assert.equal(stand.parts.filter(p=>p.tag==='clutch').length,2);
+  assert.ok(d.E.ex[0][2]>d.F);
+  assert.ok(road.parts.some(p=>p.tag==='turbocharger'));
+  assert.equal(road.parts.filter(p=>p.tag==='individual throttle').length,4);
+  assert.equal(stand.parts.filter(p=>p.tag==='thermal screen'&&p.kind==='header foil').length,1);
+  const mix=(a,b,t)=>a.map((x,i)=>x+(b[i]-x)*t);
+  const along=(a,b,m)=>mix(a,b,m/Math.hypot(...a.map((x,i)=>x-b[i])));
+  const sample=(side,dy)=>{
+    const links={},idx=side<0?3:2;
+    const qn=(x,y,z)=>[side*(.775-x),.31+y+dy,d.R+z];
+    const qb=(x,y,z)=>[side*x,y,z];
+    const tube=(a,b,r,c,o)=>{
+      assert.equal(o.wheel,idx);
+      assert.ok([...a,...b,r].every(Number.isFinite));
+      links[o.kit293]??=[a,b];
+    };
+    k.kitLinks293({i:idx,d,front:false,qn,qb,z:d.R,tube,mix,along,C:{},LBJ:qn(.115,-.091,0),
+      sc:qn(.119,.03,.01),top:qb(.542,.746,d.R+.012),seat:qn(.168,.146,.011)});
+    return links;
+  };
+  for(const side of [-1,1]){
+    const before=sample(side,0),after=sample(side,side*.059);
+    for(const name of ['camber link','front lateral link','rear lateral link','trailing blade']){
+      assert.deepEqual(before[name][0],after[name][0]);
+      assert.ok(Math.abs(after[name][1][1]-before[name][1][1]-side*.059)<1e-8);
+    }
+    assert.deepEqual(before['remote reservoir'],after['remote reservoir']);
+  }
+});
