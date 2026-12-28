@@ -1,11 +1,12 @@
-# Seed Rally 86 · Build 295
+# Seed Rally 86 · Build 296
 
-[Latest progress](https://github.com/kimaiden1408/seed-rally-86/tree/models/progress) · [Current round](src/round295/README.md) · [Build 295 Solo](src/round295/Seed-Rally-86-295-Fleet-Solo.html)
+[Latest progress](https://github.com/kimaiden1408/seed-rally-86/tree/models/progress) · [Current round](src/round296/README.md) · [Build 296 Solo](src/round296/Seed-Rally-86-296-Fleet-Solo.html)
 
 Open the downloaded HTML file in a browser to play that round. The [public game](https://kimaiden1408.github.io/seed-rally-86/) follows a separate release schedule.
 
 | Build | What changed | Review | Play offline |
 |---|---|---|---|
+| [296 · Sorrel VE](src/round296/README.md) | Three-door hatch, round optics, roof foil, console, alloy induction and twist beam | [Compare views](src/round296/study.html) | [Solo](src/round296/Seed-Rally-86-296-Fleet-Solo.html) |
 | [295 · Quintel 2.0](src/round295/README.md) | Liftback glass, contoured lamps, welded cage, shifter, split induction and paired exhaust | [Compare views](src/round295/study.html) | [Solo](src/round295/Seed-Rally-86-295-Fleet-Solo.html) |
 | [294 · Corvid F2](src/round294/README.md) | Coupé, swept screens, cage, instruments, four throttles and rear carrier | [Compare views](src/round294/study.html) | [Solo](src/round294/Seed-Rally-86-294-Fleet-Solo.html) |
 | [293 · Esker KR](src/round293/README.md) | Transverse engine, seven-speed transaxle, cooling, exhaust, suspension and brakes | [Compare mechanics](src/round293/mechanics.html) | [Solo](src/round293/Seed-Rally-86-293-Fleet-Solo.html) |

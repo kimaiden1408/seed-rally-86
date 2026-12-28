@@ -17,7 +17,7 @@ const k=new Function([
   section('function sweep111(','function transmission110('),
   section('function kitFrames293(','function bgStation287('),
   'function ex43Geo(){return null}',
-  'return {kitStation293,kitLayout293,ckSink,cast110,kitFrames293,transmission110,exhaust111,flowPart111}'
+  'return {kitBeam296,kitBridge296,kitStation293,kitLayout293,ckSink,cast110,kitFrames293,transmission110,exhaust111,flowPart111}'
 ].join('\n'))();
 function parts(id){
   const S=cars.find(c=>c.id===id),F=.38*S.wb,R=F-S.wb;
@@ -133,4 +133,39 @@ test('Quintel has two open front ducts and joins the exhaust behind the front ax
   assert.equal(d.E.ex.length,1);
   const start=out.exhaust.runs[0];
   assert.ok(start[0][2]<d.F-.8&&start[1][2]<start[0][2]);
+});
+test('Sorrel twist beam follows the hubs with the spring tops and pivots fixed',()=>{
+  const {S,d,road,out}=parts('sorrel_ve');
+  assert.equal(S.suspT[1],'twist');
+  assert.equal(road.parts.filter(p=>p.tag==='individual throttle').length,4);
+  assert.ok(out.rear.includes('twist beam')&&!out.rear.includes('torsion bars'));
+  const mix=(a,b,t)=>a.map((x,j)=>x+(b[j]-x)*t);
+  const along=(a,b,v)=>mix(a,b,v/Math.hypot(...b.map((x,j)=>x-a[j])));
+  function state(dy){
+    const map={},springEnds=[],shockEnds=[],z=d.R;
+    const tube=(a,b,r,k,o)=>{
+      const name=o.kit293;
+      assert.ok(r>0&&a.concat(b).every(Number.isFinite)&&o.cap,name);
+      (map[name]||=[]).push([a,b]);
+    };
+    const [l,r]=dy.map((h,j)=>{
+      const q=j?1:-1;
+      return k.kitBeam296({i:j+2,d,z,mix,along,tube,C:{},
+        qn:(x,y,w)=>[q*(.805-x),.312+h+y,z+w],qb:(x,y,w)=>[q*x,y,w],
+        damper:(a,b)=>shockEnds.push([a,b]),spring:(a,b)=>springEnds.push([a,b])});
+    });
+    k.kitBridge296({l,r,tube,C:{},mix,along});
+    assert.deepEqual(map['twist beam'][0],[l.join,r.join]);
+    for(const [p,b] of map['cross brace'])assert.deepEqual(b,mix(l.join,r.join,.5));
+    return {map,shockEnds,springEnds};
+  }
+  const rest=state([0,0]),loaded=state([.078,-.052]);
+  assert.deepEqual(rest.map['rear pivot'],loaded.map['rear pivot']);
+  for(const i of [0,1]){
+    assert.deepEqual(rest.shockEnds[i][1],loaded.shockEnds[i][1]);
+    assert.notDeepEqual(rest.springEnds[i][0],loaded.springEnds[i][0]);
+    const travel=loaded.map['twist beam'][0][i][1]-rest.map['twist beam'][0][i][1];
+    assert.equal(Math.sign(travel),i?-1:1);
+    assert.ok(Math.abs(travel)<.03);
+  }
 });
