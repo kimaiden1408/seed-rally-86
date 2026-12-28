@@ -527,3 +527,34 @@ test('Caspen 4T inclines the sixteen-valve bank 25 degrees and feeds only the ce
   valid(road);
   valid(stand);
 });
+
+test('Pellam 4T feeds the active front and centre from a longitudinal six-speed with an indirect charge cooler',()=>{
+  const {d,S,out,road,stand}=parts('pellam_4t');
+  assert.equal(S.period.year,2002);
+  assert.deepEqual([S.len,S.width,S.wb],[4.2,1.77,2.44]);
+  assert.deepEqual([S.boreMM,S.strokeMM,S.restrictorMM,S.cc],[84,90,34,1998]);
+  assert.equal(S.gears.length,6);
+  assert.equal(S.lever,'sequential');
+  assert.equal(d.E.gb.along,true);
+  assert.equal(d.cfg.clutch,.14);
+  assert.equal(out.prop.a[2],d.E.gb.z1);
+  assert.deepEqual(['f','c','r'].map(k=>d.diff[k].type),['active','active','plate']);
+  const {reduction,bevel,finalDrive}=d.cfg;
+  const ratio=[reduction,bevel,...finalDrive].reduce((v,[x,y])=>v*x/y,1);
+  assert.ok(Math.abs(ratio-S.final)<1e-10);
+  assert.deepEqual(S.discs,[304,304]);
+  assert.deepEqual(S.asphaltDiscs,[368,304]);
+  assert.ok(d.cfg.links);
+  assert.ok(d.E.ex[0][2]>d.zc);
+  for(const tag of ['charge cooler','low temperature radiator','radiator','oil cooler']){
+    assert.ok(road.parts.some(p=>p.tag===tag),tag);
+  }
+  for(const [tag,n] of [['clutch',3],['valve springs',16],['differential lock valve',8],['differential lock lines',4]]){
+    assert.equal(stand.parts.filter(p=>p.tag===tag).length,n,tag);
+  }
+  for(const tag of ['gearbox selector','cam chain','transfer pinion','differential pump','hydraulic reservoir','fuel rail','cam drive']){
+    assert.ok(stand.parts.some(p=>p.tag===tag),tag);
+  }
+  valid(road);
+  valid(stand);
+});

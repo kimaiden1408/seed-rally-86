@@ -178,10 +178,12 @@ test('Accent WRC3 rear lens separates the rising reverse band from the outer ind
   for(const lamp of lamps){
     const [,red,reverse,indicator]=lamp.facets;
     const x=q=>Math.sign(lamp.p[0])*(q[0]+lamp.p[0]);
-    const line=q=>q[1]+lamp.p[1]-.565-.087*(x(q)-.663);
+    const line=q=>q[1]+lamp.p[1]-.565-.148*(x(q)-.659);
+    assert.equal(reverse.poly.filter(q=>Math.abs(line(q))<1e-8).length,2);
+    assert.equal(indicator.poly.filter(q=>Math.abs(line(q))<1e-8).length,2);
     assert.ok(red.poly.every(q=>line(q)>=-1e-8));
-    assert.ok(reverse.poly.every(q=>line(q)<=1e-8&&x(q)<=.649+1e-8));
-    assert.ok(indicator.poly.every(q=>line(q)<=1e-8&&x(q)>=.649-1e-8));
+    assert.ok(reverse.poly.every(q=>line(q)<=1e-8&&x(q)<=.657+1e-8));
+    assert.ok(indicator.poly.every(q=>line(q)<=1e-8&&x(q)>=.657-1e-8));
   }
 });
 

@@ -1,11 +1,12 @@
-# Seed Rally 86 · Build 308
+# Seed Rally 86 · Build 309
 
-[Latest progress](https://github.com/kimaiden1408/seed-rally-86/tree/models/progress) · [Current round](src/round308/README.md) · [Build 308 Solo](src/round308/Seed-Rally-86-308-Fleet-Solo.html)
+[Latest progress](https://github.com/kimaiden1408/seed-rally-86/tree/models/progress) · [Current round](src/round309/README.md) · [Build 309 Solo](src/round309/Seed-Rally-86-309-Fleet-Solo.html)
 
 Open the downloaded HTML file in a browser to play that round. The [public game](https://kimaiden1408.github.io/seed-rally-86/) follows a separate release schedule.
 
 | Build | What changed | Review | Play offline |
 |---|---|---|---|
+| [309 · Pellam 4T](src/round309/README.md) | WRC3 shell and two-level wing, live instruments, twin rear braces, orange block and longitudinal transmission | [Compare views](src/round309/study.html) | [Solo](src/round309/Seed-Rally-86-309-Fleet-Solo.html) |
 | [308 · Caspen 4T](src/round308/README.md) | 2008 split hatch, curved glazing, right paddle, transverse six-speed and centre lock | [Compare views](src/round308/study.html) | [Solo](src/round308/Seed-Rally-86-308-Fleet-Solo.html) |
 | [307 · Halvik 4T](src/round307/README.md) | 2005 five-door body, hatch wing, two steering rings, twenty-valve head and three active differential systems | [Compare views](src/round307/study.html) | [Solo](src/round307/Seed-Rally-86-307-Fleet-Solo.html) |
 | [306 · Katana 4T](src/round306/README.md) | 2005 wide arches, revised bumper and intake, shift paddles, hydraulic controls and longer links | [Compare views](src/round306/study.html) | [Solo](src/round306/Seed-Rally-86-306-Fleet-Solo.html) |
