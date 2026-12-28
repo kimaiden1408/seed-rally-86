@@ -274,8 +274,32 @@ test('Esker KR 1998 bonnet, nose, quarter lights and hatch wing',()=>{
   assert.equal(k.head.indicator,'krClear');
   const tail=fold({axles:[[1.29],[-1.29]],zr:-1.829},true,k.tail);
   assert.equal(tail.cells[2][0],'tamb');
-  assert.equal(tail.cuts[2][3],k.tail.cut[0]);
-  assert.equal(tail.cuts[1][4],tail.cuts[2][3]);
+  // Reverse and amber share the low band. One red lens spans the brow.
+  assert.deepEqual(tail.cuts,[
+    [0,436,587,539,616],[1,587,696,539,616],
+    [2,696,838,539,616],[3,436,838,616,734]
+  ]);
+});
+test('Esker Evo 2 screen sweep meets the pillar rails without reversing a station',()=>{
+  const k=kits.esker_kr;
+  const crown=new Function(block('function krCrown288(', 'function krSection288(')+'return krCrown288')();
+  const trace=(z,t)=>{
+    const [,,,w,h,,centre]=k.sail288.find(row=>row[0]===z);
+    return crown(z,w,h,centre,t,0);
+  };
+  for(const [z,x,y] of [[.817,.952,.852],[.208,.266,1.277],[-1.181,-1.228,1.256],[-1.68,-1.769,.889]]){
+    const point=trace(z,0);
+    near(point[1],y);
+    near(point[2],x);
+    near(trace(z,1)[2],z);
+    const mid=trace(z,.5);
+    assert.ok(mid[1]<y&&mid[1]>trace(z,1)[1]);
+    assert.ok(Math.abs(mid[2]-x)>0&&Math.abs(mid[2]-x)<Math.abs(z-x));
+  }
+  for(const t of [0,.25,.5,.75,1]){
+    const zs=k.sail288.map(([z])=>trace(z,t)[2]);
+    assert.ok(zs.every((z,i)=>!i||z<zs[i-1]));
+  }
 });
 test('Esker optics fit in both existing atlas sizes',()=>{
   const layout=new Function(block('const LENS_LAYOUT =','function lensCanvas(')+'return LENS_LAYOUT')();

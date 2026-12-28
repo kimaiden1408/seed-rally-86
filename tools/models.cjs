@@ -1186,7 +1186,23 @@ function prepare({level,night,images,render,groupB,groupA,wrc,detail,damage,body
         // ortho colour pass includes every car mesh inside the frame.
         camera.position.set(centre.x+8,centre.y+5,centre.z+10);
         camera.lookAt(centre);
-        gl.render(scene,camera);
+        // profile150 restores the inspection meshes after measuring the
+        // buffered views. Submit its peak heading for the WebGL comparison.
+        if (check.roadHeadings) {
+          const heading=check.roadHeadings.findIndex(([n])=>n===check.render.triangles);
+          const q=r.buffers150,crew=r.crewRig;
+          const full=crew.mesh.visible,low=crew.low?.visible;
+          try {
+            crewShow(r,2);
+            if (heading<0||!bind150(q,heading)) throw Error(id+' missing peak road view');
+            gl.render(scene,camera);
+            summary.roadHeading=heading;
+          } finally {
+            restore150(q);
+            crew.mesh.visible=full;
+            if (crew.low) crew.low.visible=low;
+          }
+        } else gl.render(scene,camera);
         const {calls,triangles}=gl.info.render;
         summary.webgl={calls,triangles};
         if (calls!==check.render.calls || triangles!==check.render.triangles)
