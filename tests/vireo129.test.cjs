@@ -71,10 +71,11 @@ for (const [name,model,expectedTail,minWrap] of [
   });
 }
 
-test('25/04 WR front opening projects to 1116 by 192 mm and 1848 square centimetres',()=>{
+// A-5604, 25/04 WR, p. 60. The enlarged S1 table reads 1136 mm.
+test('25/04 WR front opening projects to 1136 by 192 mm and 1848 square centimetres',()=>{
   const lip=shape.mouth.filter(row=>row.length===4);
   const xy=lip.map(([x,,b])=>[x,b]).concat(lip.reverse().map(([x,,,t])=>[x,t]));
-  near(2*Math.max(...xy.map(q=>q[0])),1116);
+  near(2*Math.max(...xy.map(q=>q[0])),1136);
   const ys=xy.map(q=>q[1]);
   near(Math.max(...ys)-Math.min(...ys),192);
   near(2*area(xy)/100,1848,.01);

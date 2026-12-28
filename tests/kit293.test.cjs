@@ -15,9 +15,9 @@ const k=new Function([
   ...['ckSub','ckCross','ckDot'].map(n=>section('const '+n+' =',';',true)),
   ...['ckFace106','ckRot','ckBox','ckCyl','baySides106','ckSink','flowPart111','transmission110'].map(n=>section('function '+n+'(','\n}',true)),
   section('function sweep111(','function transmission110('),
-  section('function kitFrames293(','function bgStation287('),
+  section('function worldFrames301(','function bgStation287('),
   'function ex43Geo(){return null}',
-  'return {kitLinks293,kitBeam296,kitBridge296,kitStation293,kitLayout293,ckSink,cast110,kitFrames293,transmission110,exhaust111,flowPart111}'
+  'return {kitLinks293,kitBeam296,kitBridge296,kitStation293,worldStation301,worldFrames301,kitLayout293,ckSink,cast110,kitFrames293,transmission110,exhaust111,flowPart111}'
 ].join('\n'))();
 function parts(id){
   const S=cars.find(c=>c.id===id),F=.38*S.wb,R=F-S.wb;
@@ -26,7 +26,8 @@ function parts(id){
   road.group='bay';
   k.cast110(road,d,false);
   const out={works110:d,front:[],rear:[],prims:[]};
-  k.kitFrames293(road,out);
+  if(d.cfg.world)k.worldFrames301(road,out);
+  else k.kitFrames293(road,out);
   k.transmission110(out,d,out.prims);
   k.exhaust111(road,out,{X:{r:.039},tips:[[.341,.187,R-.625]]},S,d.tail);
   k.cast110(stand,d,true);
@@ -310,4 +311,53 @@ test('Rhodon locates the rear beam laterally while its two ends follow the hubs'
     assert.ok(Math.abs(after.beam[i][1]-before.beam[i][1]-travel[i])<1e-6);
     assert.deepEqual(before.legs[i][1],after.legs[i][1]);
   }
+});
+
+test('World cars join the gear cases, moving axles and silencer to the measured frame stations',()=>{
+  for(const id of Object.keys(k.worldStation301)){
+    const {road,stand,S,d,out}=parts(id);
+    valid(road);valid(stand);
+    const c=d.cfg;
+    assert.ok(S.fs>0&&S.fs<1);
+    assert.equal(d.gears,S.gears.length);
+    assert.deepEqual([d.drive.f.x,d.drive.r.x],[c.axle,c.rear]);
+    assert.equal(out.shafts.length,1);
+    assert.deepEqual(out.prop.a,[0,d.axleY,d.end]);
+    assert.deepEqual(out.prop.b,d.drive.r.nose);
+    assert.ok(out.front.includes('centre differential')&&out.rear.includes('differential'));
+    for(const [i,z] of [d.F,d.R].entries()){
+      const [x,h,,,xt,yT,u]=c.struts[i];
+      assert.deepEqual(out.tops169[i],{xt,yT,z0:z+u});
+      assert.equal(out.sub[i].hx,x);
+      assert.ok(out.sub[i].y0<h&&out.sub[i].y1>h);
+    }
+    const {ends,runs,boxes}=out.exhaust;
+    assert.deepEqual(runs[0][0],d.E.ex[0]);
+    for(const p of ends)assert.ok(runs.some(r=>r[1].join()===p.join()));
+    assert.ok(boxes.length>0);
+    const all=road.parts.concat(stand.parts);
+    const key=(s,p)=>p.kind+'/'+p.tag+'/'+s.p.slice(p.start*9,p.end*9).map(x=>Math.round(1e5*x)).join();
+    const built=new Set();
+    for(const src of [road,stand])for(const p of src.parts){
+      const t=key(src,p);
+      assert.ok(!built.has(t),id+' duplicate '+p.tag+' '+p.start);
+      built.add(t);
+    }
+    for(const name of ['gearbox casing','centre differential','rear final drive','turbocharger','front final drive','radiator','charge cooler','subframe','sump guard']){
+      assert.ok(all.some(p=>p.tag===name),id+' '+name);
+    }
+    for(const intake of [true,false]){
+      const parts=all.filter(p=>k.flowPart111(p,intake));
+      assert.ok(parts.some(p=>p.tag==='turbocharger'));
+      assert.ok(parts.filter(p=>p.tag!=='turbocharger').every(p=>!k.flowPart111(p,!intake)));
+    }
+  }
+});
+test('Vireo uses the five-speed longitudinal box and the three-plate 127 mm clutch',()=>{
+  const {d,stand}=parts('vireo_4t');
+  assert.equal(d.axis,'x');
+  assert.ok(d.E.gb.along);
+  assert.equal(d.gears,5);
+  assert.equal(d.cfg.clutch,.127);
+  assert.equal(stand.parts.filter(p=>p.tag==='clutch').length,3);
 });
