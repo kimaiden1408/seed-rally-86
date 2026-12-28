@@ -501,3 +501,29 @@ test('Halvik 4T pairs its twenty-valve head with a transverse six, hydraulic shi
     assert.ok(stand.parts.some(p=>p.tag===tag),tag);
   }
 });
+
+test('Caspen 4T inclines the sixteen-valve bank 25 degrees and feeds only the centre lock',()=>{
+  const {d,S,out,road,stand}=parts('caspen_4t');
+  assert.equal(S.period.year,2008);
+  assert.deepEqual([S.len,S.width,S.wb],[4.274,1.8,2.608]);
+  assert.deepEqual([S.boreMM,S.strokeMM,S.restrictorMM,S.cc],[85.5,87,34,1998]);
+  assert.equal(S.gears.length,6);
+  assert.equal(S.lever,'paddle');
+  assert.equal(d.E.gb.along,false);
+  assert.equal(d.E.gb.x1,d.input+d.cfg.transBox);
+  assert.equal(out.prop.a[2],d.E.gb.z1);
+  assert.deepEqual(['f','c','r'].map(k=>d.diff[k].type),['plate','active','plate']);
+  assert.ok(Math.abs(180*Math.atan2(d.cfg.rake,d.cfg.cam-.039-d.y)/Math.PI-25)<1e-9);
+  assert.ok(d.E.ex[0][2]<d.zc);
+  for(const tag of ['individual throttle','exhaust manifold']){
+    assert.equal(road.parts.filter(p=>p.tag===tag).length,4);
+  }
+  for(const [tag,n] of [['clutch',3],['valve springs',16],['differential lock valve',4],['differential lock lines',2]]){
+    assert.equal(stand.parts.filter(p=>p.tag===tag).length,n,tag);
+  }
+  for(const tag of ['clutch actuator','shift pump','hydraulic reservoir','shift valves','fuel rail','cam drive']){
+    assert.ok(stand.parts.some(p=>p.tag===tag),tag);
+  }
+  valid(road);
+  valid(stand);
+});
