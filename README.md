@@ -1,11 +1,12 @@
-# Seed Rally 86 · Build 290
+# Seed Rally 86 · Build 291
 
-[Latest progress](https://github.com/kimaiden1408/seed-rally-86/tree/models/progress) · [Current round](src/round290/README.md) · [Build 290 Solo](src/round290/Seed-Rally-86-290-Fleet-Solo.html)
+[Latest progress](https://github.com/kimaiden1408/seed-rally-86/tree/models/progress) · [Current round](src/round291/README.md) · [Build 291 Solo](src/round291/Seed-Rally-86-291-Fleet-Solo.html)
 
 Open the downloaded HTML file in a browser to play that round. The [public game](https://kimaiden1408.github.io/seed-rally-86/) follows a separate release schedule.
 
 | Build | What changed | Review | Play offline |
 |---|---|---|---|
+| [291 · Distance detail](src/round291/README.md) | Closes four special-vehicle shells and brings all 54 stock cars inside their road budgets. | [Compare](src/round291/distance.html) | [Solo](src/round291/Seed-Rally-86-291-Fleet-Solo.html) |
 | [290 · Team marks](src/round290/README.md) | Original insignia, engine casting and cockpit lettering, fictional technical cards and a smaller road mesh archive | [Compare 27 pairs](src/round290/team-marks.html) | [Solo](src/round290/Seed-Rally-86-290-Fleet-Solo.html) |
 | [289 · Fleet impact physics](src/round289/README.md) | A deformable frame, moving crash beams, local glass cuts and cabin contact checks across 54 vehicles | [Impact study](src/round289/impact-study.html) | [Solo](src/round289/Seed-Rally-86-289-Fleet-Solo.html) |
 | [288 · Esker KR](src/round288/README.md) | Peugeot 306 Maxi Evo 2 · curved glass, pillars, wide arches, wraparound lamps, bumper ducts and rear wing | [48 exterior views](src/round288/Esker-KR-288.html) | [Solo](src/round288/Seed-Rally-86-288-Esker-Solo.html) |
