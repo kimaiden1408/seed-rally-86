@@ -111,3 +111,26 @@ test('Esker filter sits ahead of four throttle castings and behind the front ski
     assert.ok(stand.p[i+1]<.622);
   }
 });
+test('Quintel has two open front ducts and joins the exhaust behind the front axle',()=>{
+  const {road,d,out}=parts('quintel_20');
+  const ports=road.parts.filter(p=>p.kind==='intake ducts');
+  assert.equal(ports.length,2);
+  const extents=ports.map(p=>{
+    assert.ok(k.flowPart111(p,true));
+    const x=[],z=[];
+    let lid=0;
+    for(let i=p.start*9;i<p.end*9;i+=9){
+      const depths=[2,5,8].map(j=>road.p[i+j]);
+      for(const j of [0,3,6])x.push(road.p[i+j]);
+      z.push(...depths);
+      if(depths.every(n=>n>d.F+d.cfg.nose-.004))lid++;
+    }
+    assert.equal(lid,8,'only the four return lips can cross the front plane');
+    assert.ok(Math.max(...z)-Math.min(...z)>.19);
+    return [Math.min(...x),Math.max(...x)];
+  });
+  assert.ok(extents[0][1]<extents[1][0]);
+  assert.equal(d.E.ex.length,1);
+  const start=out.exhaust.runs[0];
+  assert.ok(start[0][2]<d.F-.8&&start[1][2]<start[0][2]);
+});

@@ -400,16 +400,29 @@ test('Corvid corner lenses follow the front wings and keep both rear discs insid
 });
 
 test('Quintel door glass and rising quarter window fit between the sloping pillars',()=>{
-  const {shape,windows:[seal,door,quarter],landmarks:l}=kits.quintel_20;
-  const span=p=>[Math.min(...p.map(v=>v[0])),Math.max(...p.map(v=>v[0]))];
-  const [front,back]=span(seal),[d0,d1]=span(door),[q0,q1]=span(quarter);
-  assert.ok(l.cowl[0]<front&&front<d0&&d1<=shape.xB&&shape.xB<q0&&q1<back);
-  assert.ok(quarter.find(p=>p[0]===q1)[1]>quarter[0][1]+.07);
-  const [end,y]=l.roofEnd,foot=end+(y-shape.glassBase)*Math.tan(l.hatch*Math.PI/180);
-  assert.ok(end<q1&&back<foot&&foot<shape.deckEnd[0]);
-  for(const [knots,a,b] of [[shape.screenK,l.cowl[0],l.wsTop[0]],[shape.rscreenK,end,foot]]){
-    assert.ok(knots.length&&knots.every(([u,rise])=>a<u&&u<b&&rise>0));
+  const {shape,windows:[seal,door,quarter],quarterSeal:rear,landmarks:l}=kits.quintel_20;
+  // The inclined post now separates two individually glazed openings.
+  function inside(p,[u,v]){
+    let parity=false;
+    for(const [i,[x,y]] of p.entries()){
+      const [a,b]=p[(i+1)%p.length];
+      if((y>v)!==(b>v)&&u<x+(a-x)*(v-y)/(b-y))parity=!parity;
+    }
+    return parity;
   }
+  for(const [frame,pane] of [[seal,door],[rear,quarter]]){
+    for(const [i,[x,y]] of pane.entries()){
+      const [a,b]=pane[(i+1)%pane.length];
+      for(let j=0;j<16;j++)assert.ok(inside(frame,[x+(a-x)*j/16,y+(b-y)*j/16]),'pane edge '+i);
+    }
+  }
+  const far=p=>Math.max(...p.map(([u])=>u));
+  assert.ok(l.cowl[0]<seal[0][0]&&seal[0][0]<door[0][0]);
+  assert.ok(door[0][0]<shape.xB&&shape.xB<quarter[0][0]);
+  assert.ok(far(door)<Math.min(...quarter.map(([u])=>u)));
+  assert.ok(quarter.find(p=>p[0]===far(quarter))[1]-quarter[0][1]>.069);
+  const [end,y]=l.roofEnd,foot=end+(y-shape.glassBase)*Math.tan(l.hatch*Math.PI/180);
+  assert.ok(end<far(quarter)&&far(rear)<foot&&foot<shape.deckEnd[0]);
 });
 
 test('Quintel lens outlines are convex and the hatch clears the inner tail lamp edge',()=>{
@@ -430,22 +443,31 @@ test('Quintel lens outlines are convex and the hatch clears the inner tail lamp 
 });
 
 test('Quintel tarmac shell keeps the low crown and curved screens between the axles',()=>{
-  const {landmarks:l,shape:s,windows:[frame],door}=kits.quintel_20;
+  const {landmarks:l,shape:s,windows:[frame],door,quarterSeal,arc294:A}=kits.quintel_20;
   const [top,height]=l.peak,[end,h]=l.roofEnd;
   assert.ok(1.25<height&&height<1.33);
-  assert.ok(l.cowl[0]<s.visor&&s.visor<l.wsTop[0]);
+  assert.ok(l.cowl[0]<door[0][0]&&door[0][0]<l.wsTop[0]);
   assert.ok(l.wsTop[0]<top&&top<end&&end<2.555);
-  assert.ok(height-l.wsTop[1]<.07&&height-h<.06);
-  assert.ok(s.visor<=door[0][0]&&door[0][0]<Math.min(...frame.map(([u])=>u)));
-  assert.ok(Math.max(...frame.map(([u])=>u))<2.6);
+  assert.ok(height-l.wsTop[1]<.07&&Math.abs(height-h-.07)<.001);
+  assert.deepEqual(frame[0],door[0]);
+  assert.ok(Math.max(...quarterSeal.map(([u])=>u))<2.555);
+  const [[scuttle,header],[rail,foot]]=A.sweep;
+  assert.ok(scuttle>header&&header>0&&foot>rail&&rail>0);
   assert.ok(s.arch.cyR<s.arch.cy);
+  assert.equal(s.rearLid,'tailgate');
 });
 
 test('Quintel screen and hatch slopes remain smooth between their measured endpoints',()=>{
-  const {landmarks:l,shape:s}=kits.quintel_20;
+  const {landmarks:l,shape:s,arc294:A}=kits.quintel_20;
   const base=[l.roofEnd[0]+(l.roofEnd[1]-s.glassBase)*Math.tan(l.hatch*Math.PI/180),s.glassBase];
-  for(const [[a,b],[c,d],knots] of [[l.cowl,l.wsTop,s.screenK],[l.roofEnd,base,s.rscreenK]]){
-    const points=[[a,b],...knots.map(([x,dy])=>[x,b+(x-a)*(d-b)/(c-a)+dy]),[c,d]];
+  for(const [[a,b],[c,d],rows] of [
+    [l.cowl,l.wsTop,A.rows.slice(0,A.top+1)],
+    [l.roofEnd,base,A.rows.slice(A.rear-1)]
+  ]){
+    const points=rows.map(([x,,,y])=>[x/1000,y/1000]);
+    for(const [u,h,p] of [[a,b,points[0]],[c,d,points.at(-1)]]){
+      assert.ok(Math.abs(u-p[0])<.00011&&Math.abs(h-p[1])<.00011);
+    }
     const slopes=points.slice(1).map(([x,y],i)=>(y-points[i][1])/(x-points[i][0]));
     assert.ok(slopes.every((m,i)=>m*(d-b)>0&&(!i||m<slopes[i-1])));
   }
