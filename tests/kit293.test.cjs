@@ -361,3 +361,19 @@ test('Vireo uses the five-speed longitudinal box and the three-plate 127 mm clut
   assert.equal(d.cfg.clutch,.127);
   assert.equal(stand.parts.filter(p=>p.tag==='clutch').length,3);
 });
+
+test('Quintel 4T locates the transverse six-speed beside the block and connects its transfer case to the prop',()=>{
+  const {S,d,stand,out,road}=parts('quintel_4t');
+  assert.equal(d.axis,'x');
+  assert.equal(d.E.gb.along,false);
+  assert.equal(d.gears,6);
+  assert.equal(S.final,38/25*75/27);
+  assert.equal(d.cfg.plates,3);
+  assert.equal(stand.parts.filter(p=>p.tag==='clutch').length,3);
+  assert.equal(d.E.gb.x1,d.input+d.cfg.transBox);
+  assert.equal(d.E.gb.z1,out.prop.a[2]);
+  assert.equal(d.drive.r.nose,out.prop.b);
+  assert.ok(road.parts.some(p=>p.tag==='transfer case'));
+  assert.equal(road.parts.filter(p=>p.tag==='individual throttle').length,4);
+  assert.equal(road.parts.filter(p=>p.tag==='exhaust manifold').length,4);
+});
