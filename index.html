@@ -16810,6 +16810,231 @@ function bodyTurn(Q, x, y, z) { const qx = Q[0] + 0.5 * (y * Q[2] - z * Q[1] + x
 // The car can go no further with its engine seized, no drive left, its gearbox gone or two corners broken. Hits are
 // recorded in the 'visual' setting too, so the body crushes the same; only the mechanical damage is left out.
 const DMG_DV0 = 1.8; // a blow below this does no lasting damage (m/s)
+// Round 289 | impact space frame. Lengths in metres, axes as in carHull.
+// Dynamic state outside S and D keeps saved games, the worker and race packets
+// independent of the render mesh. The compressed plastic load history (dents)
+// suffices to rebuild the equilibrium after a replay seek or a service stop.
+const frameCache289=new WeakMap();
+function skeleton289(S,H){
+  const W=S.hull?.ws,R=S.hull?.rws,ax=S.wb*(1-S.wf),rear=ax-S.wb;
+  const open=!!S.formula,lorry=S.id==='caisson_6x6',heavy=S.mass>4000;
+  const baseF=W?W[1]:H.rzf+(open?.24:.48);
+  const baseR=lorry?ax-2.41:R?R[1]:Math.max(H.zr,H.rzr-.38);
+  const topF=W?W[4]:H.rzf,topR=lorry?baseR+.08:R?R[4]:H.rzr;
+  const topY=W?W[3]:H.roof,backY=R?R[3]:H.roof;
+  // Prefer actual header, axle and bulkhead stations over uniform spacing.
+  const zs=[H.zr,H.zf];
+  for(const z of [ax,rear,baseF,baseR,topF,topR,(topF+topR)/2,lorry?rear-.69:rear,lorry?rear+.69:rear]){
+    if(z>H.zr&&z<H.zf&&zs.every(k=>Math.abs(k-z)>.16))zs.push(z);
+  }
+  zs.sort((a,b)=>a-b);
+  for(let j=1;j<zs.length;j++)if(zs[j]-zs[j-1]>(heavy?.78:.57))zs.splice(j,0,(zs[j-1]+zs[j])/2);
+  const count=zs.length*15,rest=new Float64Array(count*3),massInv=new Float64Array(count);
+  const top=new Float64Array(zs.length),waist=top.slice(),width=top.slice(),crown=top.slice();
+  const protect=new Uint8Array(count),links=[];
+  const low=H.floor+.018,front=S.epos==='front'||(!S.epos&&S.wf>.5);
+  const U=S.dur||DUR_DEF;
+  function connect(i,j,diagonal,sill){
+    const a=i*3,b=j*3;
+    const len=Math.hypot(rest[b]-rest[a],rest[b+1]-rest[a+1],rest[b+2]-rest[a+2]);
+    if(!(len>1e-4))return;
+    const safe=protect[i]&&protect[j],rail=!!sill;
+    const strength=Math.max(.28,(safe?U.cab:rail?U.under:rest[b+2]>0?U.endF:U.endR)||1);
+    // XPBD compliance scaled to the fixed load step and a representative
+    // node mass. Diagonal webs shear before the main rails or safety cell.
+    const alpha=(diagonal?.47:.23)*(safe?.24:rail?.56:1)/strength;
+    const elastic=(safe?.072:rail?.053:diagonal?.03:.038)*Math.sqrt(strength);
+    const rupture=(safe?.58:rail?.55:diagonal?.27:.38)*Math.sqrt(strength);
+    links.push({i,j,a,b,len,alpha,elastic,rupture,rail,safe});
+  }
+  for(let q=0;q<zs.length;q++){
+    const z=zs[q],cab=z>=baseR-.04&&z<=baseF+.04;
+    const f=clamp((baseF-z)/Math.max(.04,baseF-topF),0,1);
+    const r=clamp((z-baseR)/Math.max(.04,topR-baseR),0,1);
+    const height=Math.min(f,r);
+    const end=Math.min(1,(H.zf-z)/Math.max(.25,H.zf-baseF),(z-H.zr)/Math.max(.25,baseR-H.zr));
+    const belt=(z>topF?W?.[0]:R?.[0])||H.belt;
+    const upper=lorry&&z<baseR?H.roof:open?(.29+.45*height):belt-(1-end)*.18+height*((z>topF?topY:backY)-belt);
+    top[q]=Math.max(low+.20,upper);
+    waist[q]=Math.max(low+.09,Math.min(top[q]-.095,low+(top[q]-low)*(.48+.1*height)));
+    width[q]=open?(z>baseF&&z<ax?.235:z<rear?.47:.75):H.hw*(.96+.025*end);
+    crown[q]=open?(cab?.27:.39):Math.max(.28,Math.min(width[q],width[q]*(1-height)+H.rw*height));
+    for(let l=0;l<3;l++)for(let k=0;k<5;k++){
+      const i=q*15+l*5+k,b=3*i,s=k*.5-1;
+      const x=s*(l===2?crown[q]:width[q]),y=l===2?top[q]:l===1?waist[q]:low;
+      rest[b]=x;rest[b+1]=y;rest[b+2]=z;
+      const power=l<2&&Math.abs(s)<=.5&&Math.abs(z-(front?ax-.09:S.epos==='mid'?rear+.57:rear-.08))<.49;
+      protect[i]=+(cab&&(l!==1||Math.abs(s)<1));
+      massInv[i]=1/((power?2.7:l===0?1.55:1)*(protect[i]?1.4:1)*(heavy?1.3:1));
+      if(k)connect(i-1,i,0,!l);
+      if(l)connect(i-5,i,0,false);
+      if(k&&l){
+        connect(i-6,i,1,false);connect(i-5,i-1,1,false);
+      }
+      if(!q)continue;
+      connect(i-15,i,0,!l);
+      if(k&&l!==1){
+        connect(i-16,i,1,!l);connect(i-15,i-1,1,!l);
+      }
+      if(l&&(k===0||k===4||k===2)){
+        connect(i-20,i,1,false);connect(i-15,i-5,1,false);
+      }
+    }
+  }
+  return {H,zs,low,top,waist,width,crown,count,rest,links,protect,massInv};
+}
+function solve289(F,dents){
+  const {rest,links,protect,massInv,count}=F;
+  const p=rest.slice(),drive=new Float64Array(p.length),u=new Float64Array(p.length);
+  const length=new Float64Array(links.length),peak=length.slice(),lambda=length.slice(),broken=new Uint8Array(links.length);
+  for(let j=0;j<links.length;j++)length[j]=links[j].len;
+  const limits=new Float64Array(count);
+  for(let i=0;i<count;i++){
+    const b=i*3,cell=protect[i];
+    // Spread the applied crush over the node's tributary area. The sheet
+    // carries finer creases within that area, separate from the frame load.
+    for(const d of dents){
+      if(!(d.r>0&&d.d>0))continue;
+      const dx=rest[b]-d.x,dy=rest[b+1]-d.y,dz=rest[b+2]-d.z;
+      const r=Math.min(1.6,d.r+.265),f=1-(dx*dx+dy*dy+dz*dz)/(r*r);
+      if(!(f>0))continue;
+      const amount=Math.min(.6,d.d)*f*f*(cell?.57:1.09)*Math.min(1,d.r/.29);
+      drive[b]+=amount*d.nx;drive[b+1]+=amount*d.ny;drive[b+2]+=amount*d.nz;
+    }
+    const lim=limits[i]=cell?.123:.49;
+    const f=Math.min(1,lim/(Math.hypot(drive[b],drive[b+1],drive[b+2])||1));
+    drive[b]*=f;drive[b+1]*=f;drive[b+2]*=f;
+  }
+  // Four load increments, then spring-back. Reverse each propagation pass
+  // to reduce directional bias at offset impacts. Only axial tension tears a
+  // member. Compression permanently shortens it and can never invert it.
+  for(let step=1;step<=5;step++){
+    const load=step<5?step*.25:.72;
+    for(let i=0;i<count;i++){
+      const b=i*3;
+      const hit=drive[b]!==0||drive[b+1]!==0||drive[b+2]!==0;
+      const w=hit?(step<5?.85:.34):protect[i]?.29:.09;
+      for(let k=b;k<b+3;k++)p[k]+=w*(rest[k]+load*drive[k]-p[k]);
+    }
+    lambda.fill(0);
+    for(let it=0;it<3;it++)for(let t=0;t<links.length;t++){
+      const e=(step+it)%2?links.length-1-t:t;
+      if(broken[e])continue;
+      const l=links[e],a=l.a,b=l.b;
+      const x=p[a]-p[b],y=p[a+1]-p[b+1],z=p[a+2]-p[b+2];
+      const d=Math.sqrt(x*x+y*y+z*z);
+      if(d<1e-8)continue;
+      const strain=(d-length[e])/l.len;
+      peak[e]=Math.max(peak[e],Math.abs(strain));
+      if(strain>l.rupture){broken[e]=1;continue}
+      if(!it&&step<5&&Math.abs(strain)>l.elastic){
+        const flow=(strain-Math.sign(strain)*l.elastic)*(l.safe?.36:l.rail?.55:.81);
+        length[e]=clamp(length[e]+flow*l.len,.38*l.len,1.32*l.len);
+      }
+      const w1=massInv[l.i],w2=massInv[l.j];
+      const dl=(length[e]-d-l.alpha*lambda[e])/(w1+w2+l.alpha);
+      lambda[e]+=dl;
+      const ka=dl*w1/d,kb=dl*w2/d;
+      p[a]+=x*ka;p[a+1]+=y*ka;p[a+2]+=z*ka;
+      p[b]-=x*kb;p[b+1]-=y*kb;p[b+2]-=z*kb;
+    }
+  }
+  let yielded=0,tears=0,max=0;
+  for(let e=0;e<links.length;e++){
+    if(broken[e])tears++;
+    else if(Math.abs(length[e]-links[e].len)>.0001)yielded++;
+  }
+  for(let i=0;i<count;i++){
+    const b=i*3,x=p[b]-rest[b],y=p[b+1]-rest[b+1],z=p[b+2]-rest[b+2];
+    const mag=Math.sqrt(x*x+y*y+z*z);
+    const k=mag<.00012?0:Math.min(1,limits[i]/mag);
+    max=Math.max(max,mag*k);
+    u[b]=x*k;u[b+1]=y*k;u[b+2]=z*k;
+  }
+  return {F,u,peak,length,broken,yielded,tears,max};
+}
+// Between two hoops interpolate along the car, then up two adjacent
+// pillars and across their crossmembers. No render vertex lookup table.
+function sample289(state,x,y,z,out){
+  const F=state.F,Z=F.zs,u=state.u;
+  let q=0;
+  while(q+2<Z.length&&Z[q+1]<z)q++;
+  const t=clamp((z-Z[q])/(Z[q+1]-Z[q]),0,1);
+  const w=F.waist[q]+t*(F.waist[q+1]-F.waist[q]),hi=F.top[q]+t*(F.top[q+1]-F.top[q]);
+  const up=y>w,ty=clamp(up?(y-w)/(hi-w):(y-F.low)/(w-F.low),0,1);
+  const base=F.width[q]+t*(F.width[q+1]-F.width[q]);
+  const half=up?base+ty*(F.crown[q]+t*(F.crown[q+1]-F.crown[q])-base):base;
+  const rx=clamp(2+2*x/half,0,4),k=Math.min(3,rx|0),tx=rx-k;
+  const a=(q*15+(up?5:0)+k)*3;
+  const w0=(1-tx)*(1-ty),w1=tx*(1-ty),w2=(1-tx)*ty,w3=tx*ty;
+  for(let j=0;j<3;j++){
+    const i=a+j;
+    out[j]=(1-t)*(w0*u[i]+w1*u[i+3]+w2*u[i+15]+w3*u[i+18])+
+                  t*(w0*u[i+45]+w1*u[i+48]+w2*u[i+60]+w3*u[i+63]);
+  }
+  return out;
+}
+function field289(S,D,reset=false){
+  if(!D?.dents?.length||D.mode==='off'){
+    if(D)frameCache289.delete(D);
+    return null;
+  }
+  const old=frameCache289.get(D);
+  if(!reset&&old&&old.S===S&&old.ver===D.ver&&old.n===D.dents.length)return old;
+  if(!D.dents.some(d=>d.d>=.008))return null;
+  const F=old&&old.S===S?old.F:skeleton289(S,carShape(S));
+  const res=solve289(F,D.dents);
+  res.ver=D.ver;res.n=D.dents.length;res.S=S;
+  res.axial=D.dents.filter(d=>d.d>.015&&Math.abs(d.nz)>.33&&
+    (d.nz<0?F.H.zf-d.z:d.z-F.H.zr)<.53).map(d=>({...d}));
+  frameCache289.set(D,res);
+  return res;
+}
+// Positions in the road contact hull are relative to the centre of mass.
+// Apply existing local crush + the frame response once per changed load case.
+// A shared stock car stays untouched when another instance is deformed.
+function impactHull289(S,D){
+  const original=shellOf(S);
+  if(D?.mode!=='real'||!D.dents.length)return original;
+  const state=field289(S,D);
+  if(!state)return original;
+  if(state.shell)return state.shell;
+  const h=state.F.H,tmp=[0,0,0],hc=original.hc;
+  function move(v){
+    const x=v[0],y=v[1]+hc,z=v[2],inCab=z>h.rzr-.15&&z<h.rzf+.35&&y>h.floor+.35;
+    sample289(state,x,y,z,tmp);
+    let dx=.55*tmp[0],dy=.55*tmp[1],dz=.55*tmp[2];
+    for(const d of D.dents){
+      const xx=x-d.x,yy=y-d.y,zz=z-d.z;
+      const w=1-(xx*xx+yy*yy+zz*zz)/(d.r*d.r);
+      if(!(w>0))continue;
+      const k=d.d*w*w*(inCab?.33:.72);
+      dx+=d.nx*k;dy+=d.ny*k;dz+=d.nz*k;
+    }
+    const s=Math.min(1,(inCab?(y>h.belt-.05?.14:.2):.56)/(Math.hypot(dx,dy,dz)||1));
+    return [x+dx*s,v[1]+dy*s,z+dz*s];
+  }
+  const pts=original.pts.map(p=>({...p,v:move(p.v)})),edge=original.edge.map(move);
+  const boxes=original.boxes.map(b=>{
+    // Narrow phase uses conservative extents of the displaced corners
+    // and centres of each face. Keep the open-wheel component tags.
+    const box=Object.assign(b.slice(),b);
+    box[0]=box[1]=box[2]=Infinity;box[3]=box[4]=box[5]=-Infinity;
+    for(let i=0;i<27;i++){
+      const a=i%3,k=Math.floor(i/3)%3,l=Math.floor(i/9);
+      if(a===1&&k===1&&l===1)continue;
+      const p=move([b[0]+.5*a*(b[3]-b[0]),b[1]+.5*k*(b[4]-b[1]),b[2]+.5*l*(b[5]-b[2])]);
+      for(let j=0;j<3;j++){box[j]=Math.min(box[j],p[j]);box[j+3]=Math.max(box[j+3],p[j])}
+    }
+    return box;
+  });
+  const shell={...original,pts,edge,boxes,rP:original.rP+state.max};
+  // The denser player-versus-player probes are only needed in traffic.
+  Object.defineProperty(shell,'traffic',{get(){return state.traffic||(state.traffic=carPts(S).map(move))}});
+  state.shell=shell;
+  return shell;
+}
+
 function newDamage(mode) {
   return { mode: mode || 'off', ver: 0, dents: [], hits: [], ev: [], news: [], w: [0, 1, 2, 3].map(() => ({ arm: 1, toe: 0, cam: 0, flat: 0, rim: 0, off: 0, broke: 0 })),
     steer: { off: 0, lock: 1 }, rad: 0, cool: 1, temp: 82, oil: 1, sump: 0, eng: 1, box: 1, lost: [], shaft: { f: 1, r: 1 }, turbo: 1, aero: 0, dead: null, misT: 0, rolls: 0,
@@ -16896,7 +17121,7 @@ function applyHits(c, S) {
     else if (h.k === 'scrape') { depth = 0.003 + 0.003 * (h.dv - 1.6); rad = 0.3; }
     else { depth = Math.min(h.k === 'land' ? 0.08 : 0.55, roll ? 0.03 * Math.pow(h.dv - 0.8, 1.3) : 0.011 * Math.pow(e, 1.5) * soft); rad = clamp(0.22 + 0.045 * e + (roll ? 0.15 : 0), 0.22, 0.8); }
     addDent(D, h, depth, rad); h.depth = depth;
-    if(S.r2Tune||S.id==='xebec_24v'||S.id==='lugger_18'||S.id==='tartane_16v'||fleet155.has(S.id))h.radius154=rad;
+    h.radius154=rad;
     D.ev.push(h); D.ver++;
     D.aero = Math.min(0.35, D.aero + depth * 0.22);
     if (Ex > 2000) { const p = cabinPush(D, h, S, Hs, Ex); h.cab = p; if (p > 0.05) dmgNews(D, h.nz < 0 ? 'The front pillars are pushed back' : 'The rear pillars are pushed in'); }
@@ -17586,7 +17811,7 @@ function boxPen(BX, q, qc) { // (round 77: qc, the other car's centre of gravity
 function flat77(n, h) { if (!RIM77.on || h.n[1] !== 0) return n; const l = Math.hypot(n[0], n[2]); return l > 0.5 ? [n[0] / l, 0, n[2] / l] : n; }
 function bodyCars(c, S, M, out) {
   const RV = c.rivals; if (!RV || !RV.length) return;
-  const BX = shellOf(S).boxes, PT = carPts(S), Px = c.x, Py = c.yb, Pz = c.z, m = carSetup(S).m, rS = shellOf(S).rP;
+  const hull=impactHull289(S,c.dmg), BX = hull.boxes, PT = hull.traffic||carPts(S), Px = c.x, Py = c.yb, Pz = c.z, m = carSetup(S).m, rS = hull.rP;
   const toBody = (x, y, z) => [M[0] * x + M[1] * y + M[2] * z, M[3] * x + M[4] * y + M[5] * z, M[6] * x + M[7] * y + M[8] * z];
   for (const r of RV) {
     if (!r || !r.S || !r.M) continue;
@@ -17618,7 +17843,7 @@ function bodyCars(c, S, M, out) {
   }
 }
 function bodySolids(c, S, T, M, out) {
-  const sh = shellOf(S), BX = r71On(S) && c.dmg && c.dmg.s71 && c.dmg.mode !== 'off' ? r71Boxes(S, c.dmg.s71, sh.boxes) : sh.boxes, Px = c.x, Py = c.yb, Pz = c.z, i0 = T.ali ? T.ali[clamp(c.hint | 0, 0, T.ali.length - 1)] : c.hint, R0 = wheelOf(S).R;
+  const sh = impactHull289(S,c.dmg), BX = r71On(S) && c.dmg && c.dmg.s71 && c.dmg.mode !== 'off' ? r71Boxes(S, c.dmg.s71, sh.boxes) : sh.boxes, Px = c.x, Py = c.yb, Pz = c.z, i0 = T.ali ? T.ali[clamp(c.hint | 0, 0, T.ali.length - 1)] : c.hint, R0 = wheelOf(S).R;
   const toBody = (x, y, z) => [M[0] * x + M[1] * y + M[2] * z, M[3] * x + M[4] * y + M[5] * z, M[6] * x + M[7] * y + M[8] * z];
   const LP = colLP(T);
   // (one solid o of the object col: a round of its footprint, between its foot - or, off the ground, its lowest point,
@@ -17675,7 +17900,7 @@ function bodySolids(c, S, T, M, out) {
 // been through, and the page bends it down there (hedgeHit, dmg). A vine row on its trellis is denser.
 const HEDGE_A = 3500, HEDGE_B = 230, HEDGE_FLAT = 15e3, HEDGE_PUSH = 2500;
 function hedgeDrag(c, S, T, M, dt) {
-  if (!T.boxAt || !T.softN) return; const N = T.cN || T.pts.length, i0 = T.ali ? T.ali[clamp(c.hint | 0, 0, T.ali.length - 1)] : c.hint, E = shellOf(S).edge, V = c.V, Wv = c.Wv, K = carSetup(S), m = K.m, Ib = K.Ib || (K.Ib = [K.Ip, K.Izz, K.Ir]);
+  if (!T.boxAt || !T.softN) return; const N = T.cN || T.pts.length, i0 = T.ali ? T.ali[clamp(c.hint | 0, 0, T.ali.length - 1)] : c.hint, E = impactHull289(S,c.dmg).edge, V = c.V, Wv = c.Wv, K = carSetup(S), m = K.m, Ib = K.Ib || (K.Ib = [K.Ip, K.Izz, K.Ir]);
   let seen = null; if (c.hedgeT > 0) c.hedgeT -= dt;
   for (let k = Math.max(0, i0 - 3); k <= Math.min(N - 1, i0 + 3); k++) { const L = T.boxAt[k]; if (!L) continue;
     for (const b of L) { if (!b.soft || c.yb > b.top || (seen && seen.has(b))) continue; (seen || (seen = new Set())).add(b);
@@ -17696,7 +17921,7 @@ function hedgeDrag(c, S, T, M, dt) {
 // (bouncing a little from a hard blow), and the body scraping along it with friction; each blow dents the body where it
 // lands. Returned for the overlap to be taken out after the move.
 function bodyContacts(c, S, T, info, M, D, dt) {
-  const K = carSetup(S), m = K.m, ms = K.ms, Ib = K.Ib, V = c.V, Wv = c.Wv, sh = shellOf(S), hits = [], R0 = wheelOf(S).R, R71s = D && r71On(S) ? r71St(D) : null, G71 = R71s ? R71s.gone : null; // (round 71: the Ballista's parts - see r71Pre)
+  const K = carSetup(S), m = K.m, ms = K.ms, Ib = K.Ib, V = c.V, Wv = c.Wv, sh = impactHull289(S,D), hits = [], R0 = wheelOf(S).R, R71s = D && r71On(S) ? r71St(D) : null, G71 = R71s ? R71s.gone : null; // (round 71: the Ballista's parts - see r71Pre)
   const icy = c.surfName === 'ice', rough = icy ? 0.15 : c.surfName === 'tarmac' || c.surfName === 'stone' || c.surfName === 'concrete' ? 0.45 : 0.6, Ex = M[3], Ey = M[4], Ez = M[5];
   let gTop = -Infinity; for (const wh of c.w) gTop = Math.max(gTop, wh.g);
   const o = { x: 0, z: 0, wi: {} }, gAt = (x, z, y) => { worldInfoTo(info, c, x, z, o); return surfaceY(T, o.wi, x, z, y); };
@@ -21828,7 +22053,7 @@ function langButtons() {
     sel.value = I18N.lang; }
 }
 langButtons();
-const SR86_BUILD = '288';
+const SR86_BUILD = '289';
 // ---------- the co-driver's voice: the recorded phrases ----------
 // Every phrase the pace notes use, read by one voice: made with the open Kokoro-82M speech model (Apache 2.0) from an
 // even blend of two of its male voices, read at the model's own pace and then sped up by half with the pitch kept, as
@@ -28790,17 +29015,11 @@ function competitionBuffers150(m){
   const src=meshes.map(o=>o.geometry);
   const stock=src.map(g=>Object.entries(g.attributes).map(([name,a])=>({name,a,v:a.version})));
   const q=m.buffers150={meshes,src,stock,gear:m.mech?.mesh,pane:src[3],sector:-2,rig:m};
-  // Store just the unbroken pane separately before the crack tessellator runs.
-  const g=new THREE.BufferGeometry();
-  for(const [k,a] of Object.entries(src[3].attributes))g.setAttribute(k,a);
-  const gb=src[3].userData.gb;
-  g.userData.gb={...gb,parts:gb.parts.map(p=>({...p}))};q.pane=g;
   src[0].addEventListener('dispose',()=>{
     queue150.delete(q);q.dead=true;
     for(const v of q.full||[])v.dispose();
     for(const v of q.far||[])v.dispose();
     if(q.coach){q.roadShell?.dispose();q.coach.dispose();q.bones?.dispose();q.finish.dispose();}
-    g.dispose();
   });
 }
 function valid150(q){
@@ -28810,7 +29029,6 @@ function valid150(q){
   for(let i=0;i<4;i++){
     const g=q.src[i];
     if(q.meshes[i].geometry!==g||!q.meshes[i].visible)return false;
-    if(i===3&&g.userData.wsSplit){if(g.attributes.position.version!==0)return false;continue;}
     for(const f of q.stock[i])if(f.a!==g.attributes[f.name]||f.v!==f.a.version)return false;
   }
   return true;
@@ -30566,8 +30784,20 @@ const MechParts = {
     const pa = M.prop == null ? 0 : (rig.wheels[2 * M.prop].w.rotation.x + rig.wheels[2 * M.prop + 1].w.rotation.x) / 2 * M.fd;
     const g = M.mesh.geometry, pos = g.attributes.position.array, nor = g.attributes.normal.array, fm = f => f === 'b' ? M.B : f === 'r' ? M.Rk : f[0] === 's' ? M.Sp[+f[1]] : f[0] === 'a' ? M.A[+f[1]] : f[0] === 'g' ? M.G[+f[1]] : f[0] === 'h' ? M.H[+f[1]] : M.W[+f[1]];
     // (a point, worked out once a frame however many parts share it)
+    const flex=rig.dv?.shape289;
     const pt = e => { if (e._v === V) return e.v; const o = e.v || (e.v = [0, 0, 0]); e._v = V;
-      if (e.f) { const m = fm(e.f).elements, x = e.p[0], y = e.p[1], z = e.p[2]; o[0] = m[0] * x + m[4] * y + m[8] * z + m[12]; o[1] = m[1] * x + m[5] * y + m[9] * z + m[13]; o[2] = m[2] * x + m[6] * y + m[10] * z + m[14]; }
+      if (e.f) {
+        let pos=e.p;
+        if(flex&&(e.f==='b'||e.f==='r')){
+          if(e.shape289!==flex){
+            const p=e.mount289||(e.mount289=[0,0,0]);
+            sample289(flex,pos[0],pos[1],pos[2],p);
+            for(let i=0;i<3;i++)p[i]=pos[i]+clamp(p[i]*.79,-.11,.11);
+            e.shape289=flex;
+          }
+          pos=e.mount289;
+        }
+        const m=fm(e.f).elements,x=pos[0],y=pos[1],z=pos[2]; o[0] = m[0] * x + m[4] * y + m[8] * z + m[12]; o[1] = m[1] * x + m[5] * y + m[9] * z + m[13]; o[2] = m[2] * x + m[6] * y + m[10] * z + m[14]; }
       else if (e.m) { const a = pt(e.m[0]), b = pt(e.m[1]); for (let k = 0; k < 3; k++) o[k] = a[k] + (b[k] - a[k]) * e.t; }
       else if (e.watts181) {
         // Equal-length rods, with their body ends 446 mm out and 74 mm above/below
@@ -43226,27 +43456,155 @@ function corners169(m,S){
 // Reuse the same deformation field and rest coordinates even when the
 // powertrain is first revealed *after* a collision. Rebuild from rest
 // after repair. A cover can move independently from all these parts.
+// Transfer a frontal/rear impact to the end of the rails and to everything
+// inside the cover. Spread it across each transverse beam, including between
+// its end vertices. A straight bar translates and rotates to clear the most
+// deeply displaced section without acquiring gaps at new triangle edges.
+function endLoad289(state,x,y,z,dz){
+  for(const d of state.axial){
+    const dx=x-d.x,dy=y-d.y,side=d.nz<0?1:-1;
+    const dist=Math.max(0,(d.z-z)*side);
+    if(dist>.91)continue;
+    const f=1-(dx*dx+dy*dy)/(d.r*d.r*1.1);
+    if(f<=0)continue;
+    const depth=d.d*Math.abs(d.nz)*f*Math.sqrt(f)*1.16*clamp(1.13-dist/.83,0,1);
+    dz=-side*Math.max(-side*dz,Math.min(.555,depth));
+  }
+  return dz;
+}
+function beamStops289(state,mm,a){
+  if(!state?.axial.length||mm.glass||mm.cab)return;
+  const o=mm.orig,h=state.F.H;
+  for(const p of mm.parts){
+    if(p.group!=='bay'||p.kind!=='box')continue;
+    let left=Infinity,right=-Infinity,lo=Infinity,hi=-Infinity,front=-Infinity,back=Infinity;
+    for(let j=9*p.start;j<9*p.end;j+=3){
+      left=Math.min(left,o[j]);right=Math.max(right,o[j]);
+      lo=Math.min(lo,o[j+1]);hi=Math.max(hi,o[j+1]);
+      front=Math.max(front,o[j+2]);back=Math.min(back,o[j+2]);
+    }
+    if(right-left<.25||front-back>.48||Math.min(h.zf-front,back-h.zr)>.64)continue;
+    const side=front+back>h.zf+h.zr?1:-1;
+    let l=0,r=0;
+    for(let j=9*p.start;j<9*p.end;j+=3){
+      const depth=(o[j+2]-a[j+2])*side;
+      if(o[j]<(left+right)/2)l=Math.max(l,depth);
+      else r=Math.max(r,depth);
+    }
+    const n=Math.ceil((right-left)/.073);
+    // Resolve the greatest obstruction first. Sweep direction must not
+    // put more rotation on the unstruck end of the beam.
+    const stops=new Float32Array(n+1);
+    for(let k=0;k<=n;k++){
+      const x=left+(right-left)*k/n,z=side>0?front:back;
+      for(const d of state.axial){
+        if(d.nz*side<0)stops[k]=Math.max(stops[k],-side*endLoad289(state,x,clamp(d.y,lo,hi),z,0));
+      }
+    }
+    for(let pass=0;pass<6;pass++){
+      let gap=.00001,at=0,last=0;
+      for(let k=0;k<=n;k++){
+        const g=stops[k]-l-(r-l)*k/n;
+        if(g>gap+1e-7){at=last=k;gap=g}
+        else if(Math.abs(g-gap)<1e-7)last=k;
+      }
+      if(gap<=.00001)break;
+      const u=(at+last)*.5/n,t=1-u,d=gap/(u*u+t*t);
+      l=Math.min(.58,l+d*t);r=Math.min(.58,r+d*u);
+    }
+    for(let j=9*p.start;j<9*p.end;j+=3){
+      const f=(o[j]-left)/(right-left);
+      a[j+2]=o[j+2]-side*(l+(r-l)*f);
+    }
+  }
+}
+
+// A backing, border, characters and country strip share two fasteners.
+// Keep the millimetre offsets between layers even if the panel beneath
+// them is bent or has been lifted onto its own hinge.
+function plates289(m){
+  if(m.cab||m.glass)return [];
+  const o=m.orig,parts=m.parts.filter(p=>p.end>p.start&&
+    /^(plate|front plate|rear plate|plate surround|plate frame|plate border|country band|registration)$/.test(p.kind));
+  function bounds(p){
+    const b=new THREE.Box3(),v=new THREE.Vector3();
+    for(let i=p.start*9;i<p.end*9;i+=3)b.expandByPoint(v.fromArray(o,i));
+    return b;
+  }
+  const boxes=parts.map(p=>({p,t:bounds(p)})),units=[];
+  for(const {p,t} of boxes){
+    if(!/^(plate|front plate|rear plate)$/.test(p.kind))continue;
+    const c=t.getCenter(new THREE.Vector3()),w=t.max.x-t.min.x,h=t.max.y-t.min.y;
+    if(w<.14||h<.028||h>.24||Math.abs(c.z)<1.15||t.max.z-t.min.z>.022)continue;
+    const limits=t.clone().expandByScalar(.016),indices=[],anchors=[];
+    for(const a of boxes)if(limits.containsBox(a.t)){
+      for(let i=a.p.start*9;i<a.p.end*9;i+=3){
+        indices.push(i);
+        if(a.p===p)anchors.push(i);
+      }
+    }
+    if(indices.length>anchors.length)units.push({c,indices,anchors});
+  }
+  return units;
+}
+function seatPlates289(m,a){
+  const o=m.orig;
+  for(const {c,indices,anchors} of (m.plates289||(m.plates289=plates289(m)))){
+    if(!indices.some(i=>a[i]!==o[i]||a[i+1]!==o[i+1]||a[i+2]!==o[i+2]))continue;
+    const v=new THREE.Vector3(),u=v.clone(),p=v.clone(),centre=v.clone(),normal=v.clone();
+    let left=-1,right=-1,low=-1,high=-1;
+    for(const i of anchors){
+      if(left<0||o[i]<o[left])left=i;
+      if(right<0||o[i]>o[right])right=i;
+      if(low<0||o[i+1]<o[low+1])low=i;
+      if(high<0||o[i+1]>o[high+1])high=i;
+      centre.add(p.fromArray(a,i).sub(normal.fromArray(o,i)));
+    }
+    centre.multiplyScalar(1/anchors.length).add(c);
+    u.fromArray(a,right).sub(p.fromArray(a,left));
+    v.fromArray(a,high).sub(p.fromArray(a,low));
+    normal.crossVectors(u,v).normalize();
+    if(normal.z<0)normal.negate();
+    if(normal.z<.3)normal.set(normal.x,normal.y,.3).normalize();
+    // Tangent from displaced screw positions. Remove the small skew of
+    // octagonal backing corners by projecting the horizontal axis.
+    u.set(1,0,0).addScaledVector(normal,-normal.x).normalize();
+    v.crossVectors(normal,u);
+    const side=Math.sign(c.z);
+    let lift=0;
+    for(const i of indices){
+      const offset=p.fromArray(a,i).sub(centre).dot(normal)-(o[i+2]-c.z);
+      lift=Math.max(lift,offset*side);
+    }
+    centre.addScaledVector(normal,side*(lift+.001));
+    for(const i of indices){
+      p.copy(centre).addScaledVector(u,o[i]-c.x).addScaledVector(v,o[i+1]-c.y)
+        .addScaledVector(normal,o[i+2]-c.z).toArray(a,i);
+    }
+  }
+}
+
 function dent169(rig,dents){
  const H=rig.dv,g=rig.detail110?.geometry;
  if(!g||!H||(!dents.length&&!rig.crush169))return;
  const attr=g.attributes.position,A=attr.array,n=attr.count;
  let mm=rig.crush169;
  if(!mm){
-   const cr=new Float32Array(n*4),cs=H.seed169;
-   for(let i=0;i<n;i++){
-     const x=A[3*i],y=A[3*i+1],z=A[3*i+2];
-     cr[4*i]=crumple(x,y,z,cs);cr[4*i+1]=crumple(z,x,y,cs+7)-.5;
-     cr[4*i+2]=crumple(y,z,x,cs+13)-.5;cr[4*i+3]=crumple(x+y,z,y,cs+3)-.5;
-   }
+   const cr=null;
    mm=rig.crush169={orig:A.slice(),acc:new Float32Array(A.length),cr,rigid:new Uint8Array(n),bay:new Uint8Array(n).fill(1)};
  }
  mm.acc.fill(0);const touched=new Uint8Array(n);
  for(const d of dents)CarDmg.dentAdd(H,mm,d,1,touched);
- const h=H.H;
+ const h=H.H,delta=[0,0,0];
  for(let j=0;j<A.length;j+=3){
    const o=mm.orig,a=mm.acc;
    const max=(o[j+2]>h.rzr-.15&&o[j+2]<h.rzf+.35&&o[j+1]>h.floor+.35)?(o[j+1]>h.belt-.05?.14:.2):.6;
-   const k=touched[j/3]?Math.min(1,max/(Math.hypot(a[j],a[j+1],a[j+2])||1)):0;
+   if(H.shape289){
+     sample289(H.shape289,o[j],o[j+1],o[j+2],delta);
+     for(let k=0;k<3;k++)a[j+k]=.18*a[j+k]+.79*delta[k];
+     if(H.shape289.axial.length)a[j+2]=endLoad289(H.shape289,o[j],o[j+1],o[j+2],a[j+2]);
+   }
+   const k=H.shape289||touched[j/3]?Math.min(1,max/(Math.hypot(a[j],a[j+1],a[j+2])||1)):0;
    for(let i=j;i<j+3;i++)A[i]=o[i]+a[i]*k;
  }
  attr.needsUpdate=true;g.computeVertexNormals();g.computeBoundingSphere();
@@ -55791,7 +56149,7 @@ class RallyCarKit {
     const buffered=root.rig?.buffers150;
     if(buffered && !buffered.lenses && CarLights.lmat && !root.userData.carRoot)CarLights.glowFor(root.rig);
     const profile=profile150(root);
-    const auditSource=m=>m.name==='GlassMesh' && m.geometry.userData.wsSplit && profile ? buffered.pane : m.geometry;
+    const auditSource=m=>m.geometry;
     root.traverse(o => { if (o.isMesh && o.geometry?.userData.gb?.parts && o.geometry.attributes.position) meshes.push(o); });
     const analyse = sets => { // sets: [{ pos, start, end }] -> edge and volume statistics over those triangles
       const ids = new Map(), E = new Map(); let vol = 0, degenerate = 0;
@@ -122635,12 +122993,312 @@ function panelColor117(col,i) {
 }
 
 // ---- the car, as it has been hurt ----
+// Round 289. Keep the authored windscreen and its shared frame vertices.
+// Only an actual perforation creates a render mesh. The cut is made in
+// windscreen coordinates, so the replay, water mask and holes agree. Store
+// weights in the original triangle to follow subsequent crush and repairs.
+function screenCut289(points,holes){
+  // Each polygon is convex. Split it along a diameter, then along radii
+  // down to single sectors of the jagged outline. Inside one sector the
+  // edge of the hole is a half plane. One split builds both children.
+  function divide(poly,x,y,dx,dy){
+    const left=[],right=[];
+    let a=poly[poly.length-1],u=dx*(a[1]-y)-dy*(a[0]-x);
+    for(const b of poly){
+      const v=dx*(b[1]-y)-dy*(b[0]-x);
+      if(u*v<0){
+        const f=u/(u-v),p=a.map((t,i)=>t+(b[i]-t)*f);
+        left.push(p);right.push(p);
+      }
+      if(v>=0)left.push(b);
+      if(v<=0)right.push(b);
+      a=b;u=v;
+    }
+    return [left,right];
+  }
+  let pieces=[points];
+  for(const {x,y,rim,bound} of holes){
+    const next=[];
+    function sector(p,i,j){
+      if(p.length<3)return;
+      if(j-i===1){
+        const a=rim[i],b=rim[j%rim.length];
+        const outer=divide(p,x+a[0],y+a[1],b[0]-a[0],b[1]-a[1])[1];
+        if(outer.length>=3)next.push(outer);
+        return;
+      }
+      const k=(i+j)>>1,[dx,dy]=rim[k],[l,r]=divide(p,x,y,dx,dy);
+      sector(r,i,k);sector(l,k,j);
+    }
+    for(const poly of pieces){
+      // Reject a face outside any of its separating axes before splitting.
+      let miss=false;
+      for(let i=0;i<poly.length;i++){
+        const a=poly[i],b=poly[(i+1)%poly.length],dx=b[0]-a[0],dy=b[1]-a[1];
+        const cross=dx*(y-a[1])-dy*(x-a[0]);
+        if(cross*cross<=bound*bound*(dx*dx+dy*dy))continue;
+        if(poly.every(v=>cross*(dx*(v[1]-a[1])-dy*(v[0]-a[0]))<=1e-15)){miss=true;break;}
+      }
+      if(miss)next.push(poly);
+      else sector(poly,0,rim.length);
+    }
+    pieces=next;
+    if(!pieces.length)break;
+  }
+  return pieces;
+}
+function screenRims289(Q,holes){
+  const [w,h]=CarDmg.screenSize(Q);
+  return holes.map(q=>{
+    let bound=0;
+    const rim=Array.from({length:32},(_,i)=>{
+      const a=i*Math.PI/16,r=CarDmg.holeR(q,a);
+      bound=Math.max(bound,r);
+      return [r*Math.cos(a),r*Math.sin(a)];
+    });
+    return {x:q.u*w,y:q.v*h,rim,bound};
+  });
+}
+function screenFragments289(rig,gm){
+  const H=rig.dv,Q=rig.screen,holes=screenRims289(Q,H.holes),[w,h]=CarDmg.screenSize(Q);
+  const indices=[],weights=[],src=gm.orig,screen=new Set(H.panes.ws);
+  for(let t=0;t<src.length/9;t++){
+    const v0=t*3;
+    // Uncut panes keep their exact attributes and original winding.
+    if(!screen.has(t)){indices.push(v0,v0+1,v0+2);continue;}
+    const tri=[0,1,2].map(j=>{
+      const b=(v0+j)*3,v=(src[b+1]-Q[0][1])/(Q[3][1]-Q[0][1]);
+      const width=(Q[0][0]-Q[1][0])*(1-v)+(Q[3][0]-Q[2][0])*v;
+      return [w*(Q[0][0]*(1-v)+Q[3][0]*v-src[b])/width,v*h,+(j===0),+(j===1),+(j===2)];
+    });
+    const candidates=holes.filter(q=>![0,1].some(k=>{
+      const c=k?q.y:q.x;
+      return tri.every(p=>p[k]<c-q.bound)||tri.every(p=>p[k]>c+q.bound);
+    }));
+    const pieces=candidates.length?screenCut289(tri,candidates):[tri];
+    if(pieces[0]===tri){indices.push(v0,v0+1,v0+2);continue;}
+    for(const poly of pieces){
+      const start=src.length/3+weights.length/4;
+      for(const p of poly)weights.push(v0,p[2],p[3],p[4]);
+      const a=poly[0];
+      for(let i=2;i<poly.length;i++){
+        const b=poly[i-1],c=poly[i];
+        if(Math.abs((b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]))>1e-10)
+          indices.push(start,start+i-1,start+i);
+      }
+    }
+  }
+  const g=new THREE.BufferGeometry();
+  for(const [key,a] of Object.entries(gm.g.attributes)){
+    const data=new a.array.constructor(a.array.length+a.itemSize*(weights.length/4));
+    g.setAttribute(key,new THREE.BufferAttribute(data,a.itemSize,a.normalized));
+  }
+  g.setIndex(indices);
+  g.addEventListener('dispose',()=>{if(gm.m.geometry===g)gm.g.dispose()});
+  return {g,weights:new Float32Array(weights),count:holes.length};
+}
+function refreshGlass289(rig,gm){
+  const H=rig.dv;
+  if(!H.holes.length||H.wsOut){
+    if(gm.cut){
+      gm.m.geometry=gm.g;
+      gm.cut.g.dispose();gm.cut=null;
+    }
+    return;
+  }
+  if(gm.cut?.count!==H.holes.length){
+    const old=gm.cut;
+    gm.cut=screenFragments289(rig,gm);
+    gm.m.geometry=gm.cut.g;
+    if(old)old.g.dispose();
+  }
+  const {g,weights:W}=gm.cut;
+  for(const [key,attr] of Object.entries(g.attributes)){
+    const src=gm.g.attributes[key].array,dst=attr.array,n=attr.itemSize;
+    dst.set(src);
+    for(let k=0,j=src.length;k<W.length;k+=4){
+      const v=W[k]*n;
+      for(let i=v;i<v+n;i++)dst[j++]=src[i]*W[k+1]+src[i+n]*W[k+2]+src[i+2*n]*W[k+3];
+    }
+    attr.needsUpdate=true;
+  }
+  g.computeBoundingSphere();
+}
+
+// Exact point-to-triangle cabin clearance. This index exists only while building
+// the car. Contact queries stop at the distance to their fifth nearest valid
+// face. Long flat faces are kept intact. No distance grid or duplicate faces.
+function supports289(M,cmi){
+  const cm=M[cmi],faces=[],weld=new Map(),copies=[],vid=M.map(()=>null);
+  M.forEach((m,mi)=>{
+    if(!m.glass&&m.m.name!=='BodyMesh')return;
+    const a=m.orig,ids=vid[mi]=new Int32Array(a.length/3).fill(-1);
+    for(const part of m.parts){
+      if(!m.glass&&part.kind!=='shell')continue;
+      for(let t=part.start;t<part.end;t++){
+        const b=t*9;
+        for(let i=b;i<b+9;i+=3){
+          const k=ckKey112(Math.round(2e3*a[i]),Math.round(2e3*a[i+1]),Math.round(2e3*a[i+2]));
+          let j=weld.get(k);
+          if(j===undefined){j=copies.length;copies.push([]);weld.set(k,j)}
+          ids[i/3]=j;copies[j].push(mi,i/3);
+        }
+        const x=a[b],y=a[b+1],z=a[b+2],bx=a[b+3],by=a[b+4],bz=a[b+5],cx=a[b+6],cy=a[b+7],cz=a[b+8];
+        const ux=bx-x,uy=by-y,uz=bz-z,vx=cx-x,vy=cy-y,vz=cz-z;
+        const nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx,n=Math.sqrt(nx*nx+ny*ny+nz*nz);
+        if(n<1e-9)continue;
+        faces.push({mi,t,rank:faces.length,x,y,z,ux,uy,uz,vx,vy,vz,
+          xx:Math.min(x,bx,cx),yy:Math.min(y,by,cy),zz:Math.min(z,bz,cz),
+          X:Math.max(x,bx,cx),Y:Math.max(y,by,cy),Z:Math.max(z,bz,cz),
+          mx:x+bx+cx,my:y+by+cy,mz:z+bz+cz,
+          nx:nx/n,ny:ny/n,nz:nz/n,uu:ux*ux+uy*uy+uz*uz,uv:ux*vx+uy*vy+uz*vz,vv:vx*vx+vy*vy+vz*vz});
+      }
+    }
+  });
+  if(!faces.length)return null;
+  function build(a,b){
+    let xx=Infinity,yy=Infinity,zz=Infinity,X=-Infinity,Y=-Infinity,Z=-Infinity;
+    for(let k=a;k<b;k++){
+      const f=faces[k];
+      xx=Math.min(xx,f.xx);yy=Math.min(yy,f.yy);zz=Math.min(zz,f.zz);
+      X=Math.max(X,f.X);Y=Math.max(Y,f.Y);Z=Math.max(Z,f.Z);
+    }
+    const node={xx,yy,zz,X,Y,Z,a,b,l:null,r:null};
+    if(b-a<=8)return node;
+    const dx=X-xx,dy=Y-yy,dz=Z-zz;
+    const key=dx>dy&&dx>dz?'mx':dy>dz?'my':'mz',mid=1.5*(key==='mx'?X+xx:key==='my'?Y+yy:Z+zz);
+    let k=a;
+    for(let j=a;j<b;j++)if(faces[j][key]<mid){
+      const tmp=faces[k];faces[k++]=faces[j];faces[j]=tmp;
+    }
+    if(k<=a||k>=b)k=(a+b)>>1;
+    node.l=build(a,k);node.r=build(k,b);
+    return node;
+  }
+  const root=build(0,faces.length),heap=Array.from({length:5},()=>({f:null,d:0,u:0,v:0,g:0}));
+  let count=0,r2=0,x=0,y=0,z=0;
+  function dist(f){
+    const dx=x<f.xx?f.xx-x:x>f.X?x-f.X:0,dy=y<f.yy?f.yy-y:y>f.Y?y-f.Y:0,dz=z<f.zz?f.zz-z:z>f.Z?z-f.Z:0;
+    return dx*dx+dy*dy+dz*dz;
+  }
+  function visit(node){
+    if(node.l){
+      const l=dist(node.l),r=dist(node.r);
+      if(l<=r){if(l<=r2)visit(node.l);if(r<=r2)visit(node.r)}
+      else{if(r<=r2)visit(node.r);if(l<=r2)visit(node.l)}
+      return;
+    }
+    for(let i=node.a;i<node.b;i++){
+      const f=faces[i];
+      if(dist(f)>r2)continue;
+      const a=x-f.x,b=y-f.y,c=z-f.z,g=-(a*f.nx+b*f.ny+c*f.nz);
+      if(g<=.002||g*g>r2+1e-12)continue;
+      const d1=a*f.ux+b*f.uy+c*f.uz,d2=a*f.vx+b*f.vy+c*f.vz;
+      const d3=d1-f.uu,d4=d2-f.uv,d5=d1-f.uv,d6=d2-f.vv;
+      let u=0,v=0;
+      if(d1>0||d2>0){
+        if(d3>=0&&d4<=d3)u=1;
+        else if(d6>=0&&d5<=d6)v=1;
+        else{
+          const vc=d1*d4-d3*d2,vb=d5*d2-d1*d6,va=d3*d6-d5*d4;
+          if(vc<=0&&d1>=0&&d3<=0)u=d1/(d1-d3);
+          else if(vb<=0&&d2>=0&&d6<=0)v=d2/(d2-d6);
+          else if(va<=0&&d4>=d3&&d5>=d6){v=(d4-d3)/(d4-d3+d5-d6);u=1-v}
+          else{const s=1/(va+vb+vc);u=vb*s;v=vc*s}
+        }
+      }
+      const rx=f.ux*u+f.vx*v-a,ry=f.uy*u+f.vy*v-b,rz=f.uz*u+f.vz*v-c;
+      const d=rx*rx+ry*ry+rz*rz;
+      if(!(d<.0625&&d<=r2&&d<4*g*g))continue;
+      let j=count;
+      while(j&&(heap[j-1].d>d||heap[j-1].d===d&&heap[j-1].f.rank>f.rank))j--;
+      if(j>=5)continue;
+      const spot=heap[Math.min(4,count)];
+      for(let k=Math.min(4,count);k>j;k--)heap[k]=heap[k-1];
+      heap[j]=spot;spot.d=d;spot.f=f;spot.u=u;spot.v=v;spot.g=g;
+      if(count<5)count++;
+      if(count===5)r2=heap[4].d;
+    }
+  }
+  // Pack two barycentric coordinates per contact. All three weights sum
+  // to one exactly in UNORM16. Rest normals belong to a face and the cabin
+  // sample belongs to its entire row, not to individual contacts.
+  const out={cmi,n:0,rows:0,vid,copies,corr:new Float32Array(copies.length*4),
+    mi:new Uint8Array(faces.length),ft:new Uint32Array(faces.length),normal:new Float32Array(faces.length*3)};
+  for(const f of faces){
+    const j=f.rank;
+    out.mi[j]=f.mi;out.ft[j]=f.t;
+    out.normal[3*j]=f.nx;out.normal[3*j+1]=f.ny;out.normal[3*j+2]=f.nz;
+  }
+  let cap=2048,slots=512,n=0,rows=0;
+  function grow(len,keys){
+    for(const key of keys){
+      const a=key==='gap'?new Uint16Array(len):new Uint32Array(len);
+      if(out[key])a.set(out[key]);
+      out[key]=a;
+    }
+  }
+  const cols=['face','uv','gap'],rowKeys=['point','weight','end'];
+  grow(cap,cols);grow(slots,rowKeys);
+  function pair(u,v){
+    const a=Math.round(65535*clamp(u,0,1)),b=Math.min(65535-a,Math.round(65535*clamp(v,0,1)));
+    return (a<<16)|b;
+  }
+  const samples=new Set(),o=cm.orig;
+  function probe(t,u,v,w,cage){
+    const j=t*9;
+    x=u*o[j]+v*o[j+3]+w*o[j+6];y=u*o[j+1]+v*o[j+4]+w*o[j+7];z=u*o[j+2]+v*o[j+5]+w*o[j+8];
+    const key=ckKey112(Math.round(x*1e3),Math.round(y*1e3),Math.round(z*1e3));
+    if(samples.has(key))return;
+    samples.add(key);count=0;r2=.0625;
+    if(dist(root)<r2)visit(root);
+    if(!count)return;
+    if(n+count>cap){cap*=2;grow(cap,cols)}
+    if(rows>=slots){slots*=2;grow(slots,rowKeys)}
+    for(let k=0;k<count;k++){
+      const h=heap[k];
+      out.face[n]=h.f.rank;out.uv[n]=pair(h.u,h.v);
+      out.gap[n]=Math.round(cage?Math.min(6000,h.g*1e6):Math.min(4000,h.g*5e5));
+      n++;
+    }
+    out.point[rows]=t;out.weight[rows]=pair(v,w);out.end[rows++]=n;
+  }
+  for(const p of cm.parts){
+    if(p.tag!=='cage'&&p.tag!=='hold')continue;
+    const cage=p.tag==='cage',step=p.kind==='tube'?.08:.25;
+    for(let t=p.start;t<p.end;t++){
+      probe(t,1/3,1/3,1/3,cage);
+      for(let e=0;e<3;e++){
+        const i=t*9+e*3,j=t*9+(e+1)%3*3;
+        const segs=Math.max(2,Math.ceil(Math.hypot(o[j]-o[i],o[j+1]-o[i+1],o[j+2]-o[i+2])/step));
+        for(let k=0;k<segs;k++){
+          const r=k/segs;
+          if(!e)probe(t,1-r,r,0,cage);
+          else if(e===1)probe(t,0,1-r,r,cage);
+          else probe(t,r,0,1-r,cage);
+        }
+      }
+    }
+  }
+  if(n<cap*.79)for(const k of cols)out[k]=out[k].slice(0,n);
+  if(rows<slots*.79)for(const k of rowKeys)out[k]=out[k].slice(0,rows);
+  out.n=n;out.rows=rows;
+  return out;
+}
+
+// A stable material field for identical cars, including restored replays.
+function foldSeed289(id){
+  let seed=79;
+  for(let i=0;i<id.length;i++)seed=(seed*131+id.charCodeAt(i))%104729;
+  return seed/111;
+}
+
 const CarDmg = {
   // remember the car as built: its meshes' original shape, its fittings (tagged parts, gathered into one fitting where
   // they sit together: a mirror's head, arm and glass; each mudflap on its own) and its glass panes
   prep(rig, S) {
     if(rig.buffers150)rig.buffers150.owner=rig;
-    this.splitScreen(rig, S); const M = [], cs = Math.random() * 1000;
+    const M = [], cs = foldSeed289(S.id);
     rig.root.traverse(o => { if (['BodyMesh', 'TrimMesh', 'GlassMesh', 'InteriorMesh'].includes(o.name) && o.geometry && o.geometry.attributes.position) {
       const g = o.geometry, n = g.attributes.position.count, skin = g.attributes.skinIndex ? g.attributes.skinIndex.array : null, parts = (g.userData.gb || {}).parts || [];
       // what keeps its shape while the panels round it are crushed: whatever rides on a bone of its own (wheels, wipers,
@@ -122651,8 +123309,7 @@ const CarDmg = {
       const bay = new Uint8Array(n); for (const p of parts) if (p.group === 'bay') bay.fill(1, p.start * 3, p.end * 3); // (what lies under the panels: it does not buckle)
       // how the metal folds where it is crushed, at each point (the same folds whichever blow crushes it: they are the
       // panel's own, from where it is stiff and where it gives): along the blow, and across it three ways
-      const P0 = g.attributes.position.array, cr = new Float32Array(n * 4); if (!cage) for (let v = 0; v < n; v++) { const x = P0[v * 3], y = P0[v * 3 + 1], z = P0[v * 3 + 2];
-        cr[v * 4] = crumple(x, y, z, cs); cr[v * 4 + 1] = crumple(z, x, y, cs + 7) - 0.5; cr[v * 4 + 2] = crumple(y, z, x, cs + 13) - 0.5; cr[v * 4 + 3] = crumple(x + y, z, y, cs + 3) - 0.5; }
+      const P0 = g.attributes.position.array, cr = null;
       M.push({ m: o, g, glass: o.name === 'GlassMesh', cab: !!cage, cage, bay, cr, orig: P0.slice(), rigid, gone: new Uint8Array(n / 3), parts }); } });
     const fits = [], cen = (mm, p) => { const o = mm.orig; let x = 0, y = 0, z = 0, n = 0; for (let t = p.start; t < p.end; t++) for (let k = 0; k < 3; k++) { x += o[t * 9 + k * 3]; y += o[t * 9 + k * 3 + 1]; z += o[t * 9 + k * 3 + 2]; n++; } return [x / n, y / n, z / n]; };
     const box = (mm, p, b) => { const o = mm.orig; for (let j = p.start * 9; j < p.end * 9; j += 3) for (let k = 0; k < 3; k++) { b[k] = Math.min(b[k], o[j + k]); b[k + 3] = Math.max(b[k + 3], o[j + k]); } return b; };
@@ -122696,12 +123353,14 @@ const CarDmg = {
     if(rig.design?.xe165||rig.design?.lug170||rig.design?.ta175||rig.design?.pi178||rig.design?.sh182||rig.design?.ca186||rig.design?.fe190||rig.design?.ba194||rig.design?.ke198||rig.design?.gl203||rig.design?.po210||rig.design?.ya206||fleet155.has(S.id))collect155(rig,M,fits,box);
     // glass panes, by which way they face: the windscreen, rear window, and each side's windows
     const panes = { ws: [], rw: [], L: [], R: [] }; const gm = M.find(mm => mm.glass);
-    if (gm) { const o = gm.orig, H = carShape(S); for (let t = 0; t < o.length / 9; t++) { const a = t * 9, ux = o[a + 3] - o[a], uy = o[a + 4] - o[a + 1], uz = o[a + 5] - o[a + 2], vx = o[a + 6] - o[a], vy = o[a + 7] - o[a + 1], vz = o[a + 8] - o[a + 2];
+    if (gm) {
+      if(rig.design?.luPanes171)gm.g.userData.luPanes171=rig.design.luPanes171.slice();
+      const o = gm.orig, H = carShape(S); for (let t = 0; t < o.length / 9; t++) { const a = t * 9, ux = o[a + 3] - o[a], uy = o[a + 4] - o[a + 1], uz = o[a + 5] - o[a + 2], vx = o[a + 6] - o[a], vy = o[a + 7] - o[a + 1], vz = o[a + 8] - o[a + 2];
       let nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx; const L = Math.hypot(nx, ny, nz) || 1; nx /= L; ny /= L; nz /= L; const cz = (o[a + 2] + o[a + 5] + o[a + 8]) / 3;
       const cy = (o[a + 1] + o[a + 4] + o[a + 7]) / 3; if (gm.g.userData.luPanes171) panes[gm.g.userData.luPanes171[t]].push(t); else if (Math.abs(nx) > 0.55) panes[nx > 0 ? 'L' : 'R'].push(t); else if (ckScreenTri(nx, ny, nz, cy, cz, H)) panes.ws.push(t); else if (nz < -0.25) panes.rw.push(t); } }
     const at = list => this.paneCentre(gm, list);
     if (rig.mech) rig.mech.own = rig; // (round 64: the running gear told whose damage to read)
-    rig.dv = { seed169:cs, M, fits, panes, paneAt: { ws: at(panes.ws), rw: at(panes.rw), L: at(panes.L), R: at(panes.R) }, broken: {}, ver: -1, cracks: [], cv: 0, lost: [0, 0, 0, 0], H: carShape(S), steamT: 0, smokeT: 0, hudT: 0, hudKey: '', holes: [], wsOut: 0, wsUV: this.paneUV(rig, gm, panes.ws),
+    rig.dv = { spec289:S, seed169:cs, M, fits, panes, paneAt: { ws: at(panes.ws), rw: at(panes.rw), L: at(panes.L), R: at(panes.R) }, broken: {}, ver: -1, cracks: [], cv: 0, lost: [0, 0, 0, 0], H: carShape(S), steamT: 0, smokeT: 0, hudT: 0, hudKey: '', holes: [], wsOut: 0,
       // the room the crew need (heads, chests, laps, the driver's view): no crushed panel, cage tube or door is pushed into it
       prot: Float64Array.from((rig.crew || []).flat()), exhOff: false };
     // which points could ever be pushed that far (most of the car is out of reach of it)
@@ -122727,65 +123386,68 @@ const CarDmg = {
   // shell and glass, so they move as one
   holdPrep(M) {
     const cmi = M.findIndex(mm => mm.cab), cm = M[cmi]; if (!cm) return null;
-    const R = 0.25, F = [], dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
-    const bary = (p, a, b, c) => { const ab = ckSub(b, a), ac = ckSub(c, a), ap = ckSub(p, a), d1 = dot(ab, ap), d2 = dot(ac, ap); if (d1 <= 0 && d2 <= 0) return [1, 0, 0];
-      const bp = ckSub(p, b), d3 = dot(ab, bp), d4 = dot(ac, bp); if (d3 >= 0 && d4 <= d3) return [0, 1, 0];
-      const vc = d1 * d4 - d3 * d2; if (vc <= 0 && d1 >= 0 && d3 <= 0) { const v = d1 / (d1 - d3); return [1 - v, v, 0]; }
-      const cp = ckSub(p, c), d5 = dot(ab, cp), d6 = dot(ac, cp); if (d6 >= 0 && d5 <= d6) return [0, 0, 1];
-      const vb = d5 * d2 - d1 * d6; if (vb <= 0 && d2 >= 0 && d6 <= 0) { const w = d2 / (d2 - d6); return [1 - w, 0, w]; }
-      const va = d3 * d6 - d5 * d4; if (va <= 0 && d4 - d3 >= 0 && d5 - d6 >= 0) { const w = (d4 - d3) / ((d4 - d3) + (d5 - d6)); return [0, 1 - w, w]; }
-      const dn = 1 / (va + vb + vc), v = vb * dn, w = vc * dn; return [1 - v - w, v, w]; };
-    // the faces, as built, with their outward normals; and every point of them welded to one id
-    const keyIds = new Map(), copies = [], vid = M.map(() => null);
-    M.forEach((mm, mi) => { if (!(mm.glass || mm.m.name === 'BodyMesh')) return; const o = mm.orig; vid[mi] = new Int32Array(o.length / 3).fill(-1);
-      for (const p of mm.parts) { if (!mm.glass && p.kind !== 'shell') continue;
-        for (let t = p.start; t < p.end; t++) { const b = t * 9, A = [o[b], o[b + 1], o[b + 2]], B = [o[b + 3], o[b + 4], o[b + 5]], C = [o[b + 6], o[b + 7], o[b + 8]];
-          for (let j = 0; j < 3; j++) { const v = t * 3 + j, k = Math.round(o[v * 3] * 2e3) + ',' + Math.round(o[v * 3 + 1] * 2e3) + ',' + Math.round(o[v * 3 + 2] * 2e3);
-            let id = keyIds.get(k); if (id === undefined) { id = copies.length; keyIds.set(k, id); copies.push([]); } vid[mi][v] = id; copies[id].push(mi, v); }
-          const n = ckCross(ckSub(B, A), ckSub(C, A)), l = Math.hypot(n[0], n[1], n[2]); if (l < 1e-9) continue;
-          F.push({ mi, t, A, B, C, n: [n[0] / l, n[1] / l, n[2] / l], lo: [0, 1, 2].map(k => Math.min(A[k], B[k], C[k]) - R), hi: [0, 1, 2].map(k => Math.max(A[k], B[k], C[k]) + R) }); } } });
-    // the faces filed by where they reach, in 25 cm cells
-    const cell = new Map(), ck = (x, y, z) => x + ',' + y + ',' + z, cl = v => Math.floor(v / R);
-    for (const f of F) for (let x = cl(f.lo[0]); x <= cl(f.hi[0]); x++) for (let y = cl(f.lo[1]); y <= cl(f.hi[1]); y++) for (let z = cl(f.lo[2]); z <= cl(f.hi[2]); z++) { const k = ck(x, y, z); let L = cell.get(k); if (!L) cell.set(k, L = []); L.push(f); }
-    // the points that hold: across each face of the cage and the cabin's fittings, its corners and centre and points
-    // every 8 cm along its edges
-    const seen = new Set(), P = [], o = cm.orig;
-    for (const p of cm.parts) { if (p.tag !== 'cage' && p.tag !== 'hold') continue; const cage = p.tag === 'cage';
-      for (let t = p.start; t < p.end; t++) { const W = [[1 / 3, 1 / 3, 1 / 3]], step = p.kind === 'tube' ? 0.08 : 0.25;
-        for (let e = 0; e < 3; e++) { const i = t * 9 + e * 3, j = t * 9 + ((e + 1) % 3) * 3, n = Math.max(2, Math.ceil(Math.hypot(o[j] - o[i], o[j + 1] - o[i + 1], o[j + 2] - o[i + 2]) / step));
-          for (let k = 0; k < n; k++) { const w = [0, 0, 0]; w[e] = 1 - k / n; w[(e + 1) % 3] = k / n; W.push(w); } }
-        for (const w of W) {
-        const c = [0, 1, 2].map(k => w[0] * o[t * 9 + k] + w[1] * o[t * 9 + 3 + k] + w[2] * o[t * 9 + 6 + k]), key = c.map(x => Math.round(x * 1e3)).join(',');
-        if (seen.has(key)) continue; seen.add(key); const near = [];
-        for (const f of cell.get(ck(cl(c[0]), cl(c[1]), cl(c[2]))) || []) { if (c[0] < f.lo[0] || c[0] > f.hi[0] || c[1] < f.lo[1] || c[1] > f.hi[1] || c[2] < f.lo[2] || c[2] > f.hi[2]) continue;
-          const u = bary(c, f.A, f.B, f.C), q = [0, 1, 2].map(k => u[0] * f.A[k] + u[1] * f.B[k] + u[2] * f.C[k]), d = ckSub(q, c), dl = Math.hypot(d[0], d[1], d[2]), g = dot(d, f.n);
-          if (dl < R && g > 0.002 && g > 0.5 * dl) near.push({ f, u, g, dl }); } // a face it lies under
-        near.sort((a, b) => a.dl - b.dl);
-        for (const h of near.slice(0, 5)) P.push({ t, w, mi: h.f.mi, ft: h.f.t, u: h.u, n: h.f.n, g: cage ? Math.min(h.g, 0.006) : Math.min(h.g * 0.5, 0.004) }); } } }
-    const n = P.length, H = { cmi, n, vid, copies, pT: new Int32Array(n), pW: new Float32Array(n * 3), fMi: new Int8Array(n), fT: new Int32Array(n), fU: new Float32Array(n * 3), fN: new Float32Array(n * 3), gMin: new Float32Array(n), corr: new Float32Array(copies.length * 4) };
-    P.forEach((q, k) => { H.pT[k] = q.t; H.fMi[k] = q.mi; H.fT[k] = q.ft; H.gMin[k] = q.g; for (let j = 0; j < 3; j++) { H.pW[k * 3 + j] = q.w[j]; H.fU[k * 3 + j] = q.u[j]; H.fN[k * 3 + j] = q.n[j]; } });
-    return H;
+    return supports289(M,cmi);
   },
   // after a blow: wherever a crushed panel has come in past a point of the cabin it covers, the panel is held out at
   // it (a few passes, as each point a panel rests on moves its neighbours)
   holdApply(H) {
-    const h = H.hold; if (!h || !h.n) return; const M = H.M, ca = M[h.cmi].g.attributes.position.array, C = h.corr, moved = new Set();
-    for (let it = 0; it < 6; it++) { C.fill(0); let any = false;
-      for (let k = 0; k < h.n; k++) { const fm = M[h.fMi[k]], ft = h.fT[k]; if (fm.gone[ft] || M[h.cmi].gone[h.pT[k]]) continue;
-        const a = fm.g.attributes.position.array, b = ft * 9, t = h.pT[k] * 9; let cx = 0, cy = 0, cz = 0, px = 0, py = 0, pz = 0;
-        for (let j = 0; j < 3; j++) { const w = h.pW[k * 3 + j], u = h.fU[k * 3 + j]; cx += w * ca[t + j * 3]; cy += w * ca[t + j * 3 + 1]; cz += w * ca[t + j * 3 + 2]; px += u * a[b + j * 3]; py += u * a[b + j * 3 + 1]; pz += u * a[b + j * 3 + 2]; }
-        const nx = h.fN[k * 3], ny = h.fN[k * 3 + 1], nz = h.fN[k * 3 + 2], need = h.gMin[k] - ((px - cx) * nx + (py - cy) * ny + (pz - cz) * nz); if (need <= 2e-4) continue;
-        const u0 = h.fU[k * 3], u1 = h.fU[k * 3 + 1], u2 = h.fU[k * 3 + 2], s = need / (u0 * u0 + u1 * u1 + u2 * u2); any = true;
-        for (let j = 0; j < 3; j++) { const q = s * h.fU[k * 3 + j]; if (q <= 0) continue; const id = h.vid[h.fMi[k]][ft * 3 + j], i4 = id * 4; if (q > C[i4 + 3]) { C[i4] = nx * q; C[i4 + 1] = ny * q; C[i4 + 2] = nz * q; C[i4 + 3] = q; } } }
-      if (!any) break;
-      for (let id = 0; id < h.copies.length; id++) { const i4 = id * 4; if (!C[i4 + 3]) continue; const L = h.copies[id];
-        for (let k = 0; k < L.length; k += 2) { const mm = M[L[k]], a = mm.g.attributes.position.array, i = L[k + 1] * 3; a[i] += C[i4]; a[i + 1] += C[i4 + 1]; a[i + 2] += C[i4 + 2]; moved.add(mm); } } }
-    for (const mm of moved) { mm.g.attributes.position.needsUpdate = true; mm.g.computeVertexNormals(); mm.g.computeBoundingSphere(); }
+    const h=H.hold;
+    if(!h||!h.n)return;
+    const M=H.M,cm=M[h.cmi],ca=cm.g.attributes.position.array,C=h.corr;
+    const normal=h.normal,unit=1/65535;
+    // Cabin points do not move during the projection iterations.
+    const points=h.work||(h.work=new Float32Array(h.rows*3));
+    for(let j=0;j<h.rows;j++){
+      const b=h.point[j]*9,packed=h.weight[j];
+      const v=(packed>>>16)*unit,w=(packed&65535)*unit,u=1-v-w;
+      points[3*j]=ca[b]*u+ca[b+3]*v+ca[b+6]*w;
+      points[3*j+1]=ca[b+1]*u+ca[b+4]*v+ca[b+7]*w;
+      points[3*j+2]=ca[b+2]*u+ca[b+5]*v+ca[b+8]*w;
+    }
+    for(let it=0;it<6;it++){
+      C.fill(0);let any=false;
+      for(let j=0;j<h.rows;j++){
+        if(cm.gone[h.point[j]])continue;
+        const cx=points[j*3],cy=points[j*3+1],cz=points[j*3+2],end=h.end[j];
+        for(let k=j?h.end[j-1]:0;k<end;k++){
+          const f=h.face[k],mi=h.mi[f],m=M[mi],ft=h.ft[f];
+          if(m.gone[ft])continue;
+          const packed=h.uv[k],v=(packed>>>16)*unit,w=(packed&65535)*unit,u=1-v-w;
+          const a=m.g.attributes.position.array,b=ft*9;
+          const nx=normal[3*f],ny=normal[3*f+1],nz=normal[3*f+2];
+          const dx=a[b]*u+a[b+3]*v+a[b+6]*w-cx;
+          const dy=a[b+1]*u+a[b+4]*v+a[b+7]*w-cy;
+          const dz=a[b+2]*u+a[b+5]*v+a[b+8]*w-cz;
+          const need=h.gap[k]*1e-6-(dx*nx+dy*ny+dz*nz);
+          if(need<=.0002)continue;
+          const s=need/(u*u+v*v+w*w);
+          any=true;
+          for(let r=0;r<3;r++){
+            const shift=s*(r===0?u:r===1?v:w),i=h.vid[mi][3*ft+r]*4;
+            if(shift<=C[i+3])continue;
+            C[i]=nx*shift;C[i+1]=ny*shift;C[i+2]=nz*shift;C[i+3]=shift;
+          }
+        }
+      }
+      if(!any)break;
+      for(let id=0;id<h.copies.length;id++){
+        const j=id*4;
+        if(!C[j+3])continue;
+        const L=h.copies[id];
+        for(let k=0;k<L.length;k+=2){
+          const m=M[L[k]],a=m.g.attributes.position.array,i=L[k+1]*3;
+          if(m.gone[i/9|0])continue;
+          a[i]+=C[j];a[i+1]+=C[j+1];a[i+2]+=C[j+2];m.changed289=true;
+        }
+      }
+    }
   },
   // where the panels are pushed to now: every dent's share at each point (the car's original shape plus the crush).
   // Kept as a running sum per point, so a new or deepened dent only reworks the points within its reach.
   dentAdd(H, mm, d, sign, touched) {
-    const o = mm.orig, A = mm.acc, n = o.length / 3, Hs = H.H, cz0 = Hs.rzr - 0.15, cz1 = Hs.rzf + 0.35, cy0 = Hs.floor + 0.35, r2 = d.r * d.r, rigid = mm.rigid, cab = mm.cab, bay = mm.bay, CR = mm.cr, yc = (Hs.floor + Hs.belt) / 2;
+    const o = mm.orig, A = mm.acc, n = o.length / 3, Hs = H.H, cz0 = Hs.rzr - 0.15, cz1 = Hs.rzf + 0.35, cy0 = Hs.floor + 0.35, r2 = d.r * d.r, rigid = mm.rigid, cab = mm.cab, bay = mm.bay, yc = (Hs.floor + Hs.belt) / 2;
+    const cs=H.seed169;
+    let CR=mm.cr;
     for (let v = 0; v < n; v++) {
       const i = v * 3, x = o[i], y = o[i + 1], z = o[i + 2], ex = x - d.x, ey = y - d.y, ez = z - d.z, q = ex * ex + ey * ey + ez * ez; if (q >= r2) continue;
       if (rigid[v]) continue; // wheels, wipers, the steering wheel, needles and the crew keep their shape
@@ -122797,7 +123459,13 @@ const CarDmg = {
       if (cab) { const s = ex * d.nx + ey * d.ny + ez * d.nz, deep = s > 0.1 ? Math.exp((0.1 - s) / 0.15) : 1;
         const k = sign * d.d * f * f * (mm.cage[v] ? 0.6 : 1.12) * cell * deep; A[i] += d.nx * k; A[i + 1] += d.ny * k; A[i + 2] += d.nz * k; touched[v] = 1; continue; }
       // (in along the blow, a little more or less from fold to fold; across, a buckle of a few centimetres at most)
-      const c4 = v * 4, base = d.d * f * f * cell, k = sign * base * (0.85 + 0.3 * CR[c4]), w = sign * 2 * Math.min(0.3 * base, 0.035);
+      const c4=v*4;
+      if(!CR)CR=mm.cr=new Float32Array(n*4);
+      if(CR[c4]===0){
+        CR[c4]=crumple(x,y,z,cs);CR[c4+1]=crumple(z,x,y,cs+7)-.5;
+        CR[c4+2]=crumple(y,z,x,cs+13)-.5;CR[c4+3]=crumple(x+y,z,y,cs+3)-.5;
+      }
+      const base = d.d * f * f * cell, k = sign * base * (0.85 + 0.3 * CR[c4]), w = sign * 2 * Math.min(0.3 * base, 0.035);
       A[i] += d.nx * k + CR[c4 + 1] * w; A[i + 1] += d.ny * k + CR[c4 + 2] * w; A[i + 2] += d.nz * k + CR[c4 + 3] * w; touched[v] = 1;
       // squeezed along themselves round a deep dent, the panels buckle out of their own plane: a crushed nose tents the
       // bonnet up and bows the wings out, a crushed roof bows its pillars out. Most in a ring about the dent's middle,
@@ -122814,11 +123482,20 @@ const CarDmg = {
     H.seen = H.seen || new Map(); const live = new Set(dents);
     // a dent gone (a repair, or the oldest of many) means starting again from the car as built
     let full = false; for (const k of H.seen.keys()) if (!live.has(k)) { full = true; break; }
+    const prev=H.shape289,delta=[0,0,0];
+    const shape=H.shape289=field289(H.spec289,D,!!prev&&prev.ver===D.ver&&dents.some(d=>{
+      const w=H.seen.get(d);
+      return !w||w.d!==d.d||w.r!==d.r||w.x!==d.x||w.y!==d.y||w.z!==d.z||w.nx!==d.nx||w.ny!==d.ny||w.nz!==d.nz;
+    }));
+    const rebound=shape!==prev||!!shape&&H.M.some(m=>m.dirty);
     for (const mm of H.M) {
       const a = mm.g.attributes.position.array, o = mm.orig, n = a.length / 3;
-      if (!mm.acc || full) { mm.acc = new Float32Array(o.length); if (full) a.set(o); }
-      const touched = new Uint8Array(n); let any = full || mm.dirty;
-      for (const d of dents) { const was = H.seen.get(d); if (was && !full && was.d === d.d && was.r === d.r) continue; if (was && !full) this.dentAdd(H, mm, was, -1, touched); this.dentAdd(H, mm, d, 1, touched); any = true; }
+      if(!dents.length&&!full&&!mm.dirty)continue;
+      if (!mm.acc)mm.acc = new Float32Array(o.length);
+      if(full){mm.acc.fill(0);a.set(o)}
+      const touched = mm.touched||(mm.touched=new Uint8Array(n));touched.fill(0);
+      let any = full || mm.dirty || rebound;
+      for (const d of dents) { const was = H.seen.get(d); if (was && !full && was.d === d.d && was.r === d.r && was.x===d.x&&was.y===d.y&&was.z===d.z&&was.nx===d.nx&&was.ny===d.ny&&was.nz===d.nz) continue; if (was && !full) this.dentAdd(H, mm, was, -1, touched); this.dentAdd(H, mm, d, 1, touched); any = true; }
       if (!any) continue;
       // Recompute both ends of a lamp rib when a later hit reaches just one.
       if(mm.seat154)for(const rows of mm.seat154.side)for(const r of rows)if(r){
@@ -122828,7 +123505,16 @@ const CarDmg = {
       // share of the crush as if it were shut)
       const lifted = []; for (const Q of H.panels || []) if (Q.g) for (const m of Q.g.children) { const tl = m.userData.tl; if (tl && H.M[tl.mi] === mm) { lifted.push([Q, m, tl.list]); for (const t of tl.list) touched.fill(1, t * 3, t * 3 + 3); } }
       for (let v = 0; v < n; v++) {
-        if (!touched[v] && !full) continue; const i = v * 3; let dx = mm.acc[i], dy = mm.acc[i + 1], dz = mm.acc[i + 2];
+        if (!touched[v] && !full && !rebound) continue;
+        const i=v*3;
+        let dx=mm.acc[i],dy=mm.acc[i+1],dz=mm.acc[i+2];
+        if(shape&&!mm.rigid[v]){
+          sample289(shape,o[i],o[i+1],o[i+2],delta);
+          const hard=mm.bay[v],cell=mm.cage&&mm.cage[v],skin=hard?.18:cell?.53:.72;
+          const support=hard?.79:cell?.64:.55;
+          dx=dx*skin+support*delta[0];dy=dy*skin+support*delta[1];dz=dz*skin+support*delta[2];
+          if(hard&&shape.axial.length)dz=endLoad289(shape,o[i],o[i+1],o[i+2],dz);
+        }
         // how far a point can be pushed: the cabin is held by its cage (the roof and pillars least, the doors more; the
         // cage itself least of all), the ends crumple freely
         const L = Math.hypot(dx, dy, dz), lim = (o[i + 2] > cz0 && o[i + 2] < cz1 && o[i + 1] > cy0 ? (o[i + 1] > belt ? 0.14 : 0.2) : 0.6) * (mm.cage && mm.cage[v] ? 0.6 : 1);
@@ -122846,15 +123532,25 @@ const CarDmg = {
         }
         a[i] = o[i] + dx; a[i + 1] = o[i + 1] + dy; a[i + 2] = o[i + 2] + dz;
       }
+      beamStops289(shape,mm,a);
+      if(shape)seatPlates289(mm,a);
       for (const [Q, m, list] of lifted) { const pa = m.geometry.attributes.position, hp = Q.P.hinge.p; let j = 0; for (const t of list) for (let k = 0; k < 9; k++) pa.array[j++] = a[t * 9 + k] - hp[k % 3];
         if(mm.edge155)seams155(Q,mm,list,pa.array);
         pa.needsUpdate = true; m.geometry.computeVertexNormals(); m.geometry.computeBoundingSphere(); }
       // anything broken away (a fitting, a shattered window) shrinks to nothing where it was
       for (let t = 0; t < mm.gone.length; t++) if (mm.gone[t]) { const b = t * 9; for (let k = 1; k < 3; k++) { a[b + k * 3] = a[b]; a[b + k * 3 + 1] = a[b + 1]; a[b + k * 3 + 2] = a[b + 2]; } }
       if((rig.design?.avocet151||rig.design?.siskin152||rig.design?.dunlin159||rig.design?.jacana161||rig.design?.pipit162||rig.design?.ouzel163)&&mm.m.name==='BodyMesh'&&(mm.seat154||dents.some(d=>d.z+d.r>1.35)))avLampSeat154(rig,mm);
-      mm.dirty = false; mm.g.attributes.position.needsUpdate = true; mm.g.computeVertexNormals(); mm.g.computeBoundingSphere();
+      mm.dirty = false; mm.changed289=true;
     }
-    this.holdApply(H);
+    if(full||rebound||H.M.some(m=>m.changed289))this.holdApply(H);
+    for(const mm of H.M)if(mm.changed289){
+      mm.changed289=false;mm.g.attributes.position.needsUpdate=true;
+      mm.g.computeVertexNormals();mm.g.computeBoundingSphere();
+    }
+    if(H.holes.length){
+      const gm=H.M.find(m=>m.glass);
+      if(gm)refreshGlass289(rig,gm);
+    }
     if(rig.detail110)dent169(rig,dents);
     if (typeof ScreenFx !== 'undefined' && ScreenFx.rig === rig) ScreenFx.bend(rig); // (the windscreen's water, dirt and cracks bent with the glass)
     H.seen = new Map(dents.map(d => [d, { x: d.x, y: d.y, z: d.z, nx: d.nx, ny: d.ny, nz: d.nz, d: d.d, r: d.r, s: d.s }]));
@@ -122877,40 +123573,6 @@ const CarDmg = {
   // glass breaking up into bits that scatter and fall
   shards(rig, p, col, n) { rig.body.updateMatrixWorld(true); _dp.set(p[0], p[1], p[2]).applyMatrix4(rig.body.matrixWorld); const c = new THREE.Color(col), car = G.car, s = Math.sin(car.psi), co = Math.cos(car.psi), V = rig.vel, vx = V ? V[0] : car.u * s + car.v * co, vz = V ? V[2] : car.u * co - car.v * s; // (another driver's car: its own way)
     for (let k = 0; k < n; k++) Particles.spawn(_dp.x, _dp.y, _dp.z, vx * 0.6 + (Math.random() - 0.5) * 4, 1 + Math.random() * 2.5, vz * 0.6 + (Math.random() - 0.5) * 4, c, 0.05 + Math.random() * 0.06, 0.9 + Math.random() * 0.6, 1, 0.9); },
-  // the windscreen in small pieces: each of its few big triangles split into a grid of small ones, so a blow can hole the
-  // glass where it lands (the rest of the glass is left as built)
-  splitScreen(rig, S) {
-    let gmesh = null; rig.root.traverse(o => { if (o.name === 'GlassMesh' && o.geometry && o.geometry.attributes.position) gmesh = o; });
-    if (!gmesh || !rig.screen || gmesh.geometry.userData.wsSplit) return;
-    const g = gmesh.geometry, P = g.attributes.position.array, Nm = g.attributes.normal ? g.attributes.normal.array : null, n = P.length / 9, Hs = carShape(S), K = 8, OP = [], ON = [], map = new Int32Array(n + 1), X = ['aOcc', 'aDirtM'].map(k => [k, g.attributes[k] && g.attributes[k].count === n * 3 ? g.attributes[k].array : null, []]);
-    for (let t = 0; t < n; t++) {
-      map[t] = OP.length / 9; const a = t * 9, ux = P[a + 3] - P[a], uy = P[a + 4] - P[a + 1], uz = P[a + 5] - P[a + 2], vx = P[a + 6] - P[a], vy = P[a + 7] - P[a + 1], vz = P[a + 8] - P[a + 2];
-      let nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx; const L = Math.hypot(nx, ny, nz) || 1; nx /= L; ny /= L; nz /= L; const cz = (P[a + 2] + P[a + 5] + P[a + 8]) / 3, cy = (P[a + 1] + P[a + 4] + P[a + 7]) / 3;
-      // (the windscreen only: not the glass covers of headlamps, which sit lower down the nose)
-      if (!ckScreenTri(nx, ny, nz, cy, cz, Hs)) { for (let k = 0; k < 9; k++) { OP.push(P[a + k]); ON.push(Nm ? Nm[a + k] : 0); } for (const [, A, O] of X) if (A) O.push(A[t * 3], A[t * 3 + 1], A[t * 3 + 2]); continue; }
-      // a point at (i, j) of the grid: corner A plus i/K of the way to B and j/K of the way to C
-      const pt = (i, j, out, src) => { const wb = i / K, wc = j / K, wa = 1 - wb - wc; for (let k = 0; k < 3; k++) out.push(wa * src[a + k] + wb * src[a + 3 + k] + wc * src[a + 6 + k]); };
-      const tri = (i0, j0, i1, j1, i2, j2) => { pt(i0, j0, OP, P); pt(i1, j1, OP, P); pt(i2, j2, OP, P); if (Nm) { pt(i0, j0, ON, Nm); pt(i1, j1, ON, Nm); pt(i2, j2, ON, Nm); } else for (let k = 0; k < 9; k++) ON.push(0);
-        for (const [, A, O] of X) if (A) for (const [i, j] of [[i0, j0], [i1, j1], [i2, j2]]) { const wb = i / K, wc = j / K; O.push((1 - wb - wc) * A[t * 3] + wb * A[t * 3 + 1] + wc * A[t * 3 + 2]); } };
-      for (let j = 0; j < K; j++) for (let i = 0; i + j < K; i++) { tri(i, j, i + 1, j, i, j + 1); if (i + j < K - 1) tri(i + 1, j, i + 1, j + 1, i, j + 1); }
-    }
-    map[n] = OP.length / 9;
-    g.setAttribute('position', new THREE.Float32BufferAttribute(OP, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(ON, 3)); for (const [k, A, O] of X) if (A) g.setAttribute(k, new THREE.Float32BufferAttribute(O, 1)); if (!Nm) g.computeVertexNormals();
-    const gb = g.userData.gb; if (gb && gb.parts) for (const p of gb.parts) { p.start = map[p.start]; p.end = map[p.end]; }
-    if (gb && gb.pn) { const pn = new Uint8Array(OP.length / 9); for (let t = 0; t < n; t++) pn.fill(gb.pn[t], map[t], map[t + 1]); gb.pn = pn; } // (each small piece keeps its pane's panel)
-    if(rig.design?.luPanes171){
-      const panes=g.userData.luPanes171=new Array(OP.length/9);
-      for(let t=0;t<n;t++)panes.fill(rig.design.luPanes171[t],map[t],map[t+1]);
-    }
-    g.userData.wsSplit = true; g.computeBoundingSphere();
-  },
-  // where on the glass each piece of the windscreen lies (u across from the driver's side, v up it), from its centre
-  paneUV(rig, gm, list) {
-    const Q = rig.screen, out = new Float32Array(list.length * 2); if (!gm || !Q) return out; const o = gm.orig;
-    list.forEach((t, k) => { const b = t * 9, x = (o[b] + o[b + 3] + o[b + 6]) / 3, y = (o[b + 1] + o[b + 4] + o[b + 7]) / 3, v = (y - Q[0][1]) / (Q[3][1] - Q[0][1]), w = (Q[0][0] - Q[1][0]) * (1 - v) + (Q[3][0] - Q[2][0]) * v;
-      out[k * 2] = (Q[0][0] * (1 - v) + Q[3][0] * v - x) / w; out[k * 2 + 1] = v; });
-    return out;
-  },
   // the glass's size (m) across and up, and a point on it in the body frame
   screenSize(Q) { const d = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]); return [(d(Q[0], Q[1]) + d(Q[3], Q[2])) / 2, (d(Q[0], Q[3]) + d(Q[1], Q[2])) / 2]; },
   screenAt(Q, u, v) { const b = [0, 1, 2].map(k => Q[0][k] + (Q[1][k] - Q[0][k]) * u), t = [0, 1, 2].map(k => Q[3][k] + (Q[2][k] - Q[3][k]) * u); return [0, 1, 2].map(k => b[k] + (t[k] - b[k]) * v); },
@@ -122920,8 +123582,8 @@ const CarDmg = {
   // gives way and that part of it is gone (the pieces round the hole hang on in the plastic layer, crazed)
   holeScreen(rig, u, v, r, quiet, s) {
     const H = rig.dv, Q = rig.screen; if (!H || !Q || H.wsOut) return; const gm = H.M.find(mm => mm.glass); if (!gm) return;
-    const q = { u, v, r, s: s != null ? s : Math.random() * 1e4 }; H.holes.push(q); const [gw, gh] = this.screenSize(Q), L = H.panes.ws, UV = H.wsUV;
-    for (let k = 0; k < L.length; k++) { const du = (UV[k * 2] - u) * gw, dv = (UV[k * 2 + 1] - v) * gh; if (Math.hypot(du, dv) < this.holeR(q, Math.atan2(dv, du))) gm.gone[L[k]] = 1; }
+    if(![u,v,r].every(Number.isFinite)||r<=0||H.holes.length>=6)return;
+    H.holes.push({u,v,r,s:Number.isFinite(s)?s:Math.random()*1e4});
     gm.dirty = true; H.ver = -1; H.cv = (H.cv || 0) + 1;
     if (quiet) return; const p = this.screenAt(Q, u, v); this.shards(rig, p, '#cfd8dc', 16); Snd.glass('pane', rig, p); Damage.say('Windscreen holed');
   },
@@ -122929,7 +123591,17 @@ const CarDmg = {
   screenOut(rig, quiet, push) {
     const H = rig.dv; if (!H || H.wsOut) return; const gm = H.M.find(mm => mm.glass); H.wsOut = 1; H.broken.ws = 1; H.cv = (H.cv || 0) + 1; if (!gm) return;
     const L = H.panes.ws.filter(t => !gm.gone[t]), a = gm.g.attributes.position.array, c = H.paneAt.ws || [0, 1, 0.5], Pp = [];
-    for (const t of L) { gm.gone[t] = 1; if (!quiet) for (let k = 0; k < 9; k++) Pp.push(a[t * 9 + k] - c[k % 3]); }
+    const sheet=gm.cut?.g;
+    if(sheet&&!quiet){
+      const idx=sheet.index.array,verts=sheet.attributes.position.array;
+      const belongs=new Set(L);
+      for(let j=0;j<idx.length;j+=3){
+        const first=idx[j];
+        if(first<a.length/3&&!belongs.has((first/3)|0))continue;
+        for(let k=0;k<3;k++)for(let i=0;i<3;i++)Pp.push(verts[3*idx[j+k]+i]-c[i]);
+      }
+    }
+    for (const t of L) { gm.gone[t] = 1; if (!quiet&&!sheet) for (let k = 0; k < 9; k++) Pp.push(a[t * 9 + k] - c[k % 3]); }
     gm.dirty = true; H.ver = -1; if (quiet || !Pp.length) return;
     // the sheet: crazed, milky, folding as it goes
     const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(Pp, 3)); geo.computeVertexNormals();
@@ -122973,7 +123645,7 @@ const CarDmg = {
       for (let i = 0; i < ns; i++) { const a = lo + 0.04 + (hi - lo - 0.08) * i / (ns - 1); let b = null, t = null;
         for (const q of L) for (let e = 0; e < 3; e++) { const P = V(q, e), Q = V(q, (e + 1) % 3), dp = P[ax] - a, dq = Q[ax] - a; if (dp * dq > 0 || dp === dq) continue; const f = dp / (dp - dq), r = [0, 1, 2].map(j => P[j] + (Q[j] - P[j]) * f); if (!b || r[1] < b[1]) b = r; if (!t || r[1] > t[1]) t = r; }
         if (b && t && t[1] - b[1] > 0.08) pts.push(b, t); }
-      if (pts.length >= 4) { F[k] = mk(pts, null); F[k].take = PANE_TAKE + 0.005 * Math.random(); } }
+      if (pts.length >= 4) { F[k] = mk(pts, null); F[k].take = PANE_TAKE + .005 * ((foldSeed289(String(rig.dv.seed169)+k)*17)%1); } }
     return F;
   },
   // how far a point of the frame is pushed (body frame): by each dent where it reaches (as the panels are: the cabin's
@@ -122984,6 +123656,11 @@ const CarDmg = {
       // (a load along the car is carried into the frame by the rails, sills and pillars; one across it or down onto the
       // roof mostly by the cage's cross tubes, which hold the opening's shape)
       const k = d.d * (f * f * cell + FRAME_T * (0.3 + 0.7 * Math.abs(d.nz)) * Math.exp(-Math.max(0, Math.sqrt(e2) - d.r) / FRAME_L)); x += d.nx * k; y += d.ny * k; z += d.nz * k; }
+    const shape=H.spec289&&field289(H.spec289,D);
+    if(shape){
+      sample289(shape,p[0],p[1],p[2],out);
+      x=.72*x+.55*out[0];y=.72*y+.55*out[1];z=.72*z+.55*out[2];
+    }
     const L = Math.hypot(x, y, z), lim = cab ? (p[1] > Hs.belt - 0.05 ? 0.14 : 0.2) : 0.6, q = L > lim ? lim / L : 1;
     out[0] = x * q; out[1] = y * q; out[2] = z * q; return out;
   },
@@ -123123,7 +123800,7 @@ const CarDmg = {
       v.lampKeys155=v.lamps.map(i=>rig.lamps[i].key155);
     }
     v.panels = (H.panels || []).map(Q => Q.st === 'shut' ? 0 : { k: Q.k, st: Q.st, th: +Q.th.toFixed(3), stay: Q.stay, hinge: +Q.hinge.toFixed(2) }).filter(Boolean);
-    v.any = v.fits.length + v.lamps.length + Object.values(v.panes).filter(Boolean).length + v.cracks.length + v.lost.filter(Boolean).length + v.panels.length > 0; return v;
+    v.any = v.fits.length + v.lamps.length + Object.values(v.panes).filter(Boolean).length + v.cracks.length + v.holes.length + v.wsOut + v.lost.filter(Boolean).length + v.panels.length > 0; return v;
   },
   restore(rig, v, D, quiet) {
     if (!rig || !rig.dv) return; const H = rig.dv;
@@ -123201,10 +123878,25 @@ const CarDmg = {
   // a blow (in the body frame, as the physics recorded it) on the panels: their latches, their hinges
   panelBlow(rig, car, h) {
     const H = rig.dv; if (!H.panels || h.k === 'scrape') return;
+    const frame=field289(H.spec289,car.dmg);
+    const da=[0,0,0],db=[0,0,0];
     for (const Q of H.panels) {
       if (Q.st === 'gone') continue; const P = Q.P, roll = h.k === 'roll';
       const on = h.x > Q.lo[0] - 0.15 && h.x < Q.hi[0] + 0.15 && h.y > Q.lo[1] - 0.15 && h.y < Q.hi[1] + 0.15 && h.z > Q.lo[2] - 0.15 && h.z < Q.hi[2] + 0.15;
       const dl = Math.hypot(h.x - P.latch[0], h.y - P.latch[1], h.z - P.latch[2]), v = ckSub([h.x, h.y, h.z], P.hinge.p), s = ckDot(v, P.hinge.a), dh = Math.sqrt(Math.max(0, ckDot(v, v) - s * s));
+      if(frame&&(on||dl<.5)){
+        const a=P.latch,b=P.hinge.p;
+        sample289(frame,a[0],a[1],a[2],da);
+        sample289(frame,b[0],b[1],b[2],db);
+        const stretch=Math.hypot(da[0]-db[0],da[1]-db[1],da[2]-db[2]);
+        // A mount that moved with its striker is still latched. Loss of
+        // alignment and local tearing weaken even a sheltered hinge.
+        Q.latch=Math.max(Q.latch,clamp((stretch-.034)/.113,0,1));
+        if(frame.tears&&dh<.37&&on&&stretch>.065){
+          Q.hinge=Math.max(Q.hinge,Math.min(1,(stretch-.065)/.154));
+          if(Q.hinge>=1){this.panelOff(rig,car,Q);continue}
+        }
+      }
       if (Q.st === 'shut') {
         if (on && dh < 0.35 && h.dv > 15 && Math.random() < 0.5) { this.panelOff(rig, car, Q); continue; } // (torn off at its hinges)
         const thr = PANEL_LATCH[P.kind] - (roll ? 2.5 : 0), near = on ? 1 : Math.max(0, 1 - dl / 0.7); // (in a roll the shell is twisted as it lands: less does it)
