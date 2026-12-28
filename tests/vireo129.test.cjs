@@ -37,7 +37,7 @@ const sink={begin:noop,end:noop,tri:noop,quad:noop};
 for (const [name,model,expectedTail,minWrap] of [
   ['206 WRC',shape,['tail','rev','tail','none'],.28],
   ['Xsara WRC',quintel,['tail','rev','rfog','none'],.21],
-  ['Lancer WRC 04',katana,['tail','rev','none'],.31],
+  ['Lancer WRC 05',katana,['tail','rev','none'],.31],
   ['Fabia WRC 05',halvik,['tail','rev','none','tail','none'],.17],
   ['C4 WRC',caspen,['tail','rev','none','tail','tail'],.19],
   ['Accent WRC3',pellam,['tail','rev','none','none','tail'],.18],
@@ -134,13 +134,13 @@ test('Impreza S12 rear clear optics meet the sloping red cap across the wrap',()
   }
 });
 
-test('Lancer 14/03 WR bumper and bonnet projected openings',()=>{
+test('Lancer 20/04 WR bumper and bonnet projected openings',()=>{
   const {mouth,bottomHalf,topHalf,inletH,vent}=katana;
   near(bottomHalf,mouth.at(-1)[0]);
-  near(2*topHalf,1150.5);
-  near(2*bottomHalf,1138);
-  near(inletH,212);
-  near((bottomHalf+topHalf)*inletH/100,2429,4);
+  near(2*topHalf,1154);
+  near(2*bottomHalf,1144);
+  near(inletH,216);
+  near((bottomHalf+topHalf)*inletH/100,2482,.2);
   const points=vent.map(([x,b])=>[x,b]).concat(vent.slice().reverse().map(([x,,t])=>[x,t]));
   near(2*vent.at(-1)[0],864);
   near(2*area(points)/100,745,.5);

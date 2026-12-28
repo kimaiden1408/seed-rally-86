@@ -448,17 +448,18 @@ test('Acrobat 4T has two opposed banks, a longitudinal input and matched front a
   assert.equal(out.exhaust.boxes.length,2);
 });
 
-test('Katana 4T uses the 2004 shell, rod selector, five-speed cluster and matched 12/28 transfer',()=>{
+test('Katana 4T uses the 2005 shell, hydraulic shift valves, five-speed cluster and matched 12/28 transfer',()=>{
   const {S,d,road,stand,out}=parts('katana_4t');
-  assert.equal(S.period.year,2004);
-  assert.equal(S.width,1.77);
-  assert.equal(S.cc,1997.6);
-  assert.equal(S.lever,'sequential');
+  assert.equal(S.period.year,2005);
+  assert.equal(S.width,1.8);
+  assert.equal(S.cc,1996);
+  assert.equal(S.lever,'paddle');
   assert.deepEqual(S.gears,[39/13,35/16,29/18,29/24,26/28]);
   assert.equal(S.final,50/12);
   assert.equal(S.asphalt.final,48/12);
   assert.equal(d.E.gb.along,false);
-  assert.ok(d.cfg.rodShift);
+  assert.ok(d.cfg.paddle306);
+  assert.deepEqual(S.track,[1.58,1.58]);
   assert.equal(d.E.gb.x1,d.input+d.cfg.transBox);
   const [t,u]=d.cfg.transfer,[b,c]=d.cfg.bevel;
   assert.deepEqual([t,u,b,c],[12,28,28,12]);
@@ -470,5 +471,9 @@ test('Katana 4T uses the 2004 shell, rod selector, five-speed cluster and matche
   assert.equal(road.parts.filter(p=>p.tag==='individual throttle').length,4);
   assert.ok(d.E.ex[0][2]>d.zc);
   const selector=stand.parts.filter(p=>p.tag==='gearbox selector');
-  assert.ok(selector.some(p=>stand.p.slice(p.start*9,p.end*9).some((a,i)=>i%3===2&&a<d.fire)));
+  assert.ok(selector.length>0);
+  assert.ok(selector.every(p=>stand.p.slice(p.start*9,p.end*9).every((a,i)=>i%3!==2||a>d.fire)));
+  for(const tag of ['clutch actuator','shift pump','shift valves','hydraulic reservoir','bypass valve']){
+    assert.ok(stand.parts.some(p=>p.tag===tag),tag);
+  }
 });

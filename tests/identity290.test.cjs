@@ -4,8 +4,7 @@ const assert=require('node:assert/strict');
 const {readFileSync}=require('node:fs');
 const path=require('node:path');
 const html=readFileSync(path.join(__dirname,'../index.html'),'utf8');
-// This round studies the original 2004 fleet reference separately from the 2005 update.
-const history={...require('../src/round290/research.json'),...require('../src/round305/research.json')};
+const history=require('../src/round290/research.json');
 const core=html.split('<script id="sr86core">')[1].split('</script>')[0];
 const cars=new Function(core+';return CARS')();
 const brands=/\b(?:Audi|Peugeot|Ford|Subaru|Mitsubishi|Nissan|Toyota|Ferrari|Lancia|BMW|Mazda|Citro[eë]n|Hyundai|Kia|Opel|Fiat|Abarth|[SŠ]koda|Mercedes|Renault|Prodrive|Porsche|Sparco|Sabelt|Recaro|Michelin|Bilstein|Dunlop|Goodyear|Mobil 1|Bosch|Marelli|Ralliart|Cosworth|Brembo|Sadev|Dellorto|Weber|Ricardo|Pirelli|Castrol|Marlboro)\b/i;

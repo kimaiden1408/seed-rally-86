@@ -1,11 +1,12 @@
-# Seed Rally 86 · Build 305
+# Seed Rally 86 · Build 306
 
-[Latest progress](https://github.com/kimaiden1408/seed-rally-86/tree/models/progress) · [Current round](src/round305/README.md) · [Build 305 Solo](src/round305/Seed-Rally-86-305-Fleet-Solo.html)
+[Latest progress](https://github.com/kimaiden1408/seed-rally-86/tree/models/progress) · [Current round](src/round306/README.md) · [Build 306 Solo](src/round306/Seed-Rally-86-306-Fleet-Solo.html)
 
 Open the downloaded HTML file in a browser to play that round. The [public game](https://kimaiden1408.github.io/seed-rally-86/) follows a separate release schedule.
 
 | Build | What changed | Review | Play offline |
 |---|---|---|---|
+| [306 · Katana 4T](src/round306/README.md) | 2005 wide arches, revised bumper and intake, shift paddles, hydraulic controls and longer links | [Compare views](src/round306/study.html) | [Solo](src/round306/Seed-Rally-86-306-Fleet-Solo.html) |
 | [305 · Katana 4T](src/round305/README.md) | 2004 width and overhangs, pierced X braces, rod shift, side turbo and five-speed AWD | [Compare views](src/round305/study.html) | [Solo](src/round305/Seed-Rally-86-305-Fleet-Solo.html) |
 | [304 · Acrobat 4T](src/round304/README.md) | Four separate doors, swept lenses, roof vane, opposed banks and tunnel six-speed | [Compare views](src/round304/study.html) | [Solo](src/round304/Seed-Rally-86-304-Fleet-Solo.html) |
 | [303 · Brenik 4T](src/round303/README.md) | Bowed glass, split paint, column shift, front turbo, tunnel six-speed and multilink rear | [Compare views](src/round303/study.html) | [Solo](src/round303/Seed-Rally-86-303-Fleet-Solo.html) |
