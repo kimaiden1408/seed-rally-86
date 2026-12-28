@@ -1,11 +1,12 @@
-# Seed Rally 86 · Build 306
+# Seed Rally 86 · Build 307
 
-[Latest progress](https://github.com/kimaiden1408/seed-rally-86/tree/models/progress) · [Current round](src/round306/README.md) · [Build 306 Solo](src/round306/Seed-Rally-86-306-Fleet-Solo.html)
+[Latest progress](https://github.com/kimaiden1408/seed-rally-86/tree/models/progress) · [Current round](src/round307/README.md) · [Build 307 Solo](src/round307/Seed-Rally-86-307-Fleet-Solo.html)
 
 Open the downloaded HTML file in a browser to play that round. The [public game](https://kimaiden1408.github.io/seed-rally-86/) follows a separate release schedule.
 
 | Build | What changed | Review | Play offline |
 |---|---|---|---|
+| [307 · Halvik 4T](src/round307/README.md) | 2005 five-door body, hatch wing, two steering rings, twenty-valve head and three active differential systems | [Compare views](src/round307/study.html) | [Solo](src/round307/Seed-Rally-86-307-Fleet-Solo.html) |
 | [306 · Katana 4T](src/round306/README.md) | 2005 wide arches, revised bumper and intake, shift paddles, hydraulic controls and longer links | [Compare views](src/round306/study.html) | [Solo](src/round306/Seed-Rally-86-306-Fleet-Solo.html) |
 | [305 · Katana 4T](src/round305/README.md) | 2004 width and overhangs, pierced X braces, rod shift, side turbo and five-speed AWD | [Compare views](src/round305/study.html) | [Solo](src/round305/Seed-Rally-86-305-Fleet-Solo.html) |
 | [304 · Acrobat 4T](src/round304/README.md) | Four separate doors, swept lenses, roof vane, opposed banks and tunnel six-speed | [Compare views](src/round304/study.html) | [Solo](src/round304/Seed-Rally-86-304-Fleet-Solo.html) |

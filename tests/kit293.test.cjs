@@ -477,3 +477,27 @@ test('Katana 4T uses the 2005 shell, hydraulic shift valves, five-speed cluster 
     assert.ok(stand.parts.some(p=>p.tag===tag),tag);
   }
 });
+
+test('Halvik 4T pairs its twenty-valve head with a transverse six, hydraulic shift and three active locks',()=>{
+  const {d,S,out,road,stand}=parts('halvik_4t');
+  assert.equal(S.period.year,2005);
+  assert.deepEqual([S.boreMM,S.strokeMM,S.restrictorMM,S.cc],[82.5,93.5,34,1999]);
+  assert.deepEqual([S.len,S.width,S.wb],[4.002,1.77,2.462]);
+  assert.equal(S.gears.length,6);
+  assert.equal(d.E.gb.along,false);
+  assert.equal(d.input+d.cfg.transBox,d.E.gb.x1);
+  assert.equal(out.prop.a[2],d.E.gb.z1);
+  assert.deepEqual(S.discThickness,d.cfg.rotor);
+  assert.deepEqual(S.asphaltDiscs,[378,355]);
+  assert.deepEqual(S.asphaltThickness,[32,28]);
+  assert.deepEqual(['f','c','r'].map(k=>d.diff[k].type),['active','active','active']);
+  assert.ok(d.E.ex[0][2]<d.zc);
+  assert.equal(road.parts.filter(p=>p.tag==='individual throttle').length,4);
+  assert.equal(road.parts.filter(p=>p.tag==='exhaust manifold').length,4);
+  for(const [tag,n] of [['clutch',3],['valve springs',20],['differential lock valve',12],['differential lock lines',6]]){
+    assert.equal(stand.parts.filter(p=>p.tag===tag).length,n,tag);
+  }
+  for(const tag of ['clutch actuator','shift pump','hydraulic reservoir','shift valves','fuel rail']){
+    assert.ok(stand.parts.some(p=>p.tag===tag),tag);
+  }
+});
