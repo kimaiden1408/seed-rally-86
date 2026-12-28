@@ -447,3 +447,28 @@ test('Acrobat 4T has two opposed banks, a longitudinal input and matched front a
   assert.equal(road.parts.filter(p=>p.tag==='exhaust manifold').length,4);
   assert.equal(out.exhaust.boxes.length,2);
 });
+
+test('Katana 4T uses the 2004 shell, rod selector, five-speed cluster and matched 12/28 transfer',()=>{
+  const {S,d,road,stand,out}=parts('katana_4t');
+  assert.equal(S.period.year,2004);
+  assert.equal(S.width,1.77);
+  assert.equal(S.cc,1997.6);
+  assert.equal(S.lever,'sequential');
+  assert.deepEqual(S.gears,[39/13,35/16,29/18,29/24,26/28]);
+  assert.equal(S.final,50/12);
+  assert.equal(S.asphalt.final,48/12);
+  assert.equal(d.E.gb.along,false);
+  assert.ok(d.cfg.rodShift);
+  assert.equal(d.E.gb.x1,d.input+d.cfg.transBox);
+  const [t,u]=d.cfg.transfer,[b,c]=d.cfg.bevel;
+  assert.deepEqual([t,u,b,c],[12,28,28,12]);
+  assert.equal(t*b,u*c);
+  assert.equal(out.prop.a[2],d.E.gb.z1);
+  assert.equal(stand.parts.filter(p=>p.tag==='clutch').length,3);
+  assert.ok(stand.parts.some(p=>p.tag==='gearbox oil cooler'));
+  assert.equal(road.parts.filter(p=>p.tag==='exhaust manifold').length,4);
+  assert.equal(road.parts.filter(p=>p.tag==='individual throttle').length,4);
+  assert.ok(d.E.ex[0][2]>d.zc);
+  const selector=stand.parts.filter(p=>p.tag==='gearbox selector');
+  assert.ok(selector.some(p=>stand.p.slice(p.start*9,p.end*9).some((a,i)=>i%3===2&&a<d.fire)));
+});
