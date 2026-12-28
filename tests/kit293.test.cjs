@@ -313,7 +313,7 @@ test('Rhodon locates the rear beam laterally while its two ends follow the hubs'
   }
 });
 
-test('World cars join the gear cases, moving axles and silencer to the measured frame stations',()=>{
+test('World and Rally2 cars join the gear cases, moving axles and silencer to the measured frame stations',()=>{
   for(const id of Object.keys(k.worldStation301)){
     const {road,stand,S,d,out}=parts(id);
     valid(road);valid(stand);
@@ -324,7 +324,18 @@ test('World cars join the gear cases, moving axles and silencer to the measured 
     assert.equal(out.shafts.length,1);
     assert.deepEqual(out.prop.a,[0,d.axleY,d.end]);
     assert.deepEqual(out.prop.b,d.drive.r.nose);
-    assert.ok(out.front.includes('centre differential')&&out.rear.includes('differential'));
+    assert.ok(out.rear.includes('differential'));
+    assert.equal(out.front.includes('centre differential'),!c.r2,id);
+    assert.equal(out.front.includes('axle disconnect'),!!c.r2,id);
+    if(c.r2){
+      assert.ok(S.rigidC);
+      assert.equal(S.fs,.5);
+      assert.equal(S.gears.length,5);
+      assert.ok(!S.diff.c);
+      assert.equal(d.E.gb.along,false);
+      assert.equal(stand.parts.filter(p=>p.tag==='clutch').length,c.plates);
+      assert.ok(!road.parts.concat(stand.parts).some(p=>p.tag==='centre differential'));
+    }
     for(const [i,z] of [d.F,d.R].entries()){
       const [x,h,,,xt,yT,u]=c.struts[i];
       assert.deepEqual(out.tops169[i],{xt,yT,z0:z+u});
@@ -343,7 +354,7 @@ test('World cars join the gear cases, moving axles and silencer to the measured 
       assert.ok(!built.has(t),id+' duplicate '+p.tag+' '+p.start);
       built.add(t);
     }
-    for(const name of ['gearbox casing','centre differential','rear final drive','turbocharger','front final drive','radiator','charge cooler','subframe','sump guard']){
+    for(const name of ['gearbox casing',c.r2?'axle disconnect':'centre differential','rear final drive','turbocharger','front final drive','radiator','charge cooler','subframe','sump guard']){
       assert.ok(all.some(p=>p.tag===name),id+' '+name);
     }
     for(const intake of [true,false]){
@@ -557,4 +568,61 @@ test('Pellam 4T feeds the active front and centre from a longitudinal six-speed 
   }
   valid(road);
   valid(stand);
+});
+
+test('Avocet uses an enclosed transverse four, a five-speed with axle release and separate brake ducts',()=>{
+  const {d,S,stand,road}=parts('avocet_16t');
+  assert.equal(S.restrictorMM,32);
+  assert.deepEqual(S.discs,[300,300]);
+  assert.deepEqual(S.asphaltDiscs,[355,300]);
+  assert.equal(S.cc,1620);
+  assert.equal(d.gears,5);
+  assert.equal(d.cyl,4);
+  assert.ok(d.E.ex[0][2]<d.zc);
+  assert.equal(road.parts.filter(p=>p.tag==='inlet runners').length,4);
+  assert.ok(stand.parts.some(p=>p.kind==='turbo shield'));
+  for(const tag of ['cam drive','gearbox selector','high pressure pump','axle disconnect','fuel rail','coolant pipes']){
+    assert.ok(stand.parts.some(p=>p.tag===tag),tag);
+  }
+  const mix=(a,b,t)=>a.map((x,i)=>x+(b[i]-x)*t);
+  const along=(a,b,m)=>mix(a,b,m/Math.hypot(...a.map((x,i)=>x-b[i])));
+  const sample=(i,dy)=>{
+    const links={},side=i%2?-1:1,front=i<2,z=front?d.F:d.R;
+    const qn=(x,y,t)=>[side*(.8-x),.31+y+dy,z+t],qb=(x,y,t)=>[side*x,y,t];
+    const tube=(a,b,r,c,o)=>{
+      assert.equal(o.wheel,i);
+      assert.ok([...a,...b,r].every(Number.isFinite));
+      links[o.kit293]??=[a,b];
+    };
+    const [,,,,x,y,dz]=d.cfg.struts[+!front];
+    k.kitLinks293({i,d,front,qn,qb,z,tube,mix,along,C:{},LBJ:qn(.115,-.091,0),
+      sc:qn(.119,.03,.01),top:qb(x,y,z+dz),seat:qn(.168,.146,.011)});
+    return links;
+  };
+  for(let i=0;i<4;i++){
+    const a=sample(i,0),b=sample(i,.069);
+    assert.ok(Math.abs(b['remote reservoir'][0][1]-a['remote reservoir'][0][1]-.069)<1e-8);
+    if(i<2){
+      assert.deepEqual(a['brake duct'][0],b['brake duct'][0]);
+      assert.notDeepEqual(a['brake duct'][1],b['brake duct'][1]);
+    }else{
+      assert.ok(!a['brake duct']);
+      assert.deepEqual(a['toe arm'][1],b['toe arm'][1]);
+    }
+  }
+});
+
+test('Attachment envelope detects metre errors and non-finite positions even on an otherwise closed mesh',()=>{
+  const check=new Function(section('function ckEnvelope310(','\n}',true)+'\nreturn ckEnvelope310;')();
+  const a=new Float32Array([.87,.23,-1.6,.89,.217,-1.7,.89,.21,-1.6]);
+  const meshes=[{name:'BodyMesh',geometry:{attributes:{position:{array:a}},
+    userData:{gb:{parts:[{tag:'wing',kind:'panel',start:0,end:1}]}}}}];
+  const car={width:1.82,len:4.108};
+  assert.deepEqual(check(meshes,car),[]);
+  for(const [i,v] of [[1,17],[3,1.49],[4,NaN],[4,-3],[5,Infinity],[5,-9]]){
+    const valid=a[i];
+    a[i]=v;
+    assert.match(check(meshes,car)[0],/BodyMesh wing panel out of bounds/);
+    a[i]=valid;
+  }
 });
