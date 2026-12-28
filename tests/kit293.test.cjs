@@ -413,3 +413,37 @@ test('Brenik 4T has a high twin clutch, tunnel gearbox, forward exhaust and inde
     assert.deepEqual(before['remote reservoir'],after['remote reservoir']);
   }
 });
+
+test('Acrobat 4T has two opposed banks, a longitudinal input and matched front and rear reduction',()=>{
+  const {S,d,road,stand,out}=parts('acrobat_4t');
+  assert.equal(d.axis,'z');
+  assert.equal(d.cross,false);
+  assert.equal(d.E.gb.z0,d.E.z1);
+  assert.equal(d.E.z1,d.input);
+  assert.ok(d.input>d.F&&out.prop.a[2]===d.E.gb.z1);
+  assert.equal(d.gears,6);
+  assert.deepEqual(S.discs,[316,316]);
+  const [f,r,t]=d.cfg.final;
+  assert.equal(S.final,f);
+  assert.ok(Math.abs(r*t-f)<1e-8);
+  const clutch=stand.parts.filter(p=>p.tag==='clutch');
+  assert.equal(clutch.length,2);
+  for(const p of clutch){
+    const v=stand.p.slice(9*p.start,9*p.end);
+    const xs=v.filter((_,i)=>i%3===0),zs=v.filter((_,i)=>i%3===2);
+    assert.ok(Math.abs(Math.max(...xs)-Math.min(...xs)-.24)<1e-6);
+    assert.ok(Math.max(...zs)<d.input);
+    assert.ok(Math.min(...zs)>d.F);
+  }
+  const bell=road.parts.find(p=>p.kind==='bell casting');
+  assert.ok(bell.closed);
+  const banks=road.parts.filter(p=>p.tag==='cylinder bank');
+  assert.equal(banks.length,2);
+  for(const [i,p] of banks.entries()){
+    const x=road.p.slice(p.start*9,p.end*9).filter((_,j)=>j%3===0);
+    assert.ok(x.every(u=>i?u>0:u<0));
+  }
+  assert.equal(road.parts.filter(p=>p.tag==='individual throttle').length,4);
+  assert.equal(road.parts.filter(p=>p.tag==='exhaust manifold').length,4);
+  assert.equal(out.exhaust.boxes.length,2);
+});
