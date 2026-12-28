@@ -244,8 +244,8 @@ function prepare({level,night,images,render,groupB,groupA,wrc,detail,damage,body
         if(r.trip109.x!==12.34||r.trip109.y!==90||r.trip109.z!==480)throw Error(id+' trip readings');
         const e30=id==='kaiser_3r',inks=new Set();
         for(let i=0;i<mesh.attributes.aDial.count;i++) inks.add(mesh.attributes.aDial.getZ(i));
-        // Kaiser and Ronin each have trip windows, a printed fascia and separate warning lamps.
-        const requiredInks=e30?[71,80,81]:id==='ronin_tx'?[71,82,83]:[13,15,16];
+        // Hiryu and Ronin share the shader channels for trip digits, printed faces and lamps.
+        const requiredInks=e30?[71,80,81]:id==='ronin_tx'||id==='hiryu_18t'?[71,82,83]:[13,15,16];
         if(!requiredInks.every(d=>inks.has(d)))throw Error(id+' missing printed panel or trip display');
         const wheel=crewGeo.attributes.skinIndex, wi=r.root.getObjectByName('CrewMesh').skeleton.bones.indexOf(r.I.wheel);
         let wheelFaces=0;
@@ -460,7 +460,7 @@ function prepare({level,night,images,render,groupB,groupA,wrc,detail,damage,body
             tailMM:tails.map(l=>mm(l.p)),stopMM:mm(stop[0].p)};
         }
         const dials=[r.I.tach,r.I.boost,...r.I.g35.map(g=>g.bone)];
-        const rig={I:r.I,speedo:r.speedo,nDash282:r.nDash282,bmDash278:r.bmDash278};
+        const rig={I:r.I,speedo:r.speedo,bgDash286:r.bgDash286,nDash282:r.nDash282,bmDash278:r.bmDash278};
         if(e30 && (!rig.bmDash278||r.speedo||summary.gauges.join()!=='10,23,24,25,26,27'))throw Error(id+' Prodrive cluster and trip');
         const read=c=>{
           animateInterior(rig,c,s,0.2,false,false);
@@ -468,6 +468,12 @@ function prepare({level,night,images,render,groupB,groupA,wrc,detail,damage,body
         };
         const rest=read({u:0,rpm:0,boost:0,es:{Tc:50},fuelFraction:0});
         const run=read({u:150/3.6,rpm:5000,lastThr:1,boost:0.7,es:{Tc:100},fuelFraction:.75});
+        if(id==='hiryu_18t'){
+          if(!rig.bgDash286||r.speedo||summary.gauges.join()!=='9,10,8,12')throw Error('BG instrument layout');
+          const degrees=180/Math.PI;
+          if(Math.abs(run[0]*degrees+44/3)>1e-5||Math.abs(run[1]*degrees+51.48)>1e-5)
+            throw Error('BG tach and boost sweep '+run);
+        }
         if(id==='ronin_tx'){
           if(!rig.nDash282||r.speedo||summary.gauges.length||dials.length!==2)throw Error('J5 NME instrument layout');
           const degrees=180/Math.PI;

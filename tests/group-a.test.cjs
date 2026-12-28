@@ -1698,3 +1698,70 @@ test('Ronin front arms, rear links and folded guards follow each upright through
     }
   }
 });
+
+const bg286=new Function('clamp',section('const bgFaces286=', 'function bgPrint286(')
+  +'\nreturn {faces:bgFaces286,angle:bgAngle286,read:bgRead286};')((x,a,b)=>Math.min(b,Math.max(a,x)));
+
+test('Only Hiryu uses the BG six-gauge panel and upright hydraulic handbrake',()=>{
+  for(const s of cars){
+    const c=fit(s,{track:s.track,ribs:[{r:1.32,z:0}],aero:[]}).cockpit;
+    const bg=s.id==='hiryu_18t',p=profile[s.id];
+    assert.equal(c.parts==='hiryuCab',bg);
+    assert.equal(c.cage==='bg286',bg);
+    assert.equal(p.wheelCut==='bg286',bg);
+    if(!bg)continue;
+    assert.ok(c.cluster&&c.trip);
+    assert.equal(p.gauges.length,6);
+    assert.equal(p.gauges.length,bg286.faces.length);
+    assert.ok(p.gauges[0][1]<0&&p.gauges[1][1]>0);
+    for(const [i,[,x,y,r]] of p.gauges.entries())
+      for(const [,a,b,d] of p.gauges.slice(i+1))
+        assert.ok(Math.hypot(a-x,b-y)>r+d+9,'gauge bezels overlap');
+    const [base,grip]=c.hbAt;
+    assert.ok(grip[1]-base[1]>.31&&grip[1]>c.leverAt[1][1]);
+    assert.ok(grip[0]<c.leverAt[1][0]-.05);
+  }
+});
+
+test('BG needles follow the same stops as the artwork and accept independent telemetry',()=>{
+  const bone=()=>({rotation:{z:0}});
+  const I={tach:bone(),boost:bone(),g35:Array.from({length:4},()=>({bone:bone()}))};
+  const values=()=>[I.tach,I.boost,...I.g35.map(g=>g.bone)].map(b=>b.rotation.z);
+  let lamps;
+  const dash={n282:{value:{set:(...u)=>lamps=u}}};
+  const {angle,read,faces}=bg286;
+  for(const [i,[,,,lo,hi]] of faces.entries()){
+    assert.equal(angle(i,lo),angle(i,lo-100));
+    assert.equal(angle(i,hi),angle(i,hi+100));
+    assert.ok(angle(i,lo)>angle(i,hi));
+    assert.equal(angle(i,(lo+hi)/2),0);
+  }
+  read(I,dash,7100,1,106,116,.5,3.2,1);
+  const a=values();
+  for(const [i,v] of [7100,1.55,106,116,.5,3.2].entries())assert.equal(a[i],angle(i,v));
+  assert.deepEqual(lamps.slice(0,3),[7100,106,.5]);
+  read(I,null,5100,0,80,98,4,3.2,.5);
+  assert.ok(Math.abs(values()[0]-angle(0,6100))<1e-9);
+  assert.deepEqual(lamps.slice(0,3),[7100,106,.5]);
+  read(I,dash,0,0,undefined,undefined,undefined,undefined,1);
+  assert.ok(values().every(Number.isFinite));
+  assert.equal(values()[4],angle(4,0));
+  assert.equal(values()[5],angle(5,0));
+});
+
+test('FIA A-5473 Heigo cage has 38 mm tubes, two stays, a diagonal and paired shoulder anchors',()=>{
+  const noop=()=>{},rails=[],anchors=[];
+  const build=new Function('cv3','ckCyl','ckBox','ckPrism','rearStraps266',
+    section('function bgCage286(', '// RNN14, J5 NME. The Stack')+'return bgCage286;')
+    (v,noop,noop,noop,(_c,_r,side)=>anchors.push(side));
+  build({begin:noop,end:noop,quad:noop},{},([x,y,z],s)=>[s*x,y,z],
+    (a,b,r)=>rails.push([a,b,r]),8,{},true,{1:{aTop:[.517,1.294,.146]},'-1':{aTop:[.517,1.294,.146]}});
+  assert.deepEqual(anchors,[-1,1]);
+  for(const [a,b,r] of rails){
+    assert.equal(r,.019);
+    assert.ok(v.len(v.sub(a,b))>.03);
+  }
+  const rear=rails.filter(([a,b])=>a[1]>1.25&&b[2]<-1.2);
+  assert.equal(rear.length,3);
+  assert.equal(rear.filter(([a,b])=>a[0]*b[0]<0).length,1);
+});
