@@ -1535,9 +1535,9 @@ test('Kaiser front L-arms and both legs of each semi-trailing arm retain the bea
   }
 });
 
-for(const [car,bay] of [['Hiryu',{bg287:true}],['Ronin',{n283:true}],['Kaiser',{bm279:true}]])
+for(const [car,bay] of [['Hiryu',{bg287:true}],['Ronin',{n283:true}],['Kaiser',{bm279:true}],['Esker',{kit293:true}]])
 test(car+' axle inspection excludes the prop and restores both moving draw lists',()=>{
-  const prepare=new Function('b','m',section(' const axleIndices=b.bg287||b.n283||b.bm279?', ' let detailCount=Infinity')+
+  const prepare=new Function('b','m',section(' const axleIndices=', ' let detailCount=Infinity')+
     'return axleIndices;');
   function gear(){
     const array=new Uint16Array([0,1,2,3,4,5,6,7,8,9,10,11]);
