@@ -37,11 +37,17 @@ for (const [i,r] of specs.entries()) test(r.name+' | period specification and dr
     [r.number,r.name,r.cc,r.cylinders,r.induction,r.compression,r.redline]);
   assert.deepEqual([s.boreMM,s.strokeMM],r.boreStrokeMM);
   assert.deepEqual([s.mass,s.wf,s.fs],[r.massKg,r.frontWeight,r.frontDrive]);
-  assert.deepEqual([p.year+' '+p.model,p.rating,p.rpm,p.torqueNm,p.torqueRpm],
+  const record=require('../src/round290/research.json')[s.id];
+  assert.equal(p.model,s.name);
+  assert.equal(record.name,p.model);
+  assert.equal(record.year,p.year);
+  assert.deepEqual([p.year+' '+record.model,p.rating,p.rpm,p.torqueNm,p.torqueRpm],
     [r.reference,n+' '+unit,rpm,torque,rt]);
   assert.deepEqual([!!p.torqueEstimated,!!p.massEstimated],[r.torqueEstimated,r.massEstimated]);
-  assert.deepEqual(p.links,r.sources);
-  assert.equal(p.detail,r.selection);
+  assert.deepEqual(p.links,[]);
+  assert.ok(p.detail.length>=25);
+  assert.deepEqual(record.links,r.sources);
+  assert.equal(record.referenceNotes,r.selection);
   assert.ok(sim.inspectionMotor(s).includes(p.rating));
   near(layout.litres*1000,r.cc);
   near(layout.cr,r.compression);

@@ -297,7 +297,7 @@ test('E30 uses the A-5327 overhangs, two-door glass, fixed bridge and five-arm w
   assert.equal(d.doors,2);
   assert.equal(panes.length,2);
   assert.ok(Math.min(...panes[0].pts.map(q=>q[0]))>Math.max(...panes[1].pts.map(q=>q[0])));
-  assert.deepEqual(d.rim.slice(0,2),['prodrive',5]);
+  assert.deepEqual(d.rim.slice(0,2),['brimwell',5]);
   assert.equal(d.aero[0][0],'deckSpoiler');
   assert.equal(d.exhaust.twin,.077);
 });

@@ -49,7 +49,11 @@ for (const [i,r] of specs.entries()) test(r.name+' | rated crank output, chassis
   const p=s.period, label=(r.flags.powerEstimated?'≈':'')+power+' '+unit;
   assert.ok(s.motor.endsWith(', '+label));
   assert.ok(sim.inspectionMotor(s).includes(label+' @ '+(r.flags.rpmEstimated?'≈':'')+rpm));
-  assert.deepEqual([p.year,p.model,p.rating,p.rpm,p.torqueNm,p.torqueRpm,p.heightMM],
+  const record=require('../src/round290/research.json')[s.id];
+  assert.equal(p.model,s.name);
+  assert.equal(record.name,p.model);
+  assert.equal(record.year,p.year);
+  assert.deepEqual([p.year,record.model,p.rating,p.rpm,p.torqueNm,p.torqueRpm,p.heightMM],
     [r.year,r.model,label,rpm,torque,rt,r.heightMM]);
   near(p.watts,watts);
   if(r.flags.massOver!=null) {
@@ -58,12 +62,14 @@ for (const [i,r] of specs.entries()) test(r.name+' | rated crank output, chassis
     assert.ok(sim.inspectionMotor(s).includes('>'+r.flags.torqueOver+' Nm'));
   }
   assert.deepEqual(s.suspT,r.suspension);
-  assert.deepEqual(p.links,r.sources);
-  assert.equal(p.detail,r.selection);
-  assert.ok(p.links.some(u=>u.includes('_'+r.fiaForm+'_')));
+  assert.deepEqual(p.links,[]);
+  assert.ok(p.detail.length>=25);
+  assert.deepEqual(record.links,r.sources);
+  assert.equal(record.referenceNotes,r.selection);
+  assert.ok(record.links.some(u=>u.includes('_'+r.fiaForm+'_')));
   assert.equal(s.asphalt.final,r.tarmacFinalDrive);
   assert.ok(sim.finalDrives(s).every((fd,i,a)=>fd>0&&(!i||a[i-1]<fd)));
-  assert.ok(p.links.some(u=>u.startsWith('https://historicdb.fia.com/')));
+  assert.ok(record.links.some(u=>u.startsWith('https://historicdb.fia.com/')));
   for(const [k,v] of Object.entries(r.flags)) assert.equal(p[k],v);
   assert.deepEqual(sim.finalDrives(s),[r.finalDrive,...r.alternateDrives].sort((a,b)=>a-b));
   // Sweep independently of the analytic method. Also check that the real
