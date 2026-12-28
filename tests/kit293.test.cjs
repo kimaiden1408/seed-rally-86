@@ -235,3 +235,43 @@ test('Torvo follows the sill outlet and the long rear links cross between moving
     assert.ok(Math.abs(v-(j?.067:-.052))<1e-6);
   }
 });
+
+test('Linnet locates each rear spring on the arm and keeps the exhaust saddle above the beam',()=>{
+  const {d,road,stand}=parts('linnet_20v');
+  const tags=road.parts.concat(stand.parts).map(p=>p.tag);
+  for(const tag of ['clutch fork','individual throttle','air collector','ignition','injection rail']){
+    assert.ok(tags.includes(tag),tag);
+  }
+  const mix=(a,b,t)=>a.map((x,i)=>x+t*(b[i]-x));
+  const along=(a,b,m)=>mix(a,b,m/Math.hypot(...a.map((x,i)=>x-b[i])));
+  const axle=travel=>{
+    const coils=[],legs=[],saddles=[],relief=[];
+    const tube=(a,b,r,c,o)=>{
+      assert.ok([...a,...b,r].every(Number.isFinite));
+      if(o.kit293==='centre saddle')saddles.push([a,b]);
+      if(o.kit293==='pressed relief')relief.push([a,b]);
+    };
+    const [l,r]=travel.map((v,j)=>{
+      const sd=j?-1:1;
+      return k.kitBeam296({i:2+j,z:d.R,d,C:{},mix,along,tube,
+        spring:(a,b)=>coils.push([a,b]),damper:(a,b)=>legs.push([a,b]),
+        qn:(x,y,z)=>[sd*(.718-x),.31+y+v,d.R+z],qb:(x,y,z)=>[sd*x,y,z]});
+    });
+    k.kitBridge296({l,r,tube,C:{},mix,along});
+    assert.deepEqual(saddles[0][0],saddles[1][0]);
+    assert.equal(legs.length,2);
+    assert.equal(coils.length,2);
+    for(const j of [0,1]){
+      assert.ok(Math.abs(coils[j][0][0])<Math.abs(legs[j][0][0]));
+      assert.deepEqual(saddles[j][1],relief[j][0]);
+      assert.ok(relief[j][0][1]>relief[j][1][1]+.05);
+    }
+    return {legs,coils};
+  };
+  const a=axle([0,0]),b=axle([.069,-.051]);
+  for(const kind of ['legs','coils'])for(const j of [0,1]){
+    const [x,p]=a[kind][j],[y,q]=b[kind][j];
+    assert.ok(Math.abs(y[1]-x[1]-(j?-.051:.069))<.001);
+    assert.ok(Math.hypot(...p.map((v,i)=>v-q[i]))<.002);
+  }
+});

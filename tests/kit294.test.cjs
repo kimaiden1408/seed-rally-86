@@ -90,3 +90,26 @@ test('a stripe crossing an opening stays split between the door and the fixed qu
     assert.equal(body.pn[i],z>0?3:0);
   }
 });
+
+test('Dash materials share one dial height when a four-gauge cluster opens the extra row',()=>{
+  const code=html.slice(html.indexOf('  static dashLighting(m) {'),html.indexOf('    m.onBeforeCompile = sh => {',html.indexOf('  static dashLighting(m) {')));
+  const mock=()=>({drawImage(){}});
+  const real={image:{width:2560,height:1024,getContext:mock}};
+  let faces=0;
+  const context=new Function('document','THREE','ckScrGLSL','lkDrawDials','fasciaAtlas109','texture',
+    'class RallyCarKit { static dialTexture(){return texture} static screenTexture(){return null}\n'+code+'}}\n'+
+    cut('function lkDialTex(dash) {','\n}')+
+    '\nreturn {add(){const m={userData:{}};RallyCarKit.dashLighting(m);return m.userData.dash},extend:lkDialTex}')(
+      {createElement(){return {getContext:mock}}},{Vector4:class{}},()=>'',()=>faces++,()=>{},real);
+  const a=context.add(),b=context.add();
+  assert.equal(a.dh.value,1);
+  context.extend(b);
+  const c=context.add();
+  context.extend(c);
+  for(const m of [a,b,c]){
+    assert.equal(m.tex.value,real);
+    assert.equal(m.dh.value,real.image.height/1024);
+    assert.equal(m.dh.value,1.25);
+  }
+  assert.equal(faces,1);
+});
