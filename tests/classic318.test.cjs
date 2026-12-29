@@ -14,7 +14,10 @@ const k=new Function([
   ...['ckSub','ckCross','ckDot'].map(n=>section('const '+n+' =',';',true)),
   ...['ckFace106','ckRot','ckBox','ckCyl','baySides106','ckSink','ckPrism','sweep111','xeBay168'].map(n=>section('function '+n+'(','\n}',true)),
   section('const xeMix165=', 'function xeRim165('),
-  'return {xeHull165,ckSink,xeBay168}'
+  section('function luFair171(', '\n}',true),
+  section('const luArc170=', 'function luRim170('),
+  section('function luBay174(', '// Build 177'),
+  'return {xeHull165,ckSink,xeBay168,luHull170,luHalfAxle174,luBay174,cv3}'
 ].join('\n'))();
 const C={base:[.7,.7,.7],white:[1,1,1],pin:[1,0,0],band:[0,1,0]};
 function scene(){
@@ -75,4 +78,50 @@ test('The V6 cradle stays on the car and each cover takes its own fittings',()=>
   assert.equal(bay.exhaust.ends.length,2);
   assert.ok(bay.exhaust.runs.length>50);
   assert.ok(Math.abs(bay.drive.r.z-(a-2.18))<.00001);
+});
+
+test('Lugger closes around the main beams, the four panes and both hinged covers',()=>{
+  const ctx={...scene(),a:1.344};
+  k.luHull170(ctx);
+  const {body,glass,hoodP,rearP,D}=ctx;
+  manifold([body,glass]);
+  assert.deepEqual([...new Set(body.pn)].sort(),[0,1,2,3,4]);
+  assert.deepEqual([...new Set(glass.pn)].sort(),[0,3,4]);
+  assert.equal(glass.pn.length,D.luPanes171.length);
+  for(const name of ['L','R','ws','rw']){
+    const pane=D.luPanes171.flatMap((id,i)=>id===name?[glass.pn[i]]:[]);
+    assert.deepEqual([...new Set(pane)].sort(),name==='L'?[0,3]:name==='R'?[0,4]:[0]);
+  }
+  assert.ok(hoodP.hinge.p[2]>1.89&&rearP.hinge.p[2]<-1.13);
+  const roof=D.luRows.find(r=>r.u===1320).pts;
+  assert.ok(roof.at(-1)[1]>=1128&&roof.at(-1)[1]<=1131);
+  const out={front:[],rear:[]};
+  const engine=k.luBay174(body,false,out);
+  assert.ok(engine.gb.z0>engine.z0);
+  assert.ok(body.p.every(Number.isFinite)&&body.c.every(Number.isFinite));
+  const details=scene().body;
+  k.luBay174(details,true,out);
+  const names=new Set(details.parts.map(q=>q.unit));
+  for(const name of ['gearcase','fuel','ignition','bellhousing','breather','rocker fittings','fuse panel','spare rim'])
+    assert.ok(names.has('lu174.'+name),name);
+});
+test('Lugger rear hubs carry two dampers and a spring per swing axle',()=>{
+  const which=new Function('D','front','ty',section('const swingAxle=D.lug174',';',true)+'return swingAxle');
+  assert.ok(which({lug174:true},false,'swing'));
+  assert.ok(!which({lug174:true},true,'swing'));
+  assert.ok(!which({},false,'swing'));
+  assert.ok(html.includes('else if (swingAxle) {\n        arm=luHalfAxle174('));
+  assert.ok(html.includes('driven && !solid && !swingAxle'));
+  for(const rise of [-.06,0,.10]){
+    const tubes=[],springs=[],dampers=[];
+    const qn=(x,y,z)=>[.698-x,.31+rise+y,-.756+z];
+    k.luHalfAxle174({i:2,z:-.756,ht:.698,q:qn,qn,qb:(...p)=>p,C:{},
+      tube:(a,b,r,c,p)=>tubes.push([p.lu174,a,b]),damper:(...p)=>dampers.push(p),spring:(...p)=>springs.push(p),
+      mix:k.cv3.lerp,along:(a,b,h)=>k.cv3.madd(a,k.cv3.norm(k.cv3.sub(b,a)),h)});
+    assert.equal(springs.length,1);
+    assert.equal(dampers.length,2);
+    assert.equal(tubes.filter(q=>q[0]==='lower eye').length,2);
+    assert.equal(tubes.find(q=>q[0]==='trumpet')[2][1],.31+rise);
+    assert.equal(tubes.find(q=>q[0]==='bell')[1][1],.28);
+  }
 });
