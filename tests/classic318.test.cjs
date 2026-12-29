@@ -9,7 +9,10 @@ function section(start,end,include=false){
   assert.ok(i>=0&&j>i,start);
   return html.slice(i,j+(include?end.length:0));
 }
-const k=new Function([
+const k=new Function('THREE',[
+  section('const ckArea2 =','\n'),
+  ...['kitWeb294','bore292','piBay181'].map(n=>section('function '+n+'(','\n}',true)),
+  section('function piStation321(', 'function piParts179('),
   section('const cv3 = {','\n};',true),
   ...['ckSub','ckCross','ckDot'].map(n=>section('const '+n+' =',';',true)),
   ...['ckFace106','ckRot','ckBox','ckCyl','baySides106','ckSink','ckPrism','sweep111','xeBay168'].map(n=>section('function '+n+'(','\n}',true)),
@@ -19,9 +22,9 @@ const k=new Function([
   section('function luBay174(', '// Build 177'),
   section('const taArc175=', 'function taParts175('),
   section('function taPort177(', 'function taStrut177('),
-  'return {taHull175,taStation320,taBay177,xeHull165,ckSink,xeBay168,luHull170,luHalfAxle174,luBay174,cv3}'
-].join('\n'))();
-const C={roof:[1,1,1],base:[.7,.7,.7],white:[1,1,1],pin:[1,0,0],band:[0,1,0]};
+  'return {piHull179,piStation321,piBay181,taHull175,taStation320,taBay177,xeHull165,ckSink,xeBay168,luHull170,luHalfAxle174,luBay174,cv3}'
+].join('\n'))(require('../vendor/three.r128.min.js'));
+const C={hood:[1,1,1],roof:[1,1,1],base:[.7,.7,.7],white:[1,1,1],pin:[1,0,0],band:[0,1,0]};
 function scene(){
   return {body:k.ckSink('BodyMesh'),glass:k.ckSink('GlassMesh'),C,D:{},a:1.2862,
     hoodP:{n:1},rearP:{n:2},doors:[{n:3,sd:1},{n:4,sd:-1}]};
@@ -165,5 +168,49 @@ test('Tartane gearbox is aft of the block with distinct selectable mechanical pa
     for(const name of partNames)assert.ok(units.has('ta177.'+name),name);
     assert.ok(mesh.p.every(Number.isFinite)&&mesh.c.every(Number.isFinite));
     assert.equal(mesh.p.length,mesh.pn.length*9);
+  }
+});
+
+test('Pinnace follows the asymmetric arch widths and has independently assigned side and curved screen triangles',()=>{
+  const ctx={...scene(),a:1.32385};
+  k.piHull179(ctx);
+  const {body,glass,hoodP,rearP,D}=ctx;
+  manifold([body,glass]);
+  assert.deepEqual([...new Set(body.pn)].sort(),[0,1,2,3,4]);
+  assert.equal(glass.pn.length,D.paneId320.length);
+  for(const id of ['L','R','ws','rw']){
+    const panel=D.paneId320.flatMap((p,i)=>p===id?[glass.pn[i]]:[]);
+    assert.deepEqual([...new Set(panel)].sort(),id==='L'?[0,3]:id==='R'?[0,4]:[0]);
+  }
+  assert.equal(k.piStation321(-675),-600);
+  assert.equal(k.piStation321(3303),3378);
+  const row=u=>D.piRows.find(r=>r.u===u).pts;
+  assert.equal(Math.max(...row(0).map(p=>p[0]))*2,1664);
+  assert.equal(Math.max(...row(2407).map(p=>p[0]))*2,1700);
+  assert.equal(row(1590)[18][1],1352);
+  assert.ok(row(612)[18][2]<row(612)[14][2]-45);
+  assert.ok(row(2741)[18][2]>row(2741)[14][2]+40);
+  assert.ok(Math.abs(hoodP.z0-hoodP.hinge.p[2])<1e-6);
+  assert.ok(Math.abs(rearP.z0-rearP.hinge.p[2])<1e-6);
+});
+
+test('Pinnace separates the bell, gearbox, fuel support and service hardware',()=>{
+  const {body}=scene(),{body:detail}=scene();
+  const E=k.piBay181(body,false);
+  k.piBay181(detail,true);
+  assert.equal(E.gb.z0,E.z1);
+  assert.equal(E.gb.z1,.441);
+  assert.ok(E.gb.along&&E.gb.y0>.19);
+  for(const [mesh,list] of [[body,['alloy crankcase','16 valve head','injection','gearbox','bellhousing','boot oil vessel','tank web']],
+      [detail,['slide throttle linkage','cam carrier','transmission hardware','selector','filler neck','twin pumps']]]){
+    const units=new Set(mesh.parts.map(q=>q.unit));
+    for(const name of list)assert.ok(units.has('pi181.'+name),name);
+    assert.ok(mesh.p.every(Number.isFinite)&&mesh.c.every(Number.isFinite));
+    assert.equal(mesh.p.length,mesh.pn.length*9);
+  }
+  for(const name of ['bellhousing','gearbox']){
+    const p=body.parts.find(t=>t.unit==='pi181.'+name&&t.kind==='transmission');
+    assert.ok(p,name);
+    manifold([{p:body.p.slice(p.start*9,p.end*9),pn:body.pn.slice(p.start,p.end),c:body.c.slice(p.start*9,p.end*9)}]);
   }
 });
