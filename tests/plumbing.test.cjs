@@ -435,7 +435,7 @@ function mamba(){
   cast(s,d,true);
   return {d,car,s,boxes};
 }
-test('Mamba TC · inclined four, twin rear cores, Volumex bypass and port spacing',()=>{
+test('Mamba TC · inclined four, twin rear cores, blower bypass and port spacing',()=>{
   const {d,boxes}=mamba(),g=d.flow111;
   const deck=boxes.find(b=>b.tag==='crankcase'&&b.size[1]===.011);
   assert.equal(deck.rot[2],-20*Math.PI/180);
@@ -470,22 +470,34 @@ test('Mamba TC · forward gearbox and separate outputs align with both final dri
   assert.ok(front.b[2]>front.a[2]&&rear.b[2]<rear.a[2]);
   assert.equal(d.drive.f.z-d.drive.r.z,car.wb);
 });
-test('Mamba TC · one transverse silencer feeds both low outlets',()=>{
+test('Mamba TC · transverse silencer and separate low bypass connect to a common inlet',()=>{
   const {d,car,s}=mamba(),out={works110:d,rear:[]};
-  const tips=[-1,1].map(side=>[side*.43,.237,d.R-.8]);
+  const tips=[[-.375,.344,d.R-.781],[.439,.31,d.R-.799]];
   exhaust(s,out,{tips,X:{r:.043,rT:.037,d:70}},car,d.tail);
   const {boxes,runs,ends}=out.exhaust;
   assert.equal(boxes.length,1);
   const [l,r,low,high,front,back]=boxes[0];
-  assert.equal(l,-r);
-  assert.ok(front<d.R-.4&&high<d.y&&low>.14);
+  assert.equal(l,-.247);
+  assert.equal(r,.283);
+  assert.ok(front<d.R-.4&&high<d.y&&low>.25);
   assert.ok(same(runs[0][0],d.E.ex[0]));
   assert.equal(ends.length,2);
   for(const [i,tip] of ends.entries()){
     assert.ok(tip[2]<back&&same(tip,v.add(tips[i],[0,0,.14])));
     assert.ok(runs.some(([a,b])=>same(b,tip)));
-    assert.ok(runs.some(([a])=>same(a,[i?r:l,(low+high)/2,(front+back)/2])));
   }
+  const a=[l,(low+high)/2,(front+back)/2],b=[r,a[1],a[2]];
+  assert.ok(runs.some(([x,y])=>same(y,b)));
+  assert.ok(runs.some(([x])=>same(x,a)));
+  const key=p=>p.map(v=>Math.round(1e5*v)).join(',');
+  const graph=runs.map(([x,y])=>({from:key(x),to:key(y)})),src=key(d.E.ex[0]);
+  assert.ok(reachable(graph,src,key(ends[1])));
+  assert.ok(!reachable(graph,src,key(ends[0])));
+  assert.ok(reachable([...graph,{from:key(b),to:key(a)}],src,key(ends[0])));
+  const geo=new Function(block('function ex43Geo(E, X)',"// a build's pipe where its own car")+'return ex43Geo;')();
+  const acoustic=geo(out.exhaust,{r:.043,rT:.037,d:70});
+  assert.ok(acoustic.br>0&&acoustic.np===2);
+  assert.ok(acoustic.el.some(q=>q[0]==='b'&&q[1]==='sil'));
 });
 test('Mamba TC · a front coil-over and a separate spring between the rear dampers follow travel',()=>{
   const {maStation238,maLinks238}=new Function(

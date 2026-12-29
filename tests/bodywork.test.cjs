@@ -442,7 +442,8 @@ test('Mamba TC · B-276 02/01 ES measures over the chin and the rear return',()=
   const d=mamba(), rows=[],mm=n=>Math.round(1000*n);
   const body={begin(){},quad(){},end(){}};
   const sweep=(s,k,dir,points)=>rows.push({tag:s.tag,dir,points});
-  const aprons=new Function('sweep219',section('function aprons235(','function rim235(')+'return aprons235;')(sweep);
+  const aprons=new Function('sweep219',section('const clamp = (x, a, b) =>','\n')+
+    section('function aprons235(','function rim235(')+'return aprons235;')(sweep);
   aprons(body,{},d.ribs[0].z,d.ribs.at(-1).z);
   assert.equal(rows.length,4);
   for(const tag of ['bumperF','bumperR']){
