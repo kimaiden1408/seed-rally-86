@@ -746,3 +746,41 @@ test('Modern exhaust crossover leaves the central bearing and the split tank cle
     }
   }
 });
+
+test('Dunlin uses the forward collector, transverse four and single diagonal silencer',()=>{
+  const {S,d,road,stand,out}=parts('dunlin_16t');
+  assert.equal(S.wb,2.567);
+  assert.deepEqual(S.track,[1.618,1.618]);
+  assert.deepEqual(S.discs,[300,300]);
+  assert.deepEqual(S.asphaltDiscs,[355,355]);
+  assert.equal(d.cyl,4);
+  assert.equal(d.restrictorMM,32);
+  assert.equal(d.gears,5);
+  const bounds=(name,i)=>{
+    const points=road.parts.filter(p=>p.tag===name).flatMap(p=>road.p.slice(p.start*9,p.end*9).filter((x,j)=>j%3===i));
+    assert.ok(points.length,name);
+    return [Math.min(...points),Math.max(...points)];
+  };
+  assert.equal(road.parts.filter(p=>p.tag==='inlet runners').length,4);
+  assert.ok(bounds('turbocharger',2)[0]>d.F);
+  assert.ok(bounds('intake plenum',2)[1]<d.F);
+  assert.ok(bounds('air cleaner',0)[1]<-.1);
+  assert.ok(bounds('charge pipes',0)[1]>.407);
+  for(const tag of ['engine loom','brake reservoirs','fuel rail','heat shield','hydraulic control','axle disconnect']){
+    assert.ok(stand.parts.some(p=>p.tag===tag),tag);
+  }
+  const E=out.exhaust;
+  assert.equal(E.boxes.length,1);
+  const [box]=E.boxes,[a,b,r]=box.line;
+  assert.ok(b[0]>a[0]+.24&&b[2]<a[2]-.16&&b[1]<a[1]);
+  assert.equal(box.volumes.length,4);
+  for(const p of road.parts.filter(p=>p.tag==='silencer')){
+    for(let n=p.start*9;n<p.end*9;n+=3){
+      const [x,y,z]=road.p.slice(n,n+3),e=1e-6;
+      assert.ok(box.volumes.some(v=>x>=v[0]-e&&x<=v[1]+e&&y>=v[2]-e&&y<=v[3]+e&&z<=v[4]+e&&z>=v[5]-e));
+    }
+  }
+  const geo=new Function(section('function ex43Geo(E, X)','\n}',true)+';return ex43Geo')()(E,{r:.039});
+  const len=+Math.hypot(...b.map((v,i)=>v-a[i])).toFixed(3);
+  assert.deepEqual(geo.el.filter(p=>p[0]==='b'),[['b','sil',r*2,r*2,len,0]]);
+});
