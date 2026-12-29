@@ -232,7 +232,7 @@ function lamps123(id,kind,inspect){
   const contour=outline114[id],lamp=lamps[0];
   const glassArea=panels.reduce((a,p)=>a+area(p.path),0);
   const mainArea=area(contour[kind])*lamp.w*lamp.h*100;
-  const cornerArea=kind==='tail'?0:area(contour.corner)*(id==='hiryu_18t'?145*123:id==='ronin_tx'?122*138:id==='katana_evo'?142*116:102*122)/10000;
+  const cornerArea=kind==='tail'?0:area(contour.corner)*(id==='hiryu_18t'?145*123:id==='ronin_tx'?122*138:id==='katana_evo'?142*116:id==='acrobat_2t'?121*117:102*122)/10000;
   assert.ok(Math.abs(glassArea-mainArea-cornerArea)<.001,'cover the openings once');
   return panels;
 }
@@ -257,12 +257,12 @@ test('Evo V and GC8 front lamps retain the sloped and rounded inner edges and se
 test('GC8 reverse window is enclosed by amber and the outer red tip follows the rear wing',()=>{
   const panels=lamps123('acrobat_2t','tail');
   const at=(x,y)=>panels.find(({path:p})=>p.every((a,i)=>side(a,p[(i+1)%p.length],[x,y])>=0));
-  assert.equal(at(478,740).g,LAMP_KIND.rev);
-  for(const [x,y] of [[416,740],[545,740],[478,713],[478,765],[788,739]]){
+  assert.equal(at(462,692).g,LAMP_KIND.rev);
+  for(const [x,y] of [[390,692],[540,692],[462,663],[462,722],[788,698]]){
     assert.equal(at(x,y).g,LAMP_KIND.none);
     assert.equal(at(x,y).cell,'tamb');
   }
-  for(const [x,y] of [[448,834],[769,812],[800,745]])assert.equal(at(x,y).g,LAMP_KIND.tail);
+  for(const [x,y] of [[441,805],[769,790],[800,697]])assert.equal(at(x,y).g,LAMP_KIND.tail);
   assert.ok(Math.min(...panels.flatMap(p=>p.path.map(q=>q[2])))< -145);
 });
 
@@ -781,18 +781,29 @@ test('The GC8 waist flares at both axles and tucks under the lamp corners',()=>{
 });
 
 test('GC8 competition wheels use six flared spokes and five recessed bolt seats',()=>{
-  const rim=new Function(part('function gcRim259(','function stSection255(')+'return gcRim259;')();
-  const spokes=[],studs=[];
-  const mesh={
-    tri(a,b,c){if(a[1]===.231&&a[0]===.005)studs.push(a[2]);},
-    quad(a,b,c,d){
-      if(a[1]===.299&&b[1]===.409&&a[0]===d[0]&&b[0]===c[0])spokes.push((a[2]+d[2])/2);
+  const rim=new Function(part('function gcRim259(','function bgRim284(')+'return gcRim259;')();
+  for(const side of [-1,1])for(const fine of [false,true]){
+    const sink=require('./mesh-recorder.cjs')();
+    rim(sink,(x,r,a)=>[x*side,r*Math.sin(a),r*Math.cos(a)],0,.2286,{rim:[.85,.37,.086]},fine);
+    const loops=sink.loops();
+    assert.equal(loops.filter(q=>q.length===(fine?36:24)).length,1);
+    const openings=loops.filter(q=>q.length===(fine?14:10));
+    assert.equal(openings.length,6);
+    for(const q of openings){
+      const outer=q.filter(([,y,z])=>Math.hypot(y,z)>.2);
+      assert.ok(outer.length>=3);
+      assert.ok(q.some(([,y,z])=>Math.hypot(y,z)<.09));
     }
-  };
-  rim(mesh,(...p)=>p,0,1,{rim:[1,.6,.1]});
-  assert.equal(new Set(studs).size,5);
-  assert.equal(spokes.length,6);
-  spokes.forEach((a,i)=>assert.ok(Math.abs(a-i*Math.PI/3)<1e-8));
+    const seats=loops.filter(q=>q.length===6);
+    assert.equal(seats.length,10);
+    const centres=seats.map(q=>q.reduce(([v,w],[,y,z])=>[v+y/6,w+z/6],[0,0]));
+    for(let i=0;i<5;i++){
+      const a=i*Math.PI*.4,y=.05*Math.cos(a),z=.05*Math.sin(a);
+      assert.equal(centres.filter(([v,w])=>Math.hypot(v-y,w-z)<1e-7).length,2);
+    }
+    assert.ok(sink.faces.every(f=>side*f.nr[0]>=-1e-10));
+    assert.ok(sink.faces.length<=(fine?756:420));
+  }
 });
 
 test('GC8 glasshouse crown flattens over the cabin and rolls into the backlight',()=>{
@@ -822,7 +833,7 @@ test('GC8 arch spoiler rises on the blade and its curved ends settle against the
   const centre=rows[(rows.length-1)/2],end=rows.at(-1);
   assert.ok(centre[3]>.28&&centre[3]<.34);
   assert.ok(centre[4]>.045&&centre[4]<.07);
-  assert.ok(centre[2]-end[2]>.07&&end[1]>centre[1]);
+  assert.ok(Math.abs(centre[2]-end[2]-.034)<.001&&end[1]<centre[1]&&end[3]<centre[3]*.5);
   assert.ok(ctx.stop119[1]>centre[2]+centre[4]&&ctx.stop119[2]<centre[1]-centre[3]);
   for(let i=0;i<rows.length;i++){
     const [x,...a]=rows[i],[y,...b]=rows.at(-1-i);
@@ -834,10 +845,10 @@ test('GC8 pre-facelift lens corners roll inward under the shoulder and keep thei
   const front=lamps123('acrobat_2t','head'),tail=lamps123('acrobat_2t','tail');
   const corner=front[1].path;
   const peak=corner.reduce((p,q)=>p[0]>q[0]?p:q);
-  assert.ok(peak[1]>655&&peak[1]<702);
-  const lower=corner.filter(p=>p[1]<630);
+  assert.ok(peak[1]>620&&peak[1]<650);
+  const lower=corner.filter(p=>p[1]<592);
   assert.ok(lower.length&&lower.every(p=>p[2]>peak[2]+30));
-  const red=tail.find(p=>p.g===LAMP_KIND.tail&&p.path.some(a=>a[1]>845));
+  const red=tail.find(p=>p.g===LAMP_KIND.tail&&p.path.some(a=>a[1]>834));
   assert.ok(red.path.some(pt=>pt[2]<-90));
   assert.ok(tail.filter(s=>s.g===LAMP_KIND.rev).length===1);
 });
@@ -914,7 +925,7 @@ test('GC8 wraparound screens land on the pillars and turn smoothly through the r
     const [,r]=rows.find(([u])=>u===z);
     return Math.round((r[7][2]-r[0][2])*1000);
   };
-  assert.deepEqual([.886,.155,-.436,-.914,-1.508].map(bow),[144,-24,0,-53,-129]);
+  assert.deepEqual([.886,.155,-.436,-.914,-1.508].map(bow),[72,-17,0,-22,-40]);
 });
 
 for(const [model,id,off,header,minLength,maxGap,anchor] of [

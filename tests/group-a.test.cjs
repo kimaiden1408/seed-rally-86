@@ -884,13 +884,14 @@ test('The GC8 front beam clears the recessed grille and both bumper covers use t
   assert.ok(Math.min(...back)>face+.005,'beam protrudes into the intake');
 });
 
-test('Only Acrobat gets the Group A GC8 cockpit, drilled wheel and paired gauges',()=>{
+test('Only Acrobat gets the Group A GC8 cockpit, solid-spoke wheel and paired gauges',()=>{
   for(const s of cars){
     const gc=s.id==='acrobat_2t';
     const cp=fit(s,{track:s.track,ribs:[{r:1.32,z:0}],aero:[]}).cockpit;
     assert.equal(cp.parts==='acrobatCab',gc);
     assert.equal(cp.cage==='gc266',gc);
     assert.equal(profile[s.id].wheelCut==='gc266',gc);
+    if(gc)assert.equal(profile[s.id].rimMark,false);
     if(gc){
       assert.deepEqual(cp.gauges.map(g=>[g.x,g.y,g.r,g.bone]),[[0,.003,.053,2],[.105,-.016,.031,3]]);
       assert.equal(cp.inner.tunnel,'#18479a');
