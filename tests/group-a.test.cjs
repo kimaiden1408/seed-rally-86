@@ -473,7 +473,7 @@ test('ST185 parked covers clear the fixed lamp trays over every matching bonnet 
 
 test('Sentai tail lenses remain symmetric through the turn from rear face to quarter panel',()=>{
   const build=new Function(section('function stTail256(','function stPaint256(')+'return stTail256;')();
-  const left=build(1,.614,.151).bend,right=build(-1,.614,.151).bend;
+  const left=build(1,.559,.141).bend,right=build(-1,.559,.141).bend;
   const cs=1/Math.hypot(1,.6),points=[];
   assert.ok(left.us.length>=8);
   for(let i=0;i<left.us.length;i++){
@@ -484,13 +484,13 @@ test('Sentai tail lenses remain symmetric through the turn from rear face to qua
     const q=(left.d[1][i]+left.d[2][i])*.5;
     // Transform the reflector samples back to the car's transverse and
     // longitudinal axes. Neither coordinate may reverse around the corner.
-    const p=[.5765+cs*(u+.6*q),.142+cs*(.6*u-q)];
+    const p=[.5565+cs*(u+.6*q),.1495+cs*(.6*u-q)];
     if(i)assert.ok(p[0]>points[i-1][0]&&p[1]>points[i-1][1]);
     points.push(p);
   }
-  assert.ok(points[0][0]>.29&&points[0][0]<.31);
-  assert.ok(points.at(-1)[0]>.83&&points.at(-1)[0]<.8725);
-  assert.ok(points.at(-1)[1]>.25&&points.at(-1)[1]<.31);
+  assert.ok(points[0][0]>.311&&points[0][0]<.318);
+  assert.ok(points.at(-1)[0]>.794&&points.at(-1)[0]<.803);
+  assert.ok(points.at(-1)[1]>.29&&points.at(-1)[1]<.299);
   const [,,amber]=lens.sentai_gt4.find(c=>c[0]==='tamb');
   const corner=(left.us[3]-left.us[0])/(left.us.at(-1)-left.us[0]);
   assert.ok(Math.abs(amber-corner)<.005);
@@ -499,14 +499,14 @@ test('Sentai tail lenses remain symmetric through the turn from rear face to qua
 test('ST185 tail glass has a continuous red reflector around a clear reverse window and a two-piece amber return',()=>{
   const facets=new Function(section('function clipConvex(','// the lamps\' light')+
     section('function stFacets261(','// One bent lens')+'return stFacets261;')();
-  const outline=contours.sentai_gt4.tail.map(([x,y])=>[x*.00614,y*.00145]);
+  const outline=contours.sentai_gt4.tail.map(([x,y])=>[x*.00559,y*.00141]);
   const cells=lens.sentai_gt4;
   const area=poly=>Math.abs(poly.reduce((s,[x,y],i)=>{
     const [u,v]=poly[(i+1)%poly.length];
     return s+x*v-y*u;
   },0))/2;
   for(const sd of [-1,1]){
-    const pieces=facets(sd,.614,.145,outline,cells);
+    const pieces=facets(sd,.559,.141,outline,cells);
     const byName=name=>pieces.filter(p=>cells[p.index][0]===name);
     const amber=byName('tamb'),red=byName('tred'),clear=byName('rev');
     assert.equal(amber.length,2);
@@ -707,9 +707,14 @@ test('Sentai has three trip counters, three service readings and nine independen
 test('Sentai gravel spare leans towards the hatch and clears the cage tubes',()=>{
   const empty=()=>{},casing=[];
   const trim=new Function('cv3','ckCyl','ckBox','f2Oct','f2Ring','f2Panel','tunnel110',
-    section('function stTrim257(','CK_CABIN.sentaiCab =')+'return stTrim257;')(v,empty,empty,empty,empty,empty,empty);
+    section('function stRim255(','function stSides255(')+section('function stTrim257(','CK_CABIN.sentaiCab =')+'return stTrim257;')(v,empty,empty,empty,empty,empty,empty);
   let kind;
-  const cab={begin(k){kind=k},quad(a,b,c,d){if(kind==='spare casing')casing.push(a,b,c,d)},end(){kind=null}};
+  const cab={
+    begin(k){kind=k},
+    tri(a,b,c){if(kind==='spare rim')casing.push(a,b,c)},
+    quad(a,b,c,d){if(kind==='spare casing'||kind==='spare rim')casing.push(a,b,c,d)},
+    end(){kind=null}
+  };
   trim({cab,CR:{rests:[],hb:{base:[-.104,.459,-.526]}},IN:{},floorY:.31,seatZ:-.69275,
     cabF:.4,cardX:.69,detail:true,col:k=>k},{});
   assert.ok(casing.length>100);
