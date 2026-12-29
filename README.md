@@ -1,11 +1,12 @@
-# Seed Rally 86 · Build 314
+# Seed Rally 86 · Build 315
 
-[Latest progress](https://github.com/kimaiden1408/seed-rally-86/tree/models/progress) · [Current round](src/round314/README.md) · [Build 314 Solo](src/round314/Seed-Rally-86-314-Fleet-Solo.html)
+[Latest progress](https://github.com/kimaiden1408/seed-rally-86/tree/models/progress) · [Current round](src/round315/README.md) · [Build 315 Solo](src/round315/Seed-Rally-86-315-Fleet-Solo.html)
 
 Open the downloaded HTML file in a browser to play that round. The [public game](https://kimaiden1408.github.io/seed-rally-86/) follows a separate release schedule.
 
 | Build | What changed | Review | Play offline |
 |---|---|---|---|
+| [315 · Pipit 16T](src/round315/README.md) | Arched glass, open wing, keypad controls, front collector and centre exhaust | [Compare views](src/round315/study.html) | [Solo](src/round315/Seed-Rally-86-315-Fleet-Solo.html) |
 | [314 · Jacana 16T](src/round314/README.md) | Lower roof, wraparound lights, floor pedals, transverse turbo and adjustable wishbones | [Compare views](src/round314/study.html) | [Solo](src/round314/Seed-Rally-86-314-Fleet-Solo.html) |
 | [313 · Dunlin 16T](src/round313/README.md) | Five-door glasshouse, split lamps, column display, front turbo and diagonal silencer | [Compare views](src/round313/study.html) | [Solo](src/round313/Seed-Rally-86-313-Fleet-Solo.html) |
 | [312 · 26 cars](src/round312/README.md) | Folded transmission tunnels and clear footwells across 26 cars | [Compare views](src/round312/study.html) | [Solo](src/round312/Seed-Rally-86-312-Fleet-Solo.html) |
