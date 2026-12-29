@@ -855,3 +855,56 @@ test('Pipit pipe clears the rear axle and runs back to the central opening',()=>
     if(z>R+.36&&z<F-.5)assert.ok(Math.abs(x)+.04<.138&&y+.04<.261);
   }
 });
+
+test('Ouzel has a cowl-side turbo, four individual runner arcs and a five-speed rigid drive',()=>{
+  const {S,d,road,stand,out}=parts('ouzel_16t');
+  assert.deepEqual([S.wb,S.len,S.width],[2.493,4.065,1.82]);
+  assert.deepEqual(S.discs,[300,300]);
+  assert.deepEqual(S.asphaltDiscs,[355,355]);
+  assert.deepEqual(d.cfg.rotor,[32,32]);
+  assert.equal(d.restrictorMM,32);
+  assert.equal(d.cyl,4);
+  assert.equal(d.gears,5);
+  assert.equal(d.cfg.lugs,5);
+  assert.ok(out.front.includes('axle disconnect')&&d.cfg.down[2]<0);
+  const runners=road.parts.filter(p=>p.tag==='inlet runners');
+  assert.equal(runners.length,4);
+  for(const p of runners){
+    const pts=road.p.slice(9*p.start,9*p.end);
+    const z=pts.filter((_,i)=>i%3===2);
+    assert.ok(Math.min(...z)>d.F&&Math.max(...z)>d.F+.29);
+  }
+  for(const tag of ['boost sensor','fuel rail','air restrictor','cowl','power steering','engine loom','bonnet catch']){
+    assert.ok(stand.parts.some(p=>p.tag===tag),tag);
+  }
+});
+
+test('Ouzel exhaust climbs over the rear shaft and leaves beside the right rear arch',()=>{
+  const s=k.ckSink('BodyMesh'),runs=[],cans=[];
+  const F=1.022,R=F-2.493,end=[-.391,.183,R-.625];
+  k.worldPipe301({s,d:{F,R,cfg:k.worldStation301.ouzel_16t},X:{r:.037},a:[-.182,.517,F-.219],ends:[end],
+    tube:p=>runs.push(p),can:(...a)=>cans.push(a),strap:[.2,.2,.2],steel:[.3,.3,.31]});
+  assert.equal(cans.length,1);
+  assert.equal(runs.length,3);
+  const [[a,b,r]]=cans;
+  assert.ok(a[0]<-.31&&b[2]<a[2]-.16&&b[1]-r>.18);
+  assert.deepEqual(runs[0].at(-1),runs[1][0]);
+  assert.deepEqual(runs[1].at(-1),a);
+  assert.deepEqual(runs[2][0],b);
+  assert.deepEqual(runs[2].at(-1),end);
+  for(const [x,y,z] of runs[1]){
+    if(Math.abs(z-R)<.11)assert.ok(x<-.225&&y>.37&&y<.44);
+    if(z>R+.36&&z<R+.95)assert.ok(Math.abs(x)+.04<.138&&y+.04<.261);
+  }
+});
+
+test('A curved rear pane follows the resolved hatch hinge, leaving a boot window fixed',()=>{
+  const panel=new Function(section('function curvedPanel316(','\n}',true)+';return curvedPanel316')();
+  const hatch={n:2,hatch:true},boot={n:2,hatch:false};
+  assert.equal(panel('rw',hatch),2);
+  assert.equal(panel('rw',boot),0);
+  assert.equal(panel('rw',null),0);
+  assert.equal(panel('deck',boot),null);
+  for(const part of ['ws','roof'])assert.equal(panel(part,hatch),0);
+  assert.ok(html.includes('bandPanel=curvedPanel316(k,rearP)'));
+});
