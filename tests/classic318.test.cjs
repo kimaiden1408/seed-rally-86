@@ -11,7 +11,8 @@ function section(start,end,include=false){
 }
 const k=new Function('THREE',[
   section('const ckArea2 =','\n'),
-  ...['kitWeb294','bore292','piBay181'].map(n=>section('function '+n+'(','\n}',true)),
+  ...['kitWeb294','bore292','piBay181','shBay184','shFloor183'].map(n=>section('function '+n+'(','\n}',true)),
+  section('const shArc182=', 'function shParts182('),
   section('function piStation321(', 'function piParts179('),
   section('const cv3 = {','\n};',true),
   ...['ckSub','ckCross','ckDot'].map(n=>section('const '+n+' =',';',true)),
@@ -22,7 +23,7 @@ const k=new Function('THREE',[
   section('function luBay174(', '// Build 177'),
   section('const taArc175=', 'function taParts175('),
   section('function taPort177(', 'function taStrut177('),
-  'return {piHull179,piStation321,piBay181,taHull175,taStation320,taBay177,xeHull165,ckSink,xeBay168,luHull170,luHalfAxle174,luBay174,cv3}'
+  'return {shFloor183,shHull182,shBay184,piHull179,piStation321,piBay181,taHull175,taStation320,taBay177,xeHull165,ckSink,xeBay168,luHull170,luHalfAxle174,luBay174,cv3}'
 ].join('\n'))(require('../vendor/three.r128.min.js'));
 const C={hood:[1,1,1],roof:[1,1,1],base:[.7,.7,.7],white:[1,1,1],pin:[1,0,0],band:[0,1,0]};
 function scene(){
@@ -211,6 +212,63 @@ test('Pinnace separates the bell, gearbox, fuel support and service hardware',()
   for(const name of ['bellhousing','gearbox']){
     const p=body.parts.find(t=>t.unit==='pi181.'+name&&t.kind==='transmission');
     assert.ok(p,name);
+    manifold([{p:body.p.slice(p.start*9,p.end*9),pn:body.pn.slice(p.start,p.end),c:body.c.slice(p.start*9,p.end*9)}]);
+  }
+});
+
+test('Shallop assigns just the inclined rear pane to the hatch and joins the tunnel and sill to the body',()=>{
+  const ctx={...scene(),a:1.13411};
+  k.shHull182(ctx);
+  const {body,glass,hoodP,rearP,D}=ctx;
+  manifold([body,glass]);
+  assert.deepEqual([...new Set(body.pn)].sort(),[0,1,2,3,4]);
+  assert.equal(glass.pn.length,D.paneId320.length);
+  for(const id of ['L','R','ws','rw']){
+    const panel=D.paneId320.flatMap((p,i)=>p===id?[glass.pn[i]]:[]);
+    assert.deepEqual([...new Set(panel)].sort(),id==='L'?[0,3]:id==='R'?[0,4]:id==='rw'?[2]:[0]);
+  }
+  const row=u=>D.shRows.find(r=>r.u===u).pts;
+  for(const u of [0,2413])assert.equal(Math.max(...row(u).map(p=>p[0]))*2,1709);
+  assert.equal(row(1510)[18][1],1405);
+  assert.equal(row(584)[18][2],664);
+  assert.ok(row(3016)[18][2]>row(3016)[14][2]);
+  assert.equal(rearP.id,'tail');
+  assert.ok(Math.abs(hoodP.z0-hoodP.hinge.p[2])<1e-6);
+  assert.ok(Math.abs(rearP.z0-rearP.hinge.p[2])<1e-6);
+});
+
+test('Shallop closes each transmission casting and the new spring and damper towers',()=>{
+  const {body}=scene(),{body:detail}=scene();
+  const E=k.shBay184(body,false);
+  k.shBay184(detail,true);
+  assert.equal(E.gb.z0,E.z1);
+  assert.equal(E.gb.z1,.253);
+  assert.ok(E.gb.along&&E.gb.y0>.19);
+  for(const [mesh,list] of [[body,['slant four','twin cam carriers','engine mounts','gearbox','bellhousing','extension housing','rear enclosure']],
+      [detail,['twin carburettors','valve cover fins','selector','clutch cable','inspection lid','rear service panel','filler neck']]]){
+    const units=new Set(mesh.parts.map(q=>q.unit));
+    for(const name of list)assert.ok(units.has('sh184.'+name),name);
+    assert.ok(mesh.p.every(Number.isFinite)&&mesh.c.every(Number.isFinite));
+    assert.equal(mesh.p.length,mesh.pn.length*9);
+  }
+  for(const name of ['bellhousing','gearbox','extension housing']){
+    const p=body.parts.find(t=>t.unit==='sh184.'+name&&t.kind==='transmission');
+    assert.ok(p,name);
+    manifold([{p:body.p.slice(p.start*9,p.end*9),pn:body.pn.slice(p.start,p.end),c:body.c.slice(p.start*9,p.end*9)}]);
+  }
+  const towers=body.parts.filter(t=>t.kind==='casting'&&t.unit==='sh184.rear enclosure');
+  assert.equal(towers.length,4);
+  for(const p of towers)manifold([{p:body.p.slice(p.start*9,p.end*9),pn:body.pn.slice(p.start,p.end),c:body.c.slice(p.start*9,p.end*9)}]);
+});
+
+test('Shallop drilled foot supports have a continuous bore wall even between adjacent holes',()=>{
+  const {body}=scene();
+  k.shFloor183(body,.245,{pedals:[]});
+  const supports=body.parts.filter(p=>p.kind.endsWith('foot support'));
+  assert.equal(supports.length,2);
+  for(const p of supports){
+    const n=p.kind.startsWith('driver')?14:63;
+    assert.ok(p.end-p.start>=24*n);
     manifold([{p:body.p.slice(p.start*9,p.end*9),pn:body.pn.slice(p.start,p.end),c:body.c.slice(p.start*9,p.end*9)}]);
   }
 });
