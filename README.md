@@ -1,11 +1,12 @@
-# Seed Rally 86 · Build 342
+# Seed Rally 86 · Build 343
 
-[Latest progress](https://github.com/kimaiden1408/seed-rally-86/tree/models/progress) · [Current round](src/round342/README.md) · [Build 342 Solo](src/round342/Seed-Rally-86-342-Fleet-Solo.html)
+[Latest progress](https://github.com/kimaiden1408/seed-rally-86/tree/models/progress) · [Current round](src/round343/README.md) · [Build 343 Solo](src/round343/Seed-Rally-86-343-Fleet-Solo.html)
 
 Open the downloaded HTML file in a browser to play that round. The [public game](https://kimaiden1408.github.io/seed-rally-86/) follows a separate release schedule.
 
 | Build | What changed | Review | Play offline |
 |---|---|---|---|
+| [343 · Veloce HR](src/round343/README.md) | Reshaped five-door body, curved screens, raised roof wing, door trim, four-stud hubs and transverse running gear | [Compare views](src/round343/study.html) | [Solo](src/round343/Seed-Rally-86-343-Fleet-Solo.html) |
 | [342 · Corbeau Maxi](src/round342/README.md) | Forward-opening lamp bonnet, curved screen, vented rear wings, punched wheels, cockpit and mid-engine cooling | [Compare views](src/round342/study.html) | [Solo](src/round342/Seed-Rally-86-342-Fleet-Solo.html) |
 | [341 · Bantam 6X](src/round341/README.md) | Reshape the windscreen, wheel boxes and five-spoke castings. Lift the rear assembly with its lamps, bumper and wing. Inspect the centre console and the folded V6 guard. | [Compare views](src/round341/study.html) | [Solo](src/round341/Seed-Rally-86-341-Fleet-Solo.html) |
 | [340 · Tasman 6R](src/round340/README.md) | Ten photo comparisons, a curved coupe roof, open five-spoke wheels, navigation instruments and a rear flat six. | [Compare views](src/round340/study.html) | [Solo](src/round340/Seed-Rally-86-340-Fleet-Solo.html) |

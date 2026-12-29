@@ -83,7 +83,9 @@ for(const s of cars)test(s.name+' fits its own reference envelope and keeps the 
   // datum here, retaining the contemporaneous 116 measurements as archived.
   assert.equal(mm(Math.max(...heights)),id==='veloce_hr'?1360:ref.height);
   assert.equal(d.windows[0].kind,'black');
-  const panes=d.windows.slice(1);
+  const frames=id==='veloce_hr'?2:1;
+  const panes=d.windows.filter(w=>w.kind==='glass');
+  assert.equal(panes.length+frames,d.windows.length);
   assert.ok(panes.length>=2);
   for(const w of d.windows)checkLoop(w.pts,id);
   for(const w of panes){
@@ -143,7 +145,7 @@ test('A-5448 has separate front and rear axle sections and overhangs',()=>{
   assert.ok(Math.min(...last.map(p=>p[0]))<-1.12&&Math.max(...last.map(p=>p[0]))<-.86);
   assert.deepEqual(d.rim.slice(0,2),['evo',20]);
   const wing=d.aero.find(([k])=>k==='roofLip')[1];
-  assert.ok(wing.span>=1.13&&wing.span<=1.19&&wing.ang>.83&&wing.ang<.94);
+  assert.ok(wing.span>1.062&&wing.span<1.101&&wing.ang>.95&&wing.ang<1.012);
 });
 test('Evoluzione upright lamp stacks keep the reversing lamps separate',()=>{
   const cells=lens113.veloce_hr;
@@ -620,8 +622,13 @@ test('BG8Z lamp contours keep the curved reversing lens and passive reflectors s
   assert.ok(Math.min(...tail.flatMap(q=>q.path.map(v=>v[2])))< -115);
 });
 
+const {section343,high343}=new Function(
+  part('const xeMix165=', 'const xeArc165=')+
+  part('const veHouse336=', 'function vePan336(')+
+  part('function evoWell343(', 'function evoRim251(')+
+  'return {section343:evoSection251,high343:evoWell343};')();
 test('A-5448 arch returns meet the pressure-formed shoulders on the axle sections',()=>{
-  const wing=new Function(part('function evoSection251(', 'function evoRim251(')+'return evoSection251;')();
+  const wing=section343;
   const d=fit(cars.find(s=>s.id==='veloce_hr'));
   const sample=(z,arch)=>{
     const p=[[0,.25],[.7,.25],[.77,.312],[],[],[],[.78,.85]];
@@ -636,7 +643,9 @@ test('A-5448 arch returns meet the pressure-formed shoulders on the axle section
       const u=j*.001;
       const h=cy+Math.sqrt(r*r-u*u);
       const p=sample(sign*1.24+u,h);
-      assert.equal(p[1][1],h);
+      assert.ok(Math.abs(p[1][1]-Math.max(h,high343(i,Math.abs(u))))<1e-9);
+      assert.ok(p[1][1]>=h);
+      if(!j)assert.ok(Math.abs(p[1][1]-(i?.798:.819))<1e-8);
       assert.ok(p[4][0]>p[5][0]);
       assert.ok(p.every(q=>q[0]<=d.flareHW[i]+1e-6));
       if(j===0)assert.equal(p[3][0],i?.8675:.885);
@@ -654,10 +663,11 @@ test('Evoluzione glass has continuous rails and painted borders at the hatch',()
   const [top,foot]=d.hatchGlass.map(z=>q.findIndex(a=>a[0]===z));
   assert.ok(foot>top&&foot<q.length-1&&q[top][0]<d.ribs.filter(a=>a.r).at(-1).z);
   assert.ok(q[foot][3]>q[top][3]);
-  const [,front,rear,fixed]=d.windows.map(a=>a.pts);
+  assert.deepEqual(d.windows.map(a=>a.kind),['black','glass','black','glass','glass']);
+  const [,front,,rear,fixed]=d.windows.map(a=>a.pts);
   assert.ok(Math.min(...front.map(a=>a[0]))>Math.max(...rear.map(a=>a[0])));
   assert.ok(fixed[1][0]-fixed.at(-1)[0]>.28);
-  assert.ok(Math.min(...fixed.map(a=>a[1]))>.93);
+  assert.equal(Math.round(1000*Math.min(...fixed.map(a=>a[1]))),912);
 });
 
 test('Evoluzione corner lenses curve around opposite ends of the rear panel',()=>{
@@ -672,7 +682,7 @@ test('Evoluzione corner lenses curve around opposite ends of the rear panel',()=
 
 test('Evoluzione rails support the rear flap and keep the black window dividers narrow',()=>{
   const d=fit(cars.find(s=>s.id==='veloce_hr')),rails=d.sail251;
-  const [,front,rear,quarter]=d.windows.map(q=>q.pts);
+  const [,front,,rear,quarter]=d.windows.map(q=>q.pts);
   const limits=(pts,y)=>{
     const u=[];
     for(let i=0;i<pts.length;i++){
@@ -685,12 +695,12 @@ test('Evoluzione rails support the rear flap and keep the black window dividers 
   for(let j=0;j<=15;j++){
     const y=.965+.02*j;
     const [f]=limits(front,y),[left,right]=limits(rear,y),[,last]=limits(quarter,y);
-    assert.ok(f-right>.064&&f-right<.077);
-    assert.ok(left-last>.024&&left-last<.032);
+    assert.ok(f-right>.101&&f-right<.108);
+    assert.ok(left-last>.024&&left-last<.027);
   }
   const wing=d.aero.find(([k])=>k==='roofLip')[1];
-  assert.ok(wing.z> d.hatchGlass[0]&&wing.z< -1.13);
-  assert.ok(Math.abs(wing.z+.023-wing.chord*Math.cos(wing.ang)+1.235)<.012);
+  assert.ok(Math.abs(wing.z-d.hatchGlass[0])<.005&&wing.z< -1.18);
+  assert.ok(Math.abs(wing.z+.023-wing.chord*Math.cos(wing.ang)+1.258)<.009);
   for(const [z] of rails.filter(r=>r[0]<-1.19&&r[0]>-1.6)){
     const i=rails.findIndex(r=>r[0]===z);
     assert.ok(rails[i][3]>rails[i-1][3]&&rails[i][3]<rails[i+1][3]);
@@ -699,16 +709,16 @@ test('Evoluzione rails support the rear flap and keep the black window dividers 
 
 test('Evoluzione stop and indicator lenses continue past the quarter without cutting through it',()=>{
   const stack=new Function(part('function evoStack251(', 'function maxiLens248(')+'return evoStack251;')();
-  const wing=new Function(part('function evoSection251(', 'function evoRim251(')+'return evoSection251;')();
+  const wing=section343;
   const d=fit(cars.find(s=>s.id==='veloce_hr'));
   for(const sd of [-1,1]){
-    const b=stack(sd,.284,.278).bend;
+    const b=stack(sd,.262,.267).bend;
     for(const v of [-.115,-.055,0,.055,.111]){
       let last=-1;
       for(let i=0;i<=24;i++){
         const u=.092+.0015*i,r=f2BendAt(b,u*sd,v)+.006;
-        const x=.706+(2*u+r)/Math.sqrt(5);
-        const z=-1.809+(u-2*r)/Math.sqrt(5);
+        const x=.693+(2*u+r)/Math.sqrt(5);
+        const z=-1.811+(u-2*r)/Math.sqrt(5);
         assert.ok(z>-1.81&&z< -1.68);
         const p=[[0,.3],[.7,.3],[.77,.335],[],[],[],[.791,.895]];
         wing(p,z,null,d.flareHW);
