@@ -552,7 +552,7 @@ test('Tasman 6R · the 954 has its own wings and end panels on the shared 911 sh
   const {tasman,ketch,row,stations}=coupe911;
   const half=(u,ts)=>Math.max(...row(u,ts).pts.map(v=>v[0]));
   assert.deepEqual([0,2272].map(u=>2*half(u,tasman.ts239)),[1706,1750]);
-  assert.deepEqual([0,2272].map(u=>2*half(u,ketch.ts239)),[1730,1778]);
+  assert.deepEqual([0,2272].map(u=>2*half(u,ketch.ts239)),[1730,1800]);
   assert.equal(2*Math.max(...stations.map(u=>half(u,true))),1750);
   assert.ok(half(1693,true)<half(0,true));
   assert.equal(half(2272,true)-half(0,true),22);

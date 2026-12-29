@@ -11,8 +11,9 @@ function section(start,end,include=false){
 }
 const k=new Function('THREE',[
   section('const ckArea2 =','\n'),
-  ...['baBay196','baDrive196','baFloor196','baRest325','worksMark303','feBay192','fePartition190','caFloor187','caBay188','kitWeb294','bore292','piBay181','shBay184','shFloor183'].map(n=>section('function '+n+'(','\n}',true)),
+  ...['keFloor200','keDrive200','keBay200','baBay196','baDrive196','baFloor196','baRest325','worksMark303','feBay192','fePartition190','caFloor187','caBay188','kitWeb294','bore292','piBay181','shBay184','shFloor183'].map(n=>section('function '+n+'(','\n}',true)),
   'const clamp=(x,a,b)=>Math.max(a,Math.min(x,b));',
+  section('const keArch198=', 'function keParts198('),
   section('const baArc194=', 'function baParts194('),
   section('const feArc190=', 'function feParts190('),
   section('const caArc186=', 'function caParts186('),
@@ -27,7 +28,7 @@ const k=new Function('THREE',[
   section('function luBay174(', '// Build 177'),
   section('const taArc175=', 'function taParts175('),
   section('function taPort177(', 'function taStrut177('),
-  'return {baHull194,baBay196,baDrive196,baRest325,feHull190,fePartition190,feBay192,caHull186,caBay188,caFloor187,shFloor183,shHull182,shBay184,piHull179,piStation321,piBay181,taHull175,taStation320,taBay177,xeHull165,ckSink,xeBay168,luHull170,luHalfAxle174,luBay174,cv3}'
+  'return {keHull198,keDrive200,keBay200,baHull194,baBay196,baDrive196,baRest325,feHull190,fePartition190,feBay192,caHull186,caBay188,caFloor187,shFloor183,shHull182,shBay184,piHull179,piStation321,piBay181,taHull175,taStation320,taBay177,xeHull165,ckSink,xeBay168,luHull170,luHalfAxle174,luBay174,cv3}'
 ].join('\n'))(require('../vendor/three.r128.min.js'));
 const C={hood:[1,1,1],roof:[1,1,1],base:[.7,.7,.7],white:[1,1,1],pin:[1,0,0],band:[0,1,0]};
 function scene(){
@@ -445,4 +446,51 @@ test('Barque footrest surfaces have three and fifteen open bores with closed wal
     for(let i=0;i<V.length;i+=3)points.add(V.slice(i,i+3).map(x=>Math.round(x*1e7)).join(','));
     assert.equal(points.size-(p.end-p.start)/2,2-2*n);
   }
+});
+
+test('Ketch keeps the curved rear screen on the body and joins both wheel houses to the transmission tunnel',()=>{
+  const ctx={...scene(),a:1.38592};
+  ctx.D.ke200=true;
+  k.keHull198(ctx);
+  const {body,glass,hoodP,rearP,D}=ctx;
+  manifold([body,glass]);
+  assert.deepEqual([...new Set(body.pn)].sort(),[0,1,2,3,4]);
+  assert.equal(glass.pn.length,D.paneId320.length);
+  for(const id of ['L','R','ws','rw']){
+    const panel=D.paneId320.flatMap((p,i)=>p===id?[glass.pn[i]]:[]);
+    assert.deepEqual([...new Set(panel)].sort(),id==='L'?[0,3]:id==='R'?[0,4]:[0]);
+  }
+
+  const row=u=>D.keRows.find(r=>r.u===u).pts;
+  assert.equal(glass.pn.length,180);
+  assert.equal(Math.max(...row(0).map(p=>p[0]))*2,1730);
+  assert.equal(Math.max(...row(2272).map(p=>p[0]))*2,1800);
+  assert.deepEqual(row(1320).at(-1),[0,1320,1344]);
+  assert.equal(row(1693)[6][2],1457);
+  assert.ok(row(1693)[9][2]>row(1693)[6][2]+.2e3);
+  assert.equal(rearP.id,'boot');
+  assert.ok(Math.abs(hoodP.z0-hoodP.hinge.p[2])<1e-6);
+  assert.ok(Math.abs(rearP.z0-rearP.hinge.p[2])<1e-6);
+});
+
+test('Ketch aligns six primaries, a five-speed transaxle and a single outlet behind the crew',()=>{
+  const {body}=scene(),{body:detail}=scene();
+  const out={front:[],rear:[]},E=k.keBay200(body,false,out,[]),prims=[];
+  k.keBay200(detail,true);
+  k.keDrive200(out,prims);
+  assert.equal(E.ex.length,6);
+  assert.equal(out.exhaust.ends.length,1);
+  assert.equal(body.parts.filter(t=>t.kind==='fan vane').length,11);
+  assert.ok(E.gb.z0>out.drive.r.z&&E.gb.z1<E.z0);
+  assert.ok(Math.abs(out.sub[0].z-out.drive.r.z-2.272)<1e-6);
+  for(const [mesh,list] of [[body,['front luggage','tank','spare','damper tower','front oil cooler','battery','extinguisher','five speed','crankcase','cooling shroud','dry sump tank','bellhousing','final drive','front guard']],
+      [detail,['clutch release','fuse board','brake fluid','selector','front oil cooler','fan pulley']]]){
+    const units=new Set(mesh.parts.map(q=>q.unit));
+    for(const name of list)assert.ok(units.has('ke200.'+name),name);
+    assert.ok(mesh.p.every(Number.isFinite)&&mesh.c.every(Number.isFinite));
+    assert.equal(mesh.p.length,mesh.pn.length*9);
+  }
+  const cases=body.parts.filter(t=>t.kind==='transmission');
+  assert.deepEqual(cases.map(p=>p.unit),['ke200.bellhousing','ke200.five speed']);
+  for(const p of [...cases,...body.parts.filter(t=>t.kind==='spare hoop')])manifold([{p:body.p.slice(p.start*9,p.end*9),pn:body.pn.slice(p.start,p.end),c:body.c.slice(p.start*9,p.end*9)}]);
 });
