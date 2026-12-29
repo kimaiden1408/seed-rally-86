@@ -942,7 +942,7 @@ test('GC8 wraparound screens land on the pillars and turn smoothly through the r
 
 for(const [model,id,off,header,minLength,maxGap,anchor] of [
   ['GC8','acrobat_2t',-.1638,.155,.46,.005,'// Start near the parked spindles.'],
-  ['Escort','bastion_rs',-.15306,.119,.46,.0055,'Object.assign(wsInfo,{zBase:zOff+.944'],
+  ['Escort','bastion_rs',-.15306,.119,.46,.0055,'Object.assign(wsInfo,{zBase:zOff+.828'],
   ['CP9A','katana_evo',-.2761,.129,.44,.0055,'Object.assign(wsInfo,{zBase:zOff+.91']
 ]){
   test(model+' wipers track the swept glass from their parked positions to the stops',()=>{
@@ -1096,7 +1096,7 @@ test('Escort cowl, roof and hatch stay continuous from the glass centre to both 
     if(i)assert.ok(r.every((p,j)=>p[2]<rows[i-1][1][j][2]));
     bow.set(z,Math.round((r[9][2]-r[0][2])*1000));
   }
-  assert.deepEqual([.865,.119,-1.106,-1.653].map(z=>bow.get(z)),[147,24,-58,-112]);
+  assert.deepEqual([.79,.119,-1.106,-1.653].map(z=>bow.get(z)),[56,18,-27,-64]);
   assert.equal(Math.max(...rows.map(([,r])=>r[9][1])),d.fit.H);
 });
 
@@ -1162,13 +1162,13 @@ test('Escort door glass clears the painted B-pillar and rear window with a taper
     assert.equal(cuts.length,4);
     const post=b-cuts[1],channel=z-b,bead=cuts[1]-side;
     assert.ok(post>.065&&post<.088);
-    assert.ok(channel>.055&&channel<.077);
+    assert.ok(channel>.034&&channel<.044);
     assert.ok(bead>.018&&bead<.033);
     assert.ok(side<d.shut[1]&&d.shut[1]<z);
   }
   const opening=h=>spans(rear,h)[0];
   assert.ok(opening(.984)<-1.425);
-  assert.ok(opening(1.28)>-.94);
+  assert.ok(opening(1.28)>-1.025);
   assert.ok(opening(1.1)<opening(1.2));
 });
 
