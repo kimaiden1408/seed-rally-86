@@ -3,7 +3,10 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const specs = require('../src/round214/specs.json');
+// Keep the original data for older rounds. Supplement the two figures
+// published in the 24-valve technical sheet, including the competition roof height.
+const supplement = require('../src/round318/technical.json');
+const specs = require('../src/round214/specs.json').map(s=>({...s,...supplement[s.id]}));
 const core = file => fs.readFileSync(path.join(__dirname, '..', file),'utf8').split('<script id="sr86core">')[1].split('</script>')[0];
 const code = core('index.html');
 const sim = new Function(code + `
