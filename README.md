@@ -1,11 +1,12 @@
-# Seed Rally 86 · Build 347
+# Seed Rally 86 · Build 348
 
-[Latest progress](https://github.com/kimaiden1408/seed-rally-86/tree/models/progress) · [Current round](src/round347/README.md) · [Build 347 Solo](src/round347/Seed-Rally-86-347-Fleet-Solo.html)
+[Latest progress](https://github.com/kimaiden1408/seed-rally-86/tree/models/progress) · [Current round](src/round348/README.md) · [Build 348 Solo](src/round348/Seed-Rally-86-348-Fleet-Solo.html)
 
 Open the downloaded HTML file in a browser to play that round. The [public game](https://kimaiden1408.github.io/seed-rally-86/) follows a separate release schedule.
 
 | Build | What changed | Review | Play offline |
 |---|---|---|---|
+| [348 · Katana Evo](src/round348/README.md) | Four-door body, six articulated panels, individual rear light housings, raised exhaust recess and compact lens textures. | [Compare views](src/round348/study.html) | [Solo](src/round348/Seed-Rally-86-348-Fleet-Solo.html) |
 | [347 · Acrobat 2T](src/round347/README.md) | 1995 four-door body, six opening panels, solid steering spokes and a complete suspension sweep. | [Compare views](src/round347/study.html) | [Solo](src/round347/Seed-Rally-86-347-Fleet-Solo.html) |
 | [346 · Wheel housings](src/round346/README.md) | Clearance around the tyres, liners, cage, footwells, suspension towers and service parts on 18 cars | [Compare views](src/round346/study.html) | [Solo](src/round346/Seed-Rally-86-346-Fleet-Solo.html) |
 | [345 · Wheels and tyres](src/round345/README.md) | Axle-specific rims, fitted tyre profiles, individual snow studs and wheel separation | [Compare views](src/round345/study.html) | [Solo](src/round345/Seed-Rally-86-345-Fleet-Solo.html) |

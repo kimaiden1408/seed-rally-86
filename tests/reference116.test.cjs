@@ -168,7 +168,7 @@ test('CP9A has the A-5585 asymmetric overhangs and wider rear axle section',()=>
   const [rear,quarter]=panes.slice(1).map(w=>w.pts.map(v=>v[0]));
   assert.ok(Math.max(...quarter)<Math.min(...rear)&&Math.min(...quarter)<-1.17);
   const wing=d.aero.find(([k])=>k==='whaleTail')[1];
-  assert.ok(wing.span>1.43&&wing.span<1.5&&wing.chord<.24&&wing.y>1.21);
+  assert.ok(wing.span>1.286&&wing.span<1.31&&wing.chord===.211&&wing.y===1.238);
 });
 
 test('CP9A uses the inner clear lens for reverse and keeps the adjacent reflector passive',()=>{
@@ -186,23 +186,35 @@ test('CP9A lamp faces follow the diagonal lid gap and fill both housings without
   cp9aTail122({zr:-2.115,mir:fn=>[1,-1].forEach(fn),occupyR(){},
     body:{begin(){},end(){},tri(){},quad(){}},
     addLamp(kind,p,n,r,w,h,opts){lamps.push({kind,p,n,r,w,h,...opts});}});
-  assert.equal(lamps.length,2);
+  assert.equal(lamps.length,4);
   const area=p=>Math.abs(p.reduce((a,q,i)=>a+side([0,0],q,p[(i+1)%p.length]),0))/2;
-  // Project the actual textured polygons, including the shared clear/amber arc.
-  const paths=lamps.map(l=>lampSegments([l]).map(s=>s.poly.map(([x,y])=>
-    [Math.abs(l.p[0]+x)*1000,(l.p[1]+y)*1000])));
+  // Reconstruct the two adjacent housings on either side. Check both
+  // the new origins and the electrical split at the opening cut.
+  const paths=[1,-1].map(sd=>{
+    const [lid,wing]=lamps.filter(l=>l.p[0]*sd>0);
+    assert.equal(lid.p[0]*sd,.456);
+    assert.equal(wing.p[0]*sd,.646);
+    assert.deepEqual(lid.facets.map(f=>f.index),[0,2]);
+    assert.ok(wing.facets.every(f=>f.index!==0&&f.index!==2));
+    for(const x of [.45,.489,.567,.59])for(const y of [-.075,0,.04]){
+      const z=l=>l.p[2]-f2BendAt(l.bend,sd*x-l.p[0],y);
+      assert.ok(Math.abs(z(lid)-z(wing))<1e-8);
+    }
+    return [lid,wing].flatMap(l=>lampSegments([l]).map(s=>s.poly.map(([x,y])=>
+      [Math.abs(l.p[0]+x)*1000,(l.p[1]+y)*1000])));
+  });
   assert.deepEqual(paths[0],paths[1]);
   const panels=paths[0];
   for(const [i,p] of panels.entries()){
     checkLoop(p,'CP9A lens '+i);
     for(const q of panels.slice(i+1))assert.ok(area(clipConvex(p,q))<.001);
   }
-  const lid=panels.filter((_,i)=>[0,2].includes(lamps[0].facets[i].index));
+  const lid=panels.slice(0,2);
   const quarter=panels.filter(p=>!lid.includes(p));
   const faceArea=ps=>ps.reduce((s,p)=>s+area(p),0);
   const housing=outline114.katana_evo.tail.map(([x,y])=>[642+3.12*x,814+2.96*y]);
   assert.ok(Math.abs(faceArea(quarter)-area(housing))<.001);
-  assert.ok(Math.abs(faceArea(lid)-area([[333,665],[337,663],[475,665],[576,864],[433,864],[425,859]]))<.001);
+  assert.ok(Math.abs(faceArea(lid)-area([[348,681],[353,678],[468,679],[562,864],[437,864],[428,859]]))<.001);
   const apex=quarter.flat().reduce((a,b)=>b[1]>a[1]?b:a);
   assert.ok(apex[0]>632&&apex[0]<646&&apex[1]>955);
   // The two split lines lean out by roughly one millimetre per two up.
@@ -232,7 +244,7 @@ function lamps123(id,kind,inspect){
   const contour=outline114[id],lamp=lamps[0];
   const glassArea=panels.reduce((a,p)=>a+area(p.path),0);
   const mainArea=area(contour[kind])*lamp.w*lamp.h*100;
-  const cornerArea=kind==='tail'?0:area(contour.corner)*(id==='hiryu_18t'?145*123:id==='ronin_tx'?122*138:id==='katana_evo'?142*116:id==='acrobat_2t'?121*117:102*122)/10000;
+  const cornerArea=kind==='tail'?0:area(contour.corner)*(id==='hiryu_18t'?145*123:id==='ronin_tx'?122*138:id==='katana_evo'?140*121:id==='acrobat_2t'?121*117:102*122)/10000;
   assert.ok(Math.abs(glassArea-mainArea-cornerArea)<.001,'cover the openings once');
   return panels;
 }
@@ -853,21 +865,21 @@ test('GC8 pre-facelift lens corners roll inward under the shoulder and keep thei
   assert.ok(tail.filter(s=>s.g===LAMP_KIND.rev).length===1);
 });
 
-test('GC8 skinned lenses preserve the existing atlas gutters in day and night modes',()=>{
+test('Both sizes retain the distinct lens optics and isolate every lit and unlit cell',()=>{
   const layout=new Function('lamp37Big','cnv',part('const LENS_U =','\n')+
     part('const LENS_LAYOUT =','  const rgba = (r, gg, b, a) =>')+
     'return {cells,Gp,W,half};}return lensCanvas();');
-  const keys=['gcDip','gcCorner','gcStop','gcAmber','gcReverse'];
+  const keys=['gcDip','gcCorner','gcStop','gcAmber','gcReverse',
+    'cpH4','cpTurn','cpRed','cpAmber','cpClear','bmH4','bmMain','nH4','nCorner',
+    'nRed','nClear','nAux','nFog','bgH4','coMain','coDrive','bnBeam','peBeam'];
   for(const big of [true,false]){
     const {cells,Gp,W,half}=layout(()=>big,()=>[]);
-    if(!big){
-      assert.ok(keys.every(k=>!cells[k]));
-      assert.ok(['hrect','tred','tamb','rev'].every(k=>cells[k]));
-      continue;
-    }
-    for(const k of keys){
+    assert.equal(W,big?2048:1024);
+    assert.equal(half,W/2);
+    assert.ok([...keys,'hrect','tred','tamb','rev'].every(k=>cells[k]));
+    for(const k of Object.keys(cells)){
       const p=cells[k];
-      assert.ok(p.x+p.w+Gp<=W&&p.y+p.h+Gp<=half);
+      assert.ok(p.x>=Gp&&p.y>=Gp&&p.h>=20&&p.w>=15&&p.x+p.w+Gp<=W&&p.y+p.h+Gp<=half,k);
       for(const q of Object.values(cells))if(q!==p)assert.ok(
         p.x+p.w+2*Gp<=q.x||q.x+q.w+2*Gp<=p.x||p.y+p.h+2*Gp<=q.y||q.y+q.h+2*Gp<=p.y,k);
     }
@@ -931,7 +943,7 @@ test('GC8 wraparound screens land on the pillars and turn smoothly through the r
 for(const [model,id,off,header,minLength,maxGap,anchor] of [
   ['GC8','acrobat_2t',-.1638,.155,.46,.005,'// Start near the parked spindles.'],
   ['Escort','bastion_rs',-.15306,.119,.46,.0055,'Object.assign(wsInfo,{zBase:zOff+.944'],
-  ['CP9A','katana_evo',-.2761,.129,.44,.0055,'Object.assign(wsInfo,{zBase:zOff+.927']
+  ['CP9A','katana_evo',-.2761,.129,.44,.0055,'Object.assign(wsInfo,{zBase:zOff+.91']
 ]){
   test(model+' wipers track the swept glass from their parked positions to the stops',()=>{
     const d=fit(cars.find(s=>s.id===id));
@@ -1000,7 +1012,7 @@ test('CP9A roof, cowl and parcel shelf follow continuous paired sections',()=>{
     assert.ok(rails[i-1][j][2]>rails[i][j][2],'fold in roof or screen');
   }
   const wrap=rails.map(p=>p[7][2]-p[0][2]);
-  assert.ok(wrap[0]>.15&&wrap.at(-1)<-.14);
+  assert.ok(Math.abs(wrap[0]-.091)<1e-7&&Math.abs(wrap.at(-1)+.108)<1e-7);
   assert.ok(rails[0][7][1]<1 && rails.at(-1)[7][1]<1.04);
   assert.ok(d.hatchGlass.every(z=>rows.some(row=>row[0]===z)));
 });
@@ -1041,7 +1053,7 @@ test('CP9A screen edges meet the posts and follow the roof crown through both he
     bows.set(z,Math.round((row[9][2]-row[0][2])*1000));
     previous=row;
   }
-  assert.deepEqual([.821,.129,-.965,-1.523].map(z=>bows.get(z)),[178,-36,-81,-162]);
+  assert.deepEqual([.821,.129,-.965,-1.523].map(z=>bows.get(z)),[91,8,-48,-108]);
 });
 
 test('CP9A bumper returns follow a continuous curve into the wings at every depth',()=>{
@@ -1061,9 +1073,9 @@ test('CP9A lenses wrap into the front and rear wings and crown above the bulb',(
     occupyF(){},occupyR(){},headF:[],addLamp(k,p,n,r,w,h,l){lamps[k]=l.bend;}};
   rallyLamp123(c,'head');
   cp9aTail122(c);
-  for(const [key,tip] of [['head',.305],['tail',.232]]){
+  for(const [key,tip] of [['head',.296],['tail',.153]]){
     const at=(u,v)=>f2BendAt(lamps[key],u,v);
-    assert.ok(at(0,0)-at(tip,0)>.16);
+    assert.ok(at(0,0)-at(tip,0)>(key==='head'?.22:.109));
     for(const x of [0,.1,.2])assert.ok(2*at(x,0)>at(x,.055)+at(x,-.055));
     for(let j=1;j<=16;j++)assert.ok(at(tip*j/16,0)<at(tip*(j-1)/16,0));
   }
