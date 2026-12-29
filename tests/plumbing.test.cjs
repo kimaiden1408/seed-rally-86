@@ -349,8 +349,8 @@ test('Halberd · the clutch, separate front transfer shafts and rear final drive
     assert.ok(Math.hypot(a[0]-b[0],a[1]-b[1])>.105);
   }
 });
-test('Halberd · a single silencer sits behind the right driveshaft and feeds the original tip',()=>{
-  const {d,car,s}=halberd(),out={works110:d,rear:[]},tip=[-.42,.265,d.R-.692];
+test('Halberd · one inclined silencer descends behind the right driveshaft into the outlet',()=>{
+  const {d,car,s}=halberd(),out={works110:d,rear:[]},tip=[-.406,.276,d.R-.609];
   exhaust(s,out,{tips:[tip],X:{r:.038,d:76}},car,d.tail);
   const {boxes,runs,ends}=out.exhaust;
   assert.equal(boxes.length,1);
@@ -359,7 +359,24 @@ test('Halberd · a single silencer sits behind the right driveshaft and feeds th
   assert.ok(l<r&&r<0&&front<d.R-.2&&back>ends[0][2]);
   assert.ok(same(runs[0][0],d.E.ex[0])&&same(runs.at(-1)[1],ends[0]));
   for(const [a,b] of runs)assert.ok(a[2]>=b[2]&&a[0]<0&&b[0]<0);
-  for(const z of [front,back])assert.ok(runs.flat().some(p=>same(p,[tip[0],(low+high)*.5,z])));
+  // With an inclined can the AABB ends are the outer rims of the
+  // end plates. The pipe connects at the centre of each disc.
+  const [p,q,radius]=boxes[0].line;
+  assert.equal(radius,.064);
+  assert.equal(p[0],tip[0]);
+  assert.equal(q[0],tip[0]);
+  assert.ok(front>p[2] && p[2]>q[2] && q[2]>back);
+  assert.ok(high>p[1] && p[1]-q[1]>.14 && q[1]>low);
+  assert.ok(runs.some(run=>same(run[1],p)) && runs.some(run=>same(run[0],q)));
+  const tubes=boxes[0].volumes;
+  assert.equal(tubes.length,4);
+  for(const [i,[x0,x1,y0,y1,z0,z1]] of tubes.entries()){
+    for(const point of [v.lerp(p,q,i/4),v.lerp(p,q,(i+1)/4)]){
+      const [x,y,z]=point;
+      assert.ok(x0<x && x<x1 && y0<y && y<y1 && z1<z && z<z0);
+    }
+    if(i)assert.ok(tubes[i-1][3]>y1 && tubes[i-1][4]>z0);
+  }
 });
 
 test('Halberd · two lower-arm coilovers per wheel clear the upper fork and half-shaft',()=>{
