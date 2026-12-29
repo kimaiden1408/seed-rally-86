@@ -1,11 +1,12 @@
-# Seed Rally 86 · Build 311
+# Seed Rally 86 · Build 312
 
-[Latest progress](https://github.com/kimaiden1408/seed-rally-86/tree/models/progress) · [Current round](src/round311/README.md) · [Build 311 Solo](src/round311/Seed-Rally-86-311-Fleet-Solo.html)
+[Latest progress](https://github.com/kimaiden1408/seed-rally-86/tree/models/progress) · [Current round](src/round312/README.md) · [Build 312 Solo](src/round312/Seed-Rally-86-312-Fleet-Solo.html)
 
 Open the downloaded HTML file in a browser to play that round. The [public game](https://kimaiden1408.github.io/seed-rally-86/) follows a separate release schedule.
 
 | Build | What changed | Review | Play offline |
 |---|---|---|---|
+| [312 · 26 cars](src/round312/README.md) | Folded transmission tunnels and clear footwells across 26 cars | [Compare views](src/round312/study.html) | [Solo](src/round312/Seed-Rally-86-312-Fleet-Solo.html) |
 | [311 · Siskin 16T](src/round311/README.md) | Bowed three-door shell, switch panel, turbo three and recessed floor | [Compare views](src/round311/study.html) | [Solo](src/round311/Seed-Rally-86-311-Fleet-Solo.html) |
 | [310 · Avocet 16T](src/round310/README.md) | Rally2 glass, four-door pressings, tower ties, turbo four and axle disconnect | [Compare views](src/round310/study.html) | [Solo](src/round310/Seed-Rally-86-310-Fleet-Solo.html) |
 | [309 · Pellam 4T](src/round309/README.md) | WRC3 shell and two-level wing, live instruments, twin rear braces, orange block and longitudinal transmission | [Compare views](src/round309/study.html) | [Solo](src/round309/Seed-Rally-86-309-Fleet-Solo.html) |

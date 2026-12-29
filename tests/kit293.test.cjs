@@ -17,7 +17,7 @@ const k=new Function([
   section('function sweep111(','function transmission110('),
   section('function worldFrames301(','function bgStation287('),
   'function ex43Geo(){return null}',
-  'return {kitLinks293,kitBeam296,kitBridge296,kitStation293,worldStation301,worldFrames301,kitLayout293,ckSink,cast110,kitFrames293,transmission110,exhaust111,flowPart111}'
+  'return {worldPipe301,kitLinks293,kitBeam296,kitBridge296,kitStation293,worldStation301,worldFrames301,kitLayout293,ckSink,cast110,kitFrames293,transmission110,exhaust111,flowPart111}'
 ].join('\n'))();
 function parts(id){
   const S=cars.find(c=>c.id===id),F=.38*S.wb,R=F-S.wb;
@@ -698,4 +698,51 @@ test('Folded tunnel keeps both footwells below the seat mounts and exactly prese
     }
   }
   assert.ok(edges&&top);
+});
+
+test('Two tunnel widths meet over the offset output without lifting the adjacent footwells',()=>{
+  const relief=new Function(['ckKey112','foldPan311','relief150'].map(n=>section('function '+n+'(','\n}',true)).join('\n')+'\nreturn relief150;')();
+  const s=k.ckSink('BodyMesh'),grey=[.19,.19,.19];
+  s.begin('shell',null,true,true);
+  for(let i=8;i>-8;i--){
+    const z=i/10,u=(i-1)/10;
+    s.quad([-.59,.236,z],[-.59,.236,u],[.59,.236,u],[.59,.236,z],grey);
+  }
+  s.end();
+  s.rs275=true;
+  s.floor312=.276;
+  s.tunnels150=[{z0:.72,z1:.2,yT:.455,hw:.262},{z0:.2,z1:-.72,yT:.386,hw:.18}];
+  s.floorCut=new Set(s.pn.map((_,i)=>i));
+  relief(s,[],grey,true);
+  const points=[];
+  for(let i=0;i<s.p.length;i+=3)points.push(s.p.slice(i,i+3));
+  assert.ok(points.every(p=>p.every(Number.isFinite)));
+  const station=z=>points.filter(p=>p[2]===z);
+  for(const z of [.4,.3,.2,.1,0,-.1]){
+    const row=station(z);
+    const roof=z>=.2?.459:.39;
+    assert.ok(Math.abs(Math.max(...row.map(p=>p[1]))-roof)<1e-6);
+    assert.ok(row.some(p=>p[0]>.5));
+    assert.ok(row.some(p=>p[0]<-.5));
+    for(const [x,y] of row)if(Math.abs(x)>.4)assert.ok(y<=.2621);
+    if(z>=.2)assert.ok(row.some(([x,y])=>x<-.26&&y>.45));
+    else assert.ok(row.every(([x,y])=>Math.abs(x)<.14||y<.27));
+  }
+});
+
+test('Modern exhaust crossover leaves the central bearing and the split tank clear',()=>{
+  for(const [r2,flat] of [[true,false],[false,true],[false,false]]){
+    const runs=[];
+    const F=1.2,R=-1.4,end=[-.38,.31,-2.02];
+    const s=k.ckSink('BodyMesh');
+    k.worldPipe301({s,d:{F,R,cfg:{r2,flat,tailpipe:-1}},X:{r:.04},a:[-.17,.54,.995],ends:[end],
+      tube:points=>runs.push(points),can:()=>{},steel:[.21,.21,.21]});
+    assert.deepEqual(runs.at(-1).at(-1),end);
+    assert.deepEqual(runs[0].at(-1),runs[1][0]);
+    for(const [x,y,z] of runs[1]){
+      if(r2&&z>R+.29&&z<R+.81)assert.ok(Math.abs(x)+.04<.138);
+      if(z>R+.36&&z<F-.5)assert.ok(y+.04<.261);
+      if(Math.abs(z-R)<.11){assert.ok(Math.abs(x)>.226);assert.ok(y+.04<.478);}
+    }
+  }
 });
