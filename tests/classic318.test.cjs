@@ -11,7 +11,9 @@ function section(start,end,include=false){
 }
 const k=new Function('THREE',[
   section('const ckArea2 =','\n'),
-  ...['caFloor187','caBay188','kitWeb294','bore292','piBay181','shBay184','shFloor183'].map(n=>section('function '+n+'(','\n}',true)),
+  ...['feBay192','fePartition190','caFloor187','caBay188','kitWeb294','bore292','piBay181','shBay184','shFloor183'].map(n=>section('function '+n+'(','\n}',true)),
+  'const clamp=(x,a,b)=>Math.max(a,Math.min(x,b));',
+  section('const feArc190=', 'function feParts190('),
   section('const caArc186=', 'function caParts186('),
   section('const shArc182=', 'function shParts182('),
   section('function piStation321(', 'function piParts179('),
@@ -24,7 +26,7 @@ const k=new Function('THREE',[
   section('function luBay174(', '// Build 177'),
   section('const taArc175=', 'function taParts175('),
   section('function taPort177(', 'function taStrut177('),
-  'return {caHull186,caBay188,caFloor187,shFloor183,shHull182,shBay184,piHull179,piStation321,piBay181,taHull175,taStation320,taBay177,xeHull165,ckSink,xeBay168,luHull170,luHalfAxle174,luBay174,cv3}'
+  'return {feHull190,fePartition190,feBay192,caHull186,caBay188,caFloor187,shFloor183,shHull182,shBay184,piHull179,piStation321,piBay181,taHull175,taStation320,taBay177,xeHull165,ckSink,xeBay168,luHull170,luHalfAxle174,luBay174,cv3}'
 ].join('\n'))(require('../vendor/three.r128.min.js'));
 const C={hood:[1,1,1],roof:[1,1,1],base:[.7,.7,.7],white:[1,1,1],pin:[1,0,0],band:[0,1,0]};
 function scene(){
@@ -330,4 +332,55 @@ test('Carrack has closed perforated supports in both footwells',()=>{
     for(let i=0;i<V.length;i+=3)points.add(V.slice(i,i+3).map(x=>Math.round(x*1e7)).join(','));
     assert.equal(points.size-(p.end-p.start)/2,2-2*n);
   }
+});
+
+test('Felucca front and rear widths follow the Group 4 axle planes with the hatch closed',()=>{
+  const ctx={...scene(),a:1.458};
+  ctx.D.fe192=true;
+  k.feHull190(ctx);
+  const {body,glass,hoodP,rearP,D}=ctx;
+  manifold([body,glass]);
+  assert.deepEqual([...new Set(body.pn)].sort(),[0,1,2,3,4]);
+  const row=u=>D.feRows.find(r=>r.u===u).pts;
+  for(const [u,w] of [[0,1576],[2430,1746],[1982,1746]])assert.equal(Math.max(...row(u).map(p=>p[0]))*2,w);
+  assert.equal(row(1495)[18][1],1323);
+  assert.equal(row(524)[18][2],526);
+  assert.equal(rearP.id,'tail');
+  assert.ok(Math.abs(hoodP.z0-hoodP.hinge.p[2])<1e-6);
+  assert.ok(Math.abs(rearP.z0-rearP.hinge.p[2])<1e-6);
+});
+
+test('Felucca keeps a separate fixed pane between the race seats and removable load deck',()=>{
+  const ctx=scene();
+  k.feHull190(ctx);
+  const {body,glass,D}=ctx;
+  k.fePartition190(body,glass,-.53,[0,0,0],D);
+  assert.equal(glass.pn.length,D.paneId320.length);
+  for(const id of ['L','R','ws','rw','divider']){
+    const panel=D.paneId320.flatMap((p,i)=>p===id?[glass.pn[i]]:[]);
+    assert.deepEqual([...new Set(panel)].sort(),id==='L'?[0,3]:id==='R'?[0,4]:id==='rw'?[2]:[0]);
+    if(id==='divider')assert.equal(panel.length,4);
+  }
+});
+test('Felucca closes its gearbox sections, flanges and hollow suspension towers',()=>{
+  const {body}=scene(),{body:detail}=scene();
+  const E=k.feBay192(body,false,{rear:[]},[]);
+  k.feBay192(detail,true);
+  assert.ok(E.z1>-.972&&E.gb.z1<-.972);
+  assert.ok(detail.shelf192>0&&detail.shelf192<detail.p.length/3);
+  for(const [mesh,list] of [[body,['block','transaxle','bellhousing','fifth gear cover','differential','turbo','load deck']],
+      [detail,['transaxle ribs','selector','ignition','charge cooler','metering','lift-out shelf','rear spare','retaining belt']]]){
+    const units=new Set(mesh.parts.map(q=>q.unit));
+    for(const name of list)assert.ok(units.has('fe192.'+name),name);
+    assert.ok(mesh.p.every(Number.isFinite)&&mesh.c.every(Number.isFinite));
+    assert.equal(mesh.p.length,mesh.pn.length*9);
+  }
+  for(const name of ['bellhousing','transaxle','fifth gear cover','differential']){
+    const p=body.parts.find(t=>t.unit==='fe192.'+name&&t.kind==='turned');
+    assert.ok(p,name);
+    manifold([{p:body.p.slice(p.start*9,p.end*9),pn:body.pn.slice(p.start,p.end),c:body.c.slice(p.start*9,p.end*9)}]);
+  }
+  const towers=body.parts.filter(t=>t.kind==='casting'&&['fe192.front structure','fe192.rear structure'].includes(t.unit));
+  assert.equal(towers.length,4);
+  for(const p of towers)manifold([{p:body.p.slice(p.start*9,p.end*9),pn:body.pn.slice(p.start,p.end),c:body.c.slice(p.start*9,p.end*9)}]);
 });
