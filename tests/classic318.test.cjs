@@ -11,8 +11,9 @@ function section(start,end,include=false){
 }
 const k=new Function('THREE',[
   section('const ckArea2 =','\n'),
-  ...['keFloor200','keDrive200','keBay200','baBay196','baDrive196','baFloor196','baRest325','worksMark303','feBay192','fePartition190','caFloor187','caBay188','kitWeb294','bore292','piBay181','shBay184','shFloor183'].map(n=>section('function '+n+'(','\n}',true)),
+  ...['glFloor205','glJoin205','glDrive205','glBay205','mechanicalTools209','keFloor200','keDrive200','keBay200','baBay196','baDrive196','baFloor196','baRest325','worksMark303','feBay192','fePartition190','caFloor187','caBay188','kitWeb294','bore292','piBay181','shBay184','shFloor183'].map(n=>section('function '+n+'(','\n}',true)),
   'const clamp=(x,a,b)=>Math.max(a,Math.min(x,b));',
+  section('const glHood203=', 'function glParts203('),
   section('const keArch198=', 'function keParts198('),
   section('const baArc194=', 'function baParts194('),
   section('const feArc190=', 'function feParts190('),
@@ -28,7 +29,7 @@ const k=new Function('THREE',[
   section('function luBay174(', '// Build 177'),
   section('const taArc175=', 'function taParts175('),
   section('function taPort177(', 'function taStrut177('),
-  'return {keHull198,keDrive200,keBay200,baHull194,baBay196,baDrive196,baRest325,feHull190,fePartition190,feBay192,caHull186,caBay188,caFloor187,shFloor183,shHull182,shBay184,piHull179,piStation321,piBay181,taHull175,taStation320,taBay177,xeHull165,ckSink,xeBay168,luHull170,luHalfAxle174,luBay174,cv3}'
+  'return {glHull203,glDrive205,glBay205,keHull198,keDrive200,keBay200,baHull194,baBay196,baDrive196,baRest325,feHull190,fePartition190,feBay192,caHull186,caBay188,caFloor187,shFloor183,shHull182,shBay184,piHull179,piStation321,piBay181,taHull175,taStation320,taBay177,xeHull165,ckSink,xeBay168,luHull170,luHalfAxle174,luBay174,cv3}'
 ].join('\n'))(require('../vendor/three.r128.min.js'));
 const C={hood:[1,1,1],roof:[1,1,1],base:[.7,.7,.7],white:[1,1,1],pin:[1,0,0],band:[0,1,0]};
 function scene(){
@@ -493,4 +494,54 @@ test('Ketch aligns six primaries, a five-speed transaxle and a single outlet beh
   const cases=body.parts.filter(t=>t.kind==='transmission');
   assert.deepEqual(cases.map(p=>p.unit),['ke200.bellhousing','ke200.five speed']);
   for(const p of [...cases,...body.parts.filter(t=>t.kind==='spare hoop')])manifold([{p:body.p.slice(p.start*9,p.end*9),pn:body.pn.slice(p.start,p.end),c:body.c.slice(p.start*9,p.end*9)}]);
+});
+
+test('Galliot keeps the curved rear screen on the body and joins both wheel houses to the transmission tunnel',()=>{
+  const ctx={...scene(),a:1.32305};
+  ctx.D.gl205=true;
+  ctx.body.panelOf=()=>2;
+  k.glHull203(ctx);
+  const {body,glass,hoodP,rearP,D}=ctx;
+  manifold([body,glass]);
+  assert.deepEqual([...new Set(body.pn)].sort(),[0,1,2,3,4]);
+  assert.equal(glass.pn.length,D.paneId320.length);
+  for(const id of ['L','R','ws','rw']){
+    const panel=D.paneId320.flatMap((p,i)=>p===id?[glass.pn[i]]:[]);
+    assert.deepEqual([...new Set(panel)].sort(),id==='L'?[0,3]:id==='R'?[0,4]:[0]);
+  }
+
+  const row=u=>D.glRows.find(r=>r.u===u).pts;
+  assert.equal(glass.pn.length,576);
+  for(const u of [0,2815])assert.equal(Math.max(...row(u).filter(Boolean).map(p=>p[0]))*2,1860);
+  assert.equal(Math.max(...D.glRows.flatMap(r=>r.pts.map(p=>p[1]))),1330);
+  assert.ok(row(690)[15][2]>row(690).at(-1)[2]+125);
+  assert.ok(row(3011)[15][2]<row(3011).at(-1)[2]-300);
+  assert.equal(rearP.id,'boot');
+  assert.ok(Math.abs(hoodP.z0-hoodP.hinge.p[2])<1e-6);
+  assert.ok(Math.abs(rearP.z0-rearP.hinge.p[2])<1e-6);
+  for(let i=0;i<body.pn.length;i++)if(body.pn[i]===2)assert.ok(body.p[i*9+1]>=.704);
+});
+
+test('Galliot mounts a V8, automatic, two-piece prop shaft and recessed spare on separate units',()=>{
+  const {body}=scene(),{body:detail}=scene();
+  const out={front:[],rear:[]},prims=[];
+  const E=k.glBay205(body,false,out,[[.491,.299,-2.573],[.413,.299,-2.573]]);
+  k.glBay205(detail,true);
+  k.glDrive205(out,prims);
+  assert.equal(E.ex.length,8);
+  assert.equal(out.exhaust.ends.length,2);
+  assert.equal(out.exhaust.runs.length,47);
+  assert.equal(E.gb.z1,out.prop.a[2]);
+  assert.deepEqual(out.prop.b,out.drive.r.nose);
+  assert.ok(Math.abs(out.sub[0].z-out.drive.r.z-2.815)<1e-6);
+  for(const [mesh,list] of [[body,['boot floor','fuel cell','spare','rear towers','front towers','four speed automatic','crankcase','cooling shroud','front sump','bellhousing','final drive','sump guard']],
+      [detail,['filler','tank well','modulator','selector','belt drive','radiator ties','fuel distributor']]]){
+    const units=new Set(mesh.parts.map(q=>q.unit));
+    for(const name of list)assert.ok(units.has('gl205.'+name),name);
+    assert.ok(mesh.p.every(Number.isFinite)&&mesh.c.every(Number.isFinite));
+    assert.equal(mesh.p.length,mesh.pn.length*9);
+  }
+  const cases=body.parts.filter(t=>t.kind==='transmission');
+  assert.deepEqual(cases.map(p=>p.unit),['gl205.bellhousing','gl205.four speed automatic','gl205.four speed automatic']);
+  for(const p of [...cases,...body.parts.filter(t=>t.unit==='gl205.spare')])manifold([{p:body.p.slice(p.start*9,p.end*9),pn:body.pn.slice(p.start,p.end),c:body.c.slice(p.start*9,p.end*9)}]);
 });
