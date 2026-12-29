@@ -626,3 +626,76 @@ test('Attachment envelope detects metre errors and non-finite positions even on 
     a[i]=valid;
   }
 });
+
+test('Siskin has the short triple with three runners, a front cooler and rear turbo',()=>{
+  const {S,d,stand,road}=parts('siskin_16t');
+  assert.equal(d.axis,'x');
+  assert.equal(S.cc,1618.2);
+  assert.equal(S.boreMM,87.5);
+  assert.equal(S.strokeMM,89.7);
+  assert.equal(d.cyl,3);
+  assert.equal(d.restrictorMM,32);
+  assert.deepEqual(S.discs,[300,300]);
+  assert.deepEqual(S.asphaltDiscs,[355,300]);
+  assert.equal(d.gears,5);
+  assert.ok(d.length<k.worldStation301.avocet_16t.length);
+  const bounds=(src,tag,i)=>{
+    const all=src.parts.filter(p=>p.tag===tag).flatMap(p=>src.p.slice(p.start*9,p.end*9).filter((v,k)=>k%3===i));
+    assert.ok(all.length,tag);
+    return [Math.min(...all),Math.max(...all)];
+  };
+  assert.equal(road.parts.filter(p=>p.tag==='inlet runners').length,3);
+  const [l,r]=bounds(road,'cam cover',0);
+  assert.ok(Math.abs(r-l-d.length)<.011);
+  assert.ok(bounds(road,'turbocharger',2)[1]<d.F);
+  assert.ok(bounds(road,'charge cooler',2)[0]>d.F+.45);
+  assert.ok(bounds(road,'expansion tank',0)[1]<-.31);
+  assert.ok(bounds(road,'air cleaner',0)[1]>.443);
+  for(const name of ['brake reservoirs','gearbox selector','brace','fuel rail','axle disconnect','oil tank']){
+    assert.ok(stand.parts.some(p=>p.tag===name),name);
+  }
+});
+
+test('Folded tunnel keeps both footwells below the seat mounts and exactly preserves the floor perimeter',()=>{
+  const relief=new Function(['ckKey112','foldPan311','relief150'].map(n=>section('function '+n+'(','\n}',true)).join('\n')+'\nreturn relief150;')();
+  const s=k.ckSink('BodyMesh'),grey=[.2,.2,.2];
+  const verts=(s,i)=>[0,3,6].map(j=>s.p.slice(i*9+j,i*9+j+3));
+  const boundary=s=>{
+    const edges=new Set();
+    for(let t=0;t<s.pn.length;t++){
+      const tri=verts(s,t);
+      for(let i=0;i<3;i++){
+        const p=tri[i].join(),q=tri[(i+1)%3].join();
+        assert.notEqual(p,q);
+        if(!edges.delete(q+' '+p)){
+          assert.ok(!edges.has(p+' '+q),'duplicate directed edge');
+          edges.add(p+' '+q);
+        }
+      }
+    }
+    return edges;
+  };
+  s.begin('shell',null,true,true);
+  for(let i=0;i<8;i++){
+    const z=.8-.2*i,u=.8-.2*(i+1);
+    s.quad([-.62,.13,z],[-.62,.13,u],[.62,.13,u],[.62,.13,z],grey);
+  }
+  s.end();
+  const old=boundary(s);
+  s.tunnels150=[{z0:.63,z1:-.54,yT:.369,hw:.219}];
+  s.floorCut=new Set(s.pn.map((_,i)=>i));
+  relief(s,[],grey,true);
+  assert.deepEqual(boundary(s),old);
+  assert.ok(s.pn.every(p=>!p));
+  assert.equal(s.p.length,s.pn.length*9);
+  assert.equal(s.b.length,s.pn.length*3);
+  let edges=0,top=0;
+  for(let i=0;i<s.pn.length;i++){
+    for(const [x,y,z] of verts(s,i)){
+      if(Math.abs(z)>.4)continue;
+      if(Math.abs(x)>.2){assert.ok(y<.2);edges++;}
+      if(y>.36){assert.ok(Math.abs(x)<.14);top++;}
+    }
+  }
+  assert.ok(edges&&top);
+});
