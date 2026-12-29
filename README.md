@@ -1,11 +1,12 @@
-# Seed Rally 86 · Build 324
+# Seed Rally 86 · Build 325
 
-[Latest progress](https://github.com/kimaiden1408/seed-rally-86/tree/models/progress) · [Current round](src/round324/README.md) · [Build 324 Solo](src/round324/Seed-Rally-86-324-Fleet-Solo.html)
+[Latest progress](https://github.com/kimaiden1408/seed-rally-86/tree/models/progress) · [Current round](src/round325/README.md) · [Build 325 Solo](src/round325/Seed-Rally-86-325-Fleet-Solo.html)
 
 Open the downloaded HTML file in a browser to play that round. The [public game](https://kimaiden1408.github.io/seed-rally-86/) follows a separate release schedule.
 
 | Build | What changed | Review | Play offline |
 |---|---|---|---|
+| [325 · Barque 21T](src/round325/README.md) | Group 4 long-wheelbase coupe with raked rear glass, a turbo five, a central differential and separate axle carriers | [Compare views](src/round325/study.html) | [Solo](src/round325/Seed-Rally-86-325-Fleet-Solo.html) |
 | [324 · Felucca 14T](src/round324/README.md) | Group 4 mid-engine hatchback with separate partition glass, twin spares and ribbed five-speed transaxle | [Compare views](src/round324/study.html) | [Solo](src/round324/Seed-Rally-86-324-Fleet-Solo.html) |
 | [323 · Carrack 24](src/round323/README.md) | Group 4 two-door with a curved screen, extractor slots, twin carburettors and a five-speed gearbox | [Compare views](src/round323/study.html) | [Solo](src/round323/Seed-Rally-86-323-Fleet-Solo.html) |
 | [322 · Shallop 22](src/round322/README.md) | Group 4 hatchback with a glazed tailgate, slant four, twin carburettors and separate rear coils and dampers | [Compare views](src/round322/study.html) | [Solo](src/round322/Seed-Rally-86-322-Fleet-Solo.html) |

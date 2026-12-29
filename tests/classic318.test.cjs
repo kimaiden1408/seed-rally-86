@@ -11,8 +11,9 @@ function section(start,end,include=false){
 }
 const k=new Function('THREE',[
   section('const ckArea2 =','\n'),
-  ...['feBay192','fePartition190','caFloor187','caBay188','kitWeb294','bore292','piBay181','shBay184','shFloor183'].map(n=>section('function '+n+'(','\n}',true)),
+  ...['baBay196','baDrive196','baFloor196','baRest325','worksMark303','feBay192','fePartition190','caFloor187','caBay188','kitWeb294','bore292','piBay181','shBay184','shFloor183'].map(n=>section('function '+n+'(','\n}',true)),
   'const clamp=(x,a,b)=>Math.max(a,Math.min(x,b));',
+  section('const baArc194=', 'function baParts194('),
   section('const feArc190=', 'function feParts190('),
   section('const caArc186=', 'function caParts186('),
   section('const shArc182=', 'function shParts182('),
@@ -26,7 +27,7 @@ const k=new Function('THREE',[
   section('function luBay174(', '// Build 177'),
   section('const taArc175=', 'function taParts175('),
   section('function taPort177(', 'function taStrut177('),
-  'return {feHull190,fePartition190,feBay192,caHull186,caBay188,caFloor187,shFloor183,shHull182,shBay184,piHull179,piStation321,piBay181,taHull175,taStation320,taBay177,xeHull165,ckSink,xeBay168,luHull170,luHalfAxle174,luBay174,cv3}'
+  'return {baHull194,baBay196,baDrive196,baRest325,feHull190,fePartition190,feBay192,caHull186,caBay188,caFloor187,shFloor183,shHull182,shBay184,piHull179,piStation321,piBay181,taHull175,taStation320,taBay177,xeHull165,ckSink,xeBay168,luHull170,luHalfAxle174,luBay174,cv3}'
 ].join('\n'))(require('../vendor/three.r128.min.js'));
 const C={hood:[1,1,1],roof:[1,1,1],base:[.7,.7,.7],white:[1,1,1],pin:[1,0,0],band:[0,1,0]};
 function scene(){
@@ -383,4 +384,65 @@ test('Felucca closes its gearbox sections, flanges and hollow suspension towers'
   const towers=body.parts.filter(t=>t.kind==='casting'&&['fe192.front structure','fe192.rear structure'].includes(t.unit));
   assert.equal(towers.length,4);
   for(const p of towers)manifold([{p:body.p.slice(p.start*9,p.end*9),pn:body.pn.slice(p.start,p.end),c:body.c.slice(p.start*9,p.end*9)}]);
+});
+
+test('Barque keeps the curved rear screen on the body and joins both wheel houses to the transmission tunnel',()=>{
+  const ctx={...scene(),a:1.0096};
+  ctx.D.ba196=true;
+  k.baHull194(ctx);
+  const {body,glass,hoodP,rearP,D}=ctx;
+  manifold([body,glass]);
+  assert.deepEqual([...new Set(body.pn)].sort(),[0,1,2,3,4]);
+  assert.equal(glass.pn.length,D.paneId320.length);
+  for(const id of ['L','R','ws','rw']){
+    const panel=D.paneId320.flatMap((p,i)=>p===id?[glass.pn[i]]:[]);
+    assert.deepEqual([...new Set(panel)].sort(),id==='L'?[0,3]:id==='R'?[0,4]:[0]);
+  }
+  const row=u=>D.baRows.find(r=>r.u===u).pts;
+  for(const u of [0,2524])assert.equal(Math.max(...row(u).map(p=>p[0]))*2,1733);
+  assert.equal(row(1900)[18][1],1346);
+  assert.equal(row(555)[18][2],429);
+  assert.ok(row(2887)[18][2]>row(2887)[14][2]);
+  assert.equal(rearP.id,'boot');
+  assert.ok(Math.abs(hoodP.z0-hoodP.hinge.p[2])<1e-6);
+  assert.ok(Math.abs(rearP.z0-rearP.hinge.p[2])<1e-6);
+});
+
+
+test('Barque pairs the forward five and gearbox with two final drives and a centre bearing',()=>{
+  const {body}=scene(),{body:detail}=scene();
+  const out={front:[],rear:[]},E=k.baBay196(body,false,out,[]);
+  k.baBay196(detail,true);
+  const prims=[];
+  k.baDrive196(out,prims);
+  assert.ok(E.z1>out.drive.f.z&&E.gb.z0>E.z1);
+  assert.equal(E.gb.z1,out.prop.a[2]);
+  assert.equal(out.prop.b,out.drive.r.nose);
+  assert.equal(out.drive.f.z-out.drive.r.z,2.524);
+  assert.equal(out.prop.zm,-.431);
+  for(const [mesh,list] of [[body,['crankcase','cam drive','front final drive','intake plenum','upper damper mounts','five speed','bellhousing','spare wheel','boot floor','oil tank']],
+      [detail,['filler','spare clamp','rear brace','battery','selector','cylinder head','centre bearing']]]){
+    const units=new Set(mesh.parts.map(q=>q.unit));
+    for(const name of list)assert.ok(units.has('ba196.'+name),name);
+    assert.ok(mesh.p.every(Number.isFinite)&&mesh.c.every(Number.isFinite));
+    assert.equal(mesh.p.length,mesh.pn.length*9);
+  }
+  const cases=body.parts.filter(t=>t.kind==='transmission');
+  assert.deepEqual(cases.map(p=>p.unit),['ba196.bellhousing','ba196.five speed','ba196.centre differential']);
+  const towers=body.parts.filter(t=>t.kind==='casting'&&['ba196.inner wings','ba196.upper damper mounts'].includes(t.unit));
+  assert.equal(towers.length,4);
+  for(const p of [...cases,...towers])manifold([{p:body.p.slice(p.start*9,p.end*9),pn:body.pn.slice(p.start,p.end),c:body.c.slice(p.start*9,p.end*9)}]);
+});
+
+test('Barque footrest surfaces have three and fifteen open bores with closed walls',()=>{
+  const {body}=scene();
+  for(const [i,kind,n] of [[1,'navigator foot support',15],[0,'driver foot support',3]]){
+    k.baRest325(body,{c:[.2,.35,.5],Y:[0,.8,.6],N:[0,.6,-.8]},i,[.4,.4,.4],[0,0,0],true);
+    const p=body.parts.find(o=>o.kind===kind);
+    const V=body.p.slice(p.start*9,p.end*9);
+    manifold([{p:V,pn:body.pn.slice(p.start,p.end),c:body.c.slice(p.start*9,p.end*9)}]);
+    const points=new Set();
+    for(let i=0;i<V.length;i+=3)points.add(V.slice(i,i+3).map(x=>Math.round(x*1e7)).join(','));
+    assert.equal(points.size-(p.end-p.start)/2,2-2*n);
+  }
 });
