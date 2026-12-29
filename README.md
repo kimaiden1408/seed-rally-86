@@ -1,11 +1,12 @@
-# Seed Rally 86 · Build 316
+# Seed Rally 86 · Build 317
 
-[Latest progress](https://github.com/kimaiden1408/seed-rally-86/tree/models/progress) · [Current round](src/round316/README.md) · [Build 316 Solo](src/round316/Seed-Rally-86-316-Fleet-Solo.html)
+[Latest progress](https://github.com/kimaiden1408/seed-rally-86/tree/models/progress) · [Current round](src/round317/README.md) · [Build 317 Solo](src/round317/Seed-Rally-86-317-Fleet-Solo.html)
 
 Open the downloaded HTML file in a browser to play that round. The [public game](https://kimaiden1408.github.io/seed-rally-86/) follows a separate release schedule.
 
 | Build | What changed | Review | Play offline |
 |---|---|---|---|
+| [317 · Cockpit rendering](src/round317/README.md) | Instrument shaders, separate cabin surfaces and raised lettering at distance | [Compare views](src/round317/study.html) | [Solo](src/round317/Seed-Rally-86-317-Fleet-Solo.html) |
 | [316 · Ouzel 16T](src/round316/README.md) | Three-pane side glass, end-supported aerofoil, floor pedals and transverse turbo four | [Compare views](src/round316/study.html) | [Solo](src/round316/Seed-Rally-86-316-Fleet-Solo.html) |
 | [315 · Pipit 16T](src/round315/README.md) | Arched glass, open wing, keypad controls, front collector and centre exhaust | [Compare views](src/round315/study.html) | [Solo](src/round315/Seed-Rally-86-315-Fleet-Solo.html) |
 | [314 · Jacana 16T](src/round314/README.md) | Lower roof, wraparound lights, floor pedals, transverse turbo and adjustable wishbones | [Compare views](src/round314/study.html) | [Solo](src/round314/Seed-Rally-86-314-Fleet-Solo.html) |
