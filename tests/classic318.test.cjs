@@ -17,9 +17,11 @@ const k=new Function([
   section('function luFair171(', '\n}',true),
   section('const luArc170=', 'function luRim170('),
   section('function luBay174(', '// Build 177'),
-  'return {xeHull165,ckSink,xeBay168,luHull170,luHalfAxle174,luBay174,cv3}'
+  section('const taArc175=', 'function taParts175('),
+  section('function taPort177(', 'function taStrut177('),
+  'return {taHull175,taStation320,taBay177,xeHull165,ckSink,xeBay168,luHull170,luHalfAxle174,luBay174,cv3}'
 ].join('\n'))();
-const C={base:[.7,.7,.7],white:[1,1,1],pin:[1,0,0],band:[0,1,0]};
+const C={roof:[1,1,1],base:[.7,.7,.7],white:[1,1,1],pin:[1,0,0],band:[0,1,0]};
 function scene(){
   return {body:k.ckSink('BodyMesh'),glass:k.ckSink('GlassMesh'),C,D:{},a:1.2862,
     hoodP:{n:1},rearP:{n:2},doors:[{n:3,sd:1},{n:4,sd:-1}]};
@@ -123,5 +125,45 @@ test('Lugger rear hubs carry two dampers and a spring per swing axle',()=>{
     assert.equal(tubes.filter(q=>q[0]==='lower eye').length,2);
     assert.equal(tubes.find(q=>q[0]==='trumpet')[2][1],.31+rise);
     assert.equal(tubes.find(q=>q[0]==='bell')[1][1],.28);
+  }
+});
+
+test('Tartane shell closes over four wheel houses, the filler return and transmission tunnel',()=>{
+  const ctx={...scene(),a:1.245};
+  k.taHull175(ctx);
+  const {body,glass,hoodP,rearP,D}=ctx;
+  manifold([body,glass]);
+  assert.deepEqual([...new Set(body.pn)].sort(),[0,1,2,3,4]);
+  assert.deepEqual([...new Set(glass.pn)].sort(),[0,3,4]);
+  assert.equal(glass.pn.length,D.paneId320.length);
+  for(const name of ['L','R','ws','rw']){
+    const pane=D.paneId320.flatMap((id,i)=>id===name?[glass.pn[i]]:[]);
+    assert.deepEqual([...new Set(pane)].sort(),name==='L'?[0,3]:name==='R'?[0,4]:[0]);
+  }
+  assert.equal(k.taStation320(-755),-660);
+  assert.equal(k.taStation320(3426),3521);
+  assert.equal(k.taStation320(3055),3055);
+  assert.ok(hoodP.hinge.p[2]>1.81&&rearP.hinge.p[2]<-1.61);
+  const row=u=>D.taRows.find(r=>r.u===u).pts;
+  assert.equal(row(1352)[18][1],1360);
+  assert.equal(row(2490)[18][1],1318);
+  assert.ok(Math.abs(row(532)[18][2]-432)<1);
+  const h=body.p.filter((p,j)=>j%3===1&&Math.abs(body.p[j-1])<.001&&Math.abs(body.p[j+1]-.143)<.001);
+  assert.ok(Math.abs(Math.min(...h)-.353)<1e-6);
+});
+
+test('Tartane gearbox is aft of the block with distinct selectable mechanical parts',()=>{
+  const {body}=scene(),out={front:[],rear:[]};
+  const E=k.taBay177(body,false,out);
+  assert.equal(E.gb.z0,E.z1);
+  assert.ok(E.gb.along&&E.gb.z1<E.z1&&E.gb.y0>.18);
+  const {body:detail}=scene();
+  k.taBay177(detail,true,out);
+  for(const [mesh,partNames] of [[body,['twin cam block','timing drive','headers','gearbox','final drive','fuel cell','pump rack']],
+    [detail,['trumpets','metering pump','gearcase','filler tray','radiator','differential carrier']]]){
+    const units=new Set(mesh.parts.map(q=>q.unit));
+    for(const name of partNames)assert.ok(units.has('ta177.'+name),name);
+    assert.ok(mesh.p.every(Number.isFinite)&&mesh.c.every(Number.isFinite));
+    assert.equal(mesh.p.length,mesh.pn.length*9);
   }
 });

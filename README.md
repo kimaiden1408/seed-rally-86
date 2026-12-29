@@ -1,11 +1,12 @@
-# Seed Rally 86 · Build 319
+# Seed Rally 86 · Build 320
 
-[Latest progress](https://github.com/kimaiden1408/seed-rally-86/tree/models/progress) · [Current round](src/round319/README.md) · [Build 319 Solo](src/round319/Seed-Rally-86-319-Fleet-Solo.html)
+[Latest progress](https://github.com/kimaiden1408/seed-rally-86/tree/models/progress) · [Current round](src/round320/README.md) · [Build 320 Solo](src/round320/Seed-Rally-86-320-Fleet-Solo.html)
 
 Open the downloaded HTML file in a browser to play that round. The [public game](https://kimaiden1408.github.io/seed-rally-86/) follows a separate release schedule.
 
 | Build | What changed | Review | Play offline |
 |---|---|---|---|
+| [320 · Tartane 16V](src/round320/README.md) | Two-door works saloon, twin-cam four, raised transmission tunnel and independent rear suspension | [Compare views](src/round320/study.html) | [Solo](src/round320/Seed-Rally-86-320-Fleet-Solo.html) |
 | [319 · Lugger 18](src/round319/README.md) | Curved Berlinette shell, three-stud rims, instruments, twin carburettors and live swing axles | [Compare views](src/round319/study.html) | [Solo](src/round319/Seed-Rally-86-319-Fleet-Solo.html) |
 | [318 · Xebec 24V](src/round318/README.md) | Round arches and hinged covers, curved glass, offset pedal box and transverse V6 | [Compare views](src/round318/study.html) | [Solo](src/round318/Seed-Rally-86-318-Fleet-Solo.html) |
 | [317 · Cockpit rendering](src/round317/README.md) | Instrument shaders, separate cabin surfaces and raised lettering at distance | [Compare views](src/round317/study.html) | [Solo](src/round317/Seed-Rally-86-317-Fleet-Solo.html) |
