@@ -1,11 +1,12 @@
-# Seed Rally 86 · Build 344
+# Seed Rally 86 · Build 345
 
-[Latest progress](https://github.com/kimaiden1408/seed-rally-86/tree/models/progress) · [Current round](src/round344/README.md) · [Build 344 Solo](src/round344/Seed-Rally-86-344-Fleet-Solo.html)
+[Latest progress](https://github.com/kimaiden1408/seed-rally-86/tree/models/progress) · [Current round](src/round345/README.md) · [Build 345 Solo](src/round345/Seed-Rally-86-345-Fleet-Solo.html)
 
 Open the downloaded HTML file in a browser to play that round. The [public game](https://kimaiden1408.github.io/seed-rally-86/) follows a separate release schedule.
 
 | Build | What changed | Review | Play offline |
 |---|---|---|---|
+| [345 · Wheels and tyres](src/round345/README.md) | Axle-specific rims, fitted tyre profiles, individual snow studs and wheel separation | [Compare views](src/round345/study.html) | [Solo](src/round345/Seed-Rally-86-345-Fleet-Solo.html) |
 | [344 · Sentai GT4](src/round344/README.md) | Curved liftback, retractable lamps, pressed guards, opening panels, competition cabin and transverse four-wheel drive | [Compare views](src/round344/study.html) | [Solo](src/round344/Seed-Rally-86-344-Fleet-Solo.html) |
 | [343 · Veloce HR](src/round343/README.md) | Reshaped five-door body, curved screens, raised roof wing, door trim, four-stud hubs and transverse running gear | [Compare views](src/round343/study.html) | [Solo](src/round343/Seed-Rally-86-343-Fleet-Solo.html) |
 | [342 · Corbeau Maxi](src/round342/README.md) | Forward-opening lamp bonnet, curved screen, vented rear wings, punched wheels, cockpit and mid-engine cooling | [Compare views](src/round342/study.html) | [Solo](src/round342/Seed-Rally-86-342-Fleet-Solo.html) |

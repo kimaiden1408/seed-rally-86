@@ -21995,7 +21995,7 @@ function langButtons() {
     sel.value = I18N.lang; }
 }
 langButtons();
-const SR86_BUILD = '344';
+const SR86_BUILD = '345';
 // ---------- the co-driver's voice: the recorded phrases ----------
 // Every phrase the pace notes use, read by one voice: made with the open Kokoro-82M speech model (Apache 2.0) from an
 // even blend of two of its male voices, read at the model's own pace and then sped up by half with the pitch kept, as
@@ -62730,6 +62730,7 @@ class RallyCarKit {
     const TDd = S.tandem ? S.tandem.d : 0, wheelPos = [[axles[0][1] / 2, a, 1], [-axles[0][1] / 2, a, 1], [axles[1][1] / 2, -b + TDd, 0], [-axles[1][1] / 2, -b + TDd, 0]];
     if (TDd) wheelPos.push([axles[1][1] / 2, -b - TDd, 0], [-axles[1][1] / 2, -b - TDd, 0]);
     body.group = 'wheel';
+    const hubs345=[];
     wheelPos.forEach(([wx, wz], i) => {
       const sd = Math.sign(wx), N = D.sail255?(X74?36:24):D.sail251||D.sail247?40:D.ts239?30:D.sp332?24:D.sp331?32:D.sp330?24:D.lug170||D.ta175||D.pi179||D.sh182||D.ca186||D.fe190||D.ba194||D.ke200||D.gl203||D.ya209||D.po213?30:D.xe165?28:D.sail294||D.sail288||D.sail284||D.sail280||D.sail276||D.sail272||D.sail268?30:D.sail259?(X74?28:20):D.sail243?30:D.sail235?40:D.sail231||D.sail227||D.sail223?(X74?30:20):D.po210||D.ya206||D.gl203||D.ke198||D.ba194||D.fe190 ? 24 : R > 0.4 || X74 ? 20 : 16, half = D.tyreHalf ? D.tyreHalf[i < 2 ? 0 : 1] : 0.125, inset = D.sail251?.011:D.sail243?.012:D.ts239?.011:D.sail235?.011:D.sail231?.014:D.sail227?.012:D.sail223?.014:D.xe165||D.lug170||D.ta175||D.pi179||D.sh182||D.ca186||D.fe190||D.ba194||D.ke200||D.gl203||D.ya209||D.po213?.011:D.sail294||D.sail288||D.sail284||D.sail280||D.sail276?.013:Math.min(0.03, half * 0.24), rRim = D.ts239?Math.max(.203,(D.rimR||.191)+.012):D.rimR || 0.205, rHub = D.hubR || 0.06, [style, ns] = D.rim; body.bone = i < 4 ? i + 1 : i + 1 + Math.max(2, wiperAt.length); // (a bogie's rear tyres on the bones after the wipers)
       const th = k => k / N * Math.PI * 2, rk = () => R; // contact radius stays constant as the wheel rotates
@@ -62762,6 +62763,7 @@ class RallyCarKit {
       }
       body.end();
       const xf = half - inset;
+      if(i<4)hubs345.push({x:wx,y:R,z:i>=2?wz-TDd:wz,xf,radius:rRim});
       body.begin('rim', D.sail255||D.sail251||D.sail247||D.sail243||D.ts239||D.sail235||D.sail231||D.sail227?null:D.sp332||D.sp331||D.sp330||D.sail294||D.sail288||D.sail284||D.sail280||D.sail276||D.sail272||D.sail268||D.sail259||D.sail255||D.sail251||D.sail247||D.sail243||D.sail235||D.sail223||D.sail227||D.sail231?p=>[p[0]-sd,p[1],p[2]]:ctr, false);
       // The same spoke count and sweep as the close camera, independent of tread resolution.
       if(D.sp332)rescueRims332(body,pt,R,rRim,half,N,C,false);
@@ -64524,8 +64526,8 @@ class RallyCarKit {
     wheelPos.slice(0, 4).forEach(([x, z, frontW], i) => { const piv = new THREE.Object3D(); piv.name = names[i]; root.add(piv);
       if (TDd && !frontW) { piv.position.set(x, R, z - TDd); const beam = new THREE.Object3D(); beam.name = names[i] + '_Beam'; piv.add(beam);
         const w = new THREE.Bone(); w.name = names[i] + '_Spin'; w.position.set(0, 0, TDd); beam.add(w); const w2 = new THREE.Bone(); w2.name = names[i] + '2_Spin'; w2.position.set(0, 0, -TDd); beam.add(w2);
-        wheels.push({ piv, w, front: false, beam, w2, td: TDd }); return; }
-      piv.position.set(x, R, z); const w = new THREE.Bone(); w.name = names[i] + '_Spin'; piv.add(w); wheels.push({ piv, w, front: !!frontW }); });
+        wheels.push({ piv, w, front: false, beam, w2, td: TDd, hub345:hubs345[i] }); return; }
+      piv.position.set(x, R, z); const w = new THREE.Bone(); w.name = names[i] + '_Spin'; piv.add(w); wheels.push({ piv, w, front: !!frontW, hub345:hubs345[i] }); });
     // (each wheel's highest drawn place in the rig's frame, yTop: its tyre's top 2 cm under the panel over it, across its
     // tread - out to the body's side - and some way ahead of and behind its top, a front wheel's a little wider for its
     // swing at lock. The physics may take a wheel higher, to its solid stop, than its tyre fits under the wing; drawn, it
@@ -64534,7 +64536,7 @@ class RallyCarKit {
       let y = Infinity; for (let a = -3; a <= 3; a++) { const dz = a / 3 * 0.8 * R, h = Math.sqrt(R * R - dz * dz), xs = profileAt(z0 + dz)[6][0];
         for (let b = -2; b <= 2; b++) { const x = x0 + b / 2 * hw; if (x <= xs) y = Math.min(y, topAtX(z0 + dz, x) - 0.02 - h); } }
       if(D.sail251||D.sail255){
-        W.fit343={half:D.tyreHalf[ai],edge:D.flareHW[ai]-x0-(D.sail255?(ai?.015:.009):ai?.006:.002)};
+        W.fit343={half:D.tyreHalf[ai],edge:D.flareHW[ai]-x0-(D.sail255?(ai?.005:.009):ai?.006:.002)};
         W.yTop=.410;
         return;
       }
@@ -123007,6 +123009,7 @@ const NIGHT_TIMES = ['dusk', 'evening', 'night', 'midnight', 'dawn'], nightKit =
 // the driver's seat, so taking it out of the world scene alone would leave it there), then free its buffers
 function dropCarMesh(m) {
   if (!m || !m.root) return;
+  if(m.wv)WheelViz.detach(m);
   if(m.vacant334)gp334Pilot(m,false);
   if(m.service334)gp334Service(m,'');
   if(m.bench111)for(const b of Object.values(m.bench111))disposeGroup(b.view);
@@ -143068,15 +143071,25 @@ const wvHash = (a, b) => { const s = Math.sin(a * 127.1 + b * 311.7) * 43758.545
 function wvSection(d) {
   const { R0, rb, Bw, sec, tw, td, cd } = d, xB = Bw / 2, rTop = rb + WV_FL, rc = R0 - td, H = R0 - rb;
   const drop = x => cd * Math.min(1, Math.pow(2 * x / tw, 2)), xs = tw / 2, rs = rc - drop(xs);
-  const shR = Math.min(0.024, H * 0.2), xT = xs + 0.85 * shR, rT = rs - shR, xM = Math.max(sec / 2, xT + 0.004), P = [];
+  // Keep the moulded shoulder between the edge of the tread and
+  // the measured section. Short, low-profile tyres have less room.
+  const shR=Math.min(.024,H*.2),xM=sec*.5,rx=Math.min(.85*shR,(xM-xs)*.65);
+  const xT=xs+rx,rT=rs-shR,P=[];
   const add = (x, r, k) => P.push({ x, r, k, s: k ? 1 : clamp((r - rb) / (rT - rb), 0, 1) });
   // (the bead against the flange, the rim protector rib above it)
-  add(xB - 0.003, rb - 0.003, 0); add(xB + 0.006, rb + 0.005, 0); add(xB + 0.012, rTop + 0.001, 0); add(xB + 0.0195, rTop + 0.0065, 0); add(xB + 0.0185, rTop + 0.013, 0);
-  // (the sidewall, bowing out to its widest a little under halfway up, into the shoulder)
-  const a = P[P.length - 1], tP = 0.42, sh = t => Math.pow(Math.sin(Math.PI * Math.pow(t, Math.log(0.5) / Math.log(tP))), 0.9), A = xM - (a.x + tP * (xT - a.x));
-  for (let k = 1; k <= 8; k++) { const t = k / 8; add(a.x + t * (xT - a.x) + A * sh(t), a.r + t * (rT - a.r), 0); }
+  const bead=Math.min(.0195,xM-xB-.0004),rise=Math.min(.013,(rT-rTop)*.70);
+  add(xB-.003,rb-.003,0);
+  add(xB+.006,rb+.005,0);
+  add(xB+Math.min(.011,bead*.8),rTop+rise/13,0);
+  add(xB+bead,rTop+rise*.5,0);
+  add(xB+bead-.001,rTop+rise,0);
+  const a=P[P.length-1],tP=.375;
+  for(let j=1;j<=8;j++){
+    const t=j/8,u=t<tP?1-t/tP:(t-tP)/(1-tP);
+    add(xM+(t<tP?a.x-xM:xT-xM)*u*u,a.r+t*(rT-a.r),0);
+  }
   // (the shoulder's round, then the crown falling a little to its edges)
-  for (const q of [Math.PI / 6, Math.PI / 3, Math.PI / 2]) add(xs + 0.85 * shR * Math.cos(q), rT + shR * Math.sin(q), 1);
+  for (const q of [Math.PI / 6, Math.PI / 3, Math.PI / 2]) add(xs + rx * Math.cos(q), rT + shR * Math.sin(q), 1);
   for (let k = 1; k <= 4; k++) { const x = xs * (1 - k / 4); add(x, rc - drop(x), 1); }
   return { P, xs, rs, rc, shR, xT, rT, rTop, drop };
 }
@@ -143093,9 +143106,27 @@ function wvTyreGeo(d) {
   // smaller at its top (its draft), split along the tyre into short pieces so that it follows the round
   const pat = WV_PAT[d.fam] || WV_PAT.gravel, n = pat.n, span = Math.PI * 2 / n, td = d.td;
   const foot = u => { const au = Math.abs(u), sg = u < 0 ? -1 : 1; if (au <= 1) { const x = u * half; return [x, S.rc - S.drop(Math.abs(x)), 0, 1]; }
-    const q = Math.PI / 2 * (1 - 0.75 * clamp((au - 1) / 0.15, 0, 1)), c = Math.cos(q), s = Math.sin(q), l = Math.hypot(0.85 * c, s);
-    return [sg * (S.xs + 0.85 * S.shR * c), S.rT + S.shR * s, sg * 0.85 * c / l, s / l]; };
-  const at = (u, v, h, dep, p, sk) => { const f = foot(u), th = (p + v + sk * u) * span, r = f[1] - 0.0008 * (1 - h) + h * td * dep * f[3], x = f[0] + h * td * dep * f[2]; return [x, r * Math.sin(th), r * Math.cos(th)]; };
+    const q = Math.PI / 2 * (1 - 0.75 * clamp((au - 1) / 0.15, 0, 1)), c = Math.cos(q), s = Math.sin(q), rx=S.xT-S.xs, l=Math.hypot(S.shR*c,rx*s);
+    return [sg * (S.xs + rx * c), S.rT + S.shR * s, sg * S.shR * c / l, rx * s / l]; };
+  const edge=S.P.slice(S.P.findIndex(q=>q.k)-1).reverse(),step=Math.PI*2/N,mid=Math.cos(step*.5);
+  function root(x,th){
+    x=Math.abs(x);
+    let j=1;
+    while(j<edge.length-1&&x>edge[j].x)j++;
+    const l=edge[j-1],r=edge[j];
+    const radius=l.r+(r.r-l.r)*(x-l.x)/(r.x-l.x);
+    const turn=th/step;
+    return radius*mid/Math.cos((turn-Math.floor(turn)-.5)*step)-.0006;
+  }
+  const at=(u,v,h,dep,p,sk)=>{
+    const f=foot(u),th=(p+v+sk*u)*span;
+    // Radial projection of the mould at this angle includes the chord
+    // error of a coarse section. Keep the tread seated at either LOD.
+    const r=h?f[1]+h*td*dep*f[3]:root(f[0],th);
+    const x=f[0]+h*Math.min(td*dep*Math.abs(f[2]),d.sec*.5-Math.abs(f[0]))*Math.sign(f[2]);
+    return [x,r*Math.sin(th),r*Math.cos(th)];
+  };
+  let carry=.5;
   const studsPer = d.studs > 0 ? d.studs / n : 0, area = pat.b.reduce((t, b) => t + Math.max(0, Math.min(1, b[1]) - Math.max(-1, b[0])) * (b[3] - b[2]), 0);
   for (let p = 0; p < n; p++) pat.b.forEach((bl, bi) => {
     const [u0, u1, v0, v1, sk, dep] = bl, id = wvHash(p, bi), uc = (u0 + u1) / 2, vc = (v0 + v1) / 2, m = Math.max(1, Math.ceil((v1 - v0) * span / 0.07));
@@ -143112,9 +143143,20 @@ function wvTyreGeo(d) {
     for (const v of [v0, v1]) { const A = bo(u0, v), Bb = bo(u1, v), Ct = ti(u1, v), Dt = ti(u0, v), mid = [(A[0] + Ct[0]) / 2 - ctr[0], (A[1] + Ct[1]) / 2 - ctr[1], (A[2] + Ct[2]) / 2 - ctr[2]];
       wvQ(B, A, Bb, Ct, Dt, mid, [xF, xF, xT, xT]); }
     // studs: tungsten-tipped pins standing out of the blocks' tops, as many as the tyre's sheet has
-    if (studsPer > 0) { const share = Math.max(0, Math.min(1, u1) - Math.max(-1, u0)) * (v1 - v0) / area * studsPer, ns = Math.floor(share + wvHash(p + 7, bi + 3));
-      const pos = ns >= 2 ? [[uc - 0.22 * (u1 - u0), v0 + 0.3 * (v1 - v0)], [uc + 0.22 * (u1 - u0), v0 + 0.72 * (v1 - v0)]] : ns === 1 ? [[uc, vc]] : [];
-      for (const [us, vs] of pos.slice(0, ns)) { const c0 = at(us, vs, 1, dep, p, sk), c1 = at(us, vs, 0, dep, p, sk), ax = [c0[0] - c1[0], c0[1] - c1[1], c0[2] - c1[2]], al = Math.hypot(ax[0], ax[1], ax[2]) || 1;
+    if(studsPer>0){
+      carry+=Math.max(0,Math.min(1,u1)-Math.max(-1,u0))*(v1-v0)/area*studsPer;
+      const ns=Math.floor(carry);
+      carry-=ns;
+      // The row pattern assigns exactly the number of pins on the sheet.
+      // Locate each in its own top triangle, even on a sloping shoulder.
+      for(let index=0;index<ns;index++){
+        const cnt=Math.ceil(ns/2),dir=!!(index%2);
+        const y=(Math.floor(index/2)+.5)/(dir?Math.floor(ns/2):cnt);
+        const x=ns===1?.5:dir?.71:.29,v=ns===2?(dir?.69:.31):y;
+        const h=Math.floor(v*m),frac=v*m-h,va=v0+h*(v1-v0)/m,vb=va+(v1-v0)/m;
+        const left=ti(u0,va),right=ti(u1,vb),third=x>=frac?ti(u1,va):ti(u0,vb);
+        const c0=left.map((l,j)=>l*(1-Math.max(x,frac))+right[j]*Math.min(x,frac)+third[j]*Math.abs(x-frac));
+        const us=u0+(u1-u0)*x,ax=[0,c0[1],c0[2]],al=Math.hypot(c0[1],c0[2])||1;
         for (let j = 0; j < 3; j++) ax[j] /= al;
         const t1 = [0, ax[2], -ax[1]], tl = Math.hypot(t1[1], t1[2]) || 1; t1[1] /= tl; t1[2] /= tl; const t2 = [ax[1] * t1[2] - ax[2] * t1[1], ax[2] * t1[0] - ax[0] * t1[2], ax[0] * t1[1] - ax[1] * t1[0]];
         const rs = d.sh > 0.004 ? 0.0034 : 0.0027, lo = -0.003, hi = d.sh, ring = h => [0, 1, 2, 3].map(k => { const q = (k + 0.5) / 4 * Math.PI * 2, c = Math.cos(q) * rs, s = Math.sin(q) * rs; return [c0[0] + ax[0] * h + t1[0] * c + t2[0] * s, c0[1] + ax[1] * h + t1[1] * c + t2[1] * s, c0[2] + ax[2] * h + t1[2] * c + t2[2] * s]; });
@@ -143127,8 +143169,113 @@ function wvTyreGeo(d) {
 // the rim: its barrel (the tyre's side and the axle's), the face's lip, spokes in the car's style, hub, nuts, valve,
 // and the beads' remains (shown only once the tyre has come off). aR: 1 barrel and flanges (dented when struck), 2 the
 // beads' remains, 0 the rest; colours per vertex
+// Read the authored wheel in its bind pose. The same source supplies
+// the competition rim and a detached wheel in the basic renderer.
+function wheelSource345(rig,i){
+  const src=rig.buffers150?.src[0]||rig.root.getObjectByName('BodyMesh')?.geometry;
+  const W=rig.wheels[i],r=W?.hub345;
+  if(!r||!src?.userData.gb)return null;
+  const a=src.attributes,idx=a.skinIndex?.array;
+  const p=rig.dv?.M.find(v=>v.m.name==='BodyMesh')?.orig||a.position.array;
+  if(!idx||!p)return null;
+  const ranges=src.userData.gb.parts.filter(part=>{
+    const b=idx[part.start*12];
+    return part.group==='wheel'&&(b===i+1||W.w2&&b===i+5);
+  });
+  return ranges.length?{W,r,a,idx,p,ranges}:null;
+}
+
+function looseWheel345(rig,i){
+  const src=wheelSource345(rig,i);
+  if(!src)return null;
+  const {W,r,a,idx,p,ranges}=src;
+  const size=ranges.reduce((sum,q)=>sum+9*(q.end-q.start),0);
+  const xyz=new Float32Array(size),col=new Float32Array(size);
+  let at=0;
+  const v=new THREE.Vector3(),s=W.sc0||[1,1,1],t=W.td||0;
+  for(const part of ranges){
+    const behind=idx[part.start*12]===i+5,spin=behind?W.w2:W.w;
+    const z=r.z+(behind?-t:t);
+    for(let j=part.start*3;j<part.end*3;j++){
+      v.set((p[j*3]-r.x)*s[0],(p[j*3+1]-r.y)*s[1],(p[j*3+2]-z)*s[2]);
+      v.applyQuaternion(spin.quaternion);
+      if(W.beam)v.add(spin.position).applyQuaternion(W.beam.quaternion);
+      v.toArray(xyz,at);
+      col[at++]=a.color.getX(j);col[at++]=a.color.getY(j);col[at++]=a.color.getZ(j);
+    }
+  }
+  const g=new THREE.BufferGeometry();
+  g.setAttribute('position',new THREE.BufferAttribute(xyz,3));
+  g.setAttribute('color',new THREE.BufferAttribute(col,3));
+  g.computeVertexNormals();
+  return new THREE.Mesh(compact150(g),new THREE.MeshStandardMaterial({vertexColors:true,roughness:.71,metalness:.13}));
+}
+
+// Keep the stud circle and the hub full size. Change the radial
+// distance from the bell to the bead seat to match the stage rim.
+// The tyre shader still owns tread wear and the two loose beads.
+function rimFace345(d,B){
+  const src=wheelSource345(d.rig,2*d.ax);
+  if(!src)return false;
+  const {a,p,r,ranges}=src,ring=ranges.filter(v=>v.kind!=='tyre'&&v.kind!=='barrel'&&v.kind!=='inner barrel'&&v.kind!=='quarter lettering');
+  if(!ring.length||!r.xf||!r.radius)return false;
+  // Some castings project beyond the bead. Fit the actual rim edge
+  // and leave the fastener spacing and the profile of the dish alone.
+  const xB=d.Bw*.5,outer=d.rb-.006,limit=.078;
+  let edge=0,rimX=0;
+  for(const part of ring)if(part.kind==='rim'){
+    for(let j=9*part.start;j<9*part.end;j+=3){
+      const h=Math.hypot(p[j+1]-r.y,p[j+2]-r.z);
+      if(h>r.radius+.018||h<edge-.0001)continue;
+      if(h>edge+.0001){edge=h;rimX=0}
+      rimX=Math.max(rimX,p[j]-r.x);
+    }
+  }
+  if(!rimX||edge<=limit)return false;
+  const face=xB+.006,aspect=Math.min(1,face/rimX);
+  const scale=(outer-limit)/(edge-limit);
+  const table=new Map(),color=a.color,A=new THREE.Vector3(),B1=A.clone(),C=A.clone(),normal=A.clone();
+  const P=[A,B1,C],n=[],round=Math.round;
+  const count=B.ix.length;
+  for(const part of ring){
+    for(let k=part.start*3;k<part.end*3;k+=3){
+      const j0=3*k;
+      // Skip the old barrel and sidewall ink on shared rim parts.
+      if(p[j0]<r.x||p[j0+3]<r.x||p[j0+6]<r.x)continue;
+      let min=Infinity;
+      for(let m=0;m<3;m++){
+        const j=j0+3*m,x=p[j]-r.x-rimX,y=p[j+1]-r.y,z=p[j+2]-r.z;
+        const radius=Math.hypot(y,z);
+        min=Math.min(min,radius);
+        const f=radius>limit?(limit+scale*(radius-limit))/radius:1;
+        const u=face+(x>0?x*.65:x*aspect);
+        P[m].set(u,y*f,z*f);
+      }
+      if(min>r.radius+.018)continue;
+      THREE.Triangle.getNormal(A,B1,C,normal);
+      if(normal.lengthSq()<.99)continue;
+      normal.toArray(n);
+      const normalKey=round(normal.x*2048)+':'+round(normal.y*2048)+':'+round(normal.z*2048);
+      // Share a vertex only if the face, finish and colour match.
+      for(let m=0;m<3;m++){
+        const j=k+m,v=P[m],red=color.getX(j),green=color.getY(j),blue=color.getZ(j);
+        const key=normalKey+':'+round(v.x*1e6)+':'+round(v.y*1e6)+':'+round(v.z*1e6)+':'+
+          (round(red*255)*65536+round(green*255)*256+round(blue*255));
+        let id=table.get(key);
+        if(id===undefined){
+          const h=Math.hypot(v.y,v.z);
+          id=wvV(B,v.toArray(),n,{color:[red,green,blue],aR:h>d.rb-.052?1:0,aSh:d.lip&&h>d.rb-.021?1:0});
+          table.set(key,id);
+        }
+        B.ix.push(id);
+      }
+    }
+  }
+  return B.ix.length>count;
+}
+
 function wvRimGeo(d) {
-  const B = wvB({ color: 3, aR: 1, aSh: 1 }), N = d.N || 64, rb = d.rb, xB = d.Bw / 2, rT = rb + WV_FL, col = d.col, k = (c, f) => [c.r * f, c.g * f, c.b * f];
+  const B = wvB({ color: 3, aR: 1, aSh: 1 }), N = d.rig?(d.N<=32?24:36):(d.N || 64), rb = d.rb, xB = d.Bw / 2, rT = rb + WV_FL, col = d.col, k = (c, f) => [c.r * f, c.g * f, c.b * f];
   const cR = k(col, 1), cD = k(col, 0.55), cT = k(col, 0.9), steel = [0.42, 0.43, 0.45], black = [0.05, 0.05, 0.05], dark = [0.16, 0.16, 0.17];
   const wl = Math.max(-xB + 0.06, xB - 0.044 - Math.max(0.03, d.Bw - 0.11));
   const outer = [[xB + 0.0105, rb - 0.006], [xB + 0.0105, rT - 0.006], [xB + 0.009, rT - 0.0015], [xB + 0.005, rT], [xB + 0.001, rT - 0.003], [xB, rb + 0.004], [xB - 0.003, rb], [xB - 0.02, rb - 0.0016], [xB - 0.025, rb + 0.0012], [xB - 0.031, rb - 0.0012], [xB - 0.04, rb - 0.019], [xB - 0.044, rb - 0.0205]];
@@ -143139,6 +143286,9 @@ function wvRimGeo(d) {
   // (the face: its lip round the rim's outer edge, the spokes from it to the hub)
   const xL = xB + 0.0105, rL0 = rb - 0.006, rL1 = rb - 0.026, xh = d.xh, xF = d.style==='s1five'?xB-.023:d.style==='bg'?xB-.017:d.style==='nme'?xB-(d.ns===24?.009:.019):d.style==='brimwell'?xB-.012:d.style==='satory'?xB-.025:d.style==='monte'?xB-.014:xh+.022, rHub = d.hubR, rIn = rHub + 0.004;
   wvRev(B, [{ x: xL, r: rL0 }, { x: xL - 0.002, r: rL1 + 0.004 }, { x: xL - 0.007, r: rL1 }], N, 1, () => ({ color: d.lip ? cP : cR, aR: 0, aSh: d.lip ? 1 : 0 }));
+  let valveAngle= Math.PI/Math.max(6,d.ns||8);
+  const own=d.rig&&rimFace345(d,B);
+  if(!own){
   const style = d.style, ns = d.ns, P3 = (x, r, a) => [x, r * Math.sin(a), r * Math.cos(a)], dsh = style === 'dish' || style === 'steel';
   // (a look's: a mesh - fine spokes swept both ways, crossing in two layers; split spokes - each a pair of arms parting
   // toward the rim; a steel wheel - a pressed dish with its holes)
@@ -143181,13 +143331,19 @@ function wvRimGeo(d) {
     const L0 = hex(xF - 0.002, 0.0105), L1 = hex(xF + 0.016, 0.0105), L2 = hex(xF + 0.019, 0.007);
     for (let j = 0; j < 6; j++) { const j2 = (j + 1) % 6, o = [0, (L0[j][1] + L0[j2][1]) / 2 - c[1], (L0[j][2] + L0[j2][2]) / 2 - c[2]]; wvQ(B, L0[j], L0[j2], L1[j2], L1[j], o, { color: steel, aR: 0 }); wvQ(B, L1[j], L1[j2], L2[j2], L2[j], [1, o[1], o[2]], { color: steel, aR: 0 }); }
     wvQ(B, L2[0], L2[1], L2[2], L2[3], [1, 0, 0], { color: steel, aR: 0 }); wvQ(B, L2[0], L2[3], L2[4], L2[5], [1, 0, 0], { color: steel, aR: 0 }); }
-  { const a = Math.PI / (spokes ? spokes.n : 8), r0 = rb - 0.015, cyl = (x, r, rr) => [0, 1, 2, 3, 4, 5].map(j => { const g = j / 6 * Math.PI * 2; return [x, (r + rr * Math.cos(g)) * Math.sin(a) + rr * Math.sin(g) * Math.cos(a), (r + rr * Math.cos(g)) * Math.cos(a) - rr * Math.sin(g) * Math.sin(a)]; });
-    const V0 = cyl(xB - 0.004, r0, 0.0045), V1 = cyl(xB + 0.022, r0 - 0.004, 0.0042), V2 = cyl(xB + 0.03, r0 - 0.005, 0.004);
+  valveAngle=Math.PI/(spokes?spokes.n:8);
+  }
+  { const a=valveAngle,r0=rb-.013, cyl = (x, r, rr) => [0, 1, 2, 3, 4, 5].map(j => { const g = j / 6 * Math.PI * 2; return [x, (r + rr * Math.cos(g)) * Math.sin(a) + rr * Math.sin(g) * Math.cos(a), (r + rr * Math.cos(g)) * Math.cos(a) - rr * Math.sin(g) * Math.sin(a)]; });
+    const V0=cyl(xB-.005,r0,.0045),V1=cyl(xB+.014,r0-.004,.0042),V2=cyl(xB+.021,r0-.005,.004);
+    wvQ(B,V2[0],V2[1],V2[2],V2[3],[1,0,0],{color:dark});
+    wvQ(B,V2[0],V2[3],V2[4],V2[5],[1,0,0],{color:dark});
     for (let j = 0; j < 6; j++) { const j2 = (j + 1) % 6, o = [0, (V0[j][1] + V0[j2][1]) / 2 - r0 * Math.sin(a), (V0[j][2] + V0[j2][2]) / 2 - r0 * Math.cos(a)]; wvQ(B, V0[j], V0[j2], V1[j2], V1[j], o, { color: black, aR: 0 }); wvQ(B, V1[j], V1[j2], V2[j2], V2[j], o, { color: steel, aR: 0 }); } }
   // (the beads' remains: each bead's steel hoop in its rubber, left on its seat when the tyre has torn off it)
   for (const sg of [1, -1]) { const x0 = sg * (xB - 0.009), r0 = rb + 0.0055, tr = 0.0055, C = [0, 1, 2, 0].map(j => { const g = j / 3 * Math.PI * 2 + Math.PI / 2; return { x: x0 + tr * Math.cos(g), r: r0 + tr * Math.sin(g) }; });
-    wvRev(B, C, 48, 1, () => ({ color: [0.07, 0.07, 0.07], aR: 2 })); }
-  return wvGeo(B);
+    wvRev(B, C, N, 1, () => ({ color: [0.07, 0.07, 0.07], aR: 2 })); }
+  const g=wvGeo(B);
+  if(own)g.userData.source345=d.rig.id;
+  return g;
 }
 // the sidewall's lettering (an invented maker's): its name and the tread's, the size, twice round; the fine rings
 // over the bead; at the bottom plain rubber (the tread's), and a stud's grey
@@ -143318,6 +143474,32 @@ function gp334Loose(rig,i){
 
 const WheelViz = {
   on: lsGet('sr86.wheels', true) !== false, tex: new Map(), geo: new Map(), sp: null,
+  // Keep recently used profiles between stages. An attached wheel and
+  // a thrown tyre can share the same sidewall. Only evict idle entries.
+  users345:new WeakMap(),
+  hold345(asset,n){
+    const users=(this.users345.get(asset)||0)+n;
+    if(users>0)this.users345.set(asset,users);
+    else this.users345.delete(asset);
+  },
+  reuse345(pool,key){
+    const value=pool.get(key);
+    if(value){pool.delete(key);pool.set(key,value)}
+    return value;
+  },
+  trim345(){
+    const trim=(pool,cap)=>{
+      if(pool.size<=cap)return;
+      for(const [key,value] of pool){
+        if(this.users345.has(value))continue;
+        pool.delete(key);
+        value.dispose();
+        if(pool.size<=cap)break;
+      }
+    };
+    trim(this.geo,8);
+    trim(this.tex,4);
+  },
   init() {
     for (const [k, v] of [['on', true], ['off', false]]) { const b = $('#wv_' + k); if (b) b.addEventListener('click', () => this.set(v)); }
     this.render();
@@ -143345,7 +143527,10 @@ const WheelViz = {
     if (!P.tySh || !P.tySh[0] || !P.tySh[1] || P.tandem || S.tandem || rig.wheels.length < 4 || rig.wheels.some(w => !w || !w.piv || w.w2 || w.beam)) return;
     let D = rig.design || null; if (!D) try { const F = factoryFor(S.id); D = F.fittedDesign ? F.fittedDesign(S.id) : null; } catch (e) { D = null; } if (!D || D.dualR) return; // (the design as the car was built: its look's rims, its sizes)
     const gp=rig.gp334&&(!D.lk?.rim||D.lk.rim==='own'||D.lk.rim==='stock');
+    const own=!rig.formula&&!!rig.wheels[0].hub345&&(!D.lk?.rim||D.lk.rim==='own'||D.lk.rim==='stock');
     const R00 = wheelOf(P).R, K = carSetup(P), bk = K && K.bk, W = [];
+    rig.wv={ W, P, S, w0:null };
+    try {
     for (let i = 0; i < 4; i++) {
       const w = rig.wheels[i], ax = i < 2 ? 0 : 1, sh = P.tySh[ax], sd = w.piv.position.x >= 0 ? 1 : -1, fam = this.fam(P, sh), R0 = P.tyRAx ? P.tyRAx[ax] : R00; // (round 61: each axle's own radius)
       // (its rim: the size the sheet has, unless the car's brake would not fit inside it - then the size up that does)
@@ -143354,10 +143539,10 @@ const WheelViz = {
       const Bw = gp ? (ax?.34925:.2794) : clamp((sh.rw || 7) * 0.0254, 0.04, sec - 0.02), cd = fam === 'tarmac' || fam === 'slick' || fam === 'groove' || WV64_FLAT[fam] ? 0.002 : fam === 'snow' || fam === 'mt' || fam === 'xc' ? 0.006 : fam === 'smooth' || fam === 'rib' || fam === 'block' ? 0.007 : 0.004;
       const N = gp ? (ck74On()?26:20) : typeof Gfx !== 'undefined' && Gfx.level === 'low' ? 32 : 48, dm = { gp:gp?1:0,R0, rb, Bw, sec, tw, td, cd, fam, studs: sh.studs || 0, sh: sh.sh || 0, N }, key = Object.values(dm).map(v => typeof v === 'number' ? v.toFixed(4) : v).join(':');
       const style = D.rim ? D.rim[0] : 'spokes', ns = ax===1&&D.sail223?20:ax===1&&D.f2kit?.rearSpokes||(D.rim ? D.rim[1] : 6), rc = new THREE.Color(D.rim ? D.rim[2] : '#c6cacf'), et = MechParts.hubET(D, S, ax === 0), hubR = style==='s1five'?.066:style==='bg'?.07:style==='nme'?.067:style==='satory'?.064:style==='monte'?.064:style==='cp9a'?.058:style==='brimwell'?.072:style==='evo'?.063:clamp((D.hubR || 0.06) + 0.012, 0.06, 0.1);
-      const rkey = [gp?334:0,gp?N:0,rb, Bw, style, ns, rc.getHexString(), et, hubR, D.f2kit?.pcd||0, D.f2kit?.coupe144?144:D.f2kit?.ibiza143?143:D.f2kit?.corvid138?138:!!D.f2kit?.esker137, D.f2kit?D.f2kit.nuts||4:style==='satory'&&(ns===10||D.halvik134||D.caspen135||D.pellam135)?5:style==='satory'||style==='monte'||style==='nme'?4:style==='evo'||style==='cp9a'||style==='brimwell'||style==='bg'||style==='s1five'?5:sh.rimIn <= 14 ? 4 : 5, N, D.lk && D.lk.lip ? 'lip' : ''].join(':');
-      let tg = this.geo.get('t' + key); if (!tg) { tg = gp&&fam==='slick' ? gp334Slick(dm) : wvTyreGeo(dm); this.geo.set('t' + key, tg); }
-      let rg = this.geo.get('r' + rkey); if (!rg) { rg = gp ? gp334WheelMesh(rig,2*ax,true) : wvRimGeo({ rb, Bw, style, ns, pcd:D.f2kit?.pcd, pavane:D.f2kit?.coupe144, ibiza:D.f2kit?.ibiza143, esker:D.f2kit?.esker137, corvid:D.f2kit?.corvid138, col: rc, xh: clamp(et - 0.01, -0.02, Bw / 2 - 0.035), hubR, nuts: D.f2kit?D.f2kit.nuts||4:style==='satory'&&(ns===10||D.halvik134||D.caspen135||D.pellam135)?5:style==='satory'||style==='monte'||style==='nme'?4:style==='evo'||style==='cp9a'||style==='brimwell'||style==='bg'||style==='s1five'?5:sh.rimIn <= 14 ? 4 : 5, N, lip: !!(D.lk && D.lk.lip) }); this.geo.set('r' + rkey, rg); }
-      const band = sh.rub && typeof TY61_RUB !== 'undefined' && TY61_RUB[sh.rub] ? TY61_RUB[sh.rub].band || '' : '', tkey = (gp?'gp334:':'') + fam + ':' + sh.dim + ':' + sd + ':' + band; let tx = this.tex.get(tkey); if (!tx) { tx = wvTex(fam, sh.dim || '', sd < 0, band, gp); this.tex.set(tkey, tx); } // (round 64: its compound's band)
+      const rkey = [own?rig.id:gp?334:0,own?ax:gp?N:0,own?(Gfx.level==='high'?1:0):'',rb, Bw, style, ns, rc.getHexString(), et, hubR, D.f2kit?.pcd||0, D.f2kit?.coupe144?144:D.f2kit?.ibiza143?143:D.f2kit?.corvid138?138:!!D.f2kit?.esker137, D.f2kit?D.f2kit.nuts||4:style==='satory'&&(ns===10||D.halvik134||D.caspen135||D.pellam135)?5:style==='satory'||style==='monte'||style==='nme'?4:style==='evo'||style==='cp9a'||style==='brimwell'||style==='bg'||style==='s1five'?5:sh.rimIn <= 14 ? 4 : 5, N, D.lk && D.lk.lip ? 'lip' : ''].join(':');
+      let tg = this.reuse345(this.geo,'t' + key); if (!tg) { tg = gp&&fam==='slick' ? gp334Slick(dm) : wvTyreGeo(dm); this.geo.set('t' + key, tg); }
+      let rg = this.reuse345(this.geo,'r' + rkey); if (!rg) { rg = gp ? gp334WheelMesh(rig,2*ax,true) : wvRimGeo({ rig:own?rig:null, ax, sec, rb, Bw, style, ns, pcd:D.f2kit?.pcd, pavane:D.f2kit?.coupe144, ibiza:D.f2kit?.ibiza143, esker:D.f2kit?.esker137, corvid:D.f2kit?.corvid138, col: rc, xh: clamp(et - 0.01, -0.02, Bw / 2 - 0.035), hubR, nuts: D.f2kit?D.f2kit.nuts||4:style==='satory'&&(ns===10||D.halvik134||D.caspen135||D.pellam135)?5:style==='satory'||style==='monte'||style==='nme'?4:style==='evo'||style==='cp9a'||style==='brimwell'||style==='bg'||style==='s1five'?5:sh.rimIn <= 14 ? 4 : 5, N, lip: !!(D.lk && D.lk.lip) }); this.geo.set('r' + rkey, rg); }
+      const band = sh.rub && typeof TY61_RUB !== 'undefined' && TY61_RUB[sh.rub] ? TY61_RUB[sh.rub].band || '' : '', tkey = (gp?'gp334:':'') + fam + ':' + sh.dim + ':' + sd + ':' + band; let tx = this.reuse345(this.tex,tkey); if (!tx) { tx = wvTex(fam, sh.dim || '', sd < 0, band, gp); this.tex.set(tkey, tx); } // (round 64: its compound's band)
       // (its materials: its own, for its own shape and look)
       const uT = { uG: { value: new THREE.Vector4(0, 1, 0, 9) }, uW: { value: new THREE.Vector4(R0, rb, td, H) }, uS: { value: new THREE.Vector4() }, uWa: { value: new THREE.Vector4() }, uWb: { value: 0 }, uRe: { value: R0 }, uMir: { value: sd < 0 ? 1 : 0 }, uD: { value: new THREE.Vector4(0.5, 0.45, 0.4, 0) }, uGl: { value: 0 } };
       const mt = new THREE.MeshStandardMaterial({ map: tx, roughness: 0.92, metalness: 0 });
@@ -143372,18 +143557,26 @@ const WheelViz = {
         sh2.fragmentShader = sh2.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vSh;').replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(roughnessFactor, 0.1, vSh);').replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\nmetalnessFactor = mix(metalnessFactor, 1.0, vSh);'); };
       mr.customProgramCacheKey = () => 'sr86-wv-rim';
       // (a right-hand wheel the left's mirror image: its outer face out)
-      const g = new THREE.Group(); g.name = 'WheelViz' + i; g.scale.x = sd; const sp = new THREE.Group(); g.add(sp);
+      const g = new THREE.Group(); g.name = 'WheelViz' + i; g.scale.x = sd; g.position.x = w.w.position.x; const sp = new THREE.Group(); g.add(sp);
       const tm = new THREE.Mesh(tg, mt), rm = new THREE.Mesh(rg, mr); tm.castShadow = rm.castShadow = true; tm.receiveShadow = rm.receiveShadow = true; tm.frustumCulled = rm.frustumCulled = false;
       sp.add(tm); sp.add(rm); w.piv.add(g);
+      this.hold345(tg,1);this.hold345(rg,1);this.hold345(tx,1);
       W.push({ g, sp, tm, rm, uT, uR, sd, ax, sh, R0, rb, td, H, Bw, kcy: sh.clatC || 1.5e5, fl: 0, dy: 0, du: 0, dc: new THREE.Color(0.5, 0.45, 0.4), deb: false, spk: 0, chk: 0, fam });
     }
-    rig.wv = { W, P, S, w0: null };
+    this.trim345();
+    } catch(error){
+      this.detach(rig);
+      throw error;
+    }
   },
   detach(rig) {
     const V = rig && rig.wv; if (!V) return;
-    V.W.forEach((X, i) => { const w = rig.wheels[i]; if (X.g.parent) X.g.parent.remove(X.g); X.tm.material.dispose(); X.rm.material.dispose();
+    V.W.forEach((X, i) => { const w = rig.wheels[i]; if (X.g.parent) X.g.parent.remove(X.g); this.hold345(X.tm.geometry,-1);
+      this.hold345(X.rm.geometry,-1);this.hold345(X.tm.material.map,-1);
+      X.tm.material.dispose(); X.rm.material.dispose();
       if (!(rig.dv && rig.dv.lost && rig.dv.lost[i])) wheelSc(w); });
     rig.wv = null;
+    this.trim345();
   },
   // each wheel's wear across its tread, five columns (the flexible ring's own columns; the classic tyre's one wear)
   wear(tw, o) { if (!tw) { o.fill(0); return o; } const z = tw.wz;
@@ -143403,6 +143596,7 @@ const WheelViz = {
     const kt7 = wheelOf(P).kt || 230000;
     for (let i = 0; i < 4; i++) {
       const w = rig.wheels[i], X = V.W[i], wh = c.w[i], Dw = D ? D.w[i] : null, R0 = X.R0 || R00; // (round 61: each axle's own radius)
+      X.g.position.x=w.w.position.x;
       w.w.scale.setScalar(1e-3); // (the car's own wheel stays hidden)
       // (not while it is lost, or off the car in the crew's hands)
       const lost = !!(H && H.lost && H.lost[i]) || !!(Dw && Dw.off) || (rig.fixW === i && !!rig.fixOff); X.g.visible = !lost; if (lost) continue;
@@ -143481,14 +143675,46 @@ const WheelViz = {
       for (let k = 0; k < p.count; k++) if (T.getX(k) > 1.5) { const y = p.getY(k), z = p.getZ(k), r = Math.hypot(y, z), lw = Math.max(clamp(wr(T.getZ(k)), 0, 1), Bt.getY(k) < sh * 0.85 ? 1 : 0), f = (r - X.td * lw * Bt.getX(k)) / Math.max(r, 1e-4); p.setY(k, y * f); p.setZ(k, z * f); }
       for (const k of ['aT', 'aB']) g.deleteAttribute(k);
       if (X.sd < 0) { g.scale(-1, 1, 1); const ix = g.index.array, uv = g.attributes.uv; for (let k = 0; k < ix.length; k += 3) { const t = ix[k + 1]; ix[k + 1] = ix[k + 2]; ix[k + 2] = t; } for (let k = 0; k < uv.count; k++) uv.setX(k, 1 - uv.getX(k)); }
-      g.computeBoundingSphere(); return new THREE.Mesh(g, new THREE.MeshStandardMaterial({ map: X.tm.material.map, roughness: 0.92 })); }
-    const g = X.rm.geometry.clone(); g.deleteAttribute('aR'); if (X.sd < 0) { g.scale(-1, 1, 1); const ix = g.index.array; for (let k = 0; k < ix.length; k += 3) { const t = ix[k + 1]; ix[k + 1] = ix[k + 2]; ix[k + 2] = t; } }
+      g.computeBoundingSphere();
+      const map=X.tm.material.map,material=new THREE.MeshStandardMaterial({map,roughness:.92});
+      this.hold345(map,1);
+      const release=()=>{
+        material.removeEventListener('dispose',release);
+        this.hold345(map,-1);this.trim345();
+      };
+      material.addEventListener('dispose',release);
+      return new THREE.Mesh(g,material); }
+    const g=X.rm.geometry.clone(),role=g.attributes.aR,p=g.attributes.position;
+    const hit=X.uR.uRd.value,lip=X.uR.uRw.value.x;
+    if(hit.x||hit.z){
+      for(let j=0;j<p.count;j++){
+        if(role.getX(j)!==1)continue;
+        const x=p.getX(j),y=p.getY(j),z=p.getZ(j),r=Math.hypot(y,z);
+        const phi=Math.atan2(y,z)-hit.y,da=Math.atan2(Math.sin(phi),Math.cos(phi));
+        const k=smooth(.35,1,Math.abs(x)/lip);
+        const scale=1-hit.x*Math.exp(-da*da/.15)*k/Math.max(r,.0001);
+        p.setXYZ(j,x+hit.z*Math.sin(phi)*k,y*scale,z*scale);
+      }
+      g.computeVertexNormals();g.computeBoundingSphere();
+    }
+    if(!X.deb&&!X.uR.uRd.value.w){
+      const ix=g.index.array;
+      let count=0;
+      for(let j=0;j<ix.length;j+=3)if(role.getX(ix[j])<1.5){
+        ix[count++]=ix[j];ix[count++]=ix[j+1];ix[count++]=ix[j+2];
+      }
+      if(count<ix.length)g.setIndex(new THREE.BufferAttribute(ix.subarray(0,count),1));
+    }
+    g.deleteAttribute('aR');g.deleteAttribute('aSh');
+    if (X.sd < 0) { g.scale(-1, 1, 1); const ix = g.index.array; for (let k = 0; k < ix.length; k += 3) { const t = ix[k + 1]; ix[k + 1] = ix[k + 2]; ix[k + 2] = t; } }
     return new THREE.Mesh(g, skyReflMat(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.42, metalness: 0.35 })));
   },
   // the tyre come off its rim: flung off the wheel, torn and spinning, and bits of it with it
   fling(rig, i, c) {
     const X = rig.wv.W[i], w = rig.wheels[i], m = this.piece(X, true), p = new THREE.Vector3(), q = new THREE.Quaternion(); w.piv.getWorldPosition(p); w.piv.getWorldQuaternion(q);
     const ax = new THREE.Vector3(X.sd, 0, 0).applyQuaternion(q), V = c.V || [0, 0, 0], v = Math.hypot(V[0], V[2]);
+    p.addScaledVector(ax,X.g.position.x*X.sd);
+    q.multiply(X.sp.quaternion);
     Debris.add(m, p, q, new THREE.Vector3(V[0] * 0.8 + ax.x * (2 + Math.random() * 2), 1.2 + Math.random(), V[2] * 0.8 + ax.z * (2 + Math.random() * 2)), ax.clone().multiplyScalar(X.sd * v / X.R0), X.R0, true, 'tyre');
     for (let k = 0; k < 14 && Particles.pos; k++) Particles.spawn(p.x, p.y - X.R0 * 0.6, p.z, V[0] * 0.5 + (Math.random() - 0.5) * 4, 1 + Math.random() * 3, V[2] * 0.5 + (Math.random() - 0.5) * 4, this._rub || (this._rub = new THREE.Color(0.004, 0.004, 0.004)), 0.03 + Math.random() * 0.04, 1 + Math.random(), 1, 0.95);
   },
@@ -144770,8 +144996,11 @@ const CarDmg = {
     if(rig.formula&&rig.mech){
       fm64Torn(rig,rig.mech);MechParts.sync(rig,rig.mech,null);
     }
-    const WR = rig.wheelRAx?.[i>>1] || rig.wheelR || WHEEL.R, dw = rig.wv && typeof WheelViz !== 'undefined' ? WheelViz.wheelPiece(rig, i) : rig.gp334 ? gp334Loose(rig,i) : null; let geo = null; if (!dw) { geo = new THREE.CylinderGeometry(WR, WR, Math.max(0.22, WR * 0.55), 14, 1); geo.rotateZ(Math.PI / 2); }
+    const loose=rig.wv?.W[i];
+    const WR=loose?.deb?loose.rb+WV_FL:loose?.R0 || (rig.wheelRAx?.[i>>1] || rig.wheelR || WHEEL.R)*(w.sc0?.[1]||1), dw = rig.wv && typeof WheelViz !== 'undefined' ? WheelViz.wheelPiece(rig, i) : rig.gp334 ? gp334Loose(rig,i) : looseWheel345(rig,i); let geo = null; if (!dw) { geo = new THREE.CylinderGeometry(WR, WR, Math.max(0.22, WR * 0.55), 14, 1); geo.rotateZ(Math.PI / 2); }
     const mesh = dw || new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ color: 0x1a1a1a })); w.piv.updateMatrixWorld(true); w.piv.getWorldPosition(_dp); w.piv.getWorldQuaternion(_dq);
+    if(!w.beam&&w.w.position.x)_dp.add(new THREE.Vector3(w.w.position.x,0,0).applyQuaternion(_dq));
+    if(rig.wv)_dq.multiply(rig.wv.W[i].sp.quaternion);
     const s = Math.sin(car.psi), co = Math.cos(car.psi), side = i % 2 ? -1 : 1;
     // it rolls on about its axle (the car's sideways axis), at the speed the car was going
     Debris.add(mesh, _dp, _dq, new THREE.Vector3(car.u * s + car.v * co + co * side * 2, 1.5, car.u * co - car.v * s - s * side * 2), new THREE.Vector3(co, 0, -s).multiplyScalar(car.u / WR), WR, true, 'tyre');
