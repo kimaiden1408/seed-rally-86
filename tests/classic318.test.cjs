@@ -11,7 +11,8 @@ function section(start,end,include=false){
 }
 const k=new Function('THREE',[
   section('const ckArea2 =','\n'),
-  ...['kitWeb294','bore292','piBay181','shBay184','shFloor183'].map(n=>section('function '+n+'(','\n}',true)),
+  ...['caFloor187','caBay188','kitWeb294','bore292','piBay181','shBay184','shFloor183'].map(n=>section('function '+n+'(','\n}',true)),
+  section('const caArc186=', 'function caParts186('),
   section('const shArc182=', 'function shParts182('),
   section('function piStation321(', 'function piParts179('),
   section('const cv3 = {','\n};',true),
@@ -23,7 +24,7 @@ const k=new Function('THREE',[
   section('function luBay174(', '// Build 177'),
   section('const taArc175=', 'function taParts175('),
   section('function taPort177(', 'function taStrut177('),
-  'return {shFloor183,shHull182,shBay184,piHull179,piStation321,piBay181,taHull175,taStation320,taBay177,xeHull165,ckSink,xeBay168,luHull170,luHalfAxle174,luBay174,cv3}'
+  'return {caHull186,caBay188,caFloor187,shFloor183,shHull182,shBay184,piHull179,piStation321,piBay181,taHull175,taStation320,taBay177,xeHull165,ckSink,xeBay168,luHull170,luHalfAxle174,luBay174,cv3}'
 ].join('\n'))(require('../vendor/three.r128.min.js'));
 const C={hood:[1,1,1],roof:[1,1,1],base:[.7,.7,.7],white:[1,1,1],pin:[1,0,0],band:[0,1,0]};
 function scene(){
@@ -270,5 +271,63 @@ test('Shallop drilled foot supports have a continuous bore wall even between adj
     const n=p.kind.startsWith('driver')?14:63;
     assert.ok(p.end-p.start>=24*n);
     manifold([{p:body.p.slice(p.start*9,p.end*9),pn:body.pn.slice(p.start,p.end),c:body.c.slice(p.start*9,p.end*9)}]);
+  }
+});
+
+test('Carrack keeps the curved rear screen on the body and joins both wheel houses to the transmission tunnel',()=>{
+  const ctx={...scene(),a:1.18346};
+  k.caHull186(ctx);
+  const {body,glass,hoodP,rearP,D}=ctx;
+  manifold([body,glass]);
+  assert.deepEqual([...new Set(body.pn)].sort(),[0,1,2,3,4]);
+  assert.equal(glass.pn.length,D.paneId320.length);
+  for(const id of ['L','R','ws','rw']){
+    const panel=D.paneId320.flatMap((p,i)=>p===id?[glass.pn[i]]:[]);
+    assert.deepEqual([...new Set(panel)].sort(),id==='L'?[0,3]:id==='R'?[0,4]:[0]);
+  }
+  const row=u=>D.caRows.find(r=>r.u===u).pts;
+  for(const u of [0,2518])assert.equal(Math.max(...row(u).map(p=>p[0]))*2,1760);
+  assert.equal(row(1515)[18][1],1360);
+  assert.equal(row(635)[18][2],679);
+  assert.ok(row(2854)[18][2]>row(2854)[14][2]);
+  assert.equal(rearP.id,'boot');
+  assert.ok(Math.abs(hoodP.z0-hoodP.hinge.p[2])<1e-6);
+  assert.ok(Math.abs(rearP.z0-rearP.hinge.p[2])<1e-6);
+});
+
+test('Carrack closes each transmission casting and both pairs of spring and damper towers',()=>{
+  const {body}=scene(),{body:detail}=scene();
+  const E=k.caBay188(body,false);
+  k.caBay188(detail,true);
+  assert.equal(E.gb.z0,E.z1);
+  assert.equal(E.gb.z1,.306);
+  assert.ok(E.gb.along&&E.gb.y0>.19);
+  for(const [mesh,list] of [[body,['bottom end','cylinder head','upper damper mounts','gearbox','bellhousing','extension housing','boot floor']],
+      [detail,['twin carburettors','heatshield','selector','clutch release','cam cover','air filter screen','boot seams']]]){
+    const units=new Set(mesh.parts.map(q=>q.unit));
+    for(const name of list)assert.ok(units.has('ca188.'+name),name);
+    assert.ok(mesh.p.every(Number.isFinite)&&mesh.c.every(Number.isFinite));
+    assert.equal(mesh.p.length,mesh.pn.length*9);
+  }
+  for(const name of ['bellhousing','gearbox','extension housing']){
+    const p=body.parts.find(t=>t.unit==='ca188.'+name&&t.kind==='transmission');
+    assert.ok(p,name);
+    manifold([{p:body.p.slice(p.start*9,p.end*9),pn:body.pn.slice(p.start,p.end),c:body.c.slice(p.start*9,p.end*9)}]);
+  }
+  const towers=body.parts.filter(t=>t.kind==='casting'&&['ca188.boot floor','ca188.upper damper mounts'].includes(t.unit));
+  assert.equal(towers.length,8);
+  for(const p of towers)manifold([{p:body.p.slice(p.start*9,p.end*9),pn:body.pn.slice(p.start,p.end),c:body.c.slice(p.start*9,p.end*9)}]);
+});
+
+test('Carrack has closed perforated supports in both footwells',()=>{
+  const {body}=scene();
+  k.caFloor187(body,.245,{pedals:[],leverBase:[.006,.385,.132]});
+  for(const [kind,n] of [['navigator foot support',35],['driver foot support',14]]){
+    const p=body.parts.find(o=>o.kind===kind);
+    const V=body.p.slice(p.start*9,p.end*9);
+    manifold([{p:V,pn:body.pn.slice(p.start,p.end),c:body.c.slice(p.start*9,p.end*9)}]);
+    const points=new Set();
+    for(let i=0;i<V.length;i+=3)points.add(V.slice(i,i+3).map(x=>Math.round(x*1e7)).join(','));
+    assert.equal(points.size-(p.end-p.start)/2,2-2*n);
   }
 });
