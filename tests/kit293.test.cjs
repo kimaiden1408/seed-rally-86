@@ -784,3 +784,37 @@ test('Dunlin uses the forward collector, transverse four and single diagonal sil
   const len=+Math.hypot(...b.map((v,i)=>v-a[i])).toFixed(3);
   assert.deepEqual(geo.el.filter(p=>p[0]==='b'),[['b','sil',r*2,r*2,len,0]]);
 });
+
+test('Jacana locates its turbo behind the head and its offset filter above the front return',()=>{
+  const {S,d,road,stand}=parts('jacana_16t');
+  assert.equal(S.wb,2.56);
+  assert.equal(S.redline,7500);
+  assert.equal(d.restrictorMM,32);
+  assert.equal(d.gears,5);
+  assert.equal(d.cyl,4);
+  const bounds=(tag,i)=>{
+    const list=road.parts.filter(p=>p.tag===tag).flatMap(p=>road.p.slice(p.start*9,p.end*9).filter((v,j)=>j%3===i));
+    assert.ok(list.length,tag);
+    return [Math.min(...list),Math.max(...list)];
+  };
+  assert.ok(bounds('turbocharger',2)[1]<d.F-.08);
+  assert.ok(bounds('intake plenum',2)[0]>d.F+.05);
+  assert.ok(bounds('air cleaner',0)[0]>0);
+  assert.ok(bounds('air cleaner',2)[1]>d.F+.5);
+  assert.ok(bounds('power steering',0)[1]<-.26);
+  assert.ok(bounds('expansion tank',0)[0]>.34);
+  for(const tag of ['wastegate','fuel rail','high pressure pump','pop off duct','axle disconnect','brace','engine loom']){
+    assert.ok(stand.parts.some(p=>p.tag===tag),tag);
+  }
+  for(const mesh of [road,stand])assert.ok(mesh.p.every(Number.isFinite));
+});
+
+test('Jacana gravel arm eye centres follow the V2 Evo dimensions',()=>{
+  const {d}=parts('jacana_16t');
+  for(const [i,[x,h,a,b]] of d.cfg.struts.entries()){
+    const z=i?0:.014,mm=t=>1000*Math.hypot(.8-.118-x,.31-.14-h,t-z);
+    const [camber,caster]=i?[510.1,488.3]:[376.1,395.4];
+    assert.ok(Math.abs(mm(a)-camber)<.05);
+    assert.ok(Math.abs(mm(b)-caster)<.05);
+  }
+});
