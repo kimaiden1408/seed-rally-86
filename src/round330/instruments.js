@@ -1,0 +1,39 @@
+()=>{
+ const out=[],S=G.spec=carById('caisson_6x6'),err=(n,r)=>{throw Error(n+' '+r)};
+ const a=v=>Math.PI*.75-clamp(v,0,1)*Math.PI*1.5;
+ for(const level of ['high','vlow'])for(const night of [false,true]){
+   Gfx.level=level;
+   const m=buildCarMesh(S,false,night),R=m.crewRig.R;
+   const q={...m,crewRig:null,display:null},angles=()=>{
+     const {tach,boost,air}=m.I;
+     return [tach,boost,air].map(v=>v.rotation.z)
+   };
+   const of=r=>Number((r*180/Math.PI).toFixed(2));
+   for(let i=0;i<=10;i++){
+     const f=i/10,rpm=3000*f,speed=120*f,p=9*f;
+     m.sync({rpm,speed});
+     let [tach,road]=angles();
+     if(Math.abs(tach-a(f))>1e-5||Math.abs(road-a(f))>1e-5)err('sync',[rpm,tach,road]);
+     m.sync({rpm:0,speed:0});
+     animateInterior(q,{u:speed/3.6,rpm,air:{p}},S,.5,false,false,10);
+     const [actual,v,air]=angles();
+     const errors=[Math.abs(actual-a(f)),Math.abs(v-a(f)),Math.abs(air-a(p*.10197))];
+     if(errors.some(n=>!Number.isFinite(n)||n>1e-5))err('angles',[rpm,speed,p,...errors]);
+     let high=-1,ax=0;
+     for(const [k,pd] of R.pedals.entries()){
+       const ang=f*pd.angle;
+       const an=ankle110(pd,ang,pd.pad[0]);
+       ax=Math.max(ax,an[2]);
+       for(const d of [-1,1])for(const t of [-.021,.001]){
+         const v=cv3.madd(cv3.madd(pd.pad,pd.Y,d*(k===2?.071:.04)),pd.N,t);
+         const z=cv3.add(pd.hinge,cv3.rot(cv3.sub(v,pd.hinge),[1,0,0],ang))[2];
+         high=Math.max(high,z)
+       }
+     }
+     if(high>=2.034)err('board contact',[f,high]);
+     out.push([level,night?'night':'day',rpm.toFixed(0),speed.toFixed(0),p.toFixed(1),...([tach,actual,v,air].map(of)),(2034-high*1000).toFixed(2),(ax*1000).toFixed(1)]);
+   }
+   dropCarMesh(m)
+ }
+ return out
+}
