@@ -13,6 +13,7 @@ const k=new Function('THREE',[
   section('const ckArea2 =','\n'),
   ...['yaFloor209','yaDrive209','yaBay209','glFloor205','glJoin205','glDrive205','glBay205','mechanicalTools209','keFloor200','keDrive200','keBay200','baBay196','baDrive196','baFloor196','baRest325','worksMark303','feBay192','fePartition190','caFloor187','caBay188','kitWeb294','bore292','piBay181','shBay184','shFloor183'].map(n=>section('function '+n+'(','\n}',true)),
   'const clamp=(x,a,b)=>Math.max(a,Math.min(x,b));',
+  section('const poHood211=', 'function poParts211('),
   section('const yaBonnet207=', 'function yaParts207('),
   section('const glHood203=', 'function glParts203('),
   section('const keArch198=', 'function keParts198('),
@@ -30,7 +31,7 @@ const k=new Function('THREE',[
   section('function luBay174(', '// Build 177'),
   section('const taArc175=', 'function taParts175('),
   section('function taPort177(', 'function taStrut177('),
-  'return {yaHull207,yaDrive209,yaBay209,glHull203,glDrive205,glBay205,keHull198,keDrive200,keBay200,baHull194,baBay196,baDrive196,baRest325,feHull190,fePartition190,feBay192,caHull186,caBay188,caFloor187,shFloor183,shHull182,shBay184,piHull179,piStation321,piBay181,taHull175,taStation320,taBay177,xeHull165,ckSink,xeBay168,luHull170,luHalfAxle174,luBay174,cv3}'
+  'return {poHull211,poBay213,poDrive213,yaHull207,yaDrive209,yaBay209,glHull203,glDrive205,glBay205,keHull198,keDrive200,keBay200,baHull194,baBay196,baDrive196,baRest325,feHull190,fePartition190,feBay192,caHull186,caBay188,caFloor187,shFloor183,shHull182,shBay184,piHull179,piStation321,piBay181,taHull175,taStation320,taBay177,xeHull165,ckSink,xeBay168,luHull170,luHalfAxle174,luBay174,cv3}'
 ].join('\n'))(require('../vendor/three.r128.min.js'));
 const C={hood:[1,1,1],roof:[1,1,1],base:[.7,.7,.7],white:[1,1,1],pin:[1,0,0],band:[0,1,0]};
 function scene(){
@@ -595,6 +596,57 @@ test('Yawl separates the slanted turbo engine, primary case, gearbox, spare and 
     assert.equal(mesh.p.length,mesh.pn.length*9);
   }
   const hoops=body.parts.filter(t=>t.kind==='turned'&&t.unit==='ya209.spare wheel');
+  assert.equal(hoops.length,3);
+  for(const p of hoops)manifold([{p:body.p.slice(p.start*9,p.end*9),pn:body.pn.slice(p.start,p.end),c:body.c.slice(p.start*9,p.end*9)}]);
+});
+
+test('Polacca keeps the screen in the rear frame, separate from the boot and spring pockets',()=>{
+  const ctx={...scene(),a:.8854};
+  ctx.D.po213=true;
+  ctx.body.panelOf=()=>2;
+  k.poHull211(ctx);
+  const {body,glass,hoodP,rearP,D}=ctx;
+  manifold([body,glass]);
+  assert.deepEqual([...new Set(body.pn)].sort(),[0,1,2,3,4]);
+  assert.equal(glass.pn.length,D.paneId320.length);
+  for(const id of ['L','R','ws','rw']){
+    const panel=D.paneId320.flatMap((p,i)=>p===id?[glass.pn[i]]:[]);
+    assert.deepEqual([...new Set(panel)].sort(),id==='L'?[0,3]:id==='R'?[0,4]:[0]);
+  }
+
+  const row=u=>D.poRows.find(r=>r.u===u);
+  assert.equal(glass.pn.length,1120);
+  for(const [u,w] of [[0,1685],[2330,1670]])assert.equal(Math.max(...row(u).pts.map(p=>p[0]))*2,w);
+  assert.equal(Math.max(...D.poRows.flatMap(r=>(r.roof||[]).map(p=>p[1]))),1300);
+  assert.equal(row(690).screen[0].at(-1)[2],461);
+  assert.equal(row(2315).screen[0].at(-1)[2],2311);
+  assert.equal(rearP.id,'boot');
+  assert.ok(Math.abs(rearP.z0-rearP.hinge.p[2])<1e-6);
+  assert.ok(hoodP.hinge.p[2]<hoodP.latch[2]);
+  assert.ok(body.p.some((x,i)=>i%3===0&&Math.abs(x-.267)<1e-5&&body.p[i+1]>.65&&Math.abs(body.p[i+2]-ctx.a)<1e-5));
+  for(let i=0;i<body.pn.length;i++)if(body.pn[i]===2)assert.ok(body.p[i*9+1]>=.69);
+});
+
+test('Polacca separates the inclined narrow four, transaxle, spare, mounts and filler',()=>{
+  const {body}=scene(),{body:detail}=scene();
+  const out={front:[],rear:[]},prims=[];
+  const E=k.poBay213(body,false,out,[[-.445,.255,-2.303]]);
+  k.poBay213(detail,true);
+  k.poDrive213(out,prims);
+  assert.equal(E.ex.length,4);
+  assert.equal(E.inclination,45);
+  assert.equal(out.exhaust.ends.length,1);
+  assert.equal(out.exhaust.runs.length,18);
+  assert.equal(out.drive.f.z,.8854);
+  assert.ok(!out.drive.r&&E.gb.along&&E.clutch[2]>out.drive.f.z&&E.gb.z1<out.drive.f.z);
+  for(const [mesh,list] of [[body,['boot floor','tank','spare wheel','fuel cell','rear towers','filler','five speed gearbox','rear mounts','clutch housing','front differential','sump guard']],
+      [detail,['selector','battery','inner wings','radiator','brake servo','cam cover','front carrier']]]){
+    const units=new Set(mesh.parts.map(q=>q.unit));
+    for(const name of list)assert.ok(units.has('po213.'+name),name);
+    assert.ok(mesh.p.every(Number.isFinite)&&mesh.c.every(Number.isFinite));
+    assert.equal(mesh.p.length,mesh.pn.length*9);
+  }
+  const hoops=body.parts.filter(t=>t.kind==='turned'&&t.unit==='po213.spare wheel');
   assert.equal(hoops.length,3);
   for(const p of hoops)manifold([{p:body.p.slice(p.start*9,p.end*9),pn:body.pn.slice(p.start,p.end),c:body.c.slice(p.start*9,p.end*9)}]);
 });

@@ -5,7 +5,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 // Keep earlier rounds intact. Include later technical measurements
 // and the competition roof heights from the model studies.
-const supplement = {...require('../src/round318/technical.json'),...require('../src/round321/technical.json'),...require('../src/round322/technical.json'),...require('../src/round328/technical.json')};
+const supplement = {...require('../src/round318/technical.json'),...require('../src/round321/technical.json'),...require('../src/round322/technical.json'),...require('../src/round328/technical.json'),...require('../src/round329/technical.json')};
 const specs = require('../src/round214/specs.json').map(s=>({...s,...supplement[s.id]}));
 const core = file => fs.readFileSync(path.join(__dirname, '..', file),'utf8').split('<script id="sr86core">')[1].split('</script>')[0];
 const code = core('index.html');
