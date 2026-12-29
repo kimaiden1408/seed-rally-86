@@ -1,11 +1,12 @@
-# Seed Rally 86 · Build 333
+# Seed Rally 86 · Build 334
 
-[Latest progress](https://github.com/kimaiden1408/seed-rally-86/tree/models/progress) · [Current round](src/round333/README.md) · [Build 333 Solo](src/round333/Seed-Rally-86-333-Fleet-Solo.html)
+[Latest progress](https://github.com/kimaiden1408/seed-rally-86/tree/models/progress) · [Current round](src/round334/README.md) · [Build 334 Solo](src/round334/Seed-Rally-86-334-Fleet-Solo.html)
 
 Open the downloaded HTML file in a browser to play that round. The [public game](https://kimaiden1408.github.io/seed-rally-86/) follows a separate release schedule.
 
 | Build | What changed | Review | Play offline |
 |---|---|---|---|
+| [334 · Ballista V10](src/round334/README.md) | 1996 body and wings, single-seat cockpit, exposed V10, moving suspension and 22 breakaway assemblies | [Compare views](src/round334/study.html) | [Solo](src/round334/Seed-Rally-86-334-Fleet-Solo.html) |
 | [333 · Limber 4x4](src/round333/README.md) | Photo-matched two-door high roof, offset access hatch, staggered tread and four seats | [Compare views](src/round333/study.html) | [Solo](src/round333/Seed-Rally-86-333-Fleet-Solo.html) |
 | [332 · Palanquin 25D](src/round332/README.md) | Standard-roof ambulance with sliding side doors, independent cot frame, turbo diesel and leaf-sprung rear axle | [Compare views](src/round332/study.html) | [Solo](src/round332/Seed-Rally-86-332-Fleet-Solo.html) |
 | [331 · Limber 4x4](src/round331/README.md) | Four-door workshop truck with tilting nose, twin rear doors, diesel V6 and portal axles | [Compare views](src/round331/study.html) | [Solo](src/round331/Seed-Rally-86-331-Fleet-Solo.html) |
