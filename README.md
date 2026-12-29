@@ -1,11 +1,12 @@
-# Seed Rally 86 · Build 327
+# Seed Rally 86 · Build 328
 
-[Latest progress](https://github.com/kimaiden1408/seed-rally-86/tree/models/progress) · [Current round](src/round327/README.md) · [Build 327 Solo](src/round327/Seed-Rally-86-327-Fleet-Solo.html)
+[Latest progress](https://github.com/kimaiden1408/seed-rally-86/tree/models/progress) · [Current round](src/round328/README.md) · [Build 328 Solo](src/round328/Seed-Rally-86-328-Fleet-Solo.html)
 
 Open the downloaded HTML file in a browser to play that round. The [public game](https://kimaiden1408.github.io/seed-rally-86/) follows a separate release schedule.
 
 | Build | What changed | Review | Play offline |
 |---|---|---|---|
+| [328 · Yawl 20T](src/round328/README.md) | Curved three-door glass, front-opening clamshell, inclined turbo four and underslung transmission | [Compare views](src/round328/study.html) | [Solo](src/round328/Seed-Rally-86-328-Fleet-Solo.html) |
 | [327 · Galliot V8](src/round327/README.md) | Long-wheelbase hardtop, bowed screens, single door mirror and four-speed V8 automatic | [Compare views](src/round327/study.html) | [Solo](src/round327/Seed-Rally-86-327-Fleet-Solo.html) |
 | [326 · Ketch 30](src/round326/README.md) | Rear-engined Group 4 coupe with curved screens, separate luggage and engine lids and a front-mounted oil cooler | [Compare views](src/round326/study.html) | [Solo](src/round326/Seed-Rally-86-326-Fleet-Solo.html) |
 | [325 · Barque 21T](src/round325/README.md) | Group 4 long-wheelbase coupe with raked rear glass, a turbo five, a central differential and separate axle carriers | [Compare views](src/round325/study.html) | [Solo](src/round325/Seed-Rally-86-325-Fleet-Solo.html) |
