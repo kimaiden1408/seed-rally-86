@@ -16,14 +16,14 @@ const kit=new Function([
 ].join('\n'))();
 const id='limber_4x4',S=kit.CARS_SP.find(c=>c.id===id),D=kit.SP_CARS[id];
 
-test('Limber long chassis, cabin and workshop share the axle and wheel datums',()=>{
+test('Limber long chassis, integrated body and cab share the axle and wheel datums',()=>{
   assert.equal(S.litres,2.959);
   assert.equal(S.gears.length,8);
   assert.equal(S.wb,3.925);
   assert.deepEqual(S.track,D.track);
-  assert.ok(D.hullBox.zf-D.hullBox.zr<=6&&S.width<=2.204);
-  assert.equal(D.shut.length,4);
-  assert.equal(D.windows.length,4);
+  assert.ok(Math.abs(D.hullBox.zf-D.hullBox.zr-S.len)<1e-6&&S.width<=2.204);
+  assert.equal(D.shut.length,2);
+  assert.equal(D.windows.length,1);
   assert.equal(D.wipers.x.length,3);
   assert.ok(D.ribs.every((r,i)=>!i||r.z<D.ribs[i-1].z));
   assert.deepEqual(S.brakeKind,['disc','disc']);
@@ -43,13 +43,13 @@ test('Limber pointers follow their own dial limits, including fuel on the right'
   }
 });
 
-test('Limber and door spare have a closed casing with a separate hub and rim',()=>{
+test('Limber tyres are closed at both detail settings with separate hubs and rims',()=>{
   const R=S.wheel.R,r=D.rimR,h=D.tyreHalf[1];
   const C={rim:[.1,.2,.1],rubber:[.01,.01,.01]};
-  for(const side of [1,-1])for(const spare of [false,true]){
-    const b=kit.ckSink('wheel'),p=(x,y,a)=>spare?[Math.cos(a)*y,Math.sin(a)*y,-x]:[side*x,R+y*Math.sin(a),y*Math.cos(a)];
-    b.begin('tyre',spare?q=>p(0,.341,Math.atan2(q[1],q[0])):kit.truckBand330(p),true);
-    kit.utilityTyre331(b,p,R,r,h,32,C);
+  for(const side of [1,-1])for(const fine of [false,true]){
+    const b=kit.ckSink('wheel'),p=(x,y,a)=>[side*x,R+y*Math.sin(a),y*Math.cos(a)];
+    b.begin('tyre',kit.truckBand330(p),true);
+    kit.utilityTyre331(b,p,R,r,h,32,C,fine);
     b.end();
     const edges=new Map(),key=i=>b.p.slice(i,i+3).map(x=>Math.round(1e6*x)).join('/');
     let volume=0;
@@ -62,10 +62,10 @@ test('Limber and door spare have a closed casing with a separate hub and rim',()
       }
     }
     assert.ok(volume>0);
-    assert.equal(edges.size,864);
+    assert.equal(edges.size,fine?2016:1056);
     assert.ok([...edges.values()].every(([n,sum])=>n===2&&sum===0));
     b.begin('rim',q=>[q[0]-side,q[1],q[2]],false);
-    kit.utilityRim331(b,p,r,C,32,!spare);
+    kit.utilityRim331(b,p,r,C,32,fine);
     b.end();
     assert.ok(b.p.every(Number.isFinite));
     assert.ok(b.parts[1].end>b.parts[1].start);
