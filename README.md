@@ -1,11 +1,12 @@
-# Seed Rally 86 · Build 336
+# Seed Rally 86 · Build 337
 
-[Latest progress](https://github.com/kimaiden1408/seed-rally-86/tree/models/progress) · [Current round](src/round336/README.md) · [Build 336 Solo](src/round336/Seed-Rally-86-336-Fleet-Solo.html)
+[Latest progress](https://github.com/kimaiden1408/seed-rally-86/tree/models/progress) · [Current round](src/round337/README.md) · [Build 337 Solo](src/round337/Seed-Rally-86-337-Fleet-Solo.html)
 
 Open the downloaded HTML file in a browser to play that round. The [public game](https://kimaiden1408.github.io/seed-rally-86/) follows a separate release schedule.
 
 | Build | What changed | Review | Play offline |
 |---|---|---|---|
+| [337 · Petrel M4](src/round337/README.md) | Six camera comparisons, a hinged rear shell, a new front lighting assembly and a transverse engine behind the seats. | [Compare views](src/round337/study.html) | [Solo](src/round337/Seed-Rally-86-337-Fleet-Solo.html) |
 | [336 · Vespera SC](src/round336/README.md) | Twin clamshells, dished alloys, a raised intake and a visible selector case with twin tailpipes | [Compare views](src/round336/study.html) | [Solo](src/round336/Seed-Rally-86-336-Fleet-Solo.html) |
 | [335 · Ardent 5T](src/round335/README.md) | Short-wheelbase coupe, independent lamp rack, opening rear fan cover and canted five | [Compare views](src/round335/study.html) | [Solo](src/round335/Seed-Rally-86-335-Fleet-Solo.html) |
 | [334 · Ballista V10](src/round334/README.md) | 1996 body and wings, single-seat cockpit, exposed V10, moving suspension and 22 breakaway assemblies | [Compare views](src/round334/study.html) | [Solo](src/round334/Seed-Rally-86-334-Fleet-Solo.html) |
