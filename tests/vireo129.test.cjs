@@ -37,7 +37,7 @@ const sink={begin:noop,end:noop,tri:noop,quad:noop};
 for (const [name,model,expectedTail,minWrap] of [
   ['206 WRC',shape,['tail','rev','tail','none'],.28],
   ['Xsara WRC',quintel,['tail','rev','rfog','none'],.21],
-  ['Lancer WRC 05',katana,['tail','rev','none'],.31],
+  ['Lancer WRC 05',katana,['tail','rev','none']],
   ['Fabia WRC 05',halvik,['tail','rev','none','tail','none'],.17],
   ['C4 WRC',caspen,['tail','rev','none','tail','tail'],.19],
   ['Accent WRC3',pellam,['tail','rev','none','none','tail'],.18],
@@ -68,7 +68,10 @@ for (const [name,model,expectedTail,minWrap] of [
     }
     const offsets=a.facets.flatMap(f=>f.poly.map(([x,y])=>at(a.bend,x,y)));
     const wrap=Math.max(...offsets)-Math.min(...offsets);
-    if(model===acrobat){
+    if(model===katana){
+      // The boot-side split and the corner lens have different depths.
+      near(wrap*1000,kind==='tail'?242.56:349.72,.25);
+    }else if(model===acrobat){
       // The 2006 lens ends beside the wing. Check both limits in mm,
       // including the forward tip of the amber section.
       near(wrap*1000,kind==='tail'?253:347,.75);

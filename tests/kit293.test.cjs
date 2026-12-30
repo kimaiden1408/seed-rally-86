@@ -15,6 +15,7 @@ const k=new Function([
   ...['ckSub','ckCross','ckDot'].map(n=>section('const '+n+' =',';',true)),
   ...['ckFace106','ckRot','ckBox','ckCyl','baySides106','ckSink','flowPart111','transmission110'].map(n=>section('function '+n+'(','\n}',true)),
   section('function sweep111(','function transmission110('),
+  section('function wrcStrip130(','\n}',true),
   section('function worldFrames301(','function bgStation287('),
   'function ex43Geo(){return null}',
   'return {worldPipe301,kitLinks293,kitBeam296,kitBridge296,kitStation293,worldStation301,worldFrames301,kitLayout293,ckSink,cast110,kitFrames293,transmission110,exhaust111,flowPart111}'
@@ -470,6 +471,22 @@ test('Katana 4T uses the 2005 shell, hydraulic shift valves, five-speed cluster 
   assert.equal(S.asphalt.final,48/12);
   assert.equal(d.E.gb.along,false);
   assert.ok(d.cfg.paddle306);
+  const cell=road.parts.find(p=>p.tag==='fuel cell'&&p.kind==='tank casing');
+  assert.ok(cell);
+  // The spare lies flat, 419 mm aft of the rear axle. Test the closest
+  // point on each tank edge, including chords between curved sections.
+  const offset=i=>[road.p[i],road.p[i+2]-d.R+.419];
+  let left=0,right=0;
+  for(let i=cell.start*9;i<cell.end*9;i+=9){
+    for(let j=0;j<3;j++){
+      const [x,z]=offset(i+j*3),[u,v]=offset(i+((j+1)%3)*3);
+      const dx=u-x,dz=v-z;
+      const t=Math.min(1,Math.max(0,-(x*dx+z*dz)/(dx*dx+dz*dz||1)));
+      assert.ok(Math.hypot(x+t*dx,z+t*dz)>.32);
+      if(z<.12&&Math.abs(x)<.35)x<0?left++:right++;
+    }
+  }
+  assert.ok(left>0&&left===right);
   assert.deepEqual(S.track,[1.58,1.58]);
   assert.equal(d.E.gb.x1,d.input+d.cfg.transBox);
   const [t,u]=d.cfg.transfer,[b,c]=d.cfg.bevel;
