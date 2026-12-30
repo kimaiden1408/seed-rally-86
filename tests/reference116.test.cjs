@@ -434,11 +434,11 @@ test('Ronin scuttle, roof and hatch glass meet both rails with a continuous crow
       if(i)assert.ok(point(rows[i-1],j/9)[2]>p[2]);
     }
   }
-  assert.ok(point(rows[0],0)[2]-rows[0][0]>.1);
-  for(const z of d.hatchGlass){
-    const r=rows.find(q=>q[0]===z);
-    assert.ok(point(r,0)[2]<z-.03);
-  }
+  // At the scuttle and both hatch rails, measure at the spine
+  // relative to the outboard seals in the same cross-section.
+  const bow=row=>Math.round(1000*(point(row,0)[2]-row[0]));
+  assert.equal(bow(rows[0]),45);
+  assert.deepEqual(d.hatchGlass.map(z=>bow(rows.find(q=>q[0]===z))),[-13,-30]);
 });
 
 test('Ronin side panes stay below the curved rail and clear the sloping B-pillar',()=>{
