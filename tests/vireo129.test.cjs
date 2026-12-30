@@ -10,7 +10,7 @@ function block(a,b){
   return html.slice(i,j);
 }
 // Exercise the shipped lamp builder without rendering or loading Three.
-const {lens,shape,quintel,brenik,acrobat,katana,halvik,caspen,pellam,at}=new Function([
+const {lens,shape,quintel,brenik,acrobat,katana,halvik,caspen,pellam,at,f2Cells}=new Function([
   block('function clipConvex(', 'const LAMP_K ='),
   block('function f2BendAt(', 'function f2BendShift('),
   block('function f2Offset(', 'function f2LensAxes('),
@@ -23,7 +23,7 @@ const {lens,shape,quintel,brenik,acrobat,katana,halvik,caspen,pellam,at}=new Fun
   block('const C4_135 =','function caspenHatch135('),
   block('const ACCENT135 =','function pellamWing135('),
   block('const IMPREZA132 =','function acrobatBumpers132('),
-  'return {lens:wrcLens130,shape:VIREO129,quintel:XSARA130,brenik:FOCUS131,acrobat:IMPREZA132,katana:LANCER133,halvik:FABIA134,caspen:C4_135,pellam:ACCENT135,at:f2BendAt}'
+  'return {lens:wrcLens130,shape:VIREO129,quintel:XSARA130,brenik:FOCUS131,acrobat:IMPREZA132,katana:LANCER133,halvik:FABIA134,caspen:C4_135,pellam:ACCENT135,at:f2BendAt,f2Cells}'
 ].join('\n'))();
 function area(q){
   return .5*Math.abs(q.reduce((sum,[x,y],i)=>{
@@ -96,15 +96,37 @@ test('Xsara 01/01 WR clear aperture areas from the rendered station tables',()=>
 
 test('Focus WRC 00 keeps its running lights above the bumper and beside the backlight',()=>{
   const {head,tail}=brenik,limits=(outline,k)=>[Math.min(...outline.map(p=>p[k])),Math.max(...outline.map(p=>p[k]))];
-  assert.deepEqual(limits(tail.edge,1),[970,1324]);
+  assert.deepEqual(limits(tail.edge,1),[991,1313]);
   assert.deepEqual(limits(head.edge,0),[365,763]);
   assert.ok(tail.edge.every(([x,y])=>x>485 && y>head.ys.at(-1)));
-  assert.ok(tail.edge.find(p=>p[1]===1324)[0]<tail.edge.find(p=>p[1]===970)[0]);
+  assert.ok(tail.edge.find(p=>p[1]===1313)[0]<tail.edge.find(p=>p[1]===991)[0]);
   const profile=brenik.mouth;
   for(let j=1;j<profile.length;j++){
     const [x,z,b,t]=profile[j];
     assert.ok(x>profile[j-1][0]&&z<profile[j-1][1]&&t>b);
   }
+});
+
+function verifyBacking(model,rear) {
+  const lamps=[],back=[];
+  const body={...sink,tri:(a,b,c)=>back.push([a,b,c])};
+  lens({axles:[[1.086],[-1.382]],mir,headF:[],occupyF:noop,occupyR:noop,body,
+    addLamp:(id,p,n,r,w,h,opts)=>lamps.push({id,p,n,...opts})},rear,model);
+  const cover=[];
+  for(const {facets,bend,p,n} of lamps){
+    for(const facet of facets)for(const poly of f2Cells(facet.poly,bend)){
+      const v=poly.map(([u,v])=>[p[0]+u,p[1]+v,p[2]+n[2]*(at(bend,u,v)-.0028)]);
+      for(let i=2;i<v.length;i++)cover.push([v[0],v[i-1],v[i]]);
+    }
+  }
+  // Reversing the winding for the back or the opposite side must leave
+  // the diagonal of each non-planar cell unchanged.
+  const key=t=>t.map(p=>p.map(x=>Math.round(x*1e7)).join(',')).sort().join('/');
+  assert.ok(back.length>50);
+  assert.deepEqual(back.map(key).sort(),cover.map(key).sort());
+}
+for(const rear of [false,true])test('Brenik '+(rear?'rear':'front')+' lamp backing follows every optical triangle',()=>{
+  verifyBacking(brenik,rear);
 });
 
 test('Brenik column shift moves the vertical grip fore and aft, then returns to its rest pose',()=>{
@@ -767,5 +789,21 @@ test('Rhodon KX carries the inside red lens up the angled rear hatch seam',()=>{
     assert.deepEqual(fixed.cells[reverse.index],['rev','rev']);
     assert.deepEqual(fixed.cells[turn.index],['tamb','none']);
     assert.deepEqual(fixed.cells[outside.index],['tred','tail']);
+  }
+});
+
+test('Setback preserves the steering-column pivot and clamps only tunnel levers',()=>{
+  const move=new Function('CP','setback362','xd','lvB','lvT','HB',
+    block('      if(setback362){','      const kitBox362='));
+  for(const columnShift of [true,false]){
+    const b=[.282,.876,.4582],t=[.072,.937,.3852];
+    const hb={base:[.035,.419,.0122],top:[.035,.704,.0472]};
+    move({columnShift},.123,.3,b,t,hb);
+    near(b[0],columnShift?.282:.091);
+    near(b[0]-t[0],columnShift?.21:.019);
+    near(b[2],columnShift?.3352:.37948);
+    near(b[2]-t[2],.073);
+    near(hb.base[2],-.1108);
+    near(hb.top[2],-.0758);
   }
 });

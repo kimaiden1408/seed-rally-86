@@ -1082,7 +1082,9 @@ function prepare({level,night,images,render,groupB,groupA,wrc,detail,damage,body
             const lip=extent('roof lip',0),depth=extent('roof lip',2);
             const circuits=['head','main','fog','aux','tail','stop','rev','rfog'].map(n);
             const tails=lamps.filter(l=>l.kind==='tail'&&l.facets);
-            if(lip!==1174||depth<254||depth>291||mouth[0]!==880||mouth[1]!==203||
+            if(lip!==1046||depth!==438||mouth[0]!==856||mouth[1]!==203||
+                count('wing duct')!==4||count('scoop')!==1||count('lamp retainer')!==(night?4:0)||
+                (level==='high'&&count('louvre')!==10)||
                 count('roof lip')!==1||count('wing upright')!==0||count('extractor')!==2||
                 count('brake duct')!==2||count('door pull')!==2||count('lamp pod')!==(night?2:0))
               throw Error(id+' WRC 00 bumper, spoiler or fittings '+[lip,depth,...mouth]);
