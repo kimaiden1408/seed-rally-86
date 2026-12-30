@@ -216,11 +216,15 @@ for(const [id,kit] of Object.entries(kits))for(const kind of ['head','tail']){
       addLamp:(id,p,n,r,w,h,opts)=>lamps.push({id,p,n,...opts})};
     const spec=fold(context,rear,kit[kind]);
     lens(context,rear,{[kind]:spec});
-    assert.equal(lamps.length,2);
-    const [a,b]=lamps;
-    near(a.p[0],-b.p[0]);
-    near(a.p[2],b.p[2]);
-    for(const l of lamps){
+    assert.equal(lamps.length,spec.gate358?4:2);
+    if(spec.gate358)for(const side of [0,1]){
+      const both=[...lamps[side].facets,...lamps[side+2].facets];
+      near(both.reduce((sum,q)=>sum+area(q.poly)*1e6,0),area(spec.edge));
+    }
+    for(const [i,l] of lamps.entries()){
+      const a=lamps[i-i%2],b=lamps[i-i%2+1];
+      near(a.p[0],-b.p[0]);
+      near(a.p[2],b.p[2]);
       assert.deepEqual(l.cells.map(q=>q[1]),rear?['tail','rev','none','tail']:['main','head','none']);
       if(spec.circles){
         // The gap between the two lenses is part of the dark carrier.
@@ -256,7 +260,7 @@ for(const [id,kit] of Object.entries(kits))for(const kind of ['head','tail']){
             return (p-u)*(y-v)-(q-v)*(x-u)>0;
           }));
         }
-      }else near(l.facets.reduce((sum,q)=>sum+area(q.poly)*1e6,0),area(spec.edge));
+      }else if(!spec.gate358)near(l.facets.reduce((sum,q)=>sum+area(q.poly)*1e6,0),area(spec.edge));
       for(const {poly,uv} of l.facets){
         assert.ok(area(poly)>0);
         for(const [x,y] of poly){
@@ -639,7 +643,7 @@ test('Torvo 20 keeps the Maxi fascia, wheel openings and hatch wing',()=>{
   assert.deepEqual(pipe,[-899,161,0,39]);
   near(landmarks.peak[1],1.345);
   assert.ok(door[0][0]>shape.arch.r&&handle[0]<shape.xB);
-  for(const [lamp,inner,width,height] of [[head,469,321,132],[tail,373,433,176]]){
+  for(const [lamp,inner,width,height] of [[head,454,327,132],[tail,370,433,169]]){
     const xs=lamp.edge.map(p=>p[0]),ys=lamp.edge.map(p=>p[1]);
     assert.equal(Math.min(...xs),inner);
     assert.equal(Math.max(...xs)-inner,width);
@@ -658,17 +662,25 @@ test('Torvo 20 rear lens splits at the hatch and places clear and amber below th
   const lamps=[];
   lens({axles:[[1.2625],[-1.2625]],mir,headF:[],occupyF:noop,occupyR:noop,body:sink,
     addLamp:(id,p,n,r,w,h,opts)=>lamps.push({p,...opts})},true,{tail:spec});
-  assert.equal(lamps.length,2);
-  for(const l of lamps){
-    const [hatch,reverse,indicator,outer]=l.facets;
+  assert.equal(lamps.length,4);
+  for(const side of [0,1]){
+    const gate=lamps[side],l=lamps[side+2];
+    const [hatch]=gate.facets,[reverse,indicator,outer]=l.facets;
+    assert.equal(gate.facets.length,1);
+    assert.equal(l.facets.length,3);
+    assert.equal(Math.sign(gate.p[0]),Math.sign(l.p[0]));
     const X=p=>Math.abs(l.p[0]+p[0]),Y=p=>l.p[1]+p[1];
-    near(Math.max(...hatch.poly.map(X)),.527);
+    near(Math.max(...hatch.poly.map(p=>Math.abs(gate.p[0]+p[0]))),.527);
     near(Math.min(...reverse.poly.map(X)),.527);
-    near(Math.max(...reverse.poly.map(X)),.674);
-    near(Math.min(...indicator.poly.map(X)),.674);
-    near(Math.min(...outer.poly.map(Y)),.757);
-    for(const cell of [reverse,indicator])near(Math.max(...cell.poly.map(Y)),.757);
-    assert.deepEqual(l.cells[hatch.index],['tround','tail']);
+    near(Math.max(...reverse.poly.map(X)),.665);
+    near(Math.min(...indicator.poly.map(X)),.665);
+    near(Math.min(...outer.poly.map(Y)),.744);
+    for(const cell of [reverse,indicator])near(Math.max(...cell.poly.map(Y)),.744);
+    for(const y of [.685,.744,.849]){
+      const d=a=>a.p[2]-at(a.bend,Math.sign(a.p[0])*.527-a.p[0],y-a.p[1]);
+      near(d(l),d(gate));
+    }
+    assert.deepEqual(gate.cells[hatch.index],['tround','tail']);
     assert.deepEqual(l.cells[outer.index],['tred','tail']);
   }
 });

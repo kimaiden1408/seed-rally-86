@@ -1,11 +1,12 @@
-# Seed Rally 86 · Build 357
+# Seed Rally 86 · Build 358
 
-[Latest progress](https://github.com/kimaiden1408/seed-rally-86/tree/models/progress) · [Current round](src/round357/README.md) · [Build 357 Solo](src/round357/Seed-Rally-86-357-Fleet-Solo.html)
+[Latest progress](https://github.com/kimaiden1408/seed-rally-86/tree/models/progress) · [Current round](src/round358/README.md) · [Build 358 Solo](src/round358/Seed-Rally-86-358-Fleet-Solo.html)
 
 Open the downloaded HTML file in a browser to play that round. The [public game](https://kimaiden1408.github.io/seed-rally-86/) follows a separate release schedule.
 
 | Build | What changed | Review | Play offline |
 |---|---|---|---|
+| [358 · Torvo 20](src/round358/README.md) | Revised three-door shell, split hatch lamps, opening panels and suspension. | [Compare views](src/round358/study.html) | [Solo](src/round358/Seed-Rally-86-358-Fleet-Solo.html) |
 | [357 · Pavane 2S](src/round357/README.md) | Swept glass, curved lamp pockets, liftback, reshaped wheel housings and an updated two-seat cockpit. | [Compare views](src/round357/study.html) | [Solo](src/round357/Seed-Rally-86-357-Fleet-Solo.html) |
 | [356 · Sorrel VE](src/round356/README.md) | Arched glass, lamp pockets, four opening panels, silver cage and revised transverse engine bay. | [Compare views](src/round356/study.html) | [Solo](src/round356/Seed-Rally-86-356-Fleet-Solo.html) |
 | [355 · Quintel 2.0](src/round355/README.md) | Swept roof, tapered quarter glass, flush lamps, independent liners and a wider cockpit. | [Compare views](src/round355/study.html) | [Solo](src/round355/Seed-Rally-86-355-Fleet-Solo.html) |
