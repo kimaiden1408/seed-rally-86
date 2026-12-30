@@ -123,11 +123,34 @@ function verifyBacking(model,rear) {
   // the diagonal of each non-planar cell unchanged.
   const key=t=>t.map(p=>p.map(x=>Math.round(x*1e7)).join(',')).sort().join('/');
   assert.ok(back.length>50);
+  for(const q of [...cover,...back])checkWinding(q,rear?-1:1);
   assert.deepEqual(back.map(key).sort(),cover.map(key).sort());
 }
-for(const rear of [false,true])test('Brenik '+(rear?'rear':'front')+' lamp backing follows every optical triangle',()=>{
-  verifyBacking(brenik,rear);
+for(const [id,spec] of Object.entries({vireo:shape,quintel,brenik,acrobat,katana,halvik,caspen,pellam})){
+  for(const rear of [false,true])test(id+' '+(rear?'rear':'front')+' backing follows every optical triangle',()=>{
+    verifyBacking(spec,rear);
+  });
+}
+
+test('A folded lens triangulates a concave outline on both sides of the car',()=>{
+  // The forked edge blocks every fan. This also exercises the fallback
+  // when the cell has to be split into two or more polygons.
+  const outline=[[0,0],[4,0],[4,4],[3,4],[3,1],[1,1],[1,4],[0,4]];
+  for(const outward of [1,-1])for(const input of [outline,[...outline].reverse()]){
+    const pieces=f2Cells(input,{us:[0,4],vs:[0,4],outward});
+    assert.ok(pieces.length>1);
+    near(pieces.reduce((sum,q)=>sum+area(q),0),10);
+    for(const q of pieces)checkWinding(q,outward);
+  }
 });
+
+function checkWinding(poly,dir){
+  const [x,y]=poly[0];
+  for(let i=2;i<poly.length;i++){
+    const [a,b]=poly[i-1],[c,d]=poly[i];
+    assert.ok(((a-x)*(d-y)-(b-y)*(c-x))*dir>1e-12,'Folded or collapsed optical triangle');
+  }
+}
 
 test('Brenik column shift moves the vertical grip fore and aft, then returns to its rest pose',()=>{
   const src=block('  leverQ(out) {','  hbQ(out) {');
@@ -237,8 +260,15 @@ for(const [id,kit] of Object.entries(kits))for(const kind of ['head','tail']){
     const context={zf:2.12,zr:-2.12,axles:[[1.26],[-1.26]],mir,headF:[],occupyF:noop,occupyR:noop,body:sink,
       addLamp:(id,p,n,r,w,h,opts)=>lamps.push({id,p,n,...opts})};
     const spec=fold(context,rear,kit[kind]);
+    const backing=[];
+    context.body={...sink,tri:(a,b,c)=>backing.push([a,b,c])};
     lens(context,rear,{[kind]:spec});
     assert.equal(lamps.length,spec.gate358?4:2);
+    for(const q of backing)checkWinding(q,rear?-1:1);
+    for(const lamp of lamps)for(const facet of lamp.facets){
+      for(const q of f2Cells(facet.poly,lamp.bend))checkWinding(q,rear?-1:1);
+    }
+    if(!spec.gate358&&!spec.circles&&!spec.ports)verifyBacking({[kind]:spec},rear);
     if(spec.gate358)for(const side of [0,1]){
       const both=[...lamps[side].facets,...lamps[side+2].facets];
       near(both.reduce((sum,q)=>sum+area(q.poly)*1e6,0),area(spec.edge));
