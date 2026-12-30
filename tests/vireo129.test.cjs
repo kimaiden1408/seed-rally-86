@@ -235,15 +235,66 @@ test('Fabia rear clear strips have a red separator and a rising lower edge',()=>
   }
 });
 
-test('C4 lower pane meets its hatch without overlapping the painted cap',()=>{
-  const hatch=new Function('ckLerp','return '+block('function caspenHatch135(', 'function caspenWing135('))((a,b,t)=>a+t*(b-a));
-  const shell=[],glass=[],sink=q=>({tri:(a,b,c)=>q.push([a,b,c])});
-  const polygon=[[-.61,.27],[.61,.27],[.53,1.155],[-.53,1.155]];
-  hatch(sink(shell),sink(glass),polygon,[0,.684,-1.9],-1.9,{base:0},1);
-  assert.ok(shell.length&&glass.length);
-  assert.ok(shell.flat().every(p=>p[1]<=.805));
-  assert.ok(glass.flat().every(p=>p[1]>=.805));
-  near([...shell,...glass].reduce((sum,t)=>sum+area(t),0),area(polygon));
+test('Caspen clear bowls mirror the same two switches at both atlas sizes',()=>{
+  const layout=new Function('lamp37Big','cnv',block('const LENS_U =','\n')+
+    block('const LENS_LAYOUT =','  const rgba = (r, gg, b, a) =>')+
+    'return {cells,Gp,W,half};}return lensCanvas();');
+  for(const big of [true,false]){
+    const {cells,Gp,W,half}=layout(()=>big,()=>[]);
+    const p=cells.cpBeam,q=cells.bgH4;
+    assert.ok(p.w>=24&&p.h>=20);
+    assert.ok(p.x>=q.x+q.w+2*Gp&&p.x+p.w+Gp<=W&&p.y+p.h+Gp<=half);
+  }
+  const lamps=[];
+  lens({axles:[[1.14752],[-1.46048]],mir,headF:[],occupyF:noop,occupyR:noop,body:sink,
+    addLamp:(id,p,n,r,w,h,opts)=>lamps.push({p,...opts})},false,caspen);
+  assert.equal(lamps.length,2);
+  for(const lamp of lamps){
+    assert.deepEqual(lamp.cells,[['cpBeam','main'],['cpBeam','head'],['s12ind','none']]);
+    const [main,dip,indicator]=lamp.facets.map(f=>f.poly.map(([x])=>Math.abs(lamp.p[0]+x)));
+    near(Math.max(...main),.576);
+    near(Math.min(...dip),.576);
+    near(Math.max(...dip),.709);
+    near(Math.min(...indicator),.709);
+  }
+});
+
+test('Caspen rear glass and bowed hatch share their edges with the fixed cap',()=>{
+  const {hatch,ears}=new Function([
+    block('const ckArea2 =','function ckEarsClosed('),
+    block('function ckEarsClosed(', 'function ckBandFaces('),
+    block('function caspenHatch135(', 'function caspenWing135('),
+    'return {hatch:caspenHatch135,ears:ckEarsClosed}'
+  ].join('\n'))();
+  const half=[[.495,.259],[.606,.283],[.617,.489],[.613,.503],[.607,.549],
+    [.587,.694],[.507,1.053],[.488,1.067],[.459,1.1],[.19,1.115]];
+  const outer=[...half,...half.slice().reverse().map(([x,y])=>[-x,y])],z=-2.08;
+  const panels=[],panes=[],glass=[],fixed=[];
+  let owner;
+  const shell={
+    tri(a,b,c){assert.equal(owner,6);panels.push([a,b,c])},
+    quad(a,b,c,d){this.tri(a,b,c);this.tri(c,d,a)}
+  };
+  const window={pn:glass,tri(a,b,c){assert.equal(owner,6);glass.push([a,b,c])}};
+  const cap=(q,n)=>{
+    assert.equal(n,0);
+    for(const t of ears(q))fixed.push(t.map(i=>[...q[i],z]));
+  };
+  hatch(shell,window,outer,z,{base:0},1,cap,6,panes,n=>owner=n);
+  assert.ok(panels.length&&fixed.length&&glass.length);
+  assert.deepEqual(panes,glass.map(()=>'rw'));
+  assert.ok(glass.flat().some(p=>p[2]<z-.02));
+  assert.ok(panels.flat().some(p=>p[2]<z-.09));
+  const triangles=[...panels,...glass,...fixed];
+  assert.ok(triangles.every(t=>area(t)>0));
+  near(triangles.reduce((sum,t)=>sum+area(t),0),area(outer));
+  // Count in 3D so a gap in depth cannot pass the projected area check.
+  const counts=new Map();
+  for(const ring of [...triangles,outer.map(p=>[...p,z])])ring.forEach((p,i)=>{
+    const key=[p,ring[(i+1)%ring.length]].map(q=>q.join(',')).sort().join('|');
+    counts.set(key,1+(counts.get(key)||0));
+  });
+  for(const [edge,n] of counts)assert.equal(n,2,edge);
 });
 
 test('Accent WRC3 rear lens separates the rising reverse band from the outer indicator',()=>{
