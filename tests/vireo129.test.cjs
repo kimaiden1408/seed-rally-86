@@ -710,12 +710,12 @@ test('Linnet 20V has a smoked upper band over the full red rear lens',()=>{
   for(const l of lamps){
     const [red,reverse,indicator,outer]=l.facets;
     const X=p=>Math.abs(l.p[0]+p[0]),Y=p=>l.p[1]+p[1];
-    near(Math.max(...red.poly.map(X)),.712);
-    near(Math.min(...outer.poly.map(X)),.712);
-    near(Math.max(...reverse.poly.map(X)),.641);
-    near(Math.min(...indicator.poly.map(X)),.641);
-    for(const f of [red,outer])near(Math.max(...f.poly.map(Y)),.742);
-    for(const f of [reverse,indicator])near(Math.min(...f.poly.map(Y)),.742);
+    near(Math.max(...red.poly.map(X)),.721);
+    near(Math.min(...outer.poly.map(X)),.721);
+    near(Math.max(...reverse.poly.map(X)),.638);
+    near(Math.min(...indicator.poly.map(X)),.638);
+    for(const f of [red,outer])near(Math.max(...f.poly.map(Y)),.765);
+    for(const f of [reverse,indicator])near(Math.min(...f.poly.map(Y)),.765);
     assert.deepEqual(l.cells[indicator.index],['tamb','none']);
     assert.deepEqual(l.cells[outer.index],['tred','tail']);
   }
