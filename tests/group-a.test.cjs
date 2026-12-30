@@ -1493,7 +1493,51 @@ test('Kaiser five-speed and rear axle flanges meet the prop and both half-shafts
   }
 });
 
-test('Kaiser twin exhaust keeps two distinct legs below the prop and rear joints',()=>{
+test('Kaiser stock twin side pipes match the submersion socket and flame outlets ahead of the right rear tyre',()=>{
+  const {d,s,sink}=worksAssembly('kaiser_3r');
+  const {tips,route,gas}=new Function('cv3','ckCyl','ex43Geo','GAControls113','WORKS110','ex36Of',
+    section('const GAS111 =','const ENG_LAY =')+section('function sweep111(','const motor113=')+
+    section('function case267(','// RNN14, J5 NME.')+
+    section('function ex36Frame(','function ex36Of(')+section('const EX36_FIN =','function ex36Can(')+
+    'return {tips:ex36Tips,route:exhaust111,gas:GAS111};')(v,()=>{},()=>null,control,{},()=>({}));
+  const D={gb107:s.id,sail276:true,exhaust:{twin:.077}},out={works110:d,rear:[]};
+  const saved=sink.tag;
+  const ex=tips({D,S:s,body:sink,pipes:[.553,.476],axles:[[d.F],[d.R]]});
+  assert.equal(sink.tag,saved);
+  assert.equal(ex.X.exit,'side');
+  assert.ok(Math.abs(ex.X.rT-.028)<1e-9);
+  assert.equal(ex.fl.length,2);
+  assert.equal(ex.tips.length,2);
+  assert.deepEqual(ex.dir,[-.96,0,-.28]);
+  const [,dz,h]=gas[s.id];
+  assert.deepEqual(ex.tips[0],[-.819,h,d.R+dz]);
+  assert.ok(Math.abs(ex.tips[0][2]-ex.tips[1][2]-D.exhaust.twin)<1e-8);
+  for(const [i,t] of ex.tips.entries()){
+    assert.deepEqual(ex.fl[i],[t,ex.dir,i]);
+    assert.ok(t[0]<-.8&&t[1]>.15&&t[2]>d.R+.5);
+    assert.ok(v.len(v.sub(v.madd(ex.side.pair[i],ex.dir,.176),t))<1e-8);
+  }
+  route(sink,out,ex,s,d.R-1);
+  const {ends,runs,boxes}=out.exhaust;
+  assert.equal(boxes.length,2);
+  assert.ok(boxes[0][1]<boxes[1][0]);
+  assert.deepEqual(ends,ex.side.pair);
+  const split=runs.findIndex(r=>v.len(v.sub(r[0],d.E.ex[1]))<1e-8);
+  assert.ok(split>0);
+  const lanes=[runs.slice(0,split),runs.slice(split)];
+  for(const [i,lane] of lanes.entries()){
+    assert.deepEqual(lane[0][0],d.E.ex[i]);
+    assert.deepEqual(lane.at(-1)[1],ends[i]);
+    for(const run of lane){
+      assert.ok(Math.abs(run.r-.028)<1e-9);
+      for(const [x,y,z] of run)assert.ok(x<-.12&&y>.13&&z>d.R+.54);
+      assert.ok(run[1][2]<=run[0][2]+1e-7);
+    }
+  }
+  for(const p of lanes[0].flat())for(const q of lanes[1].flat())assert.ok(v.len(v.sub(p,q))>.056);
+});
+
+test('Kaiser rear-exit option keeps two distinct legs below the prop and rear joints',()=>{
   const {d,s,sink}=worksAssembly('kaiser_3r');
   const route=new Function('cv3','ckCyl','ex43Geo',section('function sweep111(','const motor113=')+
     section('function case267(','// RNN14, J5 NME.')+'return exhaust111;')(v,()=>{},()=>null);

@@ -362,8 +362,10 @@ test('Kaiser glass and seals share the bow between the raised rear deck and bonn
       if(i)assert.ok(centre(rows[i-1],j/9)[2]>p[2]);
     }
   }
-  assert.ok(centre(rows[0],0)[2]-rows[0][0]>.11);
-  assert.ok(centre(rows.at(-2),0)[2]-rows.at(-2)[0]<-.06);
+  // The screen bases follow the photographed scuttle and boot.
+  const depth=row=>Math.round(1000*(centre(row,0)[2]-row[0]));
+  assert.equal(depth(rows[0]),66);
+  assert.equal(depth(rows.at(-2)),-38);
   assert.ok(d.hatchGlass.every(z=>rows.some(q=>q[0]===z)));
   const quarter=d.windows[2].pts;
   const corner=quarter.reduce((p,q)=>p[0]<q[0]?p:q);
@@ -397,6 +399,7 @@ test('Kaiser high beam and outer H4 have independent atlas space in both lightin
     part('const LENS_LAYOUT =','  const rgba = (r, gg, b, a) =>')+
     'return {cells,Gp,W,half};}return lensCanvas();')(()=>true,()=>[]);
   for(const c of [cells.bmH4,cells.bmMain]){
+    assert.ok(c.w>=80);
     assert.equal(c.w,c.h);
     assert.ok(c.x+c.w+Gp<=W&&c.y+c.h+Gp<=half);
     for(const [name,v] of Object.entries(cells))if(v!==c)
@@ -876,6 +879,10 @@ test('Both sizes retain the distinct lens optics and isolate every lit and unlit
     const {cells,Gp,W,half}=layout(()=>big,()=>[]);
     assert.equal(W,big?2048:1024);
     assert.equal(half,W/2);
+    for(const k of ['bmH4','bmMain']){
+      assert.equal(cells[k].w,cells[k].h);
+      assert.ok(cells[k].w>=(big?80:40));
+    }
     assert.ok([...keys,'hrect','tred','tamb','rev'].every(k=>cells[k]));
     for(const k of Object.keys(cells)){
       const p=cells[k];
