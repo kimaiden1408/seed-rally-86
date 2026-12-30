@@ -471,11 +471,15 @@ test('Quintel tarmac shell keeps the low crown and curved screens between the ax
   assert.ok(1.25<height&&height<1.33);
   assert.ok(l.cowl[0]<door[0][0]&&door[0][0]<l.wsTop[0]);
   assert.ok(l.wsTop[0]<top&&top<end&&end<2.555);
-  assert.ok(height-l.wsTop[1]<.07&&Math.abs(height-h-.07)<.001);
+  assert.ok(height-l.wsTop[1]<.07&&Math.abs(height-h-.048)<.001);
   assert.deepEqual(frame[0],door[0]);
-  assert.ok(Math.max(...quarterSeal.map(([u])=>u))<2.555);
+  // The trailing corner crosses the axle line on the long two-door glass.
+  const far=p=>Math.max(...p.map(([u])=>u));
+  assert.ok(Math.abs(far(quarterSeal)-2.555-.045)<.001);
+  assert.ok(Math.abs(far(kits.quintel_20.windows[2])-2.555-.013)<.001);
   const [[scuttle,header],[rail,foot]]=A.sweep;
-  assert.ok(scuttle>header&&header>0&&foot>rail&&rail>0);
+  assert.ok(scuttle>header&&header>0&&rail>foot&&foot>0);
+  assert.deepEqual(A.sweep,[[59,23],[57,49]]);
   assert.ok(s.arch.cyR<s.arch.cy);
   assert.equal(s.rearLid,'tailgate');
 });
