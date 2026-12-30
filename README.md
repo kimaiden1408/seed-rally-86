@@ -1,11 +1,12 @@
-# Seed Rally 86 · Build 370
+# Seed Rally 86 · Build 371
 
-[Latest progress](https://github.com/kimaiden1408/seed-rally-86/tree/models/progress) · [Current round](src/round370/README.md) · [Build 370 Solo](src/round370/Seed-Rally-86-370-Fleet-Solo.html)
+[Latest progress](https://github.com/kimaiden1408/seed-rally-86/tree/models/progress) · [Current round](src/round371/README.md) · [Build 371 Solo](src/round371/Seed-Rally-86-371-Fleet-Solo.html)
 
 Open the downloaded HTML file in a browser to play that round. The [public game](https://kimaiden1408.github.io/seed-rally-86/) follows a separate release schedule.
 
 | Build | What changed | Review | Play offline |
 |---|---|---|---|
+| [371 · Avocet 16T](src/round371/README.md) | Revised the 2025 five-door body and glazing, working hatch lamps, cockpit, cooling and exhaust. Separate guards and wheel-specific brakes. | [Compare views](src/round371/study.html) | [Solo](src/round371/Seed-Rally-86-371-Fleet-Solo.html) |
 | [370 · Pellam 4T](src/round370/README.md) | The 2002 short coupe gets curved glazing, framed doors, separate bumper covers, a forward-leaning turbo four and wheel-specific brakes. | [Compare views](src/round370/study.html) | [Solo](src/round370/Seed-Rally-86-370-Fleet-Solo.html) |
 | [369 · Caspen 4T](src/round369/README.md) | Rework the coupe, staggered mirrors, split backlight, wing, crew station and wheel travel around the 2008 winter car. | [Compare views](src/round369/study.html) | [Solo](src/round369/Seed-Rally-86-369-Fleet-Solo.html) |
 | [368 · Halvik 4T](src/round368/README.md) | Shape the five-door body, wing, night lamps and running gear around the 2005 references. | [Compare views](src/round368/study.html) | [Solo](src/round368/Seed-Rally-86-368-Fleet-Solo.html) |
