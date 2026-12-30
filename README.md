@@ -1,11 +1,12 @@
-# Seed Rally 86 · Build 367
+# Seed Rally 86 · Build 368
 
-[Latest progress](https://github.com/kimaiden1408/seed-rally-86/tree/models/progress) · [Current round](src/round367/README.md) · [Build 367 Solo](src/round367/Seed-Rally-86-367-Fleet-Solo.html)
+[Latest progress](https://github.com/kimaiden1408/seed-rally-86/tree/models/progress) · [Current round](src/round368/README.md) · [Build 368 Solo](src/round368/Seed-Rally-86-368-Fleet-Solo.html)
 
 Open the downloaded HTML file in a browser to play that round. The [public game](https://kimaiden1408.github.io/seed-rally-86/) follows a separate release schedule.
 
 | Build | What changed | Review | Play offline |
 |---|---|---|---|
+| [368 · Halvik 4T](src/round368/README.md) | Shape the five-door body, wing, night lamps and running gear around the 2005 references. | [Compare views](src/round368/study.html) | [Solo](src/round368/Seed-Rally-86-368-Fleet-Solo.html) |
 | [367 · Katana 4T](src/round367/README.md) | Reprofiled saloon with curved screens, a double rear wing, a paddle cockpit and working panels. | [Compare views](src/round367/study.html) | [Solo](src/round367/Seed-Rally-86-367-Fleet-Solo.html) |
 | [366 · Acrobat 4T](src/round366/README.md) | Six opening panels, curved screens, fluted wheels, a braced flat-four bay and separate roof and boot wings. | [Compare views](src/round366/study.html) | [Solo](src/round366/Seed-Rally-86-366-Fleet-Solo.html) |
 | [365 · Curved lamp covers](src/round365/README.md) | Matched reflectors, corner lenses and body openings on sixteen cars. | [Compare views](src/round365/study.html) | [Solo](src/round365/Seed-Rally-86-365-Fleet-Solo.html) |

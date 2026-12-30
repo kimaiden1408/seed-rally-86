@@ -199,17 +199,39 @@ test('Lancer 20/04 WR bumper and bonnet projected openings',()=>{
   near(2*area(points)/100,745,.5);
 });
 
+test('Halvik separates the high beam, dip and outboard turn signal on both sides',()=>{
+  const lamps=[];
+  lens({axles:[[1.059],[-1.403]],mir,headF:[],occupyF:noop,occupyR:noop,body:sink,
+    addLamp:(id,p,n,r,w,h,opts)=>lamps.push({p,...opts})},false,halvik);
+  assert.equal(lamps.length,2);
+  for(const lamp of lamps){
+    assert.deepEqual(lamp.cells,[['krBeam','main'],['caH4','head'],['s12ind','none']]);
+    const X=f=>f.poly.map(pt=>Math.abs(pt[0]+lamp.p[0]));
+    const [main,dip,indicator]=lamp.facets.map(X);
+    near(Math.max(...main),.466);
+    near(Math.min(...dip),.466);
+    near(Math.max(...dip),.623);
+    near(Math.min(...indicator),.623);
+  }
+});
+
 test('Fabia rear clear strips have a red separator and a rising lower edge',()=>{
   const lamps=[];
   lens({axles:[[1.059],[-1.403]],mir,headF:[],occupyF:noop,occupyR:noop,body:sink,
     addLamp:(id,p,n,r,w,h,opts)=>lamps.push({p,...opts})},true,halvik);
   for(const lamp of lamps){
-    const [top,indicator,band,reverse,bottom]=lamp.facets;
+    const [top,indicator,band,reverse,bottom,outer]=lamp.facets;
     assert.deepEqual([top,indicator,band,reverse,bottom].map(f=>lamp.cells[f.index][1]),['tail','none','none','rev','tail']);
-    const cut=q=>q[1]+lamp.p[1]-.623-Math.sign(lamp.p[0])*.121*q[0];
+    const cut=q=>q[1]+lamp.p[1]-.642-Math.sign(lamp.p[0])*.121*q[0];
     assert.ok(reverse.poly.every(q=>cut(q)>-1e-8));
     assert.ok(bottom.poly.every(q=>cut(q)<1e-8));
     assert.equal(bottom.poly.filter(q=>Math.abs(cut(q))<1e-8).length,2);
+    assert.equal(reverse.poly.filter(q=>Math.abs(cut(q))<1e-8).length,2);
+    assert.equal(outer.index,band.index);
+    const edge=f=>Math.max(...f.poly.map(q=>Math.abs(q[0]+lamp.p[0])));
+    near(edge(outer),.779);
+    near(edge(indicator),.727);
+    near(edge(reverse),.731);
   }
 });
 

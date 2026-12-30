@@ -955,17 +955,39 @@ function prepare({level,night,images,render,groupB,groupA,wrc,detail,damage,body
           }else if(id==='halvik_4t'){
             const wing=extent('wing arch',0),foil=extent('hatch foil',0),vents=extent('extractor',0);
             const circuits=['head','main','fog','aux','tail','rev'].map(n);
-            if(Math.abs(wing-1312)>1||foil!==1252||vents!==806||mouth[0]!==844||mouth[1]!==285||
+            if(Math.abs(wing-1290)>1||foil!==1236||vents!==806||mouth[0]!==796||mouth[1]!==249||
                 count('door pull')!==4||count('wing fence')!==4||count('wing web')!==1||
-                count('extractor')!==2||count('lamp pod')!==(night?2:0))
+                count('wing seam')!==2||count('extractor')!==2||
+                ['lamp pod','outer pod','pod bridge'].some(k=>count(k)!==(night?2:0)))
               throw Error(id+' WRC 05 fittings '+[wing,foil,vents,...mouth]);
             if(circuits.join()!==[2,2,2,night?4:0,4,2].join()||
                lamps.filter(l=>l.kind==='fog').some(l=>!!l.shield119===night))
               throw Error(id+' WRC 05 lighting '+circuits);
+            // The crossed belts are four pairs of solids. Check each run across
+            // the rim and its return down the side of the spare.
+            const pieces=cockpit.userData.gb.parts;
+            const seat=pieces.find(p=>p.kind==='spare tyre');
+            const centre=p=>{
+              const xyz=cockpit.attributes.position.array;
+              return [0,1,2].map(k=>{
+                let a=Infinity,b=-Infinity;
+                for(let j=p.start*9+k;j<p.end*9;j+=3){
+                  a=Math.min(a,xyz[j]);b=Math.max(b,xyz[j]);
+                }
+                return (a+b)*500;
+              });
+            };
+            if(!seat)throw Error(id+' WRC 05 spare wheel');
+            const [cx,cy,cz]=centre(seat),boxes=pieces.filter(p=>p.kind==='box').map(centre);
+            for(const i of [-1,1])for(const j of [-1,1]){
+              for(const [x,y,z] of [[114,168,119.5],[228,73,239]]){
+                if(!boxes.some(([u,v,w])=>Math.hypot(u-cx-i*x,v-cy-y,w-cz-j*z)<2))
+                  throw Error(id+' WRC 05 spare wheel strap '+[i*x,y,j*z]);
+              }
+            }
             if(!R.ringShift||R.lever!=='paddle'||R.hb.kind!=='hyd'||R.pedals.length!==3||
                R.hb.top[1]-R.hb.base[1]<.32||r.wipePlans.length!==2||r.wipePlans.some(w=>w.rear)||
-               cockpit.userData.gb.parts.filter(p=>p.kind==='switch deck').length!==1||
-               cockpit.userData.gb.parts.filter(p=>p.kind==='spare restraint').length!==3)
+               pieces.filter(p=>p.kind==='switch deck').length!==1)
               throw Error(id+' WRC 05 rings, pedals, handbrake or wipers');
             summary.wrc.halvik={wingMM:wing,bridgeMM:foil,spanOfVentsMM:vents,mouthMM:mouth,
               handbrakeMM:[R.hb.base,R.hb.top].map(p=>p.map(u=>Math.round(u*1000))),circuits};
