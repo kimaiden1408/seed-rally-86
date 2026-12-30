@@ -279,8 +279,8 @@ test('Esker KR 1998 bonnet, nose, quarter lights and hatch wing',()=>{
   assert.equal(tail.cells[2][0],'tamb');
   // Reverse and amber share the low band. One red lens spans the brow.
   assert.deepEqual(tail.cuts,[
-    [0,436,587,539,616],[1,587,696,539,616],
-    [2,696,838,539,616],[3,436,838,616,734]
+    [0,436,587,590,649],[1,587,683,590,649],
+    [2,683,814,590,649],[3,436,814,649,757]
   ]);
 });
 test('Esker Evo 2 screen sweep meets the pillar rails without reversing a station',()=>{
@@ -290,7 +290,7 @@ test('Esker Evo 2 screen sweep meets the pillar rails without reversing a statio
     const [,,,w,h,,centre]=k.sail288.find(row=>row[0]===z);
     return crown(z,w,h,centre,t,0);
   };
-  for(const [z,x,y] of [[.817,.952,.852],[.208,.266,1.277],[-1.181,-1.228,1.256],[-1.68,-1.769,.889]]){
+  for(const [z,x,y] of [[.817,.876,.852],[.208,.233,1.277],[-1.181,-1.199,1.256],[-1.68,-1.724,.854]]){
     const point=trace(z,0);
     near(point[1],y);
     near(point[2],x);

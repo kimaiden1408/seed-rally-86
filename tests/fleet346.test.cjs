@@ -96,3 +96,22 @@ test('The open Ketch damper housing retains a continuous wall under the cap',()=
   }
   for(let y=0;y<outer.at(-1)[0];y++)assert.ok(radius(outer,y)>radius(inner,y));
 });
+
+test('A scaled display rim, its replacement and its detached centre use one absolute offset',()=>{
+  const wheels=[1,-1,1,-1].map((side,i)=>{
+    const inset=i<2?.0345:.017;
+    return {w:new THREE.Object3D(),piv:{position:{x:side*(i<2?.8235:.814)}},
+      fit343:{half:.1125,edge:.1125-inset,bind:-side*inset}};
+  });
+  const m={wheels,tyres0:[225,225],wheelR:.316};
+  for(const mm of [225,190,250,165,225,190,250,165,225]){
+    const width=mm/1000;
+    fit(m,{tyDesign:true,tySh:[{sec:width},{sec:width}],tyres:[mm,mm],tyWheel:{R:.316}});
+    for(const w of wheels){
+      const expected=-Math.sign(w.piv.position.x)*Math.max(0,width*.5-w.fit343.edge);
+      const display=w.w.position.x+w.fit343.bind*w.w.scale.x;
+      assert.ok(Math.abs(w.wheelOffset353-expected)<1e-10);
+      assert.ok(Math.abs(display-expected)<1e-10);
+    }
+  }
+});
