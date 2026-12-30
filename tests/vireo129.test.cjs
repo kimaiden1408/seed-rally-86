@@ -245,6 +245,17 @@ for(const [id,kit] of Object.entries(kits))for(const kind of ['head','tail']){
         assert.equal(cuts.length,2);
         near(area(indicator.poly)*1e6,area([cuts[0],...right,cuts[1]]));
         assert.ok(disc.every(([x])=>x<split));
+        if(kit.head.wedge){
+          const wedge=l.facets[3],inner=spec.ports[2];
+          assert.equal(l.facets.length,4);
+          assert.equal(l.cells[wedge.index][1],'none');
+          near(area(wedge.poly)*1e6,area(inner));
+          assert.ok(Math.max(...inner.map(([x])=>x))<Math.min(...disc.map(([x])=>x)));
+          for(const [x,y] of inner)assert.ok(mask.every(([u,v],i)=>{
+            const [p,q]=mask[(i+1)%mask.length];
+            return (p-u)*(y-v)-(q-v)*(x-u)>0;
+          }));
+        }
       }else near(l.facets.reduce((sum,q)=>sum+area(q.poly)*1e6,0),area(spec.edge));
       for(const {poly,uv} of l.facets){
         assert.ok(area(poly)>0);

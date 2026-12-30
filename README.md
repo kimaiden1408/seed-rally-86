@@ -1,11 +1,12 @@
-# Seed Rally 86 · Build 355
+# Seed Rally 86 · Build 356
 
-[Latest progress](https://github.com/kimaiden1408/seed-rally-86/tree/models/progress) · [Current round](src/round355/README.md) · [Build 355 Solo](src/round355/Seed-Rally-86-355-Fleet-Solo.html)
+[Latest progress](https://github.com/kimaiden1408/seed-rally-86/tree/models/progress) · [Current round](src/round356/README.md) · [Build 356 Solo](src/round356/Seed-Rally-86-356-Fleet-Solo.html)
 
 Open the downloaded HTML file in a browser to play that round. The [public game](https://kimaiden1408.github.io/seed-rally-86/) follows a separate release schedule.
 
 | Build | What changed | Review | Play offline |
 |---|---|---|---|
+| [356 · Sorrel VE](src/round356/README.md) | Arched glass, lamp pockets, four opening panels, silver cage and revised transverse engine bay. | [Compare views](src/round356/study.html) | [Solo](src/round356/Seed-Rally-86-356-Fleet-Solo.html) |
 | [355 · Quintel 2.0](src/round355/README.md) | Swept roof, tapered quarter glass, flush lamps, independent liners and a wider cockpit. | [Compare views](src/round355/study.html) | [Solo](src/round355/Seed-Rally-86-355-Fleet-Solo.html) |
 | [354 · Corvid F2](src/round354/README.md) | Fitted the wide coupé to 29 photographs. Reshaped the glass, lamps, arches and cockpit, separated the two banks of night lights and tested the suspension and panel travel. | [Compare views](src/round354/study.html) | [Solo](src/round354/Seed-Rally-86-354-Fleet-Solo.html) |
 | [353 · Esker KR](src/round353/README.md) | Fitted the three-door shell and hatch to 25 photographs. Revised both screens, the bumper openings and light housings, exposed the upper strut mounts, linked the interior trim to the doors and checked the front driveshafts through lock and bump. | [Compare views](src/round353/study.html) | [Solo](src/round353/Seed-Rally-86-353-Fleet-Solo.html) |
