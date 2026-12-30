@@ -1,11 +1,12 @@
-# Seed Rally 86 · Build 359
+# Seed Rally 86 · Build 360
 
-[Latest progress](https://github.com/kimaiden1408/seed-rally-86/tree/models/progress) · [Current round](src/round359/README.md) · [Build 359 Solo](src/round359/Seed-Rally-86-359-Fleet-Solo.html)
+[Latest progress](https://github.com/kimaiden1408/seed-rally-86/tree/models/progress) · [Current round](src/round360/README.md) · [Build 360 Solo](src/round360/Seed-Rally-86-360-Fleet-Solo.html)
 
 Open the downloaded HTML file in a browser to play that round. The [public game](https://kimaiden1408.github.io/seed-rally-86/) follows a separate release schedule.
 
 | Build | What changed | Review | Play offline |
 |---|---|---|---|
+| [360 · Rhodon KX](src/round360/README.md) | Revised three-door kit shell, oblique hatch lamps, cockpit and rear beam. | [Compare views](src/round360/study.html) | [Solo](src/round360/Seed-Rally-86-360-Fleet-Solo.html) |
 | [359 · Linnet 20V](src/round359/README.md) | Revised three-door shell, wraparound lamps, opening panels and rear carrier. | [Compare views](src/round359/study.html) | [Solo](src/round359/Seed-Rally-86-359-Fleet-Solo.html) |
 | [358 · Torvo 20](src/round358/README.md) | Revised three-door shell, split hatch lamps, opening panels and suspension. | [Compare views](src/round358/study.html) | [Solo](src/round358/Seed-Rally-86-358-Fleet-Solo.html) |
 | [357 · Pavane 2S](src/round357/README.md) | Swept glass, curved lamp pockets, liftback, reshaped wheel housings and an updated two-seat cockpit. | [Compare views](src/round357/study.html) | [Solo](src/round357/Seed-Rally-86-357-Fleet-Solo.html) |

@@ -737,22 +737,35 @@ test('Rhodon KX preserves the 02/01 VK widths, rear spoiler and front duct geome
   assert.ok(k.plan[6][0]<k.fog[0]&&k.fog[0]<k.plan[9][0]);
 });
 
-test('Rhodon KX separates the hatch lamp, lower reverse strip, turn signal and outer stop lamp',()=>{
+test('Rhodon KX carries the inside red lens up the angled rear hatch seam',()=>{
   const k=kits.rhodon_kx,axles=[[1.2675],[-1.2675]],lamps=[];
   const tail=fold({axles,zr:-2.0225},true,k.tail);
   lens({axles,mir,headF:[],occupyF:noop,occupyR:noop,body:sink,
     addLamp:(id,p,n,r,w,h,opts)=>lamps.push({p,...opts})},true,{tail});
-  assert.equal(lamps.length,2);
-  for(const l of lamps){
-    const [inside,reverse,turn,outside]=l.facets;
-    const X=q=>Math.sign(l.p[0])*(q[0]+l.p[0]),Y=q=>q[1]+l.p[1];
-    near(Math.max(...inside.poly.map(X)),.558);
-    near(Math.min(...reverse.poly.map(X)),.558);
-    near(Math.max(...reverse.poly.map(X)),.633);
-    near(Math.min(...outside.poly.map(X)),.633);
-    near(Math.max(...reverse.poly.map(Y)),.717);
-    near(Math.min(...turn.poly.map(Y)),.717);
-    assert.deepEqual(l.cells[turn.index],['tamb','none']);
-    assert.deepEqual(l.cells[outside.index],['tred','tail']);
+  assert.equal(lamps.length,4);
+  for(const side of [0,1]){
+    const gate=lamps[side],fixed=lamps[side+2];
+    assert.equal(gate.facets.length,1);
+    assert.equal(fixed.facets.length,3);
+    assert.equal(Math.sign(gate.p[0]),Math.sign(fixed.p[0]));
+    const [inside]=gate.facets,[reverse,turn,outside]=fixed.facets;
+    const X=q=>Math.abs(q[0]+fixed.p[0]),Y=q=>q[1]+fixed.p[1];
+    const joint=y=>.574+.345*(y-.774);
+    const distance=l=>q=>Math.abs(l.p[0]+q[0])-joint(l.p[1]+q[1]);
+    near(Math.max(...inside.poly.map(distance(gate))),0);
+    for(const cell of [reverse,turn])near(Math.min(...cell.poly.map(distance(fixed))),0);
+    near(Math.min(...reverse.poly.map(X)),joint(.676));
+    near(Math.max(...reverse.poly.map(X)),.634);
+    near(Math.min(...outside.poly.map(X)),.634);
+    for(const cell of [reverse,outside])near(Math.max(...cell.poly.map(Y)),.774);
+    near(Math.min(...turn.poly.map(Y)),.774);
+    for(const y of [.676,.709,.774,.819,.86]){
+      const d=l=>l.p[2]-at(l.bend,Math.sign(l.p[0])*joint(y)-l.p[0],y-l.p[1]);
+      near(d(gate),d(fixed));
+    }
+    assert.deepEqual(gate.cells[inside.index],['tred','tail']);
+    assert.deepEqual(fixed.cells[reverse.index],['rev','rev']);
+    assert.deepEqual(fixed.cells[turn.index],['tamb','none']);
+    assert.deepEqual(fixed.cells[outside.index],['tred','tail']);
   }
 });
