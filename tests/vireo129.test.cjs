@@ -560,21 +560,39 @@ test('Pavane 2S follows the A-5571 09/02 VK cooling apertures',()=>{
   assert.ok(front[0]<plan[0][2]-50);
 });
 
-test('Pavane 2S rear lens has a rising clear insert and red outboard return',()=>{
-  const k=kits.pavane_2s;
-  const spec=fold({axles:[[1.2],[-1.275]],zr:-2.167},true,k.tail);
+test('Pavane 2S has a sealed red border around both halves of the clear spear',()=>{
+  const {tail}=kits.pavane_2s;
+  const {edge,inset357:ring,cut:[lo,hi]}=tail;
+  const spec=fold({axles:[[1.2],[-1.275]],zr:-2.167},true,tail);
   const lamps=[];
   lens({axles:[[1.2],[-1.275]],mir,headF:[],occupyF:noop,occupyR:noop,body:sink,
     addLamp:(id,p,n,r,w,h,opts)=>lamps.push({p,...opts})},true,{tail:spec});
+  assert.equal(lamps.length,2);
+  assert.equal(ring.length,edge.length);
+  for(const [x,y] of ring){
+    assert.ok(edge.every(([a,b],i)=>{
+      const [u,v]=edge[(i+1)%edge.length];
+      return (u-a)*(y-b)>(v-b)*(x-a);
+    }));
+  }
   for(const l of lamps){
-    const [red,reverse,indicator,outer]=l.facets;
-    const X=p=>Math.abs(l.p[0]+p[0]);
-    const dy=p=>l.p[1]+p[1]-.785-.169*(X(p)-.583);
-    assert.ok(red.poly.every(p=>dy(p)<=1e-7));
-    assert.ok([reverse,indicator,outer].every(q=>q.poly.every(p=>dy(p)>=-1e-7)));
-    near(Math.max(...reverse.poly.map(X)),.594);
-    near(Math.min(...outer.poly.map(X)),.711);
-    assert.equal(l.cells[outer.index][1],'tail');
+    assert.deepEqual(l.cells.map(v=>v[1]),['tail','rev','none','tail']);
+    const xy=({poly})=>poly.map(([x,y])=>[Math.round(1000*Math.abs(l.p[0]+x)),Math.round(1000*(l.p[1]+y))]);
+    assert.equal(l.facets.length,edge.length+2);
+    for(let i=0;i<edge.length;i++){
+      const j=(i+1)%edge.length;
+      const cell=l.facets[i];
+      assert.equal(l.cells[cell.index][1],'tail');
+      assert.deepEqual(xy(cell),[edge[i],edge[j],ring[j],ring[i]]);
+    }
+    const [reverse,indicator]=l.facets.slice(-2);
+    assert.equal(reverse.index,1);
+    assert.equal(indicator.index,2);
+    assert.deepEqual(xy(reverse),ring.slice(hi).concat(ring.slice(0,lo+1)));
+    assert.deepEqual(xy(indicator),ring.slice(lo,hi+1));
+    assert.deepEqual([ring[lo],ring[hi]],[[562,750],[548,801]]);
+    near(1e6*(area(reverse.poly)+area(indicator.poly)),area(ring));
+    near(l.facets.reduce((a,v)=>a+area(v.poly)*1e6,0),area(edge));
   }
 });
 
@@ -595,7 +613,7 @@ test('Pavane 2S keeps the RD roof, projecting boot and wraparound light grids',(
 
 test('Pavane 2S lenses retain the RD face size, spacing and side projection',()=>{
   const k=kits.pavane_2s;
-  for(const [part,xMin,width,height,wrap] of [[k.head,360,395,130,209],[k.tail,371,424,157,164]]){
+  for(const [part,xMin,width,height,wrap] of [[k.head,343,402,145,230],[k.tail,296,462,157,199]]){
     const {edge,grid:[us,d]}=part;
     const X=edge.map(p=>p[0]),Y=edge.map(p=>p[1]);
     const min=Math.min(...Y),max=Math.max(...Y),vs=[min-3,Math.round((min+max)/2),max+3];
