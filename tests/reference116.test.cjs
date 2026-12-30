@@ -562,7 +562,11 @@ test('Hiryu screen bows taper towards the roof without crossing adjacent section
     }
   }
   const bow=z=>Math.round((at(rows.find(r=>r[0]===z),0)[2]-z)*1000);
-  assert.deepEqual([.882,.207,...d.hatchGlass].map(bow),[113,46,-45,-96]);
+  const rake=rows.filter(row=>row[0]>=.166);
+  assert.deepEqual([rake[0][0],rake.at(-1)[0],...d.hatchGlass].map(bow),[43,24,-26,-74]);
+  const [base,head]=[at(rake[0],0),at(rake.at(-1),0)];
+  assert.ok(base[2]-head[2]>.62&&base[2]-head[2]<.63);
+  assert.ok(head[1]-base[1]>.42&&head[1]-base[1]<.43);
 });
 
 test('Hiryu waist rolls into the tail while the arch lip clears the wheel opening',()=>{
@@ -590,11 +594,11 @@ test('Hiryu rear quarters taper into the lamp band below the swept rear glass',(
   const [a,b]=d.hatchGlass.map(z=>d.sail284.find(r=>r[0]===z));
   const centre=([z,,,w,h,,c])=>bgCrown284(z,w,h,c,0,0);
   const run=centre(a)[2]-centre(b)[2],fall=centre(a)[1]-centre(b)[1];
-  assert.ok(run>.6&&run<.62&&fall>.41&&fall<.43);
-  assert.ok(b[3]-a[3]>.09&&b[4]<.89);
+  assert.ok(run>.48&&run<.49&&fall>.38&&fall<.39);
+  assert.ok(b[3]-a[3]>.12&&b[4]<.89);
   const [,door,quarter]=d.windows.map(q=>q.pts);
   const top=pts=>Math.min(...pts.filter(([,y])=>y>1.28).map(([z])=>z));
-  assert.ok(top(door)<-.52&&top(door)>-.55);
+  assert.ok(top(door)<-.5&&top(door)>-.52);
   assert.ok(Math.max(...quarter.map(([z])=>z))<top(door)-.03);
 });
 
@@ -629,11 +633,11 @@ test('BG8Z lamp contours keep the curved reversing lens and passive reflectors s
   assert.deepEqual(head.map(s=>s.cell),['hrect','rev','tamb']);
   assert.ok(head.slice(1).every(s=>s.g===LAMP_KIND.none));
   const at=(x,y)=>tail.find(({path:p})=>p.every((a,i)=>side(a,p[(i+1)%p.length],[x,y])>=0));
-  assert.equal(at(490,668).g,LAMP_KIND.rev);
-  assert.equal(at(670,665).g,LAMP_KIND.none);
-  for(const x of [500,721])assert.equal(at(x,730).g,LAMP_KIND.tail);
-  assert.equal(at(412,681).g,LAMP_KIND.tail);
-  assert.equal(at(699,619).g,LAMP_KIND.none);
+  assert.equal(at(490,698).g,LAMP_KIND.rev);
+  assert.equal(at(670,695).g,LAMP_KIND.none);
+  for(const x of [500,721])assert.equal(at(x,760).g,LAMP_KIND.tail);
+  assert.equal(at(412,711).g,LAMP_KIND.tail);
+  assert.equal(at(699,649).g,LAMP_KIND.none);
   assert.ok(Math.min(...tail.flatMap(q=>q.path.map(v=>v[2])))< -115);
 });
 

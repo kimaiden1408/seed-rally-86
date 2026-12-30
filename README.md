@@ -1,11 +1,12 @@
-# Seed Rally 86 · Build 351
+# Seed Rally 86 · Build 352
 
-[Latest progress](https://github.com/kimaiden1408/seed-rally-86/tree/models/progress) · [Current round](src/round351/README.md) · [Build 351 Solo](src/round351/Seed-Rally-86-351-Fleet-Solo.html)
+[Latest progress](https://github.com/kimaiden1408/seed-rally-86/tree/models/progress) · [Current round](src/round352/README.md) · [Build 352 Solo](src/round352/Seed-Rally-86-352-Fleet-Solo.html)
 
 Open the downloaded HTML file in a browser to play that round. The [public game](https://kimaiden1408.github.io/seed-rally-86/) follows a separate release schedule.
 
 | Build | What changed | Review | Play offline |
 |---|---|---|---|
+| [352 · Hiryu 18T](src/round352/README.md) | Reprofiled the three-door shell, glass, lamps and skirts against 24 views. Revised the wheel houses and mechanical mounts, separated the opening hatch, bonnet and door fittings and checked the animated running gear. | [Compare views](src/round352/study.html) | [Solo](src/round352/Seed-Rally-86-352-Fleet-Solo.html) |
 | [351 · Ronin TX](src/round351/README.md) | RAC bodywork, curved glazing, opening panels, cabin, transverse powertrain and wheel travel. | [Compare views](src/round351/study.html) | [Solo](src/round351/Seed-Rally-86-351-Fleet-Solo.html) |
 | [350 · Kaiser 3R](src/round350/README.md) | Photo-matched bodywork, pressed cabin shelf, twin side exhaust and moving suspension. | [Compare views](src/round350/study.html) | [Solo](src/round350/Seed-Rally-86-350-Fleet-Solo.html) |
 | [349 · Bastion RS](src/round349/README.md) | Bowed screens, two-tier hatch wing, rolled arches, twenty-window wheels and moving door trim. | [Compare views](src/round349/study.html) | [Solo](src/round349/Seed-Rally-86-349-Fleet-Solo.html) |
