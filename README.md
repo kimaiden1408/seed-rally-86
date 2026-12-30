@@ -1,11 +1,12 @@
-# Seed Rally 86 · Build 362
+# Seed Rally 86 · Build 363
 
-[Latest progress](https://github.com/kimaiden1408/seed-rally-86/tree/models/progress) · [Current round](src/round362/README.md) · [Build 362 Solo](src/round362/Seed-Rally-86-362-Fleet-Solo.html)
+[Latest progress](https://github.com/kimaiden1408/seed-rally-86/tree/models/progress) · [Current round](src/round363/README.md) · [Build 363 Solo](src/round363/Seed-Rally-86-363-Fleet-Solo.html)
 
 Open the downloaded HTML file in a browser to play that round. The [public game](https://kimaiden1408.github.io/seed-rally-86/) follows a separate release schedule.
 
 | Build | What changed | Review | Play offline |
 |---|---|---|---|
+| [363 · Quintel 4T](src/round363/README.md) | Early crossflow cooling pack, internal mirrors and a two-plane wing mounted to the moving hatch. | [Compare views](src/round363/study.html) | [Solo](src/round363/Seed-Rally-86-363-Fleet-Solo.html) |
 | [362 · Pedal boxes and seat fit](src/round362/README.md) | Revised driving positions, steering columns and hanging pedals in nine cockpits. | [Compare views](src/round362/study.html) | [Solo](src/round362/Seed-Rally-86-362-Fleet-Solo.html) |
 | [361 · Vireo 4T](src/round361/README.md) | A swept screen, twin roof inlets and a finned wing for the Vireo 4T. | [Compare views](src/round361/study.html) | [Solo](src/round361/Seed-Rally-86-361-Fleet-Solo.html) |
 | [360 · Rhodon KX](src/round360/README.md) | Revised three-door kit shell, oblique hatch lamps, cockpit and rear beam. | [Compare views](src/round360/study.html) | [Solo](src/round360/Seed-Rally-86-360-Fleet-Solo.html) |
