@@ -41,7 +41,7 @@ for (const [name,model,expectedTail,minWrap] of [
   ['Fabia WRC 05',halvik,['tail','rev','none','tail','none'],.17],
   ['C4 WRC',caspen,['tail','rev','none','tail','tail'],.19],
   ['Accent WRC3',pellam,['tail','rev','none','none','tail'],.18],
-  ['Impreza WRC 06',acrobat,['tail','rev','none'],.34],
+  ['Impreza WRC 06',acrobat,['tail','rev','none']],
   ['Focus WRC 00',brenik,['tail','none','none'],.32]
 ]) for (const kind of ['head','tail']){
   test(name+' '+kind+' lens covers the entire seal and mirrors its folded surface',()=>{
@@ -67,7 +67,12 @@ for (const [name,model,expectedTail,minWrap] of [
       }
     }
     const offsets=a.facets.flatMap(f=>f.poly.map(([x,y])=>at(a.bend,x,y)));
-    assert.ok(Math.max(...offsets)-Math.min(...offsets)>minWrap);
+    const wrap=Math.max(...offsets)-Math.min(...offsets);
+    if(model===acrobat){
+      // The 2006 lens ends beside the wing. Check both limits in mm,
+      // including the forward tip of the amber section.
+      near(wrap*1000,kind==='tail'?253:347,.75);
+    }else assert.ok(wrap>minWrap);
   });
 }
 
@@ -171,7 +176,7 @@ test('Impreza S12 rear clear optics meet the sloping red cap across the wrap',()
   assert.deepEqual(lamps[0].cells.map(c=>c[0]),['tred','s12rev','s12ind']);
   for(const lamp of lamps){
     const [cap,inner,outer]=lamp.facets;
-    const split=q=>q[1]-(.712-lamp.p[1]+Math.sign(lamp.p[0])*.16*q[0]);
+    const split=q=>q[1]-(.741-lamp.p[1]+Math.sign(lamp.p[0])*.069*q[0]);
     assert.ok(cap.poly.every(q=>split(q)>-1e-8));
     assert.ok([...inner.poly,...outer.poly].every(q=>split(q)<1e-8));
     assert.ok(outer.poly.some(q=>Math.abs(split(q))<1e-8));

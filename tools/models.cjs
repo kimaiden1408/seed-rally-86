@@ -1040,7 +1040,15 @@ function prepare({level,night,images,render,groupB,groupA,wrc,detail,damage,body
           }else if(id==='acrobat_4t'){
             const vane=extent('roof vane',0),wing=extent('boot foil',0);
             const circuits=['head','main','fog','aux','tail','rev'].map(n);
-            if(mouth[0]!==1014||mouth[1]!==262||vane!==1138||wing!==1437||count('wing plate')!==6||count('vane foot')!==2||
+            const boot=r.panels.find(p=>p.id==='boot').n,pn=body.userData.gb.pn;
+            for(const p of parts){
+              const roof=p.kind==='roof vane'||p.kind==='vane foot';
+              const foil=p.kind==='boot foil'||p.kind==='wing plinth'||p.kind==='wing plate';
+              if(!roof&&!foil)continue;
+              if(p.fit155!==(roof?'roofVane':'lmWing')||!pn.slice(p.start,p.end).every(k=>k===(roof?0:boot)))
+                throw Error(id+' incorrect carrier for '+p.kind);
+            }
+            if(mouth[0]!==962||mouth[1]!==204||vane!==1150||wing!==1334||count('wing plate')!==6||count('vane foot')!==2||
                 count('door pull')!==4||count('cooling blade')!==6||count('extractor')!==2||
                 count('brake duct')!==1||count('air curtain')!==2||count('lamp pod')!==(night?2:0))
               throw Error(id+' S12 bumper, wing or fittings '+[vane,wing,...mouth]);
