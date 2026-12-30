@@ -1,11 +1,12 @@
-# Seed Rally 86 · Build 353
+# Seed Rally 86 · Build 354
 
-[Latest progress](https://github.com/kimaiden1408/seed-rally-86/tree/models/progress) · [Current round](src/round353/README.md) · [Build 353 Solo](src/round353/Seed-Rally-86-353-Fleet-Solo.html)
+[Latest progress](https://github.com/kimaiden1408/seed-rally-86/tree/models/progress) · [Current round](src/round354/README.md) · [Build 354 Solo](src/round354/Seed-Rally-86-354-Fleet-Solo.html)
 
 Open the downloaded HTML file in a browser to play that round. The [public game](https://kimaiden1408.github.io/seed-rally-86/) follows a separate release schedule.
 
 | Build | What changed | Review | Play offline |
 |---|---|---|---|
+| [354 · Corvid F2](src/round354/README.md) | Fitted the wide coupé to 29 photographs. Reshaped the glass, lamps, arches and cockpit, separated the two banks of night lights and tested the suspension and panel travel. | [Compare views](src/round354/study.html) | [Solo](src/round354/Seed-Rally-86-354-Fleet-Solo.html) |
 | [353 · Esker KR](src/round353/README.md) | Fitted the three-door shell and hatch to 25 photographs. Revised both screens, the bumper openings and light housings, exposed the upper strut mounts, linked the interior trim to the doors and checked the front driveshafts through lock and bump. | [Compare views](src/round353/study.html) | [Solo](src/round353/Seed-Rally-86-353-Fleet-Solo.html) |
 | [352 · Hiryu 18T](src/round352/README.md) | Reprofiled the three-door shell, glass, lamps and skirts against 24 views. Revised the wheel houses and mechanical mounts, separated the opening hatch, bonnet and door fittings and checked the animated running gear. | [Compare views](src/round352/study.html) | [Solo](src/round352/Seed-Rally-86-352-Fleet-Solo.html) |
 | [351 · Ronin TX](src/round351/README.md) | RAC bodywork, curved glazing, opening panels, cabin, transverse powertrain and wheel travel. | [Compare views](src/round351/study.html) | [Solo](src/round351/Seed-Rally-86-351-Fleet-Solo.html) |

@@ -113,3 +113,24 @@ test('Dash materials share one dial height when a four-gauge cluster opens the e
   }
   assert.equal(faces,1);
 });
+
+test('Corvid night lamps stay with the bonnet pod or bumper when their mount comes off',()=>{
+  const mount=new Function(cut('function mount155(','\n}')+'return mount155;')();
+  const panels=[{id:'hood',n:1,z0:.5},{id:'boot',n:2,z0:-1.9}];
+  const ctx={D:{},body:{parts:[],p:[]},trim:{parts:[],p:[]},zOff:-.29628};
+  const lamps=[];
+  for(const side of [-1,1]){
+    for(const [kind,x,y,panel,fitting] of [
+      ['aux',.116,.641,1,'lightPod'],['aux',.332,.581,1,'lightPod'],
+      ['aux',.458,.302,0,'bumperF'],['fog',.609,.289,0,'bumperF'],
+      ['head',.547,.57,0,''],['tail',.638,.799,0,'']
+    ])lamps.push({kind,p:[side*x,y,kind==='tail'?-2.07:1.76],w:.19,panel,fitting});
+  }
+  lamps.push({kind:'tail',p:[0,.922,-2.12],w:.214,panel:2,fitting:''});
+  mount('corvid_f2',ctx,panels,lamps,[]);
+  assert.equal(new Set(lamps.map(l=>l.key155)).size,lamps.length);
+  for(const l of lamps){
+    assert.equal(l.fitting155,l.fitting);
+    assert.equal(l.panel155,l.panel);
+  }
+});

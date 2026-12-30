@@ -224,9 +224,9 @@ for(const [id,kit] of Object.entries(kits))for(const kind of ['head','tail']){
       assert.deepEqual(l.cells.map(q=>q[1]),rear?['tail','rev','none','tail']:['main','head','none']);
       if(spec.circles){
         // The gap between the two lenses is part of the dark carrier.
-        const areas=l.facets.map(q=>area(q.poly)*1e6);
-        near(areas[0]+areas[1]+areas[2],area(spec.circles[0]));
-        near(areas[3],area(spec.circles[1]));
+        const total=(q)=>q.reduce((sum,{poly})=>sum+area(poly)*1e6,0);
+        near(total(l.facets.filter(q=>q.index!==2)),area(spec.circles[0]));
+        near(total(l.facets.filter(q=>q.index===2)),area(spec.circles[1]));
       }else if(spec.ports){
         // The E2 carrier is opaque between its reflector and corner prism.
         const [disc,mask]=spec.ports,[,cy,,,split]=kit.head.single;
@@ -337,6 +337,26 @@ test('Corvid rear indicator and red lens stay separate on the curved housing',()
   assert.equal(tail.cuts[1][4],tail.cuts[2][3]);
   assert.deepEqual(tail.cuts[0][6],tail.cuts[2][6]);
   assert.deepEqual(tail.cells.map(q=>q[0]),['tround','rev','tamb','tround']);
+});
+
+test('Both Corvid lamps have a clear semicircle within the larger red disc',()=>{
+  const car=kits.corvid_f2,axles=[[1.2345],[-1.2345]],lamps=[];
+  const tail=fold({axles,zr:-1.8575},true,car.tail);
+  const clip=new Function(block('function clipConvex(', 'const LAMP_K =')+'return clipConvex;')();
+  lens({axles,mir,headF:[],occupyF:noop,occupyR:noop,body:sink,
+    addLamp:(id,p,n,r,w,h,opts)=>lamps.push({p,...opts})},true,{tail});
+  assert.equal(lamps.length,2);
+  for(const {p,facets,cells} of lamps){
+    const reverse=facets.filter(f=>cells[f.index][1]==='rev');
+    assert.equal(reverse.length,1);
+    const pts=reverse[0].poly.map(([x,y])=>[Math.abs(x+p[0])*1000,(y+p[1])*1000]);
+    const [[cx,cy]]=car.tail.discs;
+    near(Math.min(...pts.map(v=>v[1])),cy);
+    near(Math.max(...pts.map(v=>v[1])),cy+47);
+    for(const [x,y] of pts)near(((x-cx)/46)**2+((y-cy)/47)**2,1);
+    for(let i=1;i<facets.length;i++)for(let j=0;j<i;j++)
+      near(area(clip(facets[i].poly,facets[j].poly)),0,1e-12);
+  }
 });
 
 test('Quintel 2.0 kit wing, radiator mouth and paired bonnet outlets match A-5583',()=>{
