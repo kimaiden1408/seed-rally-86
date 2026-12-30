@@ -905,7 +905,7 @@ function prepare({level,night,images,render,groupB,groupA,wrc,detail,damage,body
           const R=r.crewRig.R;
           if(id==='caspen_4t'||id==='pellam_4t'){
             const pushPull=id==='caspen_4t',name=pushPull?'caspen':'pellam';
-            if(pushPull){
+            {
               const {parts:trim,pn}=cockpit.userData.gb;
               const linings=new Set();
               for(const p of trim){
@@ -921,9 +921,10 @@ function prepare({level,night,images,render,groupB,groupA,wrc,detail,damage,body
             const upper=extent('upper foil',0),lower=extent('lower foil',0);
             const inlet=[extent('duct return',0),extent('duct return',1)];
             const circuits=['head','main','fog','aux','tail','rev','stop'].map(n);
-            if(upper!==(pushPull?1264:1268)||lower!==(pushPull?1236:1224)||inlet[0]!==(pushPull?956:1036)||
-               count('door pull')!==2||count('extractor')!==(pushPull?2:4)||count('lamp pod')!==(night?2:0)||
-               (pushPull?count('wing bridge')!==1||inlet[1]!==241||extent('extractor',0)!==1334:count('rear cheek')!==2||count('arch vent')!==2))
+            if(upper!==(pushPull?1264:1142)||lower!==(pushPull?1236:1146)||inlet[0]!==(pushPull?956:962)||
+               count('door pull')!==2||count('extractor')!==2||count('lamp pod')!==(night?2:0)||
+               inlet[1]!==(pushPull?241:239)||extent('extractor',0)!==(pushPull?1334:862)||
+               (pushPull?count('wing bridge')!==1:count('rear cheek')!==2||count('arch vent')!==2||count('scoop')!==2))
               throw Error(id+' wing, doors or intakes '+[upper,lower,...inlet]);
             if(circuits.join()!==[2,2,2,night?4:0,pushPull?6:4,2,pushPull?1:0].join()||
                lamps.filter(l=>l.kind==='fog').some(l=>!!l.shield119===night))
