@@ -142,6 +142,33 @@ test('opaque masks use normalized bytes on cold and cached builds, glass keeps f
   add('last');
   assert.equal(bake.cache.size,24);
   assert.ok(!bake.cache.has('0:3,3') && bake.cache.has('first:3,3'));
+
+  // The painted surfaces and dark inserts share one draw. Only marked
+  // body triangles get a second, fully matte channel.
+  let previous;
+  for(let run=0;run<2;run++){
+    const body=mesh(), trim=mesh(), glass=mesh();
+    bake.bake('first',body,trim,null,[],0.3,0.12,glass,[{start:0,end:1}]);
+    for(const [g,expected] of [[body,255],[trim,0]]){
+      const mask=g.attributes.aOcc;
+      assert.equal(mask.itemSize,2);
+      assert.ok(mask.normalized && mask.array instanceof Uint8Array);
+      assert.equal(mask.count,3);
+      for(let j=0;j<3;j++){
+        assert.equal(mask.array[2*j],first[j]);
+        assert.equal(mask.array[2*j+1],expected);
+      }
+      assert.equal(g.attributes.aDirtM.itemSize,1);
+    }
+    assert.equal(glass.attributes.aOcc.itemSize,1);
+    assert.ok(glass.attributes.aOcc.array instanceof Float32Array);
+    if(run)assert.equal(previous,body.attributes.aOcc.array);
+    previous=body.attributes.aOcc.array;
+  }
+  const plain=mesh();
+  bake.bake('first',plain,mesh(),null,[],0.3,0.12,mesh());
+  assert.equal(plain.attributes.aOcc.itemSize,1);
+  assert.deepEqual(plain.attributes.aOcc.array,first);
 });
 
 test('fleet comparison tracks the eight Group A references and all three render modes',()=>{

@@ -16,7 +16,7 @@ const k=new Function([
   ...['ckFace106','ckRot','ckBox','ckCyl','baySides106','ckSink','flowPart111','transmission110'].map(n=>section('function '+n+'(','\n}',true)),
   section('function sweep111(','function transmission110('),
   section('function wrcStrip130(','\n}',true),
-  section('function worldFrames301(','function bgStation287('),
+  section('function openTower374(','function bgStation287('),
   'function ex43Geo(){return null}',
   'return {worldPipe301,kitLinks293,kitBeam296,kitBridge296,kitStation293,worldStation301,worldFrames301,kitLayout293,ckSink,cast110,kitFrames293,transmission110,exhaust111,flowPart111}'
 ].join('\n'))();
@@ -835,9 +835,26 @@ test('Jacana locates its turbo behind the head and its offset filter above the f
   assert.ok(bounds('air cleaner',2)[1]>d.F+.5);
   assert.ok(bounds('power steering',0)[1]<-.26);
   assert.ok(bounds('expansion tank',0)[0]>.34);
-  for(const tag of ['wastegate','fuel rail','high pressure pump','pop off duct','axle disconnect','brace','engine loom']){
+  const radiator=bounds('radiator',0), cooler=bounds('charge cooler',0);
+  assert.ok(radiator[0]<-.35 && cooler[1]>.35);
+  assert.ok(radiator[1]<cooler[0],'the two cores sit beside each other');
+  assert.ok(bounds('steering cooler',1)[1]<bounds('radiator',1)[0]);
+  assert.ok(bounds('oil cooler',1)[1]<bounds('charge cooler',1)[0]);
+  for(const tag of ['wastegate','fuel rail','high pressure pump','pop off duct','axle disconnect','brace','engine loom',
+                    'fan motor','starter','water pump','oil heat exchanger','isolators','bonnet catches']){
     assert.ok(stand.parts.some(p=>p.tag===tag),tag);
   }
+  const hydraulic=stand.parts.filter(p=>p.tag==='steering lines'&&p.kind==='tube'&&p.end-p.start>200);
+  assert.equal(hydraulic.length,2,'pressure and return lines');
+  for(const [i,p] of hydraulic.entries()){
+    const pts=stand.p.slice(p.start*9,p.end*9);
+    const near=(x,y,z)=>pts.some((v,j)=>j%3===0&&Math.hypot(v-x,pts[j+1]-y,pts[j+2]-d.F-z)<.012);
+    assert.ok(near(i?.063:-.065,.439,-.16),'terminates at the stationary rack');
+    assert.ok(i?near(-.037,.216,.54):near(-.35,.524,.185),'starts at the cooler or pump');
+  }
+  const pads=stand.parts.filter(p=>p.tag==='radiator support' && p.kind==='cylinder' && p.end-p.start===40);
+  assert.equal(pads.length,2,'round mounting pads on the top channel');
+  assert.ok(!road.parts.some(p=>p.tag==='radiator support' && p.kind==='cylinder'));
   for(const mesh of [road,stand])assert.ok(mesh.p.every(Number.isFinite));
 });
 

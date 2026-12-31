@@ -51,6 +51,25 @@ test('both crew levels discard unused samples and preserve seams on different bo
   for(let i=0;i<=18;i++)assert.equal(group(i),i===18?1:0);
 });
 
+test('crew compaction follows the uploaded precision while retaining moving seams',()=>{
+  const g={p:[],r:[],c:[],si:[],sw:[],pt:[],c2:[],c3:[],ix:[0,1,2, 0,2,3, 0,2,4, 0,2,5]};
+  // 12 nm at the column is less than one float step. The last
+  // point has the same position but moves with different weights.
+  for(const [i,y] of [.977,.977000012,1.02,.97700012,.977,.977].entries()){
+    g.p.push(i===2?.33:.30,y,.245);
+    g.si.push(1,2,0,0);
+    const w=i===4?.500000001:i===5?.51:.5;
+    g.sw.push(w,1-w,0,0);
+    g.pt.push(i,i,i,i);
+    g.r.push(i);
+    for(const k of ['c','c2','c3'])g[k].push(i,i,i);
+  }
+  assert.equal(Math.fround(g.p[1]),Math.fround(g.p[4]));
+  compact(g);
+  assert.deepEqual(g.r,[0,2,3,5]);
+  assert.deepEqual(g.ix,[0,1,2,0,1,3]);
+});
+
 test('vertical, parallel and near-parallel running gear sections remain round at any spin',()=>{
   const {basis:b}=gear.scratch117();
   const dot=(a,c)=>a[0]*c[0]+a[1]*c[1]+a[2]*c[2];
