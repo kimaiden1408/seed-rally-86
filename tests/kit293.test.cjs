@@ -2,6 +2,7 @@
 const test=require('node:test');
 const assert=require('node:assert/strict');
 const fs=require('node:fs'),path=require('node:path');
+const THREE=require('../vendor/three.r128.min.js');
 const html=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8');
 function section(start,end,include=false){
   const i=html.indexOf(start),j=html.indexOf(end,i+start.length);
@@ -10,7 +11,8 @@ function section(start,end,include=false){
 }
 const src=html.split('<script id="sr86core">')[1].split('</script>')[0];
 const cars=new Function(src+';return CARS')();
-const k=new Function([
+const k=new Function('THREE',[
+  section('const KP_X =','const MechParts = {'),
   section('const cv3 = {','\n};',true),
   ...['ckSub','ckCross','ckDot'].map(n=>section('const '+n+' =',';',true)),
   ...['ckFace106','ckRot','ckBox','ckCyl','baySides106','ckSink','flowPart111','transmission110'].map(n=>section('function '+n+'(','\n}',true)),
@@ -18,8 +20,8 @@ const k=new Function([
   section('function wrcStrip130(','\n}',true),
   section('function openTower374(','function bgStation287('),
   'function ex43Geo(){return null}',
-  'return {worldPipe301,kitLinks293,kitBeam296,kitBridge296,kitStation293,worldStation301,worldFrames301,kitLayout293,ckSink,cast110,kitFrames293,transmission110,exhaust111,flowPart111}'
-].join('\n'))();
+  'return {alignRear377,kpShift,poseRear377,worldPipe301,kitLinks293,kitBeam296,kitBridge296,kitStation293,worldStation301,worldFrames301,kitLayout293,ckSink,cast110,kitFrames293,transmission110,exhaust111,flowPart111}'
+].join('\n'))(THREE);
 function parts(id){
   const S=cars.find(c=>c.id===id),ouzel=id==='ouzel_16t',F=(ouzel?.41:.38)*S.wb,R=F-S.wb;
   const d=ouzel?k.kitLayout293(id,S,F,R,F+.833,R-.739,F-.49,.28)
@@ -968,4 +970,80 @@ test('A curved rear pane follows the resolved hatch hinge, leaving a boot window
   assert.equal(panel('deck',boot),null);
   for(const part of ['ws','roof'])assert.equal(panel(part,hatch),0);
   assert.ok(html.includes('bandPanel=curvedPanel316(k,rearP)'));
+});
+
+function rearCorner377(id,i) {
+  const S=cars.find(v=>v.id===id),side=i===2?1:-1;
+  const f=.41*S.wb,z=f-S.wb;
+  const d=k.kitLayout293(id,S,f,z,f+.792,z-.69,f-.49,.28);
+  const w={piv:new THREE.Object3D(),front:false,yTop:.41};
+  w.piv.position.set(side*.8,.31,z);
+  const qn=(x,y,t)=>({p:[-side*x,y,t],wheel:true}),qb=(x,y,t)=>({p:[side*x,y,t]});
+  const v=o=>new THREE.Vector3().fromArray(o.p);
+  const world=o=>o.wheel?v(o).applyQuaternion(w.piv.quaternion).add(w.piv.position):v(o);
+  const mix=(a,b,t)=>({p:world(a).lerp(world(b),t).toArray()});
+  const along=(a,b,r)=>mix(a,b,r/world(a).distanceTo(world(b)));
+  const parts={};
+  const tube=(a,b,r,col,o)=>{parts[o.kit293]??={a,b,r,...o};};
+  const [,,,,x,h,dz]=d.cfg.struts[1];
+  k.kitLinks293({w,i,d,front:false,qn,qb,z,tube,mix,along,C:{},LBJ:qn(.118,-.14,0),
+    sc:qn(.119,.03,.01),top:qb(x,h,z+dz),seat:qn(.168,.146,.011)});
+  const span=name=>{
+    const {a,b}=parts[name];
+    return world(a).distanceTo(world(b));
+  };
+  return {w,parts,span,world,z,side};
+}
+
+for(const id of ['pipit_16t','ouzel_16t']){
+  test(id+' keeps both legs and the toe link rigid on both sides of the rear axle',()=>{
+    const names=['wishbone','adjustable leg','toe arm'];
+    const close=(x,y)=>assert.ok(Math.abs(x-y)<1e-10,x+' vs '+y);
+    for(const i of [2,3]){
+      const {w,span,z,side,parts,world}=rearCorner377(id,i);
+      const {piv:p,rear377:g}=w,rad=-side*Math.PI/180;
+      assert.equal(parts['reservoir hose'].t,'hose375');
+      for(const height of [.28,.324,.39])for(const tilt of [-4,-1,.5])for(const toe of [-.8,.15,.8]){
+        k.alignRear377(g,height,tilt*rad,toe*rad,3*rad);
+        const lengths=[];
+        for(const dy of [0,-.08,.047,.494-height,.155-height,.41-height,-.015,0]){
+          p.position.set(.8*side,height+dy,z);
+          const yaw=(toe+3*dy)*rad,roll=(tilt-10*dy)*rad;
+          p.rotation.set(0,yaw,roll);
+          k.kpShift(w,yaw);
+          assert.equal(g.bent,false);
+          if(!dy){
+            close(p.position.x,.8*side);close(p.position.z,z);
+            close(p.rotation.y,yaw);
+          }
+          close(p.rotation.z,roll);close(p.position.y,Math.min(w.yTop,height+dy));
+          names.forEach((label,j)=>{const L=span(label);lengths[j]??=L;close(L,lengths[j]);});
+          const joint=world(parts.wishbone.b);
+          close(joint.distanceTo(world(parts['adjustable leg'].b)),0);
+          close(joint.z,g.z);
+          const before=p.position.clone(),prior=p.quaternion.clone();
+          k.poseRear377(w);
+          close(before.distanceTo(p.position),0);close(prior.dot(p.quaternion),1);
+        }
+      }
+    }
+  });
+}
+test('Rear axle preserves an impact, replay and partial repair until the alignment is restored',()=>{
+  const {w}=rearCorner377('pipit_16t',3),g=w.rear377,p=w.piv;
+  k.alignRear377(g,.34,-.03,.007,.04);
+  const pose=(angle,corner)=>{
+    p.position.set(g.hubX,.34,g.hubZ);
+    p.rotation.set(0,angle,-.03);
+    k.kpShift(w,angle,corner);
+    return p.position.toArray().concat(p.quaternion.toArray());
+  };
+  const original=pose(.007,{arm:1});
+  for(const c of [{arm:0,off:true,toe:.049},{arm:.25,toe:.017},{arm:.8,toe:.0002}]){
+    const yaw=(c.arm ? .007 : 0)+c.toe;
+    const hit=pose(yaw,c);
+    assert.equal(g.bent,true);assert.ok(Math.abs(p.rotation.y-yaw)<1e-9);
+    if(c.toe>.001)assert.deepEqual(pose(yaw),hit);
+    assert.deepEqual(pose(.007,{arm:1,cam:0,toe:0}),original);
+  }
 });

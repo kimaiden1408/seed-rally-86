@@ -21996,7 +21996,7 @@ function langButtons() {
     sel.value = I18N.lang; }
 }
 langButtons();
-const SR86_BUILD = '376';
+const SR86_BUILD = '377';
 // ---------- the co-driver's voice: the recorded phrases ----------
 // Every phrase the pace notes use, read by one voice: made with the open Kokoro-82M speech model (Apache 2.0) from an
 // even blend of two of its male voices, read at the model's own pace and then sped up by half with the pitch kept, as
@@ -30279,7 +30279,72 @@ const MECH = { near: 70, col: { hub: '#55595e', disc: '#9a9fa4', groove: '#6f747
 // its direction k, and the camber its lean gives the wheel as it turns, which the physics' camber already has (kpi, rad);
 // without it, an upright axis KP_X inboard)
 const KP_X = 0.12, _kq = new THREE.Quaternion(), _kq2 = new THREE.Quaternion(), _kv = new THREE.Vector3(), _ke = new THREE.Euler(), _ka = new THREE.Vector3();
-function kpShift(w, delta) {
+// The two lower-arm pivots share a fore/aft axis. Their outer joint
+// therefore moves on a circle. The upright also carries the toe link.
+// Store its chassis end and the two local points on the actual wheel.
+function bindRear377(w,p,a,t,b) {
+  const c=w.piv.position,j=a.p;
+  const side=Math.sign(c.x-p.p[0]);
+  const q=w.rear377={pivot:p.p,ball:j,base:b.p,side,hubX:c.x,hubZ:c.z,lastY:c.y,lastX:c.x,lastZ:c.z,
+    qy:0,qz:0,bent:false,rate:0,
+    dx:t.p[0]-j[0],dy:t.p[1]-j[1],dz:t.p[2]-j[2]};
+  alignRear377(q,c.y,0,0);
+}
+// Set the threaded legs and tie once at the chosen static alignment.
+// Refer to the original hub centre even on a re-fit, keeping the set
+// track and wheelbase independent of ride height, toe and camber.
+function alignRear377(g,height,roll,yaw,rate=0) {
+  g.height=height;g.toe=yaw;g.rate=rate;g.bent=false;
+  g.lastY=null;
+  const c=Math.cos(roll),s=Math.sin(roll),C=Math.cos(yaw),S=Math.sin(yaw);
+  const y=height+g.ball[0]*s+g.ball[1]*c;
+  const rise=y-g.pivot[1],u=g.dx*c-g.dy*s;
+  const local=g.ball[0]*c-g.ball[1]*s;
+  const x=g.hubX+C*local+S*g.ball[2];
+  g.z=g.hubZ+C*g.ball[2]-S*local;
+  g.radius2=(x-g.pivot[0])**2+rise**2;
+  const a=x-g.base[0]+C*u+S*g.dz,b=y-g.base[1]+s*g.dx+c*g.dy;
+  const d=g.z-g.base[2]+C*g.dz-S*u;
+  g.span2=a*a+b*b+d*d;
+}
+function driveRear377(w,delta,corner) {
+  // At the wheel stop the mesh height may be limited before the
+  // simulated spring bottoms. Compare the unclipped position.
+  const g=w.rear377,c=w.piv.position;
+  const normal=g.toe+g.rate*(c.y-g.height);
+  // A bent tie or missing arm no longer sets the normal toe. Other
+  // drivers and replays may supply just the resulting wheel angles.
+  g.bent=!!(corner&&(corner.off||corner.arm<=0||corner.cam||corner.toe))||
+    (!corner&&Math.abs((delta||0)-normal)>.0008);
+  if(w.yTop!=null&&c.y>w.yTop)c.y=w.yTop;
+  poseRear377(w);
+}
+function poseRear377(w) {
+  const g=w.rear377,c=w.piv.position,Q=w.piv.quaternion;
+  g.lastY=c.y;
+  const p=g.pivot,b=g.base;
+  _kv.fromArray(g.ball).applyQuaternion(Q);
+  const bx=_kv.x,bz=_kv.z,y=c.y+_kv.y,rise=y-p[1];
+  const x=p[0]+g.side*Math.sqrt(Math.max(0,g.radius2-rise*rise));
+  _kv.set(g.dx,g.dy,g.dz).applyQuaternion(Q);
+  const X=x-b[0],Y=y-b[1],Z=g.z-b[2];
+  // Rotate about a vertical through the ball joint, preserving wheel
+  // height and camber. The length condition is u cos(a) + v sin(a) = t.
+  // The half-angle root closest to zero stays on the fitted branch.
+  const u=X*_kv.x+Z*_kv.z,v=X*_kv.z-Z*_kv.x;
+  const t=.5*(g.span2-X*X-Z*Z-(Y+_kv.y)**2-_kv.x*_kv.x-_kv.z*_kv.z);
+  const h=Math.sqrt(Math.max(0,u*u+v*v-t*t));
+  const den=v+(v<0?-h:h);
+  const a=!g.bent&&Math.abs(den)>1e-10?(t-u)/den:0;
+  const q=1/Math.sqrt(1+a*a),sin=2*a*q*q,cos=(1-a*a)*q*q;
+  c.x=x-cos*bx-sin*bz;
+  c.z=g.z+sin*bx-cos*bz;
+  if(Math.abs(a)>1e-12)Q.premultiply(_kq.set(0,a*q,0,q));
+  g.lastX=c.x;g.lastZ=c.z;g.qy=Q.y;g.qz=Q.z;
+}
+
+function kpShift(w, delta, corner) {
+  if(w.rear377)return driveRear377(w,delta,corner);
   // (first, as every wheel is posed: no higher than its tyre fits under the panel over it - see yTop where the body is
   // built; the physics may take it higher at its solid stop)
   if (w.yTop != null && w.piv.position.y > w.yTop) w.piv.position.y = w.yTop;
@@ -30709,7 +30774,7 @@ const MechParts = {
         const pa = qb(xi, yi, z + A.d * lg), pb = qb(xi, yi, z - A.d * 0.2);
         if (!bay.ke200 && !bay.ts242 && (this.springs[S.id] || [])[front ? 0 : 1] === 'torsion') { const pr = pa.p[2] < pb.p[2] ? pa : pb; tube(pr, P('b', pr.p[0], pr.p[1], pr.p[2] - 0.55), 0.012, C.bar); tube(P('b', pr.p[0], pr.p[1], pr.p[2] - 0.55), P('b', pr.p[0], pr.p[1], pr.p[2] - 0.6), 0.03, C.bush); } // (a torsion bar back to the body)
         if(bay.kit293){
-          arm=kitLinks293({i,front,q,qn,qb,z,tube,seat,sc,top,LBJ,C,along,mix,hw,damper,d:bay.works110});
+          arm=kitLinks293({w,i,front,q,qn,qb,z,tube,seat,sc,top,LBJ,C,along,mix,hw,damper,d:bay.works110});
         }else if(bay.bg287){
           arm=bgLinks287({i,front,q,qn,qb,z,tube,seat,sc,top,LBJ,C,along,mix,hw});
         }else if(bay.n283){
@@ -30931,7 +30996,7 @@ const MechParts = {
         rack.arm[i] = ra.p.slice(); }
       // (the anti-roll bar's drop link: from the bar's end down to the lower arm)
       if (!solid && arm) { const lv = lever(qb(A.xb - 0.02, A.yb, A.zb), splitHub&&front?.182:
-        (A.zeS ? A.zeS[sd > 0 ? 0 : 1] : A.ze)-A.zb,arm,splitHub&&front?Math.PI*.1:0);
+        (A.zeS ? A.zeS[sd > 0 ? 0 : 1] : A.ze)-A.zb,arm,splitHub?(front?Math.PI*.1:Math.PI/8):0);
         if(splitHub&&!front){
           // Splined blade and lock nut share the bar axis. The outer end
           // follows the link down to the adjuster on the rear lower arm.
@@ -31231,6 +31296,12 @@ const MechParts = {
   sync(rig, M, camera) {
     if (camera && !M.tornSync) { rig.root.getWorldPosition(M.v); if (M.v.distanceToSquared(camera.getWorldPosition(M.cam)) > MECH.near * MECH.near && M.ver >= 0) return; const fr = typeof renderer !== 'undefined' && renderer.info ? renderer.info.render.frame : -1; if (fr >= 0 && fr === M.fr) return; M.fr = fr; }
     M.tornSync=false;
+    // The jack and suspension inspection controls change height
+    // directly after the driving pose has been applied.
+    if(rig.wheels[2]?.rear377)for(let i=2;i<4;i++){
+      const wheel=rig.wheels[i],g=wheel.rear377,p=wheel.piv.position,q=wheel.piv.quaternion;
+      if(g&&(g.lastY!==p.y||g.lastX!==p.x||g.lastZ!==p.z||g.qy!==q.y||g.qz!==q.z))poseRear377(wheel);
+    }
     const V = ++M.ver; rig.tilt.updateMatrix(); rig.body.updateMatrix(); M.B.multiplyMatrices(rig.tilt.matrix, rig.body.matrix);
     for (let i = 0; i < 4; i++) { const pv = rig.wheels[i].piv; pv.updateMatrix(); M.W[i].copy(pv.matrix); M.Sp[i].multiplyMatrices(pv.matrix, M.r.makeRotationX(rig.wheels[i].w.rotation.x)); }
     // (the rack slides across as far as the steering arms' ends have gone across, on the mean of the two wheels)
@@ -51778,15 +51849,15 @@ function corners169(m,S){
          if(d.cfg.pipit||d.cfg.ouzel){
            const feed=a(-q,d.cfg.ouzel&&!front?-.022:.022,-.012);
            const knee=front?P(W,-sd*.095,.078,.105):d.cfg.ouzel?P(W,-sd*.102,.113,-.117):P(W,-sd*.088,.074,.103);
-           const start=front?P(W,-sd*.173,.171,.017):d.cfg.ouzel?P(W,-sd*.196891,.146313,-.146275):P(W,-sd*.179,.133,.187);
-           const bracket=u=>P('b',sd*u,front?.537:.572,front?d.F+.116:d.R+(d.cfg.ouzel?-.224:.155));
-           const anchor=bracket(front?.509:d.cfg.ouzel?.623:.630);
+           const start=front?P(W,-sd*.173,.171,.017):d.cfg.ouzel?P(W,-sd*.178,.175,-.133):P(W,-sd*.148,.104,.19);
+           const bracket=u=>P('b',sd*u,front?.537:d.cfg.ouzel?.561:.574,front?d.F+.116:d.R+(d.cfg.ouzel?-.225:.156));
+           const anchor=bracket(front?.509:d.cfg.ouzel?.629:.635);
            id='brake union';
            collar(feed,knee,-.002,.014,.008,nut,6);
            pipe(bracket(front?.485:d.cfg.ouzel?.599:.606),anchor,.008,steel,7);
            id='flex hose';
            add({t:'hose375',a:feed,b:anchor,knee,start,r:.004,k:rubber,n:6,
-             slack375:front?.282:.279,bow375:front?[sd*.0972,.9915,.0866]:d.cfg.ouzel?[-sd*.0399,.8727,.4867]:[sd*.0297,.3348,.9418],
+             slack375:front?.282:d.cfg.ouzel?.268:.33,bow375:front?[sd*.0972,.9915,.0866]:d.cfg.ouzel?[-sd*.03676,.95191,.30415]:[-sd*.04895,.87049,.48975],
              points375:Array.from({length:8},()=>[0,0,0])});
            continue;
          }
@@ -108880,7 +108951,7 @@ function worldFrames301(s,out){
   s.unit=unit;s.tag=old;
 }
 
-function worldStrut301({d,part,eye,front,q,qn,qb,z,LBJ,C,along,mix,sc,top,seat}){
+function worldStrut301({w,i,tube,d,part,eye,front,q,qn,qb,z,LBJ,C,along,mix,sc,top,seat}){
   const [x,h,a,b,t,H,dz]=d.cfg.struts[front?0:1];
   if(!front&&d.cfg.flat)return acrobatRear304({part,eye,qn,qb,z,x,h,a,b,t,H,dz,LBJ,C,along,mix,sc,top,seat});
   if(!front&&d.cfg.links)return brenikLinks303({part,eye,qn,qb,z,x,h,a,b,t,H,dz,LBJ,C,along,mix,sc,top,seat});
@@ -108951,12 +109022,13 @@ function worldStrut301({d,part,eye,front,q,qn,qb,z,LBJ,C,along,mix,sc,top,seat})
     const pin=low?-.117:-.119,boss=h=>qn(.13,h-(low?.043:0),pin);
     const stud=boss(-.014),a=front?.0109:.0175,tint=split?[.626,.412,.086]:[.519,.082,.002];
     part('steering plate',boss(-.045),qn(.119,low?-.055:-.033,-.068),.01,C.arm);
-    part('upper spacer',boss(.001),boss(.001+a),split&&front?.0095:.012,tint);
+    part('upper spacer',boss(.001),boss(.001+a),split?.0095:.012,tint);
     part('lower spacer',boss(-.029),boss(-.0399),.015,tint);
     part('pickup bolt',boss(.003+a),boss(-.053),.008,C.hat,6);
     if(!front){
-      const base=split?qb(x-.012,h+.037,z+b+.052):qb(x,h+.057,z+b);
-      part('toe arm',stud,base,.011,C.hat);part('toe mount',base,u,.021);
+      const base=split?qb(x-.012,h+.079,z+b+.052):qb(x,h+.057,z+b);
+      if(split&&w)bindRear377(w,p,LBJ,stud,base);
+      part('toe arm',stud,base,split?.009:.011,C.hat);part('toe mount',base,u,.021);
       if(split){
         eye(base,stud,.022);
         // Vertical spherical eye captured between the tapered spacers.
@@ -108991,11 +109063,11 @@ function worldStrut301({d,part,eye,front,q,qn,qb,z,LBJ,C,along,mix,sc,top,seat})
   if(d.cfg.r2){
     // Piggyback reservoir, cooling hose and inlet anchored to the knuckle.
     const av=d.cfg.build===310,v=front?-1:1;
-    const a=d.cfg.ouzel?qn(front?.151:.161,front?.069:.068,front?-.147:.122):
-      split?qn(front?.146:.153,front?.057:.071,front?-.141:.124):
+    const a=d.cfg.ouzel?qn(front?.151:.152,front?.069:.068,front?-.147:.108):
+      split?qn(front?.146:.152,front?.057:.071,front?-.141:.108):
       d.cfg.jacana?qn(front?.142:.156,.03,front?-.123:.106):av?qn(.158,.029,front?-.151:-.163):qn(.138,.02,v*.091);
-    const b=d.cfg.ouzel?qn(front?.165:.175,front?.194:.197,front?-.162:.109):
-      split?qn(front?.164:.17,front?.192:.214,front?-.163:.111):
+    const b=d.cfg.ouzel?qn(front?.165:.16,front?.194:.197,front?-.162:.092):
+      split?qn(front?.164:.17,front?.192:.214,front?-.163:.096):
       d.cfg.jacana?qn(front?.158:.17,.146,front?-.139:.104):av?qn(.178,.151,front?-.146:-.159):qn(.164,.14,v*.103);
     part('reservoir mount',a,sc,.018,C.up);
     part('remote reservoir',a,b,.025,d.cfg.jacana?[.458,.018,.025]:d.cfg.ouzel?[.269,.23,.194]:split?(front?[.245,.01,.18]:[.119,.032,.109]):d.cfg.dunlin?[.224,.193,.352]:[.512,.016,.009],10);
@@ -109042,13 +109114,24 @@ function worldStrut301({d,part,eye,front,q,qn,qb,z,LBJ,C,along,mix,sc,top,seat})
       part('hose clip',qb(.479,H-.219,z-clip),qb(.496,H-.219,z-clip),d.cfg.ouzel?.006:.009,C.arm,8);
       part('hose foot',seat,qb(split?.53:.491,H-.219,z-(split?.115:.085)),.011,C.up,8);
     }
-    if(rearHose){
-      const up=qn(.244,.087,.066),down=qn(.245,.068,-.092);
-      part('reservoir hose',takeoff,up,.004,C.bush);
-      part('reservoir hose',up,down,.004,C.bush);
-      part('reservoir hose',down,k,.004,C.bush);
-    }else part('reservoir hose',takeoff,k,.004,C.bush);
-    part('reservoir hose',k,l,.004,C.bush);
+    if(split&&rearHose){
+      // The first two spans leave the bottle with the strut. The
+      // flexible loop ends at the fixed grommet on the inner wing.
+      const oz=d.cfg.ouzel,side=i===2?1:-1;
+      const start=oz?qn(.219,.128,-.128):qn(.18,.137,-.104);
+      tube(takeoff,l,.004,C.bush,{t:'hose375',kit293:'reservoir hose',wheel:i,
+        knee:qn(.224,.076,.071),start,slack375:oz?.343:.311,n:6,
+        bow375:oz?[side*.74199,.59904,-.30098]:[-side*.09104,.91495,-.39317],
+        points375:Array.from({length:8},()=>[0,0,0])});
+    }else{
+      if(rearHose){
+        const up=qn(.244,.087,.066),down=qn(.245,.068,-.092);
+        part('reservoir hose',takeoff,up,.004,C.bush);
+        part('reservoir hose',up,down,.004,C.bush);
+        part('reservoir hose',down,k,.004,C.bush);
+      }else part('reservoir hose',takeoff,k,.004,C.bush);
+      part('reservoir hose',k,l,.004,C.bush);
+    }
     if(front&&fork){
       // Clamp to the rear of the inner arch. Keep the mounting foot
       // independent of the clearance from the open bonnet.
@@ -109083,7 +109166,7 @@ function worldStrut301({d,part,eye,front,q,qn,qb,z,LBJ,C,along,mix,sc,top,seat})
         inlet(port,socket,.023);
         part('brake duct',socket,qn(.13,.031+.032*j,.112),.022,C.bush,9);
       }else{
-        const port=qb(.591,.297,z-.328),socket=qn(.196,.042,-.216);
+        const port=qb(.591,.297,z-.328),socket=d.cfg.ouzel?qn(.19,.042,-.208):qn(.196,.042,-.216);
         part('inlet flange',port,qb(.596,.297,z-.343),.039,C.hat,10);
         const neck=qb(.581,.297,z-.298);
         part('air feed',port,neck,.03,C.bush,10);
@@ -109489,13 +109572,13 @@ function pavaneLinks297({d,tube,part,eye,qn,qb,z,LBJ,C,along,mix,sc,top,seat}){
   return pick;
 }
 
-function kitLinks293({i,front,q,qn,qb,z,tube,seat,sc,top,LBJ,C,along,mix,hw,damper,d}){
+function kitLinks293({w,i,front,q,qn,qb,z,tube,seat,sc,top,LBJ,C,along,mix,hw,damper,d}){
   const part=(tag,p,e,r,k=C.arm,n=7)=>tube(p,e,r,k,{kit293:tag,n,cap:true,wheel:i});
   const eye=(p,e,r=.029)=>{
     part('bushing',p,along(p,e,.042),r,C.bush,10);
     part('bushing sleeve',along(p,e,.009),along(p,e,.026),r+.0016,C.hat);
   };
-  if(d.cfg.world)return worldStrut301({d,part,eye,front,q,qn,qb,z,LBJ,C,along,mix,sc,top,seat});
+  if(d.cfg.world)return worldStrut301({w,i,tube,d,part,eye,front,q,qn,qb,z,LBJ,C,along,mix,sc,top,seat});
   if(front){
     // Welded triangular arm, inner bearings, ball joint and damper ears.
     const a=qb(.332,.174,z+.104),b=qb(.332,.174,z-.208);
@@ -134880,6 +134963,10 @@ function tyreMeshFit(m, P) {
       if(w.fit343.bind!=null)w.wheelOffset353=target;
       w.w.position.x=target-(w.fit343.bind||0)*sx;
     }
+    if(w.rear377&&P.tyreKey&&P.wb){
+      const K=carSetup(P),A=K.sp,axle=K.W[i],rad=-axle.side*Math.PI/180;
+      alignRear377(w.rear377,A.hcg-(K.dcg||0)-axle.lst,rad*(A.camR||0),rad*(A.toeR||0),rad*(A.toeGainR||0));
+    }
     if (!(m.dv && m.dv.lost && m.dv.lost[i])) w.w.scale.set(sx, sj, sj);
   });
   return m;
@@ -141523,7 +141610,7 @@ function updateRun(dt) {
   // the centre at rest); each wheel where its strut holds it against the body, steered and leaning by its camber
   { const hc = carSetup(S).sp.hcg, Q = c.Q, off = qRot(Q, [0, hc - rideY, 0]);
     m.root.quaternion.set(Q[0], Q[1], Q[2], Q[3]); m.root.position.set(c.x - off[0], c.yb - off[1], c.z - off[2]); m.tilt.rotation.set(0, 0, 0);
-    for (let i = 0; i < 4; i++) { const w = m.wheels[i], wh = c.w[i]; w.piv.position.set(w.x0 + KW[i].lx, hc - rideY - wh.L, w.z0 + KW[i].lz); w.piv.rotation.set(0, wh.delta, -(wh.lb || 0)); kpShift(w, wh.delta); w.a = (w.a || 0) + wh.omega * G.physDt; w.w.rotation.x = w.a; }
+    for (let i = 0; i < 4; i++) { const w = m.wheels[i], wh = c.w[i]; w.piv.position.set(w.x0 + KW[i].lx, hc - rideY - wh.L, w.z0 + KW[i].lz); w.piv.rotation.set(0, wh.delta, -(wh.lb || 0)); kpShift(w, wh.delta, c.dmg?.w?.[i]); w.a = (w.a || 0) + wh.omega * G.physDt; w.w.rotation.x = w.a; }
     ckBogies(m, c); fixPose(m, Fix.pose(), KW); }
   wvTick(m, c, S, G.spec, dt, false);
   m.sync(); CarDmg.update(m, c, S, dt); Damage.tick(dt); Debris.update(dt); Stones.update();
@@ -152943,7 +153030,7 @@ const Replay = {
     const K = carSetup(this.S), rideY = K.dcg || 0, KW = K.W, hc = K.sp.hcg, Q = c.Q, off = qRot(Q, [0, hc - rideY, 0]);
     for (let i = 0; i < 4; i++) { const w = m.wheels[i]; if (w.x0 == null) { w.x0 = w.piv.position.x - KW[i].lx; w.z0 = w.piv.position.z - KW[i].lz; } }
     m.root.quaternion.set(Q[0], Q[1], Q[2], Q[3]); m.root.position.set(c.x - off[0], c.yb - off[1], c.z - off[2]); m.tilt.rotation.set(0, 0, 0); m.root.visible = true;
-    for (let i = 0; i < 4; i++) { const w = m.wheels[i], wh = c.w[i]; w.piv.position.set(w.x0 + KW[i].lx, hc - rideY - wh.L, w.z0 + KW[i].lz); w.piv.rotation.set(0, wh.delta, -(wh.lb || 0)); kpShift(w, wh.delta); w.a = (w.a || 0) + wh.omega * dt; w.w.rotation.x = w.a; }
+    for (let i = 0; i < 4; i++) { const w = m.wheels[i], wh = c.w[i]; w.piv.position.set(w.x0 + KW[i].lx, hc - rideY - wh.L, w.z0 + KW[i].lz); w.piv.rotation.set(0, wh.delta, -(wh.lb || 0)); kpShift(w, wh.delta, c.dmg?.w?.[i]); w.a = (w.a || 0) + wh.omega * dt; w.w.rotation.x = w.a; }
     ckBogies(m, c); wvTick(m, c, this.S, Rec.spec, dt, true);
   },
   // ---- moving through it ----
@@ -160193,7 +160280,7 @@ const RX = {
     const dc = camera.position.distanceTo(_rxV.set(c.x, c.yb, c.z)); if (scene.fog && dc > scene.fog.far + 10) { m.root.visible = false; if (e.voice) MP.voice(e.voice, { rpm: 900, thr: 0 }, false); return; }
     m.root.visible = true; for (let i = 0; i < 4; i++) { const w = m.wheels[i]; if (w.x0 == null) { w.x0 = w.piv.position.x - KW[i].lx; w.z0 = w.piv.position.z - KW[i].lz; } }
     const off = qRot(Q, [0, hc - rideY, 0]); m.root.quaternion.set(Q[0], Q[1], Q[2], Q[3]); m.root.position.set(c.x - off[0], c.yb - off[1], c.z - off[2]); m.tilt.rotation.set(0, 0, 0);
-    for (let i = 0; i < 4; i++) { const w = m.wheels[i], wh = c.w[i]; w.piv.position.set(w.x0 + KW[i].lx, hc - rideY - (wh.L || 0), w.z0 + KW[i].lz); w.piv.rotation.set(0, wh.delta || 0, -(wh.lb || 0)); kpShift(w, wh.delta || 0); w.a = (w.a || 0) + (wh.omega || 0) * dt; w.w.rotation.x = w.a; }
+    for (let i = 0; i < 4; i++) { const w = m.wheels[i], wh = c.w[i]; w.piv.position.set(w.x0 + KW[i].lx, hc - rideY - (wh.L || 0), w.z0 + KW[i].lz); w.piv.rotation.set(0, wh.delta || 0, -(wh.lb || 0)); kpShift(w, wh.delta || 0, c.dmg?.w?.[i]); w.a = (w.a || 0) + (wh.omega || 0) * dt; w.w.rotation.x = w.a; }
     ckBogies(m, rp ? null : c); m.sync(); CarShade.put(m);
     if (!rp && c.dmg && c.dmg.mode !== 'off' && m.dv) rxDamage(m, c, S, dt);
     CarLights.remote(m, ((c.lastBrk || 0) > 0.05 ? 1 : 0) | (Atmos.dark > 0.25 ? 6 : 0) | (c.gear === -1 ? 32 : 0));
