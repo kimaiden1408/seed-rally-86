@@ -118,7 +118,7 @@ test('Pipit gas springs telescope on fixed body sockets through the full gate ar
   const g=new THREE.Group(),material=new THREE.MeshLambertMaterial(),z=front;
   const P={hinge:{p:pivot().toArray()}},Q={g,P};
   g.position.fromArray(P.hinge.p);
-  piStays375({cab:{axles:[z]},mech:{mesh:{material}}},Q);
+  piStays375({design:{pipit162:true},cab:{axles:[z]},mech:{mesh:{material}}},Q);
   assert.equal(g.children.length,1);
   const stay=g.children[0],geom=stay.geometry,attr=geom.attributes;
   assert.ok(stay.userData.stay375&&geom.index);

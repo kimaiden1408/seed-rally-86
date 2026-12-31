@@ -44,6 +44,10 @@ test('Layout keys retain alternate instrument inks, both displays and page selec
   assert.notEqual(layout([[19]]).key,layout([[39]]).key);
   assert.equal(layout([[6],[25,5],[5,.86],[6]]).key,layout([[5,.86],[6],[25,5]]).key);
   assert.deepEqual([...layout([[5,.86],[5,3],[5,5],[25,7],[25,9],[25,11]]).pages],[0,1,2,3,4,5]);
+  const split=shade([[5,12],[25,13]]);
+  assert.deepEqual([...layout([[5,12],[25,13]]).pages],[6]);
+  assert.match(split,/vDial.w>11.5 && vDial.w<13.5/);
+  assert.match(split,/vDial.w<12.5/);
   const dual=shade([[6],[5,.86],[5,5]]);
   assert.match(dual,/vDial.w > 3.5/);
   assert.match(dual,/vDial.w<4.5/);
@@ -58,6 +62,7 @@ test('Gauges compile just their own texture reads and interior surfaces keep emi
   assert.deepEqual(reads([[19],[39]]),['uLu173','uXe167']);
   assert.deepEqual(reads([[55],[54],[51]]),['uGl204','uPo212','uYa208']);
   assert.deepEqual(reads([[5,9],[6]]),[]);
+  assert.deepEqual(reads([[5,12],[25,13]]),[]);
   const solid=shade([[4],[39]],true);
   assert.match(solid,/totalEmissiveRadiance \+= vGlow/);
   assert.doesNotMatch(solid,/texture2D|uScr|vDial/);

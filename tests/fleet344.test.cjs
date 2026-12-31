@@ -14,12 +14,13 @@ const rim=new Function(component('stRim255')+';return stRim255')();
 // only the five-stud section without building unrelated rotor geometry.
 function fiveStudCentres(m){
   const code=component('corners169');
-  const variant=code.match(/const pipit=m\.design\.pipit162;/);
+  const variant=code.match(/const pipit=m\.design\.pipit162[^;]*;/);
   const start=code.indexOf('const pcd=m.bay.ve226?');
   const end=code.indexOf("id='rotor slots';",start);
   assert.ok(variant&&start>variant.index&&end>start);
   const stud=new Function('m','pipe','stud',`
     let id,dx=.012;const iron={},light={},steel={},nut={},dark={};
+    const PI=Math.PI,f='s0',x=0,sd=1,add=()=>{};
     ${variant[0]}
     ${code.slice(start,end)}
     return id;
@@ -36,6 +37,39 @@ test('Pipit uses its own five-stud flange on the turning hub',()=>{
     assert.ok(Math.abs(x-.044)<1e-7);
     assert.ok(Math.abs(y-.061*Math.cos(i*2*Math.PI/5))<1e-7);
     assert.ok(Math.abs(z-.061*Math.sin(i*2*Math.PI/5))<1e-7);
+  }
+});
+
+test('Ouzel has an open centre and five drilled seats centred on the rotating flange',()=>{
+  const studs=fiveStudCentres({design:{ouzel163:true},bay:{kit293:true,works110:{cfg:{pcd:.135}}}});
+  const vectors=['ckSub','ckCross','ckDot'].map(v=>{
+    const a=source.indexOf('const '+v+' =');
+    return source.slice(a,source.indexOf(';',a)+1);
+  });
+  const {ckSink,ouRim163}=new Function([...vectors,component('ckFace106'),component('ckSink'),
+    component('ouRim163'),'return {ckSink,ouRim163}'].join('\n'))();
+  for(const side of [-1,1])for(const inches of [15,18]){
+    const offset=inches===18?.056:.057;
+    const sx=inches===18?1.138:.915,radial=inches===18?.962:1.012;
+    const g=ckSink('BodyMesh'),s=recorder();
+    ouRim163(g,(x,r,t)=>[x*side,r*Math.sin(t),r*Math.cos(t)],.0895,inches*.0127*radial,0,0,0,
+      {rim:[.1,.1,.1]},true,{seat376:{sx,radial,offset}});
+    const pts=[];
+    let volume=0;
+    for(let j=0;j<g.p.length;j+=9){
+      const p=[0,3,6].map(k=>[g.p[j+k]*sx,g.p[j+k+1]/radial,g.p[j+k+2]/radial]);
+      pts.push(...p);s.tri(...p);
+      const {a,nr}=s.faces.at(-1);
+      volume+=a.reduce((v,x,i)=>v+x*nr[i],0)/6;
+    }
+    assert.deepEqual(s.loops(),[]);
+    assert.ok(volume>0);
+    assert.ok(Math.abs(Math.min(...pts.map(([x,y,z])=>Math.hypot(y,z)))-.05005)<1e-7);
+    for(const [x,y,z] of studs){
+      assert.ok(Math.abs(x-.064)<1e-7);
+      const seat=pts.filter(([u,v,w])=>Math.abs(u*side-offset)<1e-7&&Math.abs(Math.hypot(v-y,w-z)-.0082)<1e-7);
+      assert.equal(new Set(seat.map(p=>p.map(v=>Math.round(1e6*v)).join())).size,8);
+    }
   }
 });
 

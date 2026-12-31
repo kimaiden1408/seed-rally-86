@@ -21,8 +21,9 @@ const k=new Function([
   'return {worldPipe301,kitLinks293,kitBeam296,kitBridge296,kitStation293,worldStation301,worldFrames301,kitLayout293,ckSink,cast110,kitFrames293,transmission110,exhaust111,flowPart111}'
 ].join('\n'))();
 function parts(id){
-  const S=cars.find(c=>c.id===id),F=.38*S.wb,R=F-S.wb;
-  const d=k.kitLayout293(id,S,F,R,F+.72,R-.53,F-.478,.28);
+  const S=cars.find(c=>c.id===id),ouzel=id==='ouzel_16t',F=(ouzel?.41:.38)*S.wb,R=F-S.wb;
+  const d=ouzel?k.kitLayout293(id,S,F,R,F+.833,R-.739,F-.49,.28)
+    :k.kitLayout293(id,S,F,R,F+.72,R-.53,F-.478,.28);
   const road=k.ckSink('BodyMesh'),stand=k.ckSink('Detail');
   road.group='bay';
   k.cast110(road,d,false);
@@ -936,20 +937,25 @@ test('Ouzel has a cowl-side turbo, four individual runner arcs and a five-speed 
 
 test('Ouzel exhaust climbs over the rear shaft and leaves beside the right rear arch',()=>{
   const s=k.ckSink('BodyMesh'),runs=[],cans=[];
-  const F=1.022,R=F-2.493,end=[-.391,.183,R-.625];
+  const F=.41*2.493,R=F-2.493,axis=[-.199,-.182,-Math.sqrt(1-.199**2-.182**2)];
+  const tip=[-.344,.193,R-.706],end=tip.map((x,i)=>x-.151*axis[i]);
   k.worldPipe301({s,d:{F,R,cfg:k.worldStation301.ouzel_16t},X:{r:.037},a:[-.182,.517,F-.219],ends:[end],
     tube:p=>runs.push(p),can:(...a)=>cans.push(a),strap:[.2,.2,.2],steel:[.3,.3,.31]});
   assert.equal(cans.length,1);
   assert.equal(runs.length,3);
   const [[a,b,r]]=cans;
-  assert.ok(a[0]<-.31&&b[2]<a[2]-.16&&b[1]-r>.18);
+  assert.ok(a[0]<-.28&&b[0]<a[0]&&b[2]<a[2]-.16&&b[1]-r>.18);
+  assert.ok(end[0]<b[0]&&end[1]<b[1]&&end[2]<b[2]-.12);
+  assert.equal(k.worldStation301.ouzel_16t.pcd,.135);
   assert.deepEqual(runs[0].at(-1),runs[1][0]);
   assert.deepEqual(runs[1].at(-1),a);
   assert.deepEqual(runs[2][0],b);
   assert.deepEqual(runs[2].at(-1),end);
+  const above=runs[1].filter(([,,z])=>Math.abs(z-R)<.11);
+  assert.equal(above.length,3);
+  for(const [x,y] of above)assert.ok(x<=-.20&&x>-.28&&y>.355&&y<=.37);
   for(const [x,y,z] of runs[1]){
-    if(Math.abs(z-R)<.11)assert.ok(x<-.225&&y>.37&&y<.44);
-    if(z>R+.36&&z<R+.95)assert.ok(Math.abs(x)+.04<.138&&y+.04<.261);
+    if(z>R+.36&&z<R+.95)assert.ok(Math.abs(x)+.04<.138&&y+.04<.34);
   }
 });
 

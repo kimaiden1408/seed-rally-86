@@ -1,11 +1,12 @@
-# Seed Rally 86 · Build 375
+# Seed Rally 86 · Build 376
 
-[Latest progress](https://github.com/kimaiden1408/seed-rally-86/tree/models/progress) · [Current round](src/round375/README.md) · [Build 375 Solo](src/round375/Seed-Rally-86-375-Fleet-Solo.html)
+[Latest progress](https://github.com/kimaiden1408/seed-rally-86/tree/models/progress) · [Current round](src/round376/README.md) · [Build 376 Solo](src/round376/Seed-Rally-86-376-Fleet-Solo.html)
 
 Open the downloaded HTML file in a browser to play that round. The [public game](https://kimaiden1408.github.io/seed-rally-86/) follows a separate release schedule.
 
 | Build | What changed | Review | Play offline |
 |---|---|---|---|
+| [376 · Ouzel 16T](src/round376/README.md) | Shaped the three-door shell, split lighting, separate covers and wing. Refitted the crew cell, turbo plumbing, running gear and side-offset exhaust. | [Compare views](src/round376/study.html) | [Solo](src/round376/Seed-Rally-86-376-Fleet-Solo.html) |
 | [375 · Pipit 16T](src/round375/README.md) | Shaped the five-door shell, split lighting, separate covers and wing. Refitted the crew cell, turbo plumbing, running gear and center exhaust. | [Compare views](src/round375/study.html) | [Solo](src/round375/Seed-Rally-86-375-Fleet-Solo.html) |
 | [374 · Jacana 16T](src/round374/README.md) | Revised the five-door body, wing, lighting and wipers. Refitted the crew cell, side-by-side coolers, front and rear suspension and offset exhaust. | [Compare views](src/round374/study.html) | [Solo](src/round374/Seed-Rally-86-374-Fleet-Solo.html) |
 | [373 · Dunlin 16T](src/round373/README.md) | Shaped the five-door shell, split lighting, separate covers and wing. Refitted the crew cell, turbo plumbing, running gear and side-offset exhaust. | [Compare views](src/round373/study.html) | [Solo](src/round373/Seed-Rally-86-373-Fleet-Solo.html) |
