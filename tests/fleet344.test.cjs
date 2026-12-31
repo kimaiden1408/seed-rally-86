@@ -10,19 +10,37 @@ function component(name){
 }
 const rim=new Function(component('stRim255')+';return stRim255')();
 
-test('Sentai has eighteen open vents and five stud seats aligned with the turning brake flange',()=>{
+// Use the same variant selector as the live corner builder, then exercise
+// only the five-stud section without building unrelated rotor geometry.
+function fiveStudCentres(m){
   const code=component('corners169');
+  const variant=code.match(/const pipit=m\.design\.pipit162;/);
   const start=code.indexOf('const pcd=m.bay.ve226?');
   const end=code.indexOf("id='rotor slots';",start);
-  assert.ok(start>0&&end>start);
+  assert.ok(variant&&start>variant.index&&end>start);
   const stud=new Function('m','pipe','stud',`
-    let id,dx=.012;const iron={},light={},steel={};
+    let id,dx=.012;const iron={},light={},steel={},nut={},dark={};
+    ${variant[0]}
     ${code.slice(start,end)}
     return id;
   `);
   const holes=[];
-  assert.equal(stud({bay:{tte258:true}},(p,q,r)=>{if(r===.0065)holes.push(p)},(...a)=>a),'five stud flange');
+  assert.equal(stud(m,(p,q,r)=>{if(r===.0065)holes.push(p)},(...a)=>a),'five stud flange');
   assert.equal(holes.length,5);
+  return holes;
+}
+
+test('Pipit uses its own five-stud flange on the turning hub',()=>{
+  const holes=fiveStudCentres({design:{pipit162:true},bay:{kit293:true,works110:{cfg:{pcd:.122}}}});
+  for(const [i,[x,y,z]] of holes.entries()){
+    assert.ok(Math.abs(x-.044)<1e-7);
+    assert.ok(Math.abs(y-.061*Math.cos(i*2*Math.PI/5))<1e-7);
+    assert.ok(Math.abs(z-.061*Math.sin(i*2*Math.PI/5))<1e-7);
+  }
+});
+
+test('Sentai has eighteen open vents and five stud seats aligned with the turning brake flange',()=>{
+  const holes=fiveStudCentres({design:{},bay:{tte258:true}});
   for(const side of [-1,1])for(const high of [true,false])for(const spare of [true,false]){
     const s=recorder();
     rim(s,(x,r,t)=>[side*x,r*Math.sin(t),r*Math.cos(t)],.08,.1905,{rim:{}},high,spare);

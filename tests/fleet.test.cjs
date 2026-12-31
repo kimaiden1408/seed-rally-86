@@ -75,11 +75,11 @@ test('draw accounting respects visibility, indexed material groups, clipping and
   assert.deepEqual([m.calls,m.triangles],[1,1]);
 });
 
-test('running gear uses isolated indexed quads and opposing closed cap fans',()=>{
+test('running gear keeps indices local to each part with shared ring edges and opposing caps',()=>{
   const parts=[{t:'tube',n:6,cap:true},{t:'cone',n:5},{t:'ring',n:12},{t:'coil',turns:3.5},{t:'box'}];
   for (const p of parts) Object.assign(p,{k:[1,0,0],k2:[0,1,0],k3:[0,0,1]});
   const {g,nv}=gear.geometry112(parts);
-  assert.equal(nv,36+20+192+252+24);
+  assert.equal(nv,36+20+144+252+24);
   const ix=g.index.array;
   assert.equal(ix.length/3,20+10+96+126+12);
   assert.deepEqual([...ix.slice(36,42)],[24,26,25,30,31,32]);
@@ -208,5 +208,32 @@ test('a continuous spring shares each wire ring, including half turns and adjoin
     const open=[...edges].filter(([,n])=>n!==0);
     assert.equal(open.length,6);
     for(const [k] of open) assert.ok(k.split(',').map(Number).every(v=>v<p.o+3||v>=p.o+p.nv-3));
+  }
+});
+test('disc faces and bores agree with their normals on both sides of the car',()=>{
+  for(const pat of ['plain','drilled','slotted','vented'])for(const sd of [-1,1]){
+    const r={t:'ring',n:19,ri:.124,ro:.1775,x0:-sd*.016,x1:sd*.016,pat,
+      k:[1,0,0],k2:[0,1,0],k3:[0,0,1]};
+    const {g,nv}=gear.geometry112([r]),v=[];
+    const m=[0,1,0,0,1,0,0,0,0,0,-1,0,-.19,.31,2.4,1];
+    gear.ring375(r,m,(...a)=>v.push(a));
+    assert.equal(nv,r.n*(pat==='plain'?8:12));
+    assert.equal(nv,v.length);
+    const ix=g.index.array;
+    assert.equal(ix.length,24*r.n);
+    assert.equal(new Set(ix).size,nv);
+    const sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]];
+    const cross=([a,b,c],[d,e,f])=>[b*f-c*e,c*d-a*f,a*e-b*d];
+    let volume=0;
+    for(let i=0;i<ix.length;i+=3){
+      const a=v[ix[i]],b=v[ix[i+1]],c=v[ix[i+2]],n=cross(sub(b,a),sub(c,a));
+      for(const p of [a,b,c]){
+        assert.ok(n[0]*p[3]+n[1]*p[4]+n[2]*p[5]>0);
+        assert.ok(Math.abs(Math.hypot(p[3],p[4],p[5])-1)<1e-6);
+      }
+      volume+=(a[0]*n[0]+a[1]*n[1]+a[2]*n[2])/6;
+    }
+    const area=r.n*Math.sin(2*Math.PI/r.n)*(r.ro**2-r.ri**2)*.5;
+    assert.ok(Math.abs(volume-.032*area)<1e-9);
   }
 });

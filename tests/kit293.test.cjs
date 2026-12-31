@@ -870,6 +870,11 @@ test('Jacana gravel arm eye centres follow the V2 Evo dimensions',()=>{
 
 test('Pipit uses the split filter and separate transmission and final drive coolers',()=>{
   const {S,d,road,stand}=parts('pipit_16t');
+  assert.deepEqual(d.cfg.rotor,[33,33]);
+  assert.deepEqual(S.calipers,[[38.1,41.3],[38.1,41.3]]);
+  assert.equal(d.cfg.lugs,5);
+  assert.equal(d.cfg.pcd,.122);
+  assert.ok(stand.parts.some(p=>p.tag==='induction hose'&&p.kind==='reinforced hose'&&p.closed));
   assert.equal(S.wb,2.55);
   assert.equal(S.len,4.07);
   assert.equal(S.width,1.82);
@@ -888,7 +893,7 @@ test('Pipit uses the split filter and separate transmission and final drive cool
 
 test('Pipit pipe clears the rear axle and runs back to the central opening',()=>{
   const s=k.ckSink('BodyMesh'),runs=[],cans=[];
-  const F=1.03,R=F-2.55,end=[0,.167,R-.672];
+  const F=1.0455,R=F-2.55,end=[0,.207,R-.69+.137];
   k.worldPipe301({s,d:{F,R,cfg:k.worldStation301.pipit_16t},X:{r:.037},a:[.107,.543,F+.294],ends:[end],
     tube:q=>runs.push(q),can:(...a)=>cans.push(a),strap:[.2,.2,.2]});
   assert.equal(cans.length,1);
@@ -899,6 +904,7 @@ test('Pipit pipe clears the rear axle and runs back to the central opening',()=>
   assert.deepEqual(runs[1].at(-1),a);
   assert.deepEqual(runs[2][0],b);
   assert.deepEqual(runs[2].at(-1),end);
+  for(let i=1;i<runs[2].length;i++)assert.ok(runs[2][i][2]<runs[2][i-1][2]);
   for(const [x,y,z] of runs[1]){
     if(Math.abs(z-R)<.11)assert.ok(x>.225&&y>.37&&y<.44);
     if(z>R+.36&&z<F-.5)assert.ok(Math.abs(x)+.04<.138&&y+.04<.261);
