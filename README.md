@@ -1,11 +1,12 @@
-# Seed Rally 86 · Build 372
+# Seed Rally 86 · Build 373
 
-[Latest progress](https://github.com/kimaiden1408/seed-rally-86/tree/models/progress) · [Current round](src/round372/README.md) · [Build 372 Solo](src/round372/Seed-Rally-86-372-Fleet-Solo.html)
+[Latest progress](https://github.com/kimaiden1408/seed-rally-86/tree/models/progress) · [Current round](src/round373/README.md) · [Build 373 Solo](src/round373/Seed-Rally-86-373-Fleet-Solo.html)
 
 Open the downloaded HTML file in a browser to play that round. The [public game](https://kimaiden1408.github.io/seed-rally-86/) follows a separate release schedule.
 
 | Build | What changed | Review | Play offline |
 |---|---|---|---|
+| [373 · Dunlin 16T](src/round373/README.md) | Shaped the five-door shell, split lighting, separate covers and wing. Refitted the crew cell, turbo plumbing, running gear and side-offset exhaust. | [Compare views](src/round373/study.html) | [Solo](src/round373/Seed-Rally-86-373-Fleet-Solo.html) |
 | [372 · Siskin 16T](src/round372/README.md) | Shaped the three-door shell, swept reflectors, separate covers and wing. Refitted the crew cell, turbo plumbing, running gear and centre exhaust. | [Compare views](src/round372/study.html) | [Solo](src/round372/Seed-Rally-86-372-Fleet-Solo.html) |
 | [371 · Avocet 16T](src/round371/README.md) | Revised the 2025 five-door body and glazing, working hatch lamps, cockpit, cooling and exhaust. Separate guards and wheel-specific brakes. | [Compare views](src/round371/study.html) | [Solo](src/round371/Seed-Rally-86-371-Fleet-Solo.html) |
 | [370 · Pellam 4T](src/round370/README.md) | The 2002 short coupe gets curved glazing, framed doors, separate bumper covers, a forward-leaning turbo four and wheel-specific brakes. | [Compare views](src/round370/study.html) | [Solo](src/round370/Seed-Rally-86-370-Fleet-Solo.html) |

@@ -782,7 +782,22 @@ test('Dunlin uses the forward collector, transverse four and single diagonal sil
   assert.ok(bounds('turbocharger',2)[0]>d.F);
   assert.ok(bounds('intake plenum',2)[1]<d.F);
   assert.ok(bounds('air cleaner',0)[1]<-.1);
-  assert.ok(bounds('charge pipes',0)[1]>.407);
+  // The early split pack puts the intercooler beside the radiator.
+  // The cold pipe bends back inboard above the gearbox.
+  const cold=bounds('charge pipes',0)[1];
+  assert.ok(cold>.327&&cold<.35);
+  assert.ok(bounds('charge pipes',1)[1]>.762);
+  assert.ok(bounds('charge pipes',2)[1]-d.F>.54);
+  const [inner,outer]=bounds('charge cooler',0);
+  assert.ok(inner>.11&&outer>.365&&outer<.39);
+  assert.ok(Math.abs(bounds('radiator',0)[1]-inner)<.002);
+  assert.ok(bounds('air cleaner',1)[1]>.75);
+  assert.ok(bounds('oil cooler',1)[1]<.28);
+  assert.deepEqual(d.cfg.struts[0].slice(4),[.548,.794,-.067]);
+  for(const [tag,kind] of [['inner wings','apron'],['lock panel','pressing'],['bulkhead','scuttle'],['brace','cylinder']]){
+    assert.ok(stand.parts.some(p=>p.tag===tag&&p.kind===kind),tag);
+    assert.ok(!road.parts.some(p=>p.tag===tag&&p.kind===kind),tag);
+  }
   for(const tag of ['engine loom','brake reservoirs','fuel rail','heat shield','hydraulic control','axle disconnect']){
     assert.ok(stand.parts.some(p=>p.tag===tag),tag);
   }
