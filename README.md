@@ -1,11 +1,12 @@
-# Seed Rally 86 · Build 417
+# Seed Rally 86 · Build 418
 
-[Latest progress](https://github.com/kimaiden1408/seed-rally-86/tree/models/progress) · [Current round](src/round417/README.md) · [Build 417 Solo](src/round417/Seed-Rally-86-417-Fleet-Solo.html)
+[Latest progress](https://github.com/kimaiden1408/seed-rally-86/tree/models/progress) · [Current round](src/round418/README.md) · [Build 418 Solo](src/round418/Seed-Rally-86-418-Fleet-Solo.html)
 
 Open the downloaded HTML file in a browser to play that round. The [public game](https://kimaiden1408.github.io/seed-rally-86/) follows a separate release schedule.
 
 | Build | What changed | Review | Play offline |
 |---|---|---|---|
+| [418 · Ketch 30 body and lighting](src/round418/README.md) | Raked headlights, curved tails and glass, reprofiled wings, raised floor ribs and unobstructed ducts. | [Compare views](src/round418/study.html) | [Solo](src/round418/Seed-Rally-86-418-Fleet-Solo.html) |
 | [417 · Barque 21T body and lighting](src/round417/README.md) | Lowered wheel arch lips, curved side glass and a six-lamp carrier with separate bottom shelves. | [Compare views](src/round417/study.html) | [Solo](src/round417/Seed-Rally-86-417-Fleet-Solo.html) |
 | [416 · Felucca 14T body and lighting](src/round416/README.md) | Revised arch returns, quarter intakes and a four-lamp carrier that clears both parking lights. | [Compare views](src/round416/study.html) | [Solo](src/round416/Seed-Rally-86-416-Fleet-Solo.html) |
 | [415 · Carrack 24 body and lighting](src/round415/README.md) | Folded arch returns, bowed side glass, wider brake ducts, curved corner flashers, shared stop and tail lamps and a revised four-light bar. | [Compare views](src/round415/study.html) | [Solo](src/round415/Seed-Rally-86-415-Fleet-Solo.html) |

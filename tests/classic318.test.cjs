@@ -465,7 +465,20 @@ test('Ketch keeps the curved rear screen on the body and joins both wheel houses
   }
 
   const row=u=>D.keRows.find(r=>r.u===u).pts;
-  assert.equal(glass.pn.length,180);
+  // Thirty side strips now carry four vertical segments apiece.
+  assert.equal(glass.pn.length,360);
+  assert.equal(D.paneId320.filter(id=>id==='ws'||id==='rw').length,120);
+  for(const id of ['L','R'])assert.equal(D.paneId320.filter(v=>v===id).length,120);
+  for(const u of [749,1041,1061,1320,1657,1693,1874,2173,2272]){
+    const {pts,pane}=D.keRows.find(r=>r.u===u);
+    assert.equal(pane.length,5);
+    assert.equal(pane[0],pts[10]);
+    assert.equal(pane.at(-1),pts[11]);
+    const bow=pane[2][0]-(.51*pts[10][0]+.49*pts[11][0]);
+    assert.ok(bow>.5&&bow<6);
+    for(let i=1;i<pane.length;i++)assert.ok(pane[i][1]>pane[i-1][1]);
+  }
+  assert.equal(D.keWings.filter(v=>v.arch).length,58);
   assert.equal(Math.max(...row(0).map(p=>p[0]))*2,1730);
   assert.equal(Math.max(...row(2272).map(p=>p[0]))*2,1800);
   assert.deepEqual(row(1320).at(-1),[0,1320,1344]);
@@ -484,6 +497,21 @@ test('Ketch aligns six primaries, a five-speed transaxle and a single outlet beh
   assert.equal(E.ex.length,6);
   assert.equal(out.exhaust.ends.length,1);
   assert.equal(body.parts.filter(t=>t.kind==='fan vane').length,11);
+  // The front lands on the flat floor, the rear rises to its folded
+  // seam. A straight rib used to extend below the transmission tunnel.
+  for(const mesh of [body,detail]){
+    const rails=mesh.parts.filter(q=>q.kind==='pressed rail');
+    assert.equal(rails.length,mesh===body?4:8);
+    for(const part of rails){
+      const p=mesh.p.slice(part.start*9,part.end*9);
+      manifold([{p,pn:mesh.pn.slice(part.start,part.end),c:mesh.c.slice(part.start*9,part.end*9)}]);
+      const y=p.filter((v,j)=>j%3===1),z=p.filter((v,j)=>j%3===2);
+      assert.ok(Math.min(...y)>.15&&Math.min(...y)<.17);
+      assert.ok(Math.max(...y)>.265&&Math.max(...y)<.276);
+      assert.ok(Math.min(...z)>.065&&Math.min(...z)<.067);
+      assert.ok(Math.max(...z)>.843&&Math.max(...z)<.845);
+    }
+  }
   assert.ok(E.gb.z0>out.drive.r.z&&E.gb.z1<E.z0);
   assert.ok(Math.abs(out.sub[0].z-out.drive.r.z-2.272)<1e-6);
   for(const [mesh,list] of [[body,['front luggage','tank','spare','damper tower','front oil cooler','battery','extinguisher','five speed','crankcase','cooling shroud','dry sump tank','bellhousing','final drive','front guard']],

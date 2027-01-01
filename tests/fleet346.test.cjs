@@ -80,10 +80,11 @@ test('The Galliot filler connects the tank to the sleeve underneath the flap',()
 test('The open Ketch damper housing retains a continuous wall under the cap',()=>{
   const section=span('lathe([s*405,606,1334]', 'lathe([s*405,761,1334]');
   let rings;
-  new Function('lathe','const s=1,Y=[0,1,0],wall=1,white=2,steel=3,mag=4,rub=5;'+section)((p,d,profile,n,closed)=>{
+  new Function('lathe','const s=1,Y=[0,1,0],wall=1,white=2,steel=3,mag=4,rub=5,carbon=6;'+section)((p,d,profile,n,closed)=>{
     assert.equal(closed,false);
     rings=profile;
   });
+  assert.deepEqual(rings.slice(0,4).map(([, ,finish])=>finish),[1,1,1,6]);
   assert.deepEqual(rings[0].slice(0,2),rings.at(-1).slice(0,2));
   assert.ok(rings.every(([,r])=>r>0&&405+r<520));
   const peak=rings.findIndex(([y])=>y===Math.max(...rings.map(k=>k[0])));

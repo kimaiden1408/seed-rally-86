@@ -31,21 +31,29 @@ const rear407=new Function("ts",geometry+'\n'+[
   section('const lens108 = {','\n};')+'\n};',
   section('function xeLine165(','const xeArc165='),
   section('function f2BendAt(','// a bend moved'),
+  section('function profileRim409(','// Extra lamps are appended'),
+  section('function lampLip408(','function signalLip408('),
   `const xeMix165=(a,b,k)=>a+(b-a)*k,f=xeLine165,mix=xeMix165,sides=[-1,1],lamps=[];
   const seal=0,body=0,black=0,iron=0,dark=0,silver=0,rear=0,up=0,outside=0,T={},ink=0;
   const noop=()=>{},plate=noop,strip=noop,track=noop,box=noop,rect=noop,sign=noop,screw407=noop,cyl=noop;
+  const rims=[],B={begin:noop,end:noop,quad:(a,b,c,d)=>rims.push([a,b,c,d])};
   const mount=(a,b,c,fn)=>fn(),lamp=(kind,[x,y,u],sd,r,w,h,o)=>lamps.push({
-    kind,p:[x*.001,y*.001,1.38592-u*.001],n:[0,0,sd],w:w*.001,h:h*.001,...o});`,
+    kind,p:[x*.001,y*.001,1.38592-u*.001],n:[0,0,sd],ax:[1,0,0],ay:[0,1,0],w:w*.001,h:h*.001,...o});`,
   part('function keParts198(', ' const optical=(s,kind,xc,yc,zc,loop,knots,hs,sag,cells,depth)=>',' // A cross-section swept'),
   part('function keParts198(', " mount('rearLamps',0,'',()=>{"," // A pressed deck carrying"),
   `const segs=lampSegments(lamps);
   signalCells380({num380:ts?6:47},segs);
-  return {lamps,segs,get:f2BendAt};`
+  return {lamps,segs,rims,get:f2BendAt};`
 ].join('\n'));
 
 test('Both rear-engine coupés put clear between the red pair and the amber return',()=>{
   for(const ts of [false,true]){
-    const {lamps,segs}=rear407(ts);
+    const {lamps,segs,rims}=rear407(ts);
+    if(!ts){
+      assert.equal(rims.length,2*2*(13+4)*2);
+      assert.ok(rims.flat(2).every(Number.isFinite));
+      for(const lamp of lamps)assert.equal(lamp.bend.vs.length,5);
+    }
     assert.equal(lamps.length,2);
     assert.equal(segs.length,8);
     for(const l of lamps){
@@ -109,7 +117,11 @@ test('The raked headlamp and each bumper turn cover keep a single source on the 
 test('Lower night lamps leave the inboard ends of both front indicators clear',()=>{
   const specs=part(" else if(night)mount('lightPod',0,'lightPod',()=>{",'for(const [a,y,u,r] of ','){');
   const fixture=JSON.parse(specs.slice(specs.indexOf('of [')+3));
-  const [x,y,z,r]=fixture.find(v=>v[0]>400);
+  const lower=fixture.filter(v=>v[1]<500);
+  assert.equal(lower.length,1);
+  const [[x,y,z,r]]=lower;
+  assert.ok(x+r+12<406,'Fog light and rim must clear the brake duct');
+  assert.ok(x-r-12>192,'Fog light and rim must clear the number plate');
   assert.ok(Math.hypot(538-x,417-y)>r+12);
   assert.ok(z<-980);
 });
