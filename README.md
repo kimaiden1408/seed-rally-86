@@ -1,11 +1,12 @@
-# Seed Rally 86 · Build 377
+# Seed Rally 86 · Build 378
 
-[Latest progress](https://github.com/kimaiden1408/seed-rally-86/tree/models/progress) · [Current round](src/round377/README.md) · [Build 377 Solo](src/round377/Seed-Rally-86-377-Fleet-Solo.html)
+[Latest progress](https://github.com/kimaiden1408/seed-rally-86/tree/models/progress) · [Current round](src/round378/README.md) · [Build 378 Solo](src/round378/Seed-Rally-86-378-Fleet-Solo.html)
 
 Open the downloaded HTML file in a browser to play that round. The [public game](https://kimaiden1408.github.io/seed-rally-86/) follows a separate release schedule.
 
 | Build | What changed | Review | Play offline |
 |---|---|---|---|
+| [378 · Limber 4x4](src/round378/README.md) | High roof, pressed cab and recessed lights. Compare 436 marks in ten matched views, 35 breakaways and four working panels. | [Compare views](src/round378/study.html) | [Solo](src/round378/Seed-Rally-86-378-Fleet-Solo.html) |
 | [377 · Pipit and Ouzel](src/round377/README.md) | Both rear suspensions follow fixed arm and toe-link lengths. Flexible brake and damper lines clear the moving wheels through bump, droop and alignment changes. | [Compare views](src/round377/study.html) | [Solo](src/round377/Seed-Rally-86-377-Fleet-Solo.html) |
 | [376 · Ouzel 16T](src/round376/README.md) | Shaped the three-door shell, split lighting, separate covers and wing. Refitted the crew cell, turbo plumbing, running gear and side-offset exhaust. | [Compare views](src/round376/study.html) | [Solo](src/round376/Seed-Rally-86-376-Fleet-Solo.html) |
 | [375 · Pipit 16T](src/round375/README.md) | Shaped the five-door shell, split lighting, separate covers and wing. Refitted the crew cell, turbo plumbing, running gear and center exhaust. | [Compare views](src/round375/study.html) | [Solo](src/round375/Seed-Rally-86-375-Fleet-Solo.html) |
