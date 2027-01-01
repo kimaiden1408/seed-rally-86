@@ -1,11 +1,12 @@
-# Seed Rally 86 · Build 387
+# Seed Rally 86 · Build 388
 
-[Latest progress](https://github.com/kimaiden1408/seed-rally-86/tree/models/progress) · [Current round](src/round387/README.md) · [Build 387 Solo](src/round387/Seed-Rally-86-387-Fleet-Solo.html)
+[Latest progress](https://github.com/kimaiden1408/seed-rally-86/tree/models/progress) · [Current round](src/round388/README.md) · [Build 388 Solo](src/round388/Seed-Rally-86-388-Fleet-Solo.html)
 
 Open the downloaded HTML file in a browser to play that round. The [public game](https://kimaiden1408.github.io/seed-rally-86/) follows a separate release schedule.
 
 | Build | What changed | Review | Play offline |
 |---|---|---|---|
+| [388 · Sentai GT4 rear lamps](src/round388/README.md) | Two red reflectors flank a clear reversing light. The amber indicator turns around the quarter panel into a ribbed side lens. | [Compare views](src/round388/study.html) | [Solo](src/round388/Seed-Rally-86-388-Fleet-Solo.html) |
 | [387 · Ballista instruments](src/round387/README.md) | Six shift lenses, a live 7–17 display and revised cockpit clearances. | [Compare views](src/round387/study.html) | [Solo](src/round387/Seed-Rally-86-387-Fleet-Solo.html) |
 | [386 · Limber instruments](src/round386/README.md) | Three swept gauges, 17 warning windows, two low wheel spokes and a working automatic selector. | [Compare views](src/round386/study.html) | [Solo](src/round386/Seed-Rally-86-386-Fleet-Solo.html) |
 | [385 · Palanquin roof lights](src/round385/README.md) | Rotating green reflectors, independent four-lens damage and a working overhead warning-light switch. | [Compare views](src/round385/study.html) | [Solo](src/round385/Seed-Rally-86-385-Fleet-Solo.html) |
