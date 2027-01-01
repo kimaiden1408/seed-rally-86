@@ -1,11 +1,12 @@
-# Seed Rally 86 · Build 381
+# Seed Rally 86 · Build 382
 
-[Latest progress](https://github.com/kimaiden1408/seed-rally-86/tree/models/progress) · [Current round](src/round381/README.md) · [Build 381 Solo](src/round381/Seed-Rally-86-381-Fleet-Solo.html)
+[Latest progress](https://github.com/kimaiden1408/seed-rally-86/tree/models/progress) · [Current round](src/round382/README.md) · [Build 382 Solo](src/round382/Seed-Rally-86-382-Fleet-Solo.html)
 
 Open the downloaded HTML file in a browser to play that round. The [public game](https://kimaiden1408.github.io/seed-rally-86/) follows a separate release schedule.
 
 | Build | What changed | Review | Play offline |
 |---|---|---|---|
+| [382 · Caisson 6x6 cab instruments](src/round382/README.md) | Seven gauges, a moving distance counter and separate warning lamps. Check the truck against the previous cab and test the 24 V supply and air brakes. | [Compare views](src/round382/study.html) | [Solo](src/round382/Seed-Rally-86-382-Fleet-Solo.html) |
 | [381 · Live gauges and instrument tests](src/round381/README.md) | Select an instrument, move its sender and compare two readings. Includes six-second drives and replay checks for all 54 cars. | [Compare views](src/round381/study.html) | [Solo](src/round381/Seed-Rally-86-381-Fleet-Solo.html) |
 | [380 · Indicators and hazard lamps](src/round380/README.md) | Flash both sides or isolate a housing. Compare the lights and road detail across the fleet. | [Compare views](src/round380/study.html) | [Solo](src/round380/Seed-Rally-86-380-Fleet-Solo.html) |
 | [379 · Lights and instruments](src/round379/README.md) | Inspect working lamps and dials on all 54 cars. Compare switch settings, broken housings and the single red rain light. | [Compare views](src/round379/study.html) | [Solo](src/round379/Seed-Rally-86-379-Fleet-Solo.html) |
