@@ -1,11 +1,12 @@
-# Seed Rally 86 · Build 407
+# Seed Rally 86 · Build 408
 
-[Latest progress](https://github.com/kimaiden1408/seed-rally-86/tree/models/progress) · [Current round](src/round407/README.md) · [Build 407 Solo](src/round407/Seed-Rally-86-407-Fleet-Solo.html)
+[Latest progress](https://github.com/kimaiden1408/seed-rally-86/tree/models/progress) · [Current round](src/round408/README.md) · [Build 408 Solo](src/round408/Seed-Rally-86-408-Fleet-Solo.html)
 
 Open the downloaded HTML file in a browser to play that round. The [public game](https://kimaiden1408.github.io/seed-rally-86/) follows a separate release schedule.
 
 | Build | What changed | Review | Play offline |
 |---|---|---|---|
+| [408 · Wraparound lamps and round reflectors](src/round408/README.md) | Galliot, Yawl and Polacca gain fitted lens carriers, curved driving lights and independent lamp chambers. | [Compare views](src/round408/study.html) | [Solo](src/round408/Seed-Rally-86-408-Fleet-Solo.html) |
 | [407 · Rear-engine coupé lighting](src/round407/README.md) | Ketch 30 and Tasman 6R get continuous amber returns, corrected reverse windows and clear frontal optics. Includes the first 54-car lamp survey. | [Compare views](src/round407/study.html) | [Solo](src/round407/Seed-Rally-86-407-Fleet-Solo.html) |
 | [406 · Service vehicle lamps](src/round406/README.md) | A clear path under the ladder for Limber, shielded front indicators for Caisson and a five-section high stop for Palanquin. | [Compare views](src/round406/study.html) | [Solo](src/round406/Seed-Rally-86-406-Fleet-Solo.html) |
 | [405 · Reflectors and brake lights](src/round405/README.md) | Match the light sources to the front lenses on Halvik, Caspen and Pellam. Keep the Caspen centre stop off in reverse and light the single round reflector on Pellam in both beam modes. | [Compare views](src/round405/study.html) | [Solo](src/round405/Seed-Rally-86-405-Fleet-Solo.html) |
