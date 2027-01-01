@@ -628,10 +628,10 @@ test('Only Sentai uses the 1993 TTE single instrument, exposed selector and thre
 test('ST185 tachometer climbs clockwise through twelve and stops at the last tick',()=>{
   const needle=new Function(section('function stAngle257(','function stRead257(')+'return stAngle257;')();
   const degrees=r=>Math.round(needle(r)*180/Math.PI);
-  assert.deepEqual([0,1000,3000,6000,8000].map(degrees),[216,183,117,18,-48]);
+  assert.deepEqual([0,1000,3000,6000,8000].map(degrees),[224,189,121,19,-49]);
   assert.equal(needle(-10),needle(0));
-  assert.equal(needle(10000),needle(8400));
-  for(let i=0;i<8400;i+=100)assert.ok(needle(i)>needle(i+100));
+  assert.equal(needle(10000),needle(8000));
+  for(let i=0;i<8000;i+=100)assert.ok(needle(i)>needle(i+100));
 });
 
 test('ST185 service LCD keeps measured zeroes and only estimates missing senders',()=>{
@@ -683,7 +683,7 @@ test('ST185 binnacle leaves the upper switch plate and tachometer unobstructed',
   }
 });
 
-test('Sentai has three trip counters, three service readings and nine independent warning lamps',()=>{
+test('Sentai has three trip counters, three service readings and ten independently driven telltales',()=>{
   const empty=()=>{}, CK_CABIN={};
   const build=new Function('CK_CABIN','ckCyl','ckBox','ckPrism','f2Panel','f2Oct','cv3','stTrim257',
     section('CK_CABIN.sentaiCab =','CK_CABIN.ketchCab =')+'return CK_CABIN.sentaiCab;');
@@ -693,14 +693,17 @@ test('Sentai has three trip counters, three service readings and nine independen
       if(!this.dial)return;
       const [,,type,ch]=this.dial(a);
       if(type===71)digits.push(ch);
-      if(type===70&&Math.abs(v.len(v.sub(a,c))-.02475)<.0002)buttons.push(a);
+      if(type===70&&Math.abs(v.len(v.sub(a,c))-.01502)<.0001)buttons.push(a);
     }};
     const cylinder=(mesh,a)=>{if(mesh.dial)lamps.push(mesh.dial(a)[3]*2)};
-    const create=build(CK_CABIN,cylinder,empty,empty,empty,empty,v,empty);
+    const lens=(mesh,p)=>{
+      if(mesh.dial&&mesh.dial(p)[2]===72)lamps.push(2*mesh.dial(p)[3]);
+    };
+    const create=build(CK_CABIN,cylinder,empty,empty,lens,empty,v,empty);
     const cluster=create({cab,IN:{needle:[1,1,1]},detail,xfS:q=>q,col:k=>k,dTop:.87,dashRear:.02725,hw:.68,xd:.37});
     assert.deepEqual(digits,[1,2,3,4,5,6]);
-    assert.deepEqual(lamps.sort((a,b)=>a-b),[1,2,3,4,5,6,7,8,9]);
-    assert.equal(buttons.length,detail?18:0);
+    assert.deepEqual(lamps.sort((a,b)=>a-b),[1,2,3,4,5,6,7,8,9,10]);
+    assert.equal(buttons.length,detail?17:0);
     assert.equal(cab.bone,0);
     assert.equal(cab.dial,null);
     assert.equal(cluster.aux.length,0);
