@@ -38,15 +38,19 @@ test('Palanquin standard roof, doors and undercarriage share the axle and wheel 
   assert.ok(Math.abs(Math.max(...S.tq.map(([rpm,m])=>rpm*m*Math.PI/30/735.49875))-170)<2);
 });
 
-test('Palanquin pointers follow their own dial limits, including fuel on the right',()=>{
+test('Palanquin fuel and coolant hands mirror each other in the right dial',()=>{
   const {rescueAngle332:a}=kit;
   assert.equal(D.cockpit.speedo,220);
   assert.equal(D.cockpit.gauges[2].bone,6);
   assert.ok(Math.abs(a(3,.5))<1e-6);
   assert.ok(a(2,4000/6000)<0&&a(2,1)<0);
-  for(const k of [2,3,6]){
+  assert.equal(D.cockpit.gauges[3].bone,7);
+  assert.equal(D.cockpit.gauges[3].dial,9);
+  assert.ok(a(6,0)>Math.PI/2&&a(6,1)>0&&a(6,1)<Math.PI/2);
+  for(const level of [0,.25,.5,.75,1])assert.equal(a(6,level),-a(9,level));
+  for(const k of [2,3,6,9]){
     assert.equal(a(k,1),a(k,2));assert.equal(a(k,-1),a(k,0));
-    assert.ok((a(k,1)-a(k,0))*(k===6?1:-1)>1);
+    assert.ok((a(k,1)-a(k,0))*(k===9?1:-1)>1);
   }
 });
 
