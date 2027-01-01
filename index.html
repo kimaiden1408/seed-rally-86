@@ -16006,6 +16006,87 @@ function ae66Crumb(tr, r, vx, vz, t) {
   tr.h = (tr.h + 1) % N; const o = tr.h * 7; B[o] = r.x; B[o + 1] = r.yb; B[o + 2] = r.z; B[o + 3] = vx; B[o + 4] = vz; B[o + 5] = t; B[o + 6] = tr.s; tr.k = Math.min(N, tr.k + 1);
 }
 
+// Dash senders. The fuel and temperature estimates stay with the car at
+// physics rate. Observing a gauge never advances the car or drains the tank.
+// Litres for the fitted reference variant, or a nominal load where unknown.
+const TANK381=[
+  0, 90,70,110,105,80,80,60,95,57,60,75,50,70,70,50,60,
+  60,60,60,47,70,60,57.5,60,80,75,75,90,90,80,80,80,
+  82.5,80,81,80,80,80,80,98,60,60,90,80,95,90,80,120,58,38,200,80,75,135
+];
+function startMeters381(S,temp=84){
+  const diesel=S.fuel==='diesel'||S.num>=51&&S.num<=53;
+  return {capacity:TANK381[S.num]||70,level:.75,flow:0,
+    oilT:temp+8,gearT:50,diffT:45,charge:.82,amps:0,volts:12.5,
+    // L/kWh at the crank. More enrichment on boosted petrol engines.
+    specific:diesel?.245/.835:(S.boost==='na'?.295:.34)/.745,
+    idle:(diesel?.28:.4)*(S.cc?S.cc*.001:litresOf(S))};
+}
+function stepMeters381(c,S,dt,ambient){
+  const e=c.es;
+  if(!e||!(dt>0))return;
+  const temp=e.Tc??c.dmg?.temp??84,ta=ambient??15,rpm=c.rpm||0;
+  const m=c.meters381||=startMeters381(S,temp);
+  const running=rpm>300&&e.run==='run'&&!(c.dmg?.eng<=0);
+  const kw=running?Math.max(0,e.P||0)*.001:0;
+  const rate=clamp(rpm/(S.redline||7000),0,1);
+  const load=clamp(e.load||0,0,1.2);
+  // No fuel on a closed-throttle overrun, except for active anti-lag.
+  const antiLag=!!S.als&&rpm>(S.spool?.[0]||3500)*.8&&c.lastThr<.1;
+  m.flow=running?(kw*m.specific+(kw<.1&&rpm>1.5*(S.idle||900)?antiLag?m.idle*3:0:m.idle)):0;
+  m.level=Math.max(0,m.level-m.flow*dt/(3600*m.capacity));
+  // Separate thermal masses for engine, gearbox and final drive. Oil
+  // cools towards the stopped engine, the cases towards ambient air.
+  const t=running?temp+4+24*rate*(.35+.65*load):.88*temp+.12*ta;
+  const speed=Math.abs(c.u||0),power=c.gear?kw:0;
+  m.oilT+=(t-m.oilT)*dt/(running?34:160);
+  m.gearT+=(ta+Math.min(124,Math.min(35,speed*1.6)+power*.51)-m.gearT)*dt/165;
+  m.diffT+=(ta+Math.min(118,Math.min(29,speed*1.3)+power*.46)-m.diffT)*dt/230;
+  // Net current at the battery, including starting and fan loads.
+  const demand=(c.starter?105:0)+4+(e.fan?14:0)+(c.lastBrk>.05?3:0)+(c.lampAmps381||0);
+  const output=running?Math.min(75,clamp((rpm-300)/900,0,1)*58):0;
+  m.amps=Math.min(output-demand,(1-m.charge)*52);
+  m.charge=clamp(m.charge+m.amps*dt/(55*3600),0,1);
+  const v=12.05+.67*m.charge+Math.min(0,m.amps)*.022;
+  m.volts=m.amps>=0?14.12-.0015*demand:v;
+}
+function gaugeBar381(c,S){
+  if(Number.isFinite(c.boostBar))return c.boostBar;
+  if(S.boost==='na')return 0;
+  const b=c.boost||0;
+  switch(S.num){
+    case 1:return b*1.7;
+    case 2:return b;
+    case 3:return b*2;
+    case 8:return b*1.85;
+    case 12:return b*1.9;
+    case 15:return b*1.7;
+    case 16:return b*1.55;
+    case 46:return b*1.1;
+    default:return b*(S.boostBar??1.4);
+  }
+}
+function sampleMeters381(c,S,v){
+  const m=c.meters381,e=c.es,d=c.dmg;
+  const rpm=Math.max(0,c.rpm||0),limit=S.redline||7000;
+  const run=rpm>300&&(!e?.run||e.run==='run')&&!(d?.eng<=0);
+  v.run=run;v.rpm=rpm;v.speed=Math.hypot(c.u||0,c.v||0)*3.6;
+  v.water=e?.Tc??c.waterT??d?.temp??84;
+  v.air=e?.Tiat??c.Tiat??20;
+  v.oil=c.oilLevel??d?.oil??1;
+  v.oilT=c.oilT??m?.oilT??(v.water+8);
+  v.gearT=c.gearT??m?.gearT??76;
+  v.diffT=c.diffT??m?.diffT??(20+.66*(v.oilT-20));
+  v.oilP=c.oilP??(rpm>300&&e?.run!=='lock'?
+    (1.3+4.7*smooth(900,limit*.75,rpm))*clamp(v.oil/.45,0,1)*clamp(1+(96-v.oilT)*.003,.72,1.14):0);
+  v.volts=c.volts??m?.volts??(run?14.1:12.4);
+  v.amps=c.amps??m?.amps??0;
+  v.bar=gaugeBar381(c,S);
+  v.fuelFraction=clamp(c.fuelFraction??m?.level??.75,0,1);
+  v.fuelPressure=c.fuelPressure??(run&&v.fuelFraction>0?(S.num===4?4:3)+Math.max(0,v.bar):0);
+  return v;
+}
+
 function stepCar(c, S, inp, dt, T, opts) {
   const g = 9.81, K = carSetup(S), m = K.m, SP = K.sp, DF = K.df, WH = wheelOf(S), R0 = WH.R, Iw = WH.I, mw = WH.mu, ms = K.ms, W = c.w, hold = !!(opts && opts.hold), wetK = T.wet || 0;
   const IW = K.IW, MW = K.MW, TD = S.tandem; // (each corner's spinning inertia and unsprung mass; a rear bogie: see wheelOf)
@@ -16381,6 +16462,7 @@ function stepCar(c, S, inp, dt, T, opts) {
   }
   es.P = Math.max(0, Te) * we; es.load = Te / S.tmax; // (the engine's own work, for its heat)
   Te -= fr;
+  stepMeters381(c,S,dt,T.air);
   const seized = (DR && DR.eng <= 0) || eOff; if (!seized) Te += idleTorque(c, S, thrIn, dt, fr); // the idle speed each engine holds, as it holds it (see IDLE)
   we = locked ? 0 : seized ? Math.max(0, we * (1 - dt * 3)) : Math.max(500 * Math.PI / 30, we + dt * Te / SP.Ie);
   // wheels: tyre reaction, then brakes and rolling resistance as lockable friction torques.
@@ -21999,7 +22081,7 @@ function langButtons() {
     sel.value = I18N.lang; }
 }
 langButtons();
-const SR86_BUILD = '380';
+const SR86_BUILD = '381';
 // ---------- the co-driver's voice: the recorded phrases ----------
 // Every phrase the pace notes use, read by one voice: made with the open Kokoro-82M speech model (Apache 2.0) from an
 // even blend of two of its male voices, read at the model's own pace and then sped up by half with the pitch kept, as
@@ -26507,6 +26589,15 @@ const CarLights = {
     const {brake,rev}=st;
     const I=this.gmat.uniforms.uI.value,IF=this.lmat.uniforms.uI.value,dk=wx.dark;
     lampOutput379(rig,st,I,IF,this.lmat.uniforms);
+    // Approximate lamp demand in amperes at nominal voltage. A failed
+    // housing ceases to draw current. The dashboard alone uses this.
+    if(car?.meters381&&!car.lampTest379){
+      const bank=map.groups;
+      const load=k=>I[k]>0?bank[k].count:0;
+      car.lampAmps381=load(0)*(dip?4.1:.36)+load(1)*4.5+load(2)*4.1+
+        load(3)*(brake&&!map.split?1.55:.36)+load(4)*1.55+load(5)*1.55+
+        load(6)*4.5+load(8)*.38+(load(9)+load(10)+load(11))*1.55;
+    }
     {
       const u=this.lmat.uniforms,H=this.bay379?.sky||hemi,S=this.bay379?.key||sun,F=this.bay379?.fog||scene.fog;
       u.uSky.value.copy(H.color).multiplyScalar(H.intensity);
@@ -35193,8 +35284,6 @@ function peAlarm229(rpm,oilP,water){
   return water>110||(rpm>300&&oilP<1)?1:0;
 }
 function peAux229(id,s){
-  // No fuel-consumption or rail-pressure simulation. Honour an explicit
-  // instrument feed, otherwise hold the two displays at nominal readings.
   return peAngle229(id,({3:s.oilP,9:s.water,20:s.fuelFraction??.75,
     21:s.fuelPressure??(s.rpm>300?3:0)})[id]);
 }
@@ -35674,8 +35763,6 @@ function haAngle233(id,value){
   return (a+(b-a)*k)*Math.PI/180;
 }
 function haAux233(id,s){
-  // The simulation does not consume fuel or model the injection circuit.
-  // Accept a supplied reading, with a nominal level and running pressure.
   const on=s.rpm>300;
   const v=id===3?s.oilP:id===9?s.water:id===14?s.speed:id===20?s.fuelFraction??.75:
     id===21?s.fuelPressure??(on?4:0):s.volts??(on?14.1:12.4);
@@ -71087,6 +71174,7 @@ class RallyCarKit {
         if (t.wheels) for (let i = 0; i < 4 && i < t.wheels.length; i++) { const w = t.wheels[i], Wh = wheels[i]; if (!w) continue; if (w.y != null) Wh.piv.position.y = w.y; Wh.piv.rotation.set(0, w.steer || 0, -(w.camber || 0)); if (w.spin != null) Wh.w.rotation.x = w.spin;
           if (Wh.w2) { Wh.w2.rotation.x = Wh.w.rotation.x; if (w.beam != null) Wh.beam.rotation.x = w.beam; } }
         if (I.wheel && t.steer != null) I.wheel.rotation.z = -t.steer * (t.steerRatio || 13);
+        if(t.screen||t.rpm!=null||t.oil!=null||t.boost!=null||t.water!=null||t.speed!=null){
         if (I.tach && t.rpm != null && D.cockpit?.cage!=='bg286' && D.cockpit?.cage!=='nme282' && D.cockpit?.cage!=='bm278') I.tach.rotation.z = D.sp332?rescueAngle332(2,t.rpm/6000):D.sp331?utilityAngle331(2,t.rpm/6000):D.sp330?needle(t.rpm/3000):D.cockpit?.cage==='cp270'?cpAngle270(t.rpm):D.cockpit?.cage==='gc266'?gcAngle266(t.rpm):D.cockpit?.cage==='tte257'?stAngle257(t.rpm):D.cockpit?.cage==='maB276'?maAngle237(1,t.rpm):D.cockpit?.cage==='haB280'?haAngle233(1,t.rpm):D.cockpit?.parts==='polaccaCab'?-poAngle212(1,t.rpm/10000):D.cockpit?.parts==='yawlCab'?-yaAngle208(1,t.rpm/8000):D.cockpit?.parts==='galliotCab'?-glAngle204(1,t.rpm/7000):D.cockpit?.parts==='corbeauCab'?coAngle249(1,t.rpm):D.cockpit?.parts==='bantamCab'?bnAngle245(1,t.rpm):D.cockpit?.parts==='tasmanCab'?-tsAngle241(1,(t.rpm)/10000):D.cockpit?.parts==='ketchCab'?-keAngle199(1,t.rpm/8000):D.fe191?feAngle191(1,t.rpm/8000):D.ca187?caAngle187(1,t.rpm/8000):D.sh183?shAngle183(1,t.rpm/8000):D.ta176?taAngle176(0,t.rpm/10000):D.lug173?luAngle173(0,t.rpm/10000):needle(t.rpm / (D.cockpit?.cage==='peT16'||D.cockpit?.cage==='s1'||D.cockpit?.cage==='ve037'||D.pi180||D.xe165||D.lug170||D.ta175?10000:(t.rpmMax || 10000)));
         if(D.cockpit?.cage==='maB276'&&I.g35&&t.screen){
           const {oilP,water}=t.screen;
@@ -71122,7 +71210,7 @@ class RallyCarKit {
         }
         if (D.cockpit?.parts === 'yawlCab' && I.g35 && (t.screen || t.boost!=null)) {
           const input={...t.screen,bar:t.boost==null?t.screen?.boost:t.boost*1.4};
-          for(const g of I.g35)if(g.dial>=20)g.bone.rotation.z=yaValue208(g.dial,input);
+          for(const g of I.g35)if(g.dial>=20&&(t.screen||g.dial===22))g.bone.rotation.z=yaValue208(g.dial,input);
         }
         if (D.cockpit?.parts === 'galliotCab' && I.g35 && t.screen) {
           for(const g of I.g35)if(g.dial>=20)g.bone.rotation.z=glValue204(g.dial,{speed:t.speed,...t.screen},t.screen.time??dash.trip.value.z);
@@ -71132,7 +71220,7 @@ class RallyCarKit {
             bar:t.screen?.boost??(t.boost==null?null:t.boost*CO_BAR249)};
           for(const g of I.g35)if(t.screen||g.dial===14&&t.speed!=null||g.dial>=21&&feed.bar!=null)
             g.bone.rotation.z=coValue249(g.dial,feed);
-          if(dash)coLamps249(dash.lit.value,feed.rpm,S.redline,feed.oilP,feed.water);
+          if(dash&&t.screen)coLamps249(dash.lit.value,feed.rpm,S.redline,feed.oilP,feed.water);
         }
         if (D.cockpit?.parts === 'bantamCab' && I.g35 && t.screen) {
           for(const g of I.g35)g.bone.rotation.z=bnValue245(g.dial,t.screen);
@@ -71160,18 +71248,18 @@ class RallyCarKit {
             if(Number.isFinite(v))g.bone.rotation.z=D.ca187?caAngle187(g.dial,v):D.sh183?shAngle183(g.dial,v):D.ta176&&I.g35.indexOf(g)<2?taAngle176(I.g35.indexOf(g)+2,v):D.lug173?luAngle173(I.g35.indexOf(g)+2,v):needle(v);
           }
         }
-        if(D.sp332&&I.air)I.air.rotation.z=rescueAngle332(6,t.screen?.fuelFraction??.75);
-        else if(D.sp331&&I.air)I.air.rotation.z=utilityAngle331(6,t.screen?.fuelFraction??.75);
+        if(D.sp332&&I.air&&t.screen?.fuelFraction!=null)I.air.rotation.z=rescueAngle332(6,t.screen?.fuelFraction??.75);
+        else if(D.sp331&&I.air&&t.screen?.fuelFraction!=null)I.air.rotation.z=utilityAngle331(6,t.screen?.fuelFraction??.75);
         if (I.boost) { if(D.cockpit?.cage==='bg286'){
           if(dash&&(t.screen||t.rpm!=null||t.boost!=null||t.water!=null)){
             const u=t.screen||{};
             bgRead286(I,dash,t.rpm??u.rpm??dash.n282.value.x,u.boost??t.boost,
-              u.water??t.water,u.oilT,u.oilP,u.fuelPressure,1);
+              u.water??t.water,u.oilT,u.oilP,u.fuelPressure,1,u.bar);
           }
         }else if(D.cockpit?.cage==='nme282'){
           if(dash&&(t.screen||t.rpm!=null||t.boost!=null||t.water!=null)){
             const u=t.screen||{},rpm=t.rpm??u.rpm??dash.n282.value.x;
-            nRead282(I,dash,rpm,u.boost??t.boost,u.water??t.water,u.oilP,u.fuelFraction,u.volts,1);
+            nRead282(I,dash,rpm,u.boost??t.boost,u.water??t.water,u.oilP,u.fuelFraction,u.volts,1,u.bar);
           }
         }else if(D.cockpit?.cage==='bm278'){
           if(dash&&(t.screen||t.rpm!=null||t.water!=null)){
@@ -71221,11 +71309,11 @@ class RallyCarKit {
           const bar=t.screen?.boost??(t.boost==null?null:t.boost*CO_BAR249);
           if(Number.isFinite(bar))I.boost.rotation.z=coAngle249(2,bar);
         } else if(D.cockpit?.parts==='bantamCab'){
-          const oil=t.screen?.oilP??(t.oil||0)*8;
-          I.boost.rotation.z=bnAngle245(3,oil);
+          const oil=t.screen?.oilP??(t.oil==null?null:t.oil*8);
+          if(Number.isFinite(oil))I.boost.rotation.z=bnAngle245(3,oil);
           if(dash?.lit){
-            dash.lit.value[6]=oil<1.15||t.screen?.water>=110?1:0;
-            dash.lit.value[7]=t.rpm>=.96*(t.rpmMax||S.redline)?1:0;
+            if(t.screen||oil!=null)dash.lit.value[6]=oil<1.15||t.screen?.water>=110?1:0;
+            if(t.rpm!=null)dash.lit.value[7]=t.rpm>=.96*(t.rpmMax||S.redline)?1:0;
           }
         } else if(D.cockpit?.parts==='polaccaCab'){
           const p=t.screen?.oilP??(t.oil==null?null:t.oil*8);
@@ -71239,6 +71327,7 @@ class RallyCarKit {
           U[0].set(Math.min(1, Math.max(0, (s.rpm || 0) / (s.rpmMax || 9000))), s.leds || 0, s.gear || 0, s.shift ? 1 : 0);
           U[1].set(s.speed || 0, s.rpm || 0, s.water || 0, s.oilT || 0); U[2].set(s.oilP || 0, s.trip || 0, s.volts || 0, s.boost || 0);
           U[3].set(w[0] || 0, w[1] || 0, s.als ? 1 : 0, s.power === false ? 0 : lit ? 0.6 : 1);
+        }
         }
         if (t.dash && dash) { // lamps dim once the lights are on in the dark, as most cars' warning lamps did
           const d = t.dash, U = dash.lit.value, lv = d.level == null ? 1 : Math.max(0, d.level), dim = d.lit ? Math.min(1, Math.max(0.55, 1.15 - 0.6 * lv)) : 1;
@@ -115909,9 +115998,8 @@ function keAngle199(type, fraction) {
   return Math.PI / 180 * (type === 1 ? -137 + 240*u : type === 2 ? -130 + 260*u : (type % 2 ? 1 : -1) * (125 - 70*u));
 }
 function keValue199(dial, s, time) {
-  // The simulation has no tank quantity. Set the fuel pointer at three quarters.
   if (dial === 24 || dial === 25) return -2*Math.PI*Math.max(0,time) / (dial === 24 ? 3600 : 43200);
-  const value = dial === 20 ? .75 : dial === 21 ? s.oil ?? 1 : dial === 22 ? ((s.oilT ?? 90)-60)/90 : (s.oilP ?? 0)/5;
+  const value = dial === 20 ? (s.fuelFraction??.75) : dial === 21 ? s.oil ?? 1 : dial === 22 ? ((s.oilT ?? 90)-60)/90 : (s.oilP ?? 0)/5;
   return -keAngle199(dial, value);
 }
 const KE_PRINT199 = {
@@ -115926,8 +116014,6 @@ function tsAngle241(dial,fraction){
   return Math.PI/180*(dial===1?-126+246*t:-132+254*t);
 }
 function tsValue241(dial,s){
-  // The stock stage has no tank model. Use a supplied fraction on a
-  // telemetry rig and the same three-quarter default as the earlier car.
   return dial===20?-keAngle199(dial,s.fuelFraction??.75):keValue199(dial,s);
 }
 const TS_PRINT241={
@@ -118596,10 +118682,10 @@ function bgAngle286(i,val){
   const [,,,lo,hi]=bgFaces286[i];
   return (132-264*clamp((val-lo)/(hi-lo),0,1))*Math.PI/180;
 }
-function bgRead286(I,dash,rpm,boost,water,oilT,oilP,fuelP,k){
+function bgRead286(I,dash,rpm,boost,water,oilT,oilP,fuelP,k,bar381){
   const running=rpm>350,temp=water??(running?86:20),oil=oilP??(running?4.2:0);
   // Pressure and boost are estimates when only engine state is present.
-  const bar=1.55*(boost??0);
+  const bar=bar381??1.55*(boost??0);
   const move=(b,i,v)=>{b.rotation.z+=(bgAngle286(i,v)-b.rotation.z)*k};
   move(I.tach,0,rpm);move(I.boost,1,bar);
   move(I.g35[0].bone,2,temp);move(I.g35[1].bone,3,oilT??temp+12);
@@ -119086,12 +119172,12 @@ function nAngle282(rpm){
 function nBoost282(bar){
   return (49-94*clamp(bar,-1,2))*Math.PI/180;
 }
-function nRead282(I,dash,rpm,boost,water,oil,fuel,volts,k){
+function nRead282(I,dash,rpm,boost,water,oil,fuel,volts,k,bar381){
   // The fourth channel carries the level and alternator state separately.
   const running=rpm>350,level=clamp(fuel??.65,0,1);
   if(dash)dash.n282.value.set(rpm,water??(running?86:20),oil??(running?3.9:0),
     (volts??(running?13.8:11.7))<12?-1-level:level);
-  const bar=1.7*(boost??0);
+  const bar=bar381??1.7*(boost??0);
   I.tach.rotation.z+=(nAngle282(rpm)-I.tach.rotation.z)*k;
   I.boost.rotation.z+=(nBoost282(bar)-I.boost.rotation.z)*k;
 }
@@ -123538,10 +123624,8 @@ function glAngle204(type,u) {
     type===26?-141+282*v:type===27?360*v:-67+134*v);
 }
 function glValue204(d,s,time) {
-  // Fuel load, gearbox temperature and final-drive temperature are not simulated.
-  // For those indicators use a fixed display, without inventing telemetry.
-  const u=d===20?.73:d===21?((s.Tc??85)-40)/80:d===22?(s.oilP??0)/3:
-    d===23?((s.oilT??90)-50)/100:d===24?.26:d===25?.31:
+  const u=d===20?(s.fuelFraction??.73):d===21?((s.Tc??85)-40)/80:d===22?(s.oilP??0)/3:
+    d===23?((s.oilT??90)-50)/100:d===24?((s.gearT??76)-50)/100:d===25?((s.diffT??81)-50)/100:
     d===26?((s.speed??0)-40)/110:Math.max(0,time)/43200%1;
   return -glAngle204(d,u);
 }
@@ -125045,8 +125129,7 @@ function yaAngle208(id,u){
   return (start+clamp(u,0,1)*(end-start))*Math.PI/180;
 }
 function yaValue208(id,s){
-  // No fuel consumption model. Park the fuel pointer at three quarters.
-  const v=id===20?.75:id===21?((s.water??s.Tc??85)-40)/80:
+  const v=id===20?(s.fuelFraction??.75):id===21?((s.water??s.Tc??85)-40)/80:
     id===22?(s.bar??(s.boost??0)*1.4)/(.980665*3):id===23?(s.oilP??0)/8:((s.oilT??90)-50)/100;
   return -yaAngle208(id,v);
 }
@@ -127009,7 +127092,6 @@ function poAngle212(id,u){
   return (start+clamp(u,0,1)*(end-start))*Math.PI/180;
 }
 function poValue212(id,s){
-  // No fuel-use or charging-current simulation. The stand reads 3/4 and zero.
   const v=id===20?(s.fuelFraction??.75):id===21?.5+(s.amps??0)/100:((s.water??s.Tc??80)-40)/80;
   return -poAngle212(id,v);
 }
@@ -134418,35 +134500,31 @@ function lkDrawDials(x) {
 }
 // each frame (animateInterior): the look's gauges read the engine as the digital displays do (see dashScreen), and the
 // shift light (on the shared interior material: the player's car drives it)
-function lkGaugeTick(m, c, S, dt) {
-  const Q = m.I && m.I.g35;
-  if (Q) { const st = m._g35 || (m._g35 = { oilT: null }), Dm = c.dmg, water = c.es ? c.es.Tc : Dm ? Dm.temp : 84, Rl = S.redline || 7000, rpm = Math.max(0, c.rpm || 0), run = rpm > 300;
-    if (st.oilT == null) st.oilT = water + 8;
-    st.oilT += (water + 4 + 24 * clamp(rpm / Rl, 0, 1) * (0.35 + 0.65 * (c.lastThr || 0)) - st.oilT) * Math.min(1, dt / 30);
-    const oilP = run ? (1.3 + 4.7 * smooth(900, Rl * 0.75, rpm)) * (0.2 + 0.8 * (Dm ? clamp(Dm.oil / 0.45, 0, 1) : 1)) : 0, nAng = v => Math.PI * 0.75 - clamp(v, 0, 1) * Math.PI * 1.5, k = Math.min(1, dt * 8);
+function lkGaugeTick(m,c,S,dt,feed) {
+  const Q=m.I&&m.I.g35;
+  if(Q){
+    const {water,rpm,run,oilT,oilP,bar,volts,speed}=feed;
+    const Rl=S.redline||7000,k=Math.min(1,dt*8);
+    const nAng=v=>Math.PI*.75-clamp(v,0,1)*Math.PI*1.5;
     if(m.bgDash286){
-      bgRead286(m.I,(c===G.car||c.lampTest379)?m.bgDash286:null,rpm,c.boost,c.es?.Tc??c.waterT??water,
-        c.oilT??st.oilT,c.oilP??oilP,c.fuelPressure,k);
+      bgRead286(m.I,feed.display?m.bgDash286:null,rpm,c.boost,water,
+        oilT,oilP,feed.fuelPressure,k,bar);
     }
     if(m.nDash282){
-      nRead282(m.I,(c===G.car||c.lampTest379)?m.nDash282:null,rpm,c.boost,c.es?.Tc??c.waterT??water,
-        c.oilP??oilP,c.fuelFraction,c.volts,k);
+      nRead282(m.I,feed.display?m.nDash282:null,rpm,c.boost,water,
+        oilP,feed.fuelFraction,volts,k,bar);
     }
-    if(m.bmDash278){
-      bmRead278(m.I,(c===G.car||c.lampTest379)?m.bmDash278:null,rpm,c.es?.Tc??c.waterT??water,
-        {oilP:c.oilP??oilP,oilT:c.oilT??st.oilT,volts:c.volts,fuelFraction:c.fuelFraction,
-          fuelPressure:c.fuelPressure,diffT:c.diffT},k);
-    }
-    if(m.coLamp249&&(c===G.car||c.lampTest379))coLamps249(m.coLamp249.value,rpm,Rl,oilP,water);
-    if(m.bnLamp245&&(c===G.car||c.lampTest379)){
+    if(m.bmDash278)bmRead278(m.I,feed.display?m.bmDash278:null,rpm,water,feed,k);
+    if(m.coLamp249&&feed.display)coLamps249(m.coLamp249.value,rpm,Rl,oilP,water);
+    if(m.bnLamp245&&feed.display){
       const lamps=m.bnLamp245.value;
       lamps[6]=!run||oilP<1.15||water>=110?1:0;
       lamps[7]=rpm>=Rl*.96?1:0;
     }
-    if(m.maLamp237&&(c===G.car||c.lampTest379))maAlarm237(m.maLamp237.value,rpm,oilP,water);
-    if(m.haLamp233&&(c===G.car||c.lampTest379))haAlarm233(m.haLamp233.value,rpm,oilP,water);
-    if(m.peLamp229&&(c===G.car||c.lampTest379))m.peLamp229.value[6]=peAlarm229(rpm,oilP,water);
-    if(m.piLamp180&&(c===G.car||c.lampTest379)){
+    if(m.maLamp237&&feed.display)maAlarm237(m.maLamp237.value,rpm,oilP,water);
+    if(m.haLamp233&&feed.display)haAlarm233(m.haLamp233.value,rpm,oilP,water);
+    if(m.peLamp229&&feed.display)m.peLamp229.value[6]=peAlarm229(rpm,oilP,water);
+    if(m.piLamp180&&feed.display){
       const u=m.piLamp180.value;
       u[6]=run&&oilP<1.15?1:0;u[7]=rpm>=Rl*.96?1:0;
     }
@@ -134459,48 +134537,47 @@ function lkGaugeTick(m, c, S, dt) {
     for(let gi=m.bgDash286?4:m.bmDash278?6:0;gi<Q.length;gi++){
       const g=Q[gi];
       if (m.design?.cockpit?.parts === 'polaccaCab' && g.dial>=20) {
-        const target=poValue212(g.dial,{water});
+        const target=poValue212(g.dial,feed);
         g.bone.rotation.z+=(target-g.bone.rotation.z)*k;
         continue;
       }
       if (m.design?.cockpit?.parts === 'yawlCab' && g.dial>=20) {
-        const angle=yaValue208(g.dial,{oilP,oilT:st.oilT,water,boost:c.boost});
+        const angle=yaValue208(g.dial,feed);
         g.bone.rotation.z+=(angle-g.bone.rotation.z)*k;
         continue;
       }
       if (m.design?.cockpit?.parts === 'galliotCab' && g.dial >= 20) {
-        const a=glValue204(g.dial,{oilP,oilT:st.oilT,Tc:water,speed:Math.hypot(c.u||0,c.v||0)*3.6},G.time||0);
+        const a=glValue204(g.dial,feed,feed.time);
         g.bone.rotation.z+=(a-g.bone.rotation.z)*(g.dial===27?1:k);
         continue;
       }
       if (m.design?.cockpit?.parts === 'corbeauCab') {
-        const target=coValue249(g.dial,{water,oilP,rpm,volts:c.volts,oilT:st.oilT,fuelFraction:c.fuelFraction,
-          bar:CO_BAR249*(c.boost||0),speed:Math.hypot(c.u||0,c.v||0)*3.6});
+        const target=coValue249(g.dial,feed);
         g.bone.rotation.z+=(target-g.bone.rotation.z)*(g.dial>=21?Math.min(1,dt*12):k);
         continue;
       }
       if (m.design?.cockpit?.parts === 'bantamCab') {
-        const target=bnValue245(g.dial,{water,oilT:st.oilT,fuelFraction:c.fuelFraction});
+        const target=bnValue245(g.dial,feed);
         g.bone.rotation.z+=(target-g.bone.rotation.z)*k;
         continue;
       }
       if (m.design?.cockpit?.parts === 'tasmanCab') {
-        const target=tsValue241(g.dial,{oilP,oilT:st.oilT,oil:Dm?.oil,fuelFraction:c.fuelFraction});
+        const target=tsValue241(g.dial,feed);
         g.bone.rotation.z+=(target-g.bone.rotation.z)*k;
         continue;
       }
       if (m.design?.cockpit?.parts === 'ketchCab' && g.dial >= 20) {
-        const a=keValue199(g.dial,{oilP,oilT:st.oilT,oil:Dm?.oil},G.time||0);
+        const a=keValue199(g.dial,feed,feed.time);
         g.bone.rotation.z+=(a-g.bone.rotation.z)*(g.dial>=24?1:k);
         continue;
       }
       if(m.design?.fe191){
-        const a=feValue191(g.dial,{water,oilP,oilT:st.oilT,boost:c.boost||0,volts:run?14.1:12.4,oil:Dm?.oil},G.time||0,rpm);
+        const a=feValue191(g.dial,feed,feed.time,rpm);
         if(Number.isFinite(a))g.bone.rotation.z+=(a-g.bone.rotation.z)*(g.dial>=15?1:k);
         continue;
       }
       if((m.design?.pi180||m.design?.lug173)&&g.dial>=15){
-        g.bone.rotation.z=-Math.PI*2*Math.max(0,G.time||0)/(m.design?.pi180?(g.dial===15?3600:43200):(g.dial===15?60:3600));
+        g.bone.rotation.z=-Math.PI*2*Math.max(0,feed.time)/(m.design?.pi180?(g.dial===15?3600:43200):(g.dial===15?60:3600));
         continue;
       }
       if(m.design?.cockpit?.cage==='maB276'){
@@ -134509,30 +134586,29 @@ function lkGaugeTick(m, c, S, dt) {
         continue;
       }
       if(m.design?.cockpit?.cage==='haB280'){
-        const v=haAux233(g.dial,{rpm,oilP,water,speed:Math.hypot(c.u||0,c.v||0)*3.6,
-          fuelFraction:c.fuelFraction,fuelPressure:c.fuelPressure,volts:c.volts});
+        const v=haAux233(g.dial,feed);
         g.bone.rotation.z+=(v-g.bone.rotation.z)*k;
         continue;
       }
       if(m.design?.cockpit?.cage==='peT16'){
-        const angle=peAux229(g.dial,{oilP,water,rpm,fuelPressure:c.fuelPressure,fuelFraction:c.fuelFraction});
+        const angle=peAux229(g.dial,feed);
         g.bone.rotation.z+=(angle-g.bone.rotation.z)*k;
         continue;
       }
       if(m.design?.cockpit?.cage==='ve037'){
-        const target=veAux225(g.dial,c.volts??(run?14.1:12.4),c.fuelFraction);
+        const target=veAux225(g.dial,volts,feed.fuelFraction);
         g.bone.rotation.z+=(target-g.bone.rotation.z)*k;
         continue;
       }
       if(m.design?.cockpit?.cage==='s1'){
-        const v=arReading221(g.dial,{speed:Math.hypot(c.u||0,c.v||0)*3.6,water,oilT:st.oilT,oilP,volts:run?14.1:12.4,Tiat:c.es?.Tiat});
+        const v=arReading221(g.dial,feed);
         if(Number.isFinite(v))g.bone.rotation.z+=(nAng(v)-g.bone.rotation.z)*k;
         continue;
       }
-      const v = g.dial === 14 ? Math.hypot(c.u || 0,c.v || 0)*3.6/200 : g.dial === 9 ? (water - 40) / 90 : g.dial === 10 ? (st.oilT - 50) / 100 : g.dial === 3 ? oilP / 8 : g.dial === 2 ? (c.boost || 0) * 0.85 : g.dial === 11 ? ((run ? 14.1 : 12.4) - 8) / 8
-        : g.dial === 12 ? Math.hypot(c.u || 0, c.v || 0) * 3.6 / 260 : 0;
+      const v = g.dial === 14 ? speed/200 : g.dial === 9 ? (water - 40) / 90 : g.dial === 10 ? (oilT - 50) / 100 : g.dial === 3 ? oilP / 8 : g.dial === 2 ? (c.boost || 0) * 0.85 : g.dial === 11 ? (volts - 8) / 8
+        : g.dial === 12 ? speed / 260 : 0;
       g.bone.rotation.z += ((m.design?.ca187?caAngle187(g.dial,v):m.design?.sh183?shAngle183(g.dial,v):m.design?.ta176&&Q.indexOf(g)<2?taAngle176(Q.indexOf(g)+2,v):m.design?.lug173?luAngle173(Q.indexOf(g)+2,v):nAng(v)) - g.bone.rotation.z) * k; } }
-  if (m.shift35 && !(typeof G !== 'undefined' && G.car && !c.lampTest379 && c !== G.car && m !== G.mesh)) { const U = m.shift35.lit.value, f = (c.rpm || 0) / (S.redline || 7000), t = (m._sh35 = ((m._sh35 || 0) + dt) % 1.2);
+  if (m.shift35 && !(typeof G !== 'undefined' && G.car && !c.lampTest379 && c !== G.car && m !== G.mesh)) { const U = m.shift35.lit.value, f = (c.rpm || 0) / (S.redline || 7000), t = feed.phase;
     const fl = f >= 0.985 ? (t % 0.12 < 0.06 ? 1 : 0) : -1; U[6] = fl >= 0 ? fl : f > 0.9 ? 1 : 0; U[7] = fl >= 0 ? fl : f > 0.955 ? 1 : 0; }
 }
 
@@ -136387,18 +136463,34 @@ function carById(id) { return CARS.find(c => c.id === (LEGACY_ID[id] || id)); }
 // engine stopped), the boost; the shift lights lit in turn over the last revs before the shift point (just under the
 // limiter), all flashing at it, where the colour screen's gear figure turns red; the anti-lag armed. An alarm flashes its
 // reading: the coolant past 110 °C, the oil pressure under 1 bar with the engine running. on: the ignition is on.
-function dashScreen(m, c, S, dt, on) {
-  const K = m.display, R = S.redline, rpm = Math.max(0, c.rpm || 0), st = m._scr || (m._scr = { oilT: null, t: 0 }), D = c.dmg;
-  st.t += dt;
-  if(S.id==="avocet_16t"||S.id==="ouzel_16t")st.trip=(st.trip||0)+Math.hypot(c.u||0,c.v||0)*dt*.001;
-  const water = c.es ? c.es.Tc : D ? D.temp : 84, run = rpm > 300;
-  if (st.oilT == null) st.oilT = water + 8;
-  st.oilT += (water + 4 + 24 * clamp(rpm / R, 0, 1) * (0.35 + 0.65 * (c.lastThr || 0)) - st.oilT) * Math.min(1, dt / 30);
-  const oilP = run ? (1.3 + 4.7 * smooth(900, R * 0.75, rpm)) * (0.2 + 0.8 * (D ? clamp(D.oil / 0.45, 0, 1) : 1)) : 0;
-  const shiftAt = R - 250, from = R - (K.kind === 'lcd' ? 1800 : 1500), at = rpm >= shiftAt, flash = st.t % 0.14 < 0.07, blink = st.t % 0.6 < 0.3;
-  m.sync({ screen: { force379:!!c.lampTest379, power: on, trip:st.trip, rpm: Math.round(rpm / 10) * 10, rpmMax: K.scale, leds: at ? (flash ? 1 : 0) : clamp((rpm - from) / (shiftAt - from), 0, 1), shift: at && flash,
-    gear: c.gear || 0, speed: Math.hypot(c.u || 0, c.v || 0) * 3.6, water, oilT: st.oilT, oilP, volts: run ? 14.1 + 0.04 * Math.sin(st.t * 1.3) : 12.4, boost: Math.max(0, (c.boost || 0) * 1.4),
-    als: !!S.als && run, warn: [water > 110 ? (blink ? 1 : 2) : 0, run && oilP < 1 ? (blink ? 1 : 2) : 0] } });
+// Sample one set of senders for the complete cluster. Use the recorded
+// odometer and clock on a replay, including when seeking backwards.
+function instrumentFeed381(m,c,S){
+  const a=sampleMeters381(c,S,m.feed381||={});
+  const player=c===G.car;
+  a.display=player||!!c.lampTest379;
+  a.time=Math.max(0,c.seconds381??(player?G.time||0:0));
+  a.metres=Math.max(0,c.metres381??(player?G.odo||0:0));
+  a.phase=c.phase381??(player&&typeof Rec!=='undefined'&&Rec.on?Rec.t:a.time);
+  a.Tiat=a.air;a.Tc=a.water;a.boost=S.num===45?a.bar/1.4:c.boost||0;
+  return a;
+}
+function dashScreen(m,c,S,dt,on,a){
+  const K=m.display,R=S.redline,{rpm,speed,water,oilT,oilP,volts,run}=a;
+  // The stand, replays and the live dashboard all share a phase clock.
+  const t=a.phase;
+  const shiftAt=R-250,from=R-(K.kind==='lcd'?1800:1500);
+  const at=rpm>=shiftAt,flash=t%.14<.07,blink=t%.6<.3;
+  const s=m.screen381||={warn:[0,0]};
+  s.force379=!!c.lampTest379;s.power=on;
+  s.trip=a.metres*.001;s.rpm=Math.round(rpm);s.rpmMax=K.scale;
+  s.leds=at?+flash:clamp((rpm-from)/(shiftAt-from),0,1);
+  s.shift=at&&flash;s.gear=c.gear||0;s.speed=speed;
+  s.water=water;s.oilT=oilT;s.oilP=oilP;s.volts=volts;s.boost=a.bar;
+  s.als=!!S.als&&run;
+  s.warn[0]=water>110?(blink?1:2):0;
+  s.warn[1]=run&&oilP<1?(blink?1:2):0;
+  m.sync({screen:s});
 }
 // steering wheel, rev and boost needles ride on interior bones; the driver's head folds away in the cockpit view; a
 // digital display shows the car's readings
@@ -136409,56 +136501,63 @@ function animateInterior(m, c, S, dt, hbOn, interior, d2) {
   // at all from far away (d2: how far off the camera is, squared, if not its plain distance: a long lens brings it near)
   if (m.crewRig) crewFrame(m, S, dt, interior ? 0 : d2 != null ? d2 : camera.position.distanceToSquared(m.root.position), () => crewDrive(m, c, S, hbOn, interior));
   else I.wheel.rotation.z = -(c.delta || 0) * 13;
+  const feed=instrumentFeed381(m,c,S);
+  // On a scrub or held inspection frame, snap the needles to the selected
+  // sample. Keep mechanical damping on live simulation frames.
+  if(c.metres381!=null||c.lampTest379)dt=.5;
   const nAng = v => Math.PI * 0.75 - clamp(v, 0, 1) * Math.PI * 1.5;
   if(!m.bgDash286&&!m.nDash282&&!m.bmDash278)I.tach.rotation.z += ((m.design?.sp332?rescueAngle332(2,(c.rpm||0)/6000):m.design?.sp331?utilityAngle331(2,(c.rpm||0)/6000):m.design?.sp330?nAng((c.rpm||0)/3000):m.cpDash270?cpAngle270(c.rpm):m.gcDash266?gcAngle266(c.rpm):m.stDash257?stAngle257(c.rpm):m.design?.cockpit?.cage==='maB276'?maAngle237(1,c.rpm):m.design?.cockpit?.cage==='haB280'?haAngle233(1,c.rpm):m.design?.cockpit?.parts==='polaccaCab'?-poAngle212(1,(c.rpm||0)/10000):m.design?.cockpit?.parts==='yawlCab'?-yaAngle208(1,(c.rpm||0)/8000):m.design?.cockpit?.parts==='galliotCab'?-glAngle204(1,(c.rpm||0)/7000):m.design?.cockpit?.parts==='corbeauCab'?coAngle249(1,c.rpm||0):m.design?.cockpit?.parts==='bantamCab'?bnAngle245(1,c.rpm||0):m.design?.cockpit?.parts==='tasmanCab'?-tsAngle241(1,(c.rpm||0)/10000):m.design?.cockpit?.parts==='ketchCab'?-keAngle199(1,(c.rpm||0)/8000):m.design?.fe191?feAngle191(1,(c.rpm||0)/8000):m.design?.ca187?caAngle187(1,(c.rpm||0)/8000):m.design?.sh183?shAngle183(1,(c.rpm||0)/8000):m.design?.ta176?taAngle176(0,(c.rpm||0)/10000):m.design?.lug173?luAngle173(0,(c.rpm||0)/10000):nAng((c.rpm || 0) / 10000)) - I.tach.rotation.z) * Math.min(1, dt * 20);
-  if(m.design?.sp332&&I.air)I.air.rotation.z=rescueAngle332(6,c.fuelFraction??.75);
-  else if(m.design?.sp331&&I.air)I.air.rotation.z=utilityAngle331(6,c.fuelFraction??.75);
+  if(m.design?.sp332&&I.air)I.air.rotation.z=rescueAngle332(6,feed.fuelFraction);
+  else if(m.design?.sp331&&I.air)I.air.rotation.z=utilityAngle331(6,feed.fuelFraction);
   else if (I.air) I.air.rotation.z += (nAng((c.air ? c.air.p : 0) * 1.0197 / 10) - I.air.rotation.z) * Math.min(1, dt * 8); // (an air brakes' tanks: kgf/cm2, of 10)
-  // the second gauge: boost, or on an engine without a turbo or blower its oil pressure (about 1.4 bar hot at idle,
-  // rising with the revs to about 6 bar), out of the gauge's 8
-  const second = m.speedo ? clamp(Math.hypot(c.u || 0, c.v || 0) * 3.6 / m.speedo, 0, 1) : S.boost === 'na' ? clamp((0.9 + 5.2 * (c.rpm || 0) / S.redline) / 8, 0, 1)
-    : m.design?.cockpit?.cage==='ve037' ? c.boost||0 : m.compoundBoostBar ? (1 + (c.boost || 0) * m.compoundBoostBar) / 3 : (c.boost || 0) * 0.85; // compound gauge, -1 to +2 bar, scaled to the car's rated boost
+  const second=m.speedo?clamp(feed.speed/m.speedo,0,1)
+    :S.boost==='na'?clamp(feed.oilP/8,0,1)
+    :m.design?.cockpit?.cage==='ve037'?feed.bar
+    :m.design?.cockpit?.cage==='s1'?feed.bar/2
+    :m.compoundBoostBar?(1+feed.bar)/3:(c.boost||0)*.85;
   if(m.rsDash274){
-    if(c===G.car||c.lampTest379)rsRead274(m.rsDash274,c.rpm,c.es?.Tc??c.waterT??c.dmg?.temp,c.oilP,c.volts,c.dmg?.oil);
+    if(feed.display)rsRead274(m.rsDash274,feed.rpm,feed.water,feed.oilP,feed.volts,feed.oil);
   }else if(m.cpDash270){
-    if(c===G.car||c.lampTest379)cpRead270(m.cpDash270,c.rpm,c.es?.Tc??c.waterT??c.dmg?.temp,c.oilP,c.volts,c.dmg?.oil);
+    if(feed.display)cpRead270(m.cpDash270,feed.rpm,feed.water,feed.oilP,feed.volts,feed.oil);
   }else if(m.gcDash266){
-    const water=c.es?.Tc??c.waterT??c.dmg?.temp??86;
-    I.boost.rotation.z+=(gcWater266(water)-I.boost.rotation.z)*Math.min(1,dt*10);
-    if(c===G.car||c.lampTest379)gcRead266(m.gcDash266,c.rpm,water,c.oilP,c.volts,c.dmg?.oil);
+    I.boost.rotation.z+=(gcWater266(feed.water)-I.boost.rotation.z)*Math.min(1,dt*10);
+    if(feed.display)gcRead266(m.gcDash266,feed.rpm,feed.water,feed.oilP,feed.volts,feed.oil);
   }else if(m.stDash257){
-    if(c===G.car||c.lampTest379)stRead257(m.stDash257,c.rpm,c.es?.Tc??c.waterT??c.dmg?.temp,c.oilP,c.volts,c.dmg?.oil);
+    if(feed.display)stRead257(m.stDash257,feed.rpm,feed.water,feed.oilP,feed.volts,feed.oil);
   }else if(m.evoDash253){
-    const rpm=c.rpm||0,oil=rpm>300?(1.3+4.7*smooth(900,S.redline*.75,rpm))*(c.dmg?.oil!=null?.2+.8*clamp(c.dmg.oil/.45,0,1):1):0;
-    I.boost.rotation.z+=(evoNeedle253(oil)-I.boost.rotation.z)*Math.min(1,dt*12);
-    if(c===G.car||c.lampTest379)evoRead253(m.evoDash253,rpm,c.es?.Tc??c.waterT??c.dmg?.temp,(c.boost||0)*1.9,c.volts,oil);
+    I.boost.rotation.z+=(evoNeedle253(feed.oilP)-I.boost.rotation.z)*Math.min(1,dt*12);
+    if(feed.display)evoRead253(m.evoDash253,feed.rpm,feed.water,feed.bar,feed.volts,feed.oilP);
   }else if(m.design?.cockpit?.parts==='corbeauCab'){
-    const target=coAngle249(2,CO_BAR249*(c.boost||0));
+    const target=coAngle249(2,feed.bar);
     I.boost.rotation.z+=(target-I.boost.rotation.z)*Math.min(1,dt*12);
   }else if(m.design?.cockpit?.cage==='maB276'){
-    const target=maAngle237(2,1.4*(c.boost||0));
+    const target=maAngle237(2,feed.bar);
     I.boost.rotation.z+=(target-I.boost.rotation.z)*Math.min(1,dt*12);
   }else if(m.design?.cockpit?.cage==='haB280'){
-    const target=haAngle233(2,1.4*(c.boost||0));
+    const target=haAngle233(2,feed.bar);
     I.boost.rotation.z+=(target-I.boost.rotation.z)*Math.min(1,dt*12);
   }else if(m.design?.cockpit?.cage==='peT16'){
-    const target=peAngle229(2,1+2*(c.boost||0));
+    const target=peAngle229(2,1+feed.bar);
     I.boost.rotation.z+=(target-I.boost.rotation.z)*Math.min(1,dt*12);
   }else if(!m.bgDash286&&!m.nDash282&&!m.bmDash278&&m.design?.cockpit?.parts!=='bantamCab'&&m.design?.cockpit?.parts!=='polaccaCab'&&!m.design?.pi180&&!m.design?.ta176)I.boost.rotation.z += ((m.design?.sp332?rescueAngle332(3,second):m.design?.sp331?utilityAngle331(3,second):m.design?.cockpit?.parts==='yawlCab'?-yaAngle208(2,second):m.design?.cockpit?.parts==='galliotCab'?-glAngle204(2,second):m.design?.cockpit?.parts==='tasmanCab'?-tsAngle241(2,second):m.design?.cockpit?.parts==='ketchCab'?-keAngle199(2,second):m.design?.fe191?feAngle191(2,second):m.design?.ca187?caAngle187(2,second):m.design?.sh183?shAngle183(2,second):m.design?.lug173?luAngle173(1,second):nAng(second)) - I.boost.rotation.z) * Math.min(1, dt * 12);
   // The interior material carries the player's instrument lights and trip.
   // Sample the existing odometer so a restart or rewind also resets the trip.
-  if (m.trip109 && c === G.car) {
-    readTrip109(m.trip109,G.odo,G.time,c.u,c.v);
-    if(m.leg176)taTrip176(m,G);
+  if (m.trip109 && feed.display) {
+    readTrip109(m.trip109,feed.metres,feed.time,c.u,c.v);
+    if(m.leg176){
+      if(c.section381!=null||c.lampTest379)m.leg176.value=c.section381??feed.metres*.001;
+      else taTrip176(m,G);
+    }
   }
-  if (m.display && m.sync) dashScreen(m, c, S, dt, c === G.car || (c.rpm || 0) > 50);
-  if (m.trip && m === G.mesh && c === G.car && G.T) {
+  if (m.display && m.sync) dashScreen(m,c,S,dt,feed.display||feed.rpm>50,feed);
+  if (m.trip && feed.display && (c.lampTest379||G.T)) {
     // Kilometres driven, plus route distance from the last split. Both follow a rewind.
-    let from = G.T.startIdx || 0;
+    let from = G.T?.startIdx || 0;
     for (const split of G.splitIdx || []) if (G.prog >= split) from = split;
-    m.trip.set((G.odo || 0) / 1000, Math.max(0, (G.prog || 0) - from) * STEP / 1000, G.time || 0, 0);
+    const split=c.lampTest379?feed.metres*.001:c.split381??Math.max(0,(G.prog||0)-from)*STEP/1000;
+    m.trip.set(feed.metres*.001,split,feed.time,0);
   }
-  if (I.g35 || m.shift35) lkGaugeTick(m, c, S, dt); // (a look's gauges and shift light)
+  if (I.g35 || m.shift35) lkGaugeTick(m,c,S,dt,feed); // (a look's gauges and shift light)
 }
 
 // ---------- particles ----------
@@ -154123,17 +154222,48 @@ Inspect.close = function () { const was = this.on; mp38Close.call(this); if (!MP
 // instead. It plays from a quarter of the speed to twice it, pauses (and paused, the car can be looked round by
 // dragging), and seeks. (Not for a race against friends: their cars are not recorded.)
 
+// Only the local recording needs these values. Keep them out of multiplayer.
+function recordMeters381(F,o,c,S,G){
+  const a=sampleMeters381(c,S,recordMeters381.sample||={});
+  F[o+RI.odo381]=G.odo||0;
+  F[o+RI.time381]=G.time||0;
+  F[o+RI.fuel381]=a.fuelFraction;
+  F[o+RI.oil381]=a.oil;
+  F[o+RI.temp381]=a.oilT;
+  F[o+RI.gearT381]=a.gearT;
+  F[o+RI.diff381]=a.diffT;
+  F[o+RI.amp381]=a.amps;
+  F[o+RI.volt381]=a.volts;
+  F[o+RI.charge381]=a.air;
+  F[o+RI.press381]=a.oilP;
+  F[o+RI.rail381]=a.fuelPressure;
+  F[o+RI.bar381]=a.bar;
+  F[o+RI.split381]=G.mesh?.trip?.y||0;
+  F[o+RI.sec381]=G.mesh?.leg176?.value||0;
+}
+function restoreMeters381(X,c){
+  c.metres381=X[RI.odo381];c.seconds381=X[RI.time381];
+  c.split381=X[RI.split381];
+  c.phase381=X[RI.t];c.section381=X[RI.sec381];
+  c.fuelFraction=X[RI.fuel381];c.oilLevel=X[RI.oil381];
+  c.oilT=X[RI.temp381];c.gearT=X[RI.gearT381];c.diffT=X[RI.diff381];
+  c.amps=X[RI.amp381];c.volts=X[RI.volt381];
+  if(c.es)c.es.Tiat=X[RI.charge381];
+  c.Tiat=X[RI.charge381];
+  c.oilP=X[RI.press381];c.fuelPressure=X[RI.rail381];c.boostBar=X[RI.bar381];
+}
+
 const REC_HZ = 30, REC_CH = 512, REC_MAX = REC_HZ * 60 * 20; // (a frame each thirtieth of a second, twenty minutes at most)
 // a frame's slots: the car's state (Rec.frame), then each wheel's (RW slots), then each opening panel's angle (RP)
 const RK = ('t x y z yb psi q0 q1 q2 q3 u v vyb r ax ay lf pitch roll hint rpm gear thr brk boost delta slide airT inWater deep limT shiftT blip flare turboB tcl limK ' +
   'starter cranking flags scrape scrapeK surf esRun esMis esWet esCrank esSteam esTail esBub esTc wpos lights time phase cd steam smoke vx vy vz wy dTurbo dCrack dCwheel dWheels gPitch gRoll landV ' +
-  'airP airC').split(' '); // (airP, airC: an air-braked truck's tanks and whether its compressor is pumping)
+  'airP airC odo381 time381 fuel381 oil381 temp381 gearT381 diff381 amp381 volt381 charge381 press381 rail381 bar381 sec381 split381').split(' '); // (airP, airC: an air-braked truck's tanks and whether its compressor is pumping)
 const RI = Object.fromEntries(RK.map((k, i) => [k, i]));
 const RWK = 'L delta lb omega Fz slipL slipT surf onRock comp g gRaw x z rho pool wet vyw'.split(' '), RW = RWK.length, RWI = Object.fromEntries(RWK.map((k, i) => [k, i]));
 const RP = 8, RW0 = RK.length, RP0 = RW0 + 4 * RW, RN = RP0 + RP;
 // (slots taken from the nearer frame rather than eased between the two: counts, names and switches)
 const RSTEP = new Uint8Array(RN);
-for (const k of ['hint', 'gear', 'starter', 'cranking', 'flags', 'scrapeK', 'surf', 'esRun', 'lights', 'phase', 'dTurbo', 'dCrack', 'dCwheel', 'dWheels', 'landV', 'airC']) RSTEP[RI[k]] = 1;
+for (const k of ['hint', 'gear', 'starter', 'cranking', 'flags', 'scrapeK', 'surf', 'esRun', 'lights', 'phase', 'dTurbo', 'dCrack', 'dCwheel', 'dWheels', 'landV', 'airC', 'sec381', 'split381']) RSTEP[RI[k]] = 1;
 for (let w = 0; w < 4; w++) for (const k of ['surf', 'onRock']) RSTEP[RW0 + w * RW + RWI[k]] = 1;
 // the switches: on its roof or side, stuck there, on the ground, the engine flooded, the handbrake held, a downshift,
 // a recovery (the car put back: no easing into it), off the road
@@ -154180,6 +154310,7 @@ const Rec = {
     const real = D && D.mode === 'real'; F[o + 56] = real ? cool65Fume(D) : 0; F[o + 57] = real ? clamp((0.75 - D.eng) * 2, 0, 1.5) * (0.4 + (c.lastThr || 0)) : 0;
     F[o + 58] = V[0]; F[o + 59] = V[1]; F[o + 60] = V[2]; F[o + 61] = Wv[1];
     F[o + 62] = D ? D.turbo : 1; F[o + 63] = D && D.crack ? 1 : 0; F[o + 64] = D && D.cwheel ? 1 : 0; let wb = 0; if (D) for (let i = 0; i < 4; i++) { const Dw = D.w[i]; wb |= (Dw.flat ? 1 << i : 0) | (Dw.off ? 16 << i : 0) | (Dw.deb ? 256 << i : 0) | (Dw.flat && !Dw.deb ? Math.round(3 * (1 - clamp(Dw.tl == null ? 1 : Dw.tl, 0, 1))) << (12 + 2 * i) : 0); } F[o + 65] = wb;
+    recordMeters381(F,o,c,this.phys||G.phys||G.spec,G);
     F[o + 66] = c.gPitch || 0; F[o + 67] = c.gRoll || 0; F[o + 68] = c.landV || 0; F[o + 69] = c.air ? c.air.p : 0; F[o + 70] = c.air && c.air.load ? 1 : 0;
     for (let i = 0; i < 4; i++) { const w = c.w[i], b = o + RW0 + i * RW, mx = w.mix;
       F[b] = w.L; F[b + 1] = w.delta || 0; F[b + 2] = w.lb || 0; F[b + 3] = w.omega || 0; F[b + 4] = w.Fz || 0; F[b + 5] = w.slipL || 0; F[b + 6] = w.slipT || 0; F[b + 7] = this.sid(w.surf); F[b + 8] = w.onRock ? 1 : 0;
@@ -154416,6 +154547,7 @@ const Replay = {
     c.scrape = X[RI.scrape]; c.scrapeKind = Rec.str[X[RI.scrapeK]] || ''; c.surfName = Rec.str[X[RI.surf]] || c.surfName;
     if (c.es) { const e = c.es; e.run = Rec.str[X[RI.esRun]] || 'run'; e.mis = X[RI.esMis]; e.wet = X[RI.esWet]; e.crank = X[RI.esCrank]; e.steamR = X[RI.esSteam]; e.tailSteam = X[RI.esTail]; e.bub = X[RI.esBub]; e.Tc = X[RI.esTc]; }
     c.V[0] = X[RI.vx]; c.V[1] = X[RI.vy]; c.V[2] = X[RI.vz]; c.Wv[1] = X[RI.wy]; c.gPitch = X[RI.gPitch]; c.gRoll = X[RI.gRoll]; c.landV = X[RI.landV];
+    restoreMeters381(X,c);
     if (c.air) { c.air.p = X[RI.airP]; c.air.load = X[RI.airC] > 0.5; }
     const D = c.dmg; if (D) { D.turbo = X[RI.dTurbo]; D.crack = X[RI.dCrack]; D.cwheel = X[RI.dCwheel]; const wb = X[RI.dWheels] | 0; for (let i = 0; i < 4; i++) { D.w[i].flat = wb & (1 << i) ? 1 : 0; D.w[i].off = wb & (16 << i) ? 1 : 0; D.w[i].deb = wb & (256 << i) ? 1 : 0; D.w[i].tl = 1 - ((wb >> (12 + 2 * i)) & 3) / 3; } }
     for (let i = 0; i < 4; i++) { const w = c.w[i], b = RW0 + i * RW;
@@ -168672,7 +168804,7 @@ function lightStand379(start){
     nav,aside{background:#142128e8;position:absolute;padding:5px;border-radius:9px}
     nav{left:14px;top:14px}aside{right:14px;top:14px}
     nav button,aside button{padding:7px 13px;font-size:14px;min-height:35px}
-    #loss{width:165px;font-size:14px;min-height:35px;padding:6px 7px}
+    :is(#loss,#preset){width:165px;font-size:14px;min-height:35px;padding:6px 7px}
     #label{position:absolute;bottom:15px;left:18px;font-variant-numeric:tabular-nums;color:#d4e3e7;letter-spacing:.02em;font-size:13px;max-width:94%;padding:6px 10px;border-left:3px solid #ffce4a;background:#122025dc}
     footer{justify-content:center;gap:20px;flex-wrap:wrap;padding:12px max(12px,env(safe-area-inset-right)) max(13px,env(safe-area-inset-bottom));border-top:1px solid #36464b}
     .bank{flex-wrap:wrap;justify-content:center;gap:5px}
@@ -168686,7 +168818,7 @@ function lightStand379(start){
       .bank>*{width:100%;min-width:0;font-size:12px;padding:6px 3px}
       .range{display:grid;grid-template-columns:1fr 1fr;width:100%;gap:13px}input{width:100%}
       nav{right:8px;justify-content:center}nav button{flex:1;padding:6px 3px;font-size:12px}aside{top:auto;bottom:8px;right:8px}
-      #loss{position:absolute;bottom:50px;right:0;max-width:147px;font-size:12px}
+      :is(#loss,#preset){position:absolute;bottom:50px;right:0;max-width:147px;font-size:12px}
       #label{font-size:12px;bottom:10px;left:8px;max-width:calc(100% - 162px);padding:5px}
     }
     @media(max-width:485px) and (min-height:491px){
@@ -168696,10 +168828,18 @@ function lightStand379(start){
       .bank{display:flex;width:auto;flex-wrap:nowrap}.bank>*{width:auto}.range{width:auto;display:flex}
       label{display:flex;align-items:center;gap:3px}label span{display:grid;font-size:11px}label b{font-size:12px}
       input{width:10vw}button,select,nav button,aside button{font-size:12px;padding:5px 7px;min-height:31px}
-      #loss{position:static;max-width:137px;font-size:12px;min-height:31px}
+      :is(#loss,#preset){position:static;max-width:137px;font-size:12px;min-height:31px}
       nav{right:auto;top:4px}aside{top:4px;bottom:auto}}
-    @media(max-width:710px) and (max-height:490px){#loss{position:fixed;right:8px;top:93px;bottom:auto;height:32px}}
-    @media(max-width:513px) and (max-height:490px){aside{top:auto;bottom:5px}#loss{top:auto;bottom:121px}}
+    @media(max-width:710px) and (max-height:490px){:is(#loss,#preset){position:fixed;right:8px;top:93px;bottom:auto;height:32px}}
+    @media(max-width:513px) and (max-height:490px){aside{top:auto;bottom:5px}:is(#loss,#preset){top:auto;bottom:121px}}
+    .probe{display:grid;align-items:center;grid-template-columns:134px minmax(88px,1fr) auto;gap:12px;width:min(395px,100%)}
+    .probe select,.probe button{width:100%;font-size:14px;min-width:0;padding-inline:8px}
+    .probe input{width:100%}#meterText{font-size:14px;font-variant-numeric:tabular-nums}
+    @media(max-width:900px){.probe{width:min(351px,100%);gap:8px}.probe button,.probe select{font-size:13px}}
+    @media(max-width:690px){.probe{width:100%;grid-template-columns:minmax(0,1fr) minmax(88px,1fr) auto;gap:7px}
+      .probe select,.probe button{font-size:12px;padding-inline:5px}#preset{font-size:13px}}
+    @media(max-height:490px){.probe select{padding-inline:4px}.probe{width:min(338px,55vw);gap:6px;grid-template-columns:minmax(0,132px) minmax(74px,1fr) auto}
+      .probe label{display:grid;gap:0;position:relative}#meterText{font-size:11px;line-height:1.15}.probe input{height:18px}}
     </style>
     <section>
       <header><h2>Lights <i>/</i> Instruments</h2>
@@ -168708,10 +168848,15 @@ function lightStand379(start){
       </header>
       <main>
         <nav aria-label="View"><button data-view="front">Front</button><button data-view="rear">Rear</button><button data-view="beam">Beams</button><button data-view="dash">Cabin</button><button data-view="cluster">Dials</button></nav>
-        <aside><select id="loss" aria-label="Simulated lamp failure"></select><button id="kit" aria-pressed="false">Night kit</button><button id="dim" aria-pressed="true">Dark</button></aside>
+        <aside><select id="preset" aria-label="Instrument test" hidden></select><button id="inputs" aria-pressed="false" title="Adjust gauge readings" hidden>Inputs</button><select id="loss" aria-label="Simulated lamp failure"></select><button id="kit" aria-pressed="false">Night kit</button><button id="dim" aria-pressed="true">Dark</button></aside>
         <div id="label" role="status"></div>
       </main>
       <footer>
+        <div class="probe" hidden>
+          <select id="meter" aria-label="Instrument input"></select>
+          <label><b id="meterText"></b><input type="range" id="trim"></label>
+          <button id="autoInput" title="Use the calculated value for this instrument">Reset</button>
+        </div>
         <div class="bank">
           <select id="mode" aria-label="Headlamps"><option value="off">Lights off</option><option value="side">Side</option><option value="dip" selected>Dipped</option><option value="main">Main</option><option value="auto">Auto</option></select>
           <select id="fog" aria-label="Fog lamps"></select>
@@ -168720,7 +168865,7 @@ function lightStand379(start){
           <select id="gear" aria-label="Gear"></select>
         </div>
         <div class="range">
-          <label><span><b id="revText"></b> rpm</span><input type="range" min="0" step="50" id="rev" aria-label="Engine speed"></label>
+          <label><span><b id="revText"></b> rpm</span><input type="range" min="0" step="10" id="rev" aria-label="Engine speed"></label>
           <label><span><b id="kmText"></b> km/h</span><input type="range" min="0" max="240" value="90" step="1" id="km" aria-label="Road speed"></label>
         </div>
       </footer>
@@ -168767,7 +168912,179 @@ function lightStand379(start){
   const active=id=>$(id).getAttribute('aria-pressed')==='true';
   const value=(b,v)=>b.setAttribute('aria-pressed',String(!!v));
   const setText=(q,text)=>{if(q.textContent!==text)q.textContent=text};
+  // Locate the installed instrument. The trip computers and engine
+  // monitors can be an arm's length from the driver's tachometer.
+  // Positions are local millimetres and the final number is the view width.
+  const routeBoards={
+    1:[-414,822,117],2:[-312,589,439],3:[-308,727,322],4:[247,782,426],
+    5:[-321,801,278],6:[-291,744,624],7:[405,732,497],8:[-464,795,555],
+    9:[-326,632,256],10:[-291,857,-8],11:[-434,808,340],12:[-387,831,195],
+    14:[-307,736,236],15:[-335,782,-71],16:[-325,778,214],17:[-342,612,211],
+    18:[-550,690,176],19:[-236,767,140],20:[-296,831,75],21:[-297,750,116],
+    22:[-264,767,192,244],24:[-272,780,162],25:[-294,849,332],26:[-285,781,390],
+    27:[-224,807,413],28:[-298,609,501],29:[-295,668,427],30:[-262,730,471],
+    32:[-235,740,163],33:[337,901,434],38:[-39,502,138],
+    39:[-355,658,663],40:[-346,661,687],41:[-444,806,510],42:[-480,676,510],
+    43:[405,875,346],44:[-230,821,264],45:[-276,802,595],46:[-404,792,310],
+    47:[-293,790,602],48:[370,842,344],49:[236,873,285]
+  };
+  const engineBoards={
+    10:[-349,788,-8,254],11:[-254,788,349,202],12:[-387,796,195,205],
+    17:[-389,714,236,209],33:[-26,632,436,218],34:[-66,713,390,216],
+    37:[-234,650,390,214]
+  };
+  function instrumentCloseup(){
+    const n=spec.num,k=meter.value,I=mesh.I;
+    if(tab!=='cluster'||probe.hidden||mesh.formula)return false;
+    const aux=k==='clock'?({3:[-176,641,291],6:[-291,724,624],8:[-464,815,555],
+      10:[-322,870,-8],11:[-470,820,340],12:[-346,813,195],
+      15:[-367,791,-71],17:[-286,608,211],19:[-293,778,140],20:[-296,816,75],
+      30:[-228,716,471],32:[-276,757,163]})[n]:null;
+    const pos=k==='trip'?routeBoards[n]:n===9&&k!=='oilP'?[-434,766,272,305]:aux||(n===11&&k==='water'?null:
+      n===33&&k==='volts'?routeBoards[n]:engineBoards[n]);
+    let width=225;
+    if(pos){
+      target.set(pos[0]*.001,pos[1]*.001,pos[2]*.001);
+      width=pos[3]||211;
+    }else{
+      const analog={
+        6:{fuel:20,oil:21,oilT:22,oilP:23},7:{oilP:-1},9:{oilP:-1},11:{water:-1},
+        14:{oilP:-1,oilT:10,diff:23,fuelP:24,water:25,volts:26,fuel:27},
+        16:{oilP:8,fuelP:12},22:{oilP:-1},41:{oilP:-1},42:{oilP:-1},
+        45:{bar:4},47:{oil:21,oilT:22,oilP:23,clock:24},
+        48:{water:21,oilP:22,oilT:23,box:24,diff:25,clock:27},
+        49:{water:21,bar:22,oilP:23,oilT:24},50:{oilP:-1,water:22,amps:21},
+        51:{air:-2},52:{fuel:-2},53:{fuel:-2}
+      };
+      const id=analog[n]?.[k]??({water:9,oilP:3,oilT:10,volts:11,oil:13,fuel:20,fuelP:21,bar:-1,clock:15,inlet:15})[k];
+      let at=id===-1?I.boost:id===-2?I.air:I.g35?.find(a=>a.dial===id)?.bone;
+      if(!at){
+        at=I.tach;
+        width=n===9?222:n===13?354:n===15?418:n>=18&&n<=38?219:360;
+      }
+      if(!at)return false;
+      at.getWorldPosition(target);
+    }
+    local.set(target.x,target.y+.035,target.z-.54);
+    target.x+=yaw*.186;target.y+=pitch*.186;
+    cam.near=.515;
+    cam.fov=Math.min(104,2*Math.atan(width*.0005/.541/Math.min(cam.aspect,1.63))*180/Math.PI*zoom);
+    return true;
+  }
+  const preset=$('#preset'),meter=$('#meter'),trim=$('#trim'),bank=$('.bank'),probe=$('.probe');
+  let override={},picked='',shown=0,base='road';
+  const senders={
+    water:['Coolant','°C',0,135,1],
+    oilP:['Oil pressure','bar',0,10,.1],
+    oilT:['Oil temp','°C',20,160,1],
+    volts:['Voltage','V',0,17,.1],
+    fuel:['Fuel','%',0,100,1],
+    bar:['Boost','bar',0,3,.05],
+    air:['Air brakes','bar',0,10,.1],
+    fuelP:['Fuel pressure','bar',0,8,.1],
+    oil:['Oil level','%',0,100,1],
+    diff:['Diff temp','°C',20,160,1],
+    box:['Gearbox','°C',20,160,1],
+    amps:['Current','A',-50,50,1],
+    inlet:['Intake','°C',0,100,1],
+    clock:['Time','s',0,43200,1],
+    trip:['Trip','km',0,99.99,.01]
+  };
+  function selectable(){
+    const n=spec.num;
+    const options={
+      1:'water oilP oilT volts inlet bar',2:'fuel volts bar',3:'water oilP fuel fuelP bar',
+      4:'water oilP fuel fuelP volts bar',5:'water oilP bar',6:'fuel oilP oilT oil',
+      7:'water oilP oilT fuel',8:'water oilP oilT fuel volts bar',
+      9:'water oilP volts bar',10:'water oilP volts',11:'water oilP volts',
+      12:'water oilP volts',13:'water oilP volts',14:'water oilP oilT fuel volts fuelP diff',
+      15:'water oilP fuel volts bar',16:'water oilP oilT fuelP bar',
+      17:'water oilP volts',22:'oilP',23:'water oilP',
+      38:'water oilP oilT',
+      39:'water oilP oilT',40:'water oilP oilT volts clock',41:'water oilP oilT',
+      42:'water oilP oilT volts clock',43:'water oilP volts',44:'water oilP oilT',
+      45:'water oilP oilT oil volts clock bar',46:'water oilP oilT volts bar',
+      47:'fuel oilP oilT oil clock',48:'water oilP oilT fuel box diff clock',
+      49:'water oilP oilT fuel bar',50:'water oilP amps fuel',
+      51:'air',52:'fuel',53:'fuel',54:'water'
+    };
+    const keys=(options[n]||(mesh.display?.kind==='tft'?'water oilP oilT volts bar':'water oilP oilT volts')).split(' ');
+    if([3,6,8,10,11,12,15,17,19,20,30,32].includes(n))keys.push('clock');
+    if(routeBoards[n])keys.push('trip');
+    return keys;
+  }
+  function inputsVisible(){
+    const cabin=tab==='dash'||tab==='cluster',show=cabin&&active('#inputs');
+    $('#loss').hidden=$('#kit').hidden=cabin;
+    preset.hidden=$('#inputs').hidden=!cabin;
+    probe.hidden=!show;bank.hidden=show;
+  }
+  function buildSenders(){
+    const fields=selectable();
+    if(shown&&shown!==spec.num)override={};
+    shown=spec.num;
+    const old=meter.value,last=preset.value;
+    meter.replaceChildren(...fields.map(f=>new Option(senders[f][0],f)));
+    meter.value=fields.includes(old)?old:fields[0];picked='';
+    const states=[['road','Running'],['stop','Key on'],['idle','Idle'],['shift','Shift point'],
+      ['hot','Overheat','water'],['oil','Low oil','oilP'],['volt','Low voltage','volts'],['empty','Reserve','fuel']];
+    preset.replaceChildren(...states.filter(s=>!s[2]||fields.includes(s[2])).map(s=>new Option(s[1],s[0])));
+    const manual=new Option('Manual','manual');manual.disabled=true;preset.add(manual);
+    km.max=String(Math.max(240,mesh.speedo||0,mesh.formula?360:0));
+    if(last&&last!=='manual'&&Array.from(preset.options).some(o=>o.value===last)){
+      preset.value=last;
+      if(last!=='road')choosePreset();
+    }else if(last){
+      preset.value='road';choosePreset();
+    }
+    inputsVisible();
+  }
+  function choosePreset(){
+    const k=preset.value;
+    if(k==='manual')return;
+    base=k;
+    const slow=k==='stop'||k==='idle',high=k==='shift';
+    const r=k==='stop'?0:k==='idle'?spec.idle:high?spec.redline:spec.redline*.52;
+    rev.value=String(Math.round(r/10)*10);revFraction=+rev.value/+rev.max;
+    km.value=slow?'0':high?(mesh.formula?'289':'130'):'90';
+    gear.value=slow?'0':String(Math.min(spec.gears.length,high?4:3));
+    override=k==='hot'?{water:119,oilT:136}:k==='oil'?{oilP:.3,oil:12}:k==='volt'?{volts:10.8}:k==='empty'?{fuel:4}:{};
+    const focus=Object.keys(override)[0];
+    if(focus)meter.value=focus;
+    picked='';trimScale();
+    request();
+  }
+  function trimScale(){
+    const k=meter.value,v=senders[k];
+    if(!v||picked===k)return;
+    trim.min=v[2];trim.max=v[3];trim.step=v[4];
+    trim.setAttribute('aria-label',v[0]+' in '+v[1]);picked=k;
+  }
+  function feedSender(car){
+    if(!senders[meter.value])meter.selectedIndex=0;
+    const k=meter.value,v=senders[k],r=car.rpm,run=r>300;
+    const f=r/spec.redline;
+    const bar=gaugeBar381(car,spec),t=base==='stop'?24:base==='idle'?65:87;
+    const a={water:t,oilT:t+8,oilP:car.oilP,volts:car.volts,fuel:68,oil:100,bar,air:7.6,
+      fuelP:run?(spec.num===4?4:3)+bar:0,diff:49+36*f,box:52+38*f,inlet:22+17*f,amps:run?7:-8,
+      clock:run?324:0,trip:run?8.1:0,...override};
+    Object.assign(car,{oilP:a.oilP,oilT:a.oilT,fuelPressure:a.fuelP,oilLevel:a.oil*.01,volts:a.volts,
+      amps:a.amps,gearT:a.box,diffT:a.diff,boostBar:a.bar,metres381:a.trip*1000,seconds381:a.clock,phase381:0,
+      es:{Tc:a.water,Tiat:a.inlet,run:run?'run':'off'},fuelFraction:a.fuel*.01,air:{p:a.air}});
+    trimScale();
+    if(+trim.value!==a[k])trim.value=a[k];
+    const label=v[1]==='%'?'%':' '+v[1];
+    setText($('#meterText'),Number(trim.value)+label);
+    $('#autoInput').disabled=!(k in override);
+  }
+  preset.onchange=choosePreset;
+  meter.onchange=()=>{trimScale();request()};
+  trim.oninput=()=>{override[meter.value]=+trim.value;preset.value='manual';request()};
+  $('#inputs').onclick=()=>{value($('#inputs'),!active('#inputs'));inputsVisible();request()};
+  $('#autoInput').onclick=()=>{delete override[meter.value];if(!Object.keys(override).length)preset.value=['idle','stop','shift'].includes(base)?base:'road';request()};
+
   function resetView(){
+    inputsVisible();
     for(const btn of all('[data-view]'))value(btn,tab===btn.dataset.view);
     pitch=tab==='dash'||tab==='cluster'?0:.118;yaw=tab==='rear'?Math.PI-.39:tab==='front' ? .39:0;zoom=1;
   }
@@ -168776,7 +169093,9 @@ function lightStand379(start){
     const aspect=cam.aspect,shape=carShape(spec),length=shape.zf-shape.zr;
     const roof=spec.num===52?2.97:spec.num===51?3.18:spec.num===53?2.8:mesh.gp334?1:shape.roof;
     cam.near=.03;
-    if(tab==='dash'||tab==='cluster'){
+    if(instrumentCloseup()){
+      cam.position.copy(local);
+    }else if(tab==='dash'||tab==='cluster'){
       const eye=mesh.eye,wheel=mesh.I?.wheel;
       if(eye)eye.getWorldPosition(local);else local.set(0,roof*.78,-.6);
       if(wheel)wheel.getWorldPosition(target);else target.set(local.x,local.y-.23,local.z+.54);
@@ -168894,6 +169213,7 @@ function lightStand379(start){
     for(let n=1;n<=spec.gears.length;n++)gear.add(new Option('Gear '+n,String(n)));
     gear.value=g&&+g<=spec.gears.length?g:'3';
     rev.max=String(Math.ceil(spec.redline/50)*50);rev.value=String(spec.redline*revFraction);
+    buildSenders();
     if(isGP&&tab!=='dash'&&tab!=='cluster')tab='rear';
     resetView();
     const sh=carShape(spec);
@@ -168920,6 +169240,7 @@ function lightStand379(start){
       lastThr:rpm/spec.redline,boost:spec.boost==='na'?0:clamp((rpm-spec.idle)/(.78*spec.redline),0,1),
       fuelFraction:.68,es:{Tc:87},oilP:rpm?1.3+4.7*smooth(900,spec.redline*.75,rpm):0,
       volts:rpm>300?14.1:12.4,air:{p:7.6}};
+    feedSender(car);
     const crew=mesh.crewRig;
     try{
       mesh.crewRig=null;
@@ -168954,6 +169275,7 @@ function lightStand379(start){
     setText($('#label'),Array.from(new Set(labels)).join('  ·  ')||'Lamps off');
     if(tab==='beam')setText($('#label'),$('#label').textContent+'  /  Screen at 20 m');
     if(mesh.formula&&fog.value==='auto')setText($('#label'),'Auto · dry conditions');
+    if(!probe.hidden)setText($('#label'),senders[meter.value][0]+'  ·  '+$('#meterText').textContent);
     cam.aspect=w/h;position();
     const scale=Math.max(.65,Math.min(1.5,Math.max(1,saved.ratio,window.devicePixelRatio||1),Math.sqrt(1900000/(w*h))));
     if(renderer.getPixelRatio()!==scale)renderer.setPixelRatio(scale);
