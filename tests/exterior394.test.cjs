@@ -27,21 +27,45 @@ test('Lamp cells retain distinct edges and remove duplicate endpoints in either 
   assert.deepEqual(boundary([[0,0],[0,0],[.001,.01],[.001,.01],[.001,.02],[0,0]]),[[0,0],[.001,.01],[.001,.02]]);
   assert.equal(boundary([[1,0],[1,0],[1,0]]).length,0);
 });
-test('Barque · the footprint of the stop bulb and the running bulb partition the lower strip under one UV chart',()=>{
+test('Barque · the two red cells tile the lower strip on one continuous chart, around both corners',()=>{
   const body=section('function baParts194(','function baRim194(');
-  const src=section('for (const s of segs) if (!s.round','const shown = segs.filter');
-  const resolve=Function('segs','clipConvex',src);
-  const facet=Function('unit','s','clipConvex',body.slice(body.indexOf('unit.facets=unit.cells.map'),body.indexOf('poly(lens(7,-20)'))+'return unit.facets;');
-  for(const sd of [-1,1]){
-    const l={p:[.7045*sd,.7575,-2.4334],poly:[[-.0885,-.1185],[.0885,-.1185],[.0885,.1185],[-.0885,.1185]],
-      cells:[['tred','tail',0,.506,0,.44],['tred','stop',.506,1,0,.44]]};
-    const segs=facet(l,sd,clip).map(({poly,uv:[a,b,c,d]})=>({l,poly,x0:a+l.p[0],x1:b+l.p[0],y0:c+l.p[1],y1:d+l.p[1]}));
+  const collect=Function('s',[
+    section('const xeMix165=', 'const xeArc165='),
+    section('function quarterLamp408(', 'function glParts203('),
+    section('function shareChart409(', 'function tray409('),
+    `const lamps=[],f=xeLine165,mix=xeMix165,B={begin(){},quad(){},end(){}};
+     const P=(x,y,u)=>[x/1000,(y+80)/1000,1.0096-u/1000];
+     const lamp=(kind,q,dir,r,w,h,o)=>lamps.push({p:P(...q),...o});`,
+    body.slice(body.indexOf('const X=[616,622,'),body.indexOf('rect(s*618,526')),
+    'return unit;'
+  ].join('\n'));
+  const resolve=Function('segs','clipConvex',section('for (const s of segs) if (!s.round','const shown = segs.filter'));
+  for(const s of [-1,1]){
+    const l=collect(s),reds=l.facets.filter(({index})=>index<2);
+    const segs=reds.map(({poly,uv:[a,b,c,d]})=>({l,poly,x0:a+l.p[0],x1:b+l.p[0],y0:c+l.p[1],y1:d+l.p[1]}));
     resolve(segs,clip);
     const [u,v]=segs.map(s=>s.poly);
-    assert.equal(segs[0].x0,segs[1].x0);
+    assert.deepEqual(reds[0].uv,reds[1].uv);
     assert.ok(Math.abs(area(clip(u,v)))<1e-12);
-    assert.ok(Math.abs(Math.abs(area(u)+area(v))-.177*.237*.44)<1e-12);
+    assert.ok(Math.abs(Math.abs(area(u)+area(v))-.238*.105)<1e-12);
     assert.ok(area(u)*area(v)>0);
+    assert.equal(l.cells[reds[0].index][1],'tail');
+    assert.equal(l.cells[reds[1].index][1],'stop');
+    assert.ok(Math.abs(l.facets.reduce((a,b)=>a+Math.abs(area(b.poly)),0)-.238*.237)<1e-12);
+    // Measure the actual contour, including the short return. The grid
+    // parameter used for the outer four columns exceeds their true width.
+    const {us,vs,d,lateral,arc}=l.bend,j=vs.length>>1;
+    const x=us.map((u,i)=>u+lateral.d[j][i]),z=d[j];
+    let run=0;
+    for(let i=1;i<us.length;i++){
+      const step=Math.hypot(x[i]-x[i-1],z[i]-z[i-1]);
+      assert.ok(step>.0001);
+      assert.ok(Math.abs((arc.d[j][i]-arc.d[j][i-1])*s-step)<1e-10);
+      run+=step;
+    }
+    assert.ok(Math.abs(z.at(-1)-z[0])>.04);
+    assert.ok(run>.195&&run<.2);
+    assert.equal(l.facets.filter(q=>q.index===3&&q.bulb!==false).length,1);
   }
 });
 test('Palanquin · the window rim keeps its edge positions with a well-conditioned internal diagonal',()=>{
