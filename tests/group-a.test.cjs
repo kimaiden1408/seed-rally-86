@@ -1097,7 +1097,7 @@ test('Katana alone uses the CP9A single instrument board, cage and wheel',()=>{
 test('CP9A tachometer follows the printed scale and the service display preserves zero readings',()=>{
   const [angle,read]=new Function('clamp',section('function cpAngle270(','function cpPrint270(')+
     section('function stRead257(','function stPrint257(')+'return [cpAngle270,cpRead270];')((x,l,h)=>Math.min(h,Math.max(l,x)));
-  for(const [rpm,deg] of [[-1,154],[0,154],[5000,4],[7500,-71],[9000,-116],[11000,-116]])
+  for(const [rpm,deg] of [[-1,175],[0,175],[5000,62.5],[7500,6.25],[9000,-27.5],[10000,-50],[11000,-50]])
     assert.ok(Math.abs(angle(rpm)*180/Math.PI-deg)<1e-6);
   const d={cp270:{value:{set(...q){this.q=q}}}};
   read(d,5100,87,5.9,13.7);
@@ -1127,7 +1127,7 @@ test('CP9A dashboard keeps five lamps, six navigator readings and one moving nee
     assert.deepEqual(needles,[2]);
     assert.deepEqual(digits,[1,2,3,4,5,6]);
     assert.deepEqual(lamps.sort(),[1,2,3,4,5]);
-    assert.ok(v.len(v.sub(panel.tach.pos,[.37,.894,.2169]))<1e-7);
+    assert.ok(v.len(v.sub(panel.tach.pos,[.339,.894,.2169]))<1e-7);
     assert.equal(cab.bone,0);
     assert.equal(cab.dial,null);
   }

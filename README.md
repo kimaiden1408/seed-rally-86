@@ -1,11 +1,12 @@
-# Seed Rally 86 · Build 391
+# Seed Rally 86 · Build 392
 
-[Latest progress](https://github.com/kimaiden1408/seed-rally-86/tree/models/progress) · [Current round](src/round391/README.md) · [Build 391 Solo](src/round391/Seed-Rally-86-391-Fleet-Solo.html)
+[Latest progress](https://github.com/kimaiden1408/seed-rally-86/tree/models/progress) · [Current round](src/round392/README.md) · [Build 392 Solo](src/round392/Seed-Rally-86-392-Fleet-Solo.html)
 
 Open the downloaded HTML file in a browser to play that round. The [public game](https://kimaiden1408.github.io/seed-rally-86/) follows a separate release schedule.
 
 | Build | What changed | Review | Play offline |
 |---|---|---|---|
+| [392 · Katana Evo instruments and lighting](src/round392/README.md) | Red pointer, three driver pilots, live navigator timer, separate outer brake filaments and footwell clearance | [Compare views](src/round392/study.html) | [Solo](src/round392/Seed-Rally-86-392-Fleet-Solo.html) |
 | [391 · Acrobat 2T instruments and bumper indicators](src/round391/README.md) | Clocked rev counter, programming lamps, trip displays, curved amber lenses and footwell clearance | [Compare views](src/round391/study.html) | [Solo](src/round391/Seed-Rally-86-391-Fleet-Solo.html) |
 | [390 · Corbeau Maxi instruments](src/round390/README.md) | Read calibrated dials, distance drums and navigator displays. Check the driver sightlines and the 54-car shell audit. | [Compare views](src/round390/study.html) | [Solo](src/round390/Seed-Rally-86-390-Fleet-Solo.html) |
 | [389 · Sentai GT4 instruments](src/round389/README.md) | Compare the tachometer sweep, warning lamps, service display, trip counters and the view through the steering wheel. | [Compare views](src/round389/study.html) | [Solo](src/round389/Seed-Rally-86-389-Fleet-Solo.html) |
