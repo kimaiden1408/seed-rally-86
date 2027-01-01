@@ -22088,7 +22088,7 @@ function langButtons() {
     sel.value = I18N.lang; }
 }
 langButtons();
-const SR86_BUILD = '396';
+const SR86_BUILD = '397';
 // ---------- the co-driver's voice: the recorded phrases ----------
 // Every phrase the pace notes use, read by one voice: made with the open Kokoro-82M speech model (Apache 2.0) from an
 // even blend of two of its male voices, read at the model's own pace and then sped up by half with the pitch kept, as
@@ -30966,6 +30966,31 @@ function ckWinInset(pts, w) {
     return [p1[0] + m[0] / ml * w / c, p1[1] + m[1] / ml * w / c, Math.max(0, (p1[2] || 0) - w)]; });
 }
 // the regions a design's windows draw (z moved by zOff into the build's frame): [{ poly, mat: 'glass' | 'black', area }]
+// A fixed body pillar remains in the car. On framed doors the narrow
+// surround moves with the glass. The belt channel joins the bottom of
+// the pane to the moving skin, including on cars with frameless glass.
+function beltPanel397(num,doors,sd,zA,zB,yA,yB,f,piece,owner){
+  if(num<9||num>38||f.mat==='glass'||piece?.screen)return owner;
+  const mid=(zA+zB)*.5;
+  const d=doors.find(q=>q.sd===sd&&mid<q.zF&&mid>q.zR);
+  const narrow=num===10||num===11||num===28;
+  if(f.mat==='black'&&!narrow){
+    if(num>=32||num===9)return owner;
+    const w=doors.find(q=>q.sd===sd&&piece.zc<q.zF&&piece.zc>q.zR);
+    if(!w&&piece.z1-piece.z0<1.33)return 0;
+    if(w&&piece.z1<=w.zF+.115&&piece.z0>=w.zR-.115)return w.n;
+    return d?.n||0;
+  }
+  if(!d)return owner;
+  // The trailing tip of the rear reveal belongs to the sail panel.
+  // Stop the lower weatherstrip at the back of the frameless pane.
+  if(num===28&&f.mat==='black'&&piece.zc<0&&mid<piece.z0+.053)return 0;
+  const slope=(yB-yA)/(zB-zA);
+  const lip=narrow?.075:.055;
+  if(f.pts.every(([z,y])=>y-yA-(z-zA)*slope<lip))return d.n;
+  return owner;
+}
+
 function ckWindows(W, zOff) {
   const out = [], sh = pts => pts.map(p => [p[0] + zOff, p[1], p[2] || 0]);
   for (const w of W) { const pts = sh(w.pts);
@@ -67473,7 +67498,7 @@ class RallyCarKit {
       if(D.well347){
         const z=(a[2]+b[2]+c[2])/3,x=(a[0]+b[0]+c[0])/3;
         const h=(a[1]+b[1]+c[1])/3;
-        if(Math.abs(x)<.566||h<(D.sail288?.233:D.f2kit?.corvid138?.255:D.f2kit?.xsara139?.206:D.f2kit?.ibiza143?.239:D.f2kit?.coupe144?.246:D.f2kit?.maxi146?.253:D.f2kit?.astra147?.256:D.f2kit?.n15?.248:D.vireo129?.247:D.quintel130?.238:D.brenik131?.234:D.acrobat132?.233:D.katana133?.235:D.halvik134?.228:D.caspen135?.218:D.pellam135?.229:D.avocet151||D.siskin152||D.dunlin159||D.hatch374?.226:.292)||h>.931)return 0;
+        if(Math.abs(x)<.566||h<(D.sail288?.233:D.f2kit?.corvid138?.255:D.f2kit?.xsara139?.206:D.f2kit?.ibiza143?.239:D.f2kit?.coupe144?.246:D.f2kit?.maxi146?.253:D.f2kit?.astra147?.256:D.f2kit?.n15?.248:D.vireo129?.247:D.quintel130?.238:D.brenik131?.234:D.acrobat132?.233:D.katana133?.235:D.halvik134?.228:D.caspen135?.218:D.pellam135?.229:D.avocet151||D.siskin152||D.dunlin159||D.hatch374?.226:.292)||h>(S.num===12?.965:.931))return 0;
         if([a,b,c].every(p=>p[1]>=profileAt(p[2])[7][1]-.0004))return 0;
         return doors.find(d=>Math.sign(x)===d.sd&&z<=d.zF&&z>=d.zR)?.n||0;
       }
@@ -67910,6 +67935,7 @@ class RallyCarKit {
               if(D.sail247&&s===glass&&f.tris.length>1)paneSeam390(f.pts,f.tris);
               if(D.sp332&&s===body&&f.tris.length>1)paneSeam390(f.pts,f.tris,.000005);
               for (const sd of [1, -1]) { const first=glass.pn.length; bandPanel = f.piece ? winPanel(f.piece.R, sd) : null;
+                bandPanel=beltPanel397(S.num,doors,sd,zA,zB,PA[7][1],PB[7][1],f,f.piece?.R,bandPanel);
                 for (const [p, q, r] of f.tris) { const P = at(f.pts[p], sd), Q = at(f.pts[q], sd), R = at(f.pts[r], sd); if (sd > 0) s.tri(R, Q, P, kf); else s.tri(P, Q, R, kf); }
                 if((D.sail220||D.sail223||D.sail227||D.sail231||D.sail235||D.sail243||D.sail247||D.sail251||D.sail255||D.well347)&&s===glass)for(let t=first;t<glass.pn.length;t++)
                   (D.paneId320||=[])[t]=f.piece?.R.screen?'ws':D.ouzel163&&f.piece?.R.zc>axles[0][0]-.8?(sd>0?'Lq':'Rq'):D.sail255&&f.piece?.R.zc<zOff-.476?(sd>0?'Lq':'Rq'):D.sail251&&f.piece?.R.zc<zOff-.884?(sd>0?'Lq':'Rq'):sd>0?'L':'R';
