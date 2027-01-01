@@ -79,7 +79,20 @@ test('Both returns of every moulded lens keep winding, consistent UVs and one ow
    faces(skin,{u0:0,u1:1,v0:0,v1:1},(x,y,z,a,u,v,k,s,t,asp)=>{
      n.push(a);U.push(u);assert.ok(asp<0);return p.push([x,y,z])-1;
    },tris,10);
-   assert.equal(tris.length,(skin.stations.length-1)*6);
+   const courses=+num===48?12:1;
+   assert.equal(tris.length,(skin.stations.length-1)*6*courses);
+   assert.equal(p.length,skin.stations.length*(courses+1));
+   if(+num===48)for(const [j,q] of skin.stations.entries()){
+     const row=p.slice(j*13,j*13+13);
+     const distance=(a,b)=>Math.hypot(...V.sub(a,b));
+     assert.ok(distance(row[0],q.a)<1e-8&&distance(row.at(-1),q.b)<1e-8);
+     assert.ok(distance(row[6],V.mul(V.add(q.a,q.b),.5))<1e-8);
+     const peaks=[1,3,5,7,9,11];
+     for(const [h,id] of peaks.entries()){
+       const m=V.add(q.a,V.mul(V.sub(q.b,q.a),(h+1)/7));
+       assert.ok(Math.abs(distance(row[id],m)-.00135*Math.min(1,q.u*12,(1-q.u)*12))<1e-8);
+     }
+   }
    assert.ok(U[0]===0&&U.at(-1)===1);
    assert.ok(U.every((v,k)=>!k||v>=U[k-1]));
    for(let j=0;j<tris.length;j+=3){
