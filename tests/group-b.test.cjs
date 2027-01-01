@@ -378,13 +378,13 @@ test('Corbeau Maxi · B-267 photo X has eight driver instruments and two separat
 });
 
 test('Corbeau Maxi · speed and engine speed follow independent printed scales and hard stops',()=>{
-  for(const [dial,max,a,b] of [[14,220,142,-142],[1,8000,140,-108]]){
+  for(const [dial,max,a,b] of [[14,240,214.45,-23.46248],[1,8000,206.43,-26.7344]]){
     for(const v of [-.01,0,.35,.5,.875,1,1.15]){
       const degrees=maxi.read(dial,v*max)*180/Math.PI;
       assert.ok(Math.abs(degrees-a-(b-a)*Math.max(0,Math.min(1,v)))<1e-6);
     }
   }
-  assert.ok(Math.abs(maxi.value(14,{speed:110}))<1e-6);
+  assert.ok(Math.abs(maxi.value(14,{speed:240*214.45/237.91248}))<1e-6);
 });
 
 test('Corbeau Maxi · gauge and absolute pressure agree at rest and under boost',()=>{

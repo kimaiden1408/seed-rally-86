@@ -1,11 +1,12 @@
-# Seed Rally 86 · Build 389
+# Seed Rally 86 · Build 390
 
-[Latest progress](https://github.com/kimaiden1408/seed-rally-86/tree/models/progress) · [Current round](src/round389/README.md) · [Build 389 Solo](src/round389/Seed-Rally-86-389-Fleet-Solo.html)
+[Latest progress](https://github.com/kimaiden1408/seed-rally-86/tree/models/progress) · [Current round](src/round390/README.md) · [Build 390 Solo](src/round390/Seed-Rally-86-390-Fleet-Solo.html)
 
 Open the downloaded HTML file in a browser to play that round. The [public game](https://kimaiden1408.github.io/seed-rally-86/) follows a separate release schedule.
 
 | Build | What changed | Review | Play offline |
 |---|---|---|---|
+| [390 · Corbeau Maxi instruments](src/round390/README.md) | Read calibrated dials, distance drums and navigator displays. Check the driver sightlines and the 54-car shell audit. | [Compare views](src/round390/study.html) | [Solo](src/round390/Seed-Rally-86-390-Fleet-Solo.html) |
 | [389 · Sentai GT4 instruments](src/round389/README.md) | Compare the tachometer sweep, warning lamps, service display, trip counters and the view through the steering wheel. | [Compare views](src/round389/study.html) | [Solo](src/round389/Seed-Rally-86-389-Fleet-Solo.html) |
 | [388 · Sentai GT4 rear lamps](src/round388/README.md) | Two red reflectors flank a clear reversing light. The amber indicator turns around the quarter panel into a ribbed side lens. | [Compare views](src/round388/study.html) | [Solo](src/round388/Seed-Rally-86-388-Fleet-Solo.html) |
 | [387 · Ballista instruments](src/round387/README.md) | Six shift lenses, a live 7–17 display and revised cockpit clearances. | [Compare views](src/round387/study.html) | [Solo](src/round387/Seed-Rally-86-387-Fleet-Solo.html) |
