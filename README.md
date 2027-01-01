@@ -1,11 +1,12 @@
-# Seed Rally 86 · Build 419
+# Seed Rally 86 · Build 420
 
-[Latest progress](https://github.com/kimaiden1408/seed-rally-86/tree/models/progress) · [Current round](src/round419/README.md) · [Build 419 Solo](src/round419/Seed-Rally-86-419-Fleet-Solo.html)
+[Latest progress](https://github.com/kimaiden1408/seed-rally-86/tree/models/progress) · [Current round](src/round420/README.md) · [Build 420 Solo](src/round420/Seed-Rally-86-420-Fleet-Solo.html)
 
 Open the downloaded HTML file in a browser to play that round. The [public game](https://kimaiden1408.github.io/seed-rally-86/) follows a separate release schedule.
 
 | Build | What changed | Review | Play offline |
 |---|---|---|---|
+| [420 · Yawl 20T wheel arches, lamp seats and quarter vents](src/round420/README.md) | The curved rear quarter has eleven slanted slots through the colour band. Four reflector seats follow the tapered grille and the rear clusters turn into the wings. | [Compare views](src/round420/study.html) | [Solo](src/round420/Seed-Rally-86-420-Fleet-Solo.html) |
 | [419 · Galliot V8 arches, window curvature and protected lights](src/round419/README.md) | A closer fit for the black arch extensions, twin reflectors and wrapped indicators. The wire screen stays with the headlamp and each driving light has its own pivot fork. | [Compare views](src/round419/study.html) | [Solo](src/round419/Seed-Rally-86-419-Fleet-Solo.html) |
 | [418 · Ketch 30 body and lighting](src/round418/README.md) | Raked headlights, curved tails and glass, reprofiled wings, raised floor ribs and unobstructed ducts. | [Compare views](src/round418/study.html) | [Solo](src/round418/Seed-Rally-86-418-Fleet-Solo.html) |
 | [417 · Barque 21T body and lighting](src/round417/README.md) | Lowered wheel arch lips, curved side glass and a six-lamp carrier with separate bottom shelves. | [Compare views](src/round417/study.html) | [Solo](src/round417/Seed-Rally-86-417-Fleet-Solo.html) |

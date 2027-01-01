@@ -591,6 +591,16 @@ test('Yawl carries the heated glass on the liftgate above the beam axle',()=>{
   }
 
   const row=u=>D.yaRows.find(r=>r.u===u).pts;
+  for(const [station,crown] of [[0,708],[2473,681]]){
+    const lip=D.yaWings.filter(r=>Math.abs(r.u-station)<=386);
+    assert.equal(lip.length,33);
+    assert.equal(row(station)[4][1],crown);
+    assert.ok(row(station)[3][1]>crown+40);
+    for(const [j,section] of lip.entries()){
+      if(j)assert.ok(section.pts[4][2]>lip[j-1].pts[4][2]);
+      assert.ok(section.pts[4][1]<section.pts[5][1]);
+    }
+  }
   assert.equal(glass.pn.length,816);
   for(const [u,w] of [[0,1650],[2473,1690]])assert.equal(Math.max(...row(u).filter(Boolean).map(p=>p[0]))*2,w);
   assert.equal(Math.max(...D.yaRows.flatMap(r=>r.pts.filter(Boolean).map(p=>p[1]))),1440);
