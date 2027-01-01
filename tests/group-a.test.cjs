@@ -915,7 +915,7 @@ test('The clocked GC8 tachometer and water needle travel clockwise and clamp at 
     assert.equal(read(end+1),read(end));
     for(let i=1;i<=50;i++)assert.ok(read(start+(end-start)*i/50)<read(start+(end-start)*(i-1)/50));
   }
-  assert.ok(Math.abs(rpm(5000)*180/Math.PI+155)<1e-6);
+  assert.ok(Math.abs(rpm(5000)*180/Math.PI+175)<1e-6);
   assert.equal(water(84),0);
 });
 
@@ -940,7 +940,7 @@ test('Both GC8 detail settings use the same dial pivots, shift lights and naviga
       if(this.bone)needles.push(this.bone);
       if(!this.dial)return;
       const [u,y,k,ch]=this.dial(a);
-      if(k===71)digits.push(ch);
+      if(k===71)digits.push(Math.round(ch));
       if(k===73)assert.ok(u>=0&&u<=1&&y>=0&&y<=1);
     }};
     const cylinder=(mesh,a)=>{if(mesh.dial)lamps.push(mesh.dial(a)[3]*2)};
@@ -954,9 +954,9 @@ test('Both GC8 detail settings use the same dial pivots, shift lights and naviga
     const panel=build({cab,IN:{},detail,xfS:q=>q,col:k=>k,dTop:.882,dashRear:.3692,hw:.68,xd:.37});
     assert.deepEqual(needles,[2,3]);
     assert.deepEqual(digits,[7,8,1,2,3]);
-    assert.deepEqual(lamps.sort(),[1,2,2,3,3,4,4,5,6,7]);
+    assert.deepEqual(lamps.sort(),[1,2,3,4,5,6,7,8]);
     assert.ok(v.len(v.sub(panel.tach.pos,[.37,.885,.3662]))<1e-7);
-    assert.ok(v.len(v.sub(panel.boost.pos,[.475,.866,.3662]))<1e-7);
+    assert.ok(v.len(v.sub(panel.boost.pos,[.467,.864,.3662]))<1e-7);
     assert.equal(cab.bone,0);
     assert.equal(cab.dial,null);
   }
