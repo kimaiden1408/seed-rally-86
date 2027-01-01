@@ -1,11 +1,12 @@
-# Seed Rally 86 · Build 410
+# Seed Rally 86 · Build 411
 
-[Latest progress](https://github.com/kimaiden1408/seed-rally-86/tree/models/progress) · [Current round](src/round410/README.md) · [Build 410 Solo](src/round410/Seed-Rally-86-410-Fleet-Solo.html)
+[Latest progress](https://github.com/kimaiden1408/seed-rally-86/tree/models/progress) · [Current round](src/round411/README.md) · [Build 411 Solo](src/round411/Seed-Rally-86-411-Fleet-Solo.html)
 
 Open the downloaded HTML file in a browser to play that round. The [public game](https://kimaiden1408.github.io/seed-rally-86/) follows a separate release schedule.
 
 | Build | What changed | Review | Play offline |
 |---|---|---|---|
+| [411 · Lugger 18 body and glass](src/round411/README.md) | One-car exterior study. Inspect the flares, sloped headlamp covers, bumper blades and rear lamp fit. | [Compare views](src/round411/study.html) | [Solo](src/round411/Seed-Rally-86-411-Fleet-Solo.html) |
 | [410 · Xebec 24V body and lights](src/round410/README.md) | One-car exterior study. Compare the shell, pop-up wells, rear lamp surrounds and road lighting. | [Compare views](src/round410/study.html) | [Solo](src/round410/Seed-Rally-86-410-Fleet-Solo.html) |
 | [409 · Hatch lamps and headlight rings](src/round409/README.md) | Compare the hatch lanterns, corner lenses and rally lamp mounts on Felucca, Barque, Ketch and Tasman. | [Compare views](src/round409/study.html) | [Solo](src/round409/Seed-Rally-86-409-Fleet-Solo.html) |
 | [408 · Wraparound lamps and round reflectors](src/round408/README.md) | Galliot, Yawl and Polacca gain fitted lens carriers, curved driving lights and independent lamp chambers. | [Compare views](src/round408/study.html) | [Solo](src/round408/Seed-Rally-86-408-Fleet-Solo.html) |
