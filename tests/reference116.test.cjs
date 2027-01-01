@@ -294,7 +294,7 @@ test('Group A Escort has the A-5466 splitter, wheel arches and two-level hatch s
   assert.ok(Math.min(...panes[1].pts.map(q=>q[0]))< -1.4);
 });
 
-test('Escort reverse, indicator and passive centre reflector stay separate from both brake cells',()=>{
+test('Escort reverse, indicator and passive centre reflector stay separate from the two red chambers',()=>{
   const sample=(u,v)=>lens113.bastion_rs.find(([,,l,r,b,t])=>l<=u&&u<r&&b<=v&&v<t).slice(0,2);
   for(const x of [.13,.85])assert.deepEqual(sample(x,.3),['tred','tail']);
   assert.deepEqual(sample(.5,.3),['tref','none']);
