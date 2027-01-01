@@ -11,8 +11,8 @@ function get(start,end){
 const {S,D,makeCap,plan}=new Function('THREE',[
   get('const CARS_SP = [','\n];'),get('const SP_CARS = {','\n};'),
   get('const ckArea2 =','\n'),get('function access333(','\n}'),
-  get('function glass115(','\n}'),get('function plan115(','\n}'),
-  'const wiperSpec115={}; return {S:CARS_SP.find(x=>x.id==="limber_4x4"),D:SP_CARS.limber_4x4,makeCap:access333,plan:plan115}'
+  s.slice(s.indexOf('const wiperSpec115='),s.indexOf('// Arm and the four sections')),
+  'return {S:CARS_SP.find(x=>x.id==="limber_4x4"),D:SP_CARS.limber_4x4,makeCap:access333,plan:plan115}'
 ].join('\n'))(THREE);
 
 test('Limber integrated four-seat body keeps a single door per side and a continuous roof',()=>{

@@ -974,7 +974,10 @@ for(const [model,id,off,header,minLength,maxGap,anchor] of [
         const th=w.sweep*step/32-w.park;
         for(let j=0;j<=16;j++){
           const distance=w.inner+w.len*j/16;
-          const depth=sample(x-w.sx*Math.cos(th)*distance,s+w.sg*Math.sin(th)*distance);
+          // The rubber runs parallel to the arm radius with a fixed
+          // perpendicular offset from the spindle on these cars.
+          const dx=-w.sx*Math.cos(th),ds=w.sg*Math.sin(th);
+          const depth=sample(x+dx*distance+ds*w.crank,s+ds*distance-dx*w.crank);
           assert.notEqual(depth,null,'blade missed glass');
           const i=Math.min(3,j>>2),k=step*5+i,u=j/4-i;
           const gap=w.table[k]*(1-u)+w.table[k+1]*u-depth;
