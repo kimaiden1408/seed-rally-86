@@ -1,11 +1,12 @@
-# Seed Rally 86 · Build 395
+# Seed Rally 86 · Build 396
 
-[Latest progress](https://github.com/kimaiden1408/seed-rally-86/tree/models/progress) · [Current round](src/round395/README.md) · [Build 395 Solo](src/round395/Seed-Rally-86-395-Fleet-Solo.html)
+[Latest progress](https://github.com/kimaiden1408/seed-rally-86/tree/models/progress) · [Current round](src/round396/README.md) · [Build 396 Solo](src/round396/Seed-Rally-86-396-Fleet-Solo.html)
 
 Open the downloaded HTML file in a browser to play that round. The [public game](https://kimaiden1408.github.io/seed-rally-86/) follows a separate release schedule.
 
 | Build | What changed | Review | Play offline |
 |---|---|---|---|
+| [396 · Mirror profiles and door brackets](src/round396/README.md) | Twelve measured pairs, tall competition housings and moving door supports on fourteen cars. | [Compare views](src/round396/study.html) | [Solo](src/round396/Seed-Rally-86-396-Fleet-Solo.html) |
 | [395 · Door mirrors and interior stalks](src/round395/README.md) | Eight fitted pairs, new swept housings, twin arms, breakaway mounts and two dashboard pedestals. | [Compare views](src/round395/study.html) | [Solo](src/round395/Seed-Rally-86-395-Fleet-Solo.html) |
 | [394 · Exterior seams and split lamp faces](src/round394/README.md) | Fifteen cars get tighter lens, bumper, grille, glass and body joints. Inspect the running and stop lights separately on Barque. | [Compare views](src/round394/study.html) | [Solo](src/round394/Seed-Rally-86-394-Fleet-Solo.html) |
 | [393 · Bastion RS lights and driver instruments](src/round393/README.md) | The LCD and four telltales follow the restored cockpit. The clear wing lamps stay white and both amber bumper lenses flash. Compare the outer brake lamps with the left rear fog. | [Compare views](src/round393/study.html) | [Solo](src/round393/Seed-Rally-86-393-Fleet-Solo.html) |

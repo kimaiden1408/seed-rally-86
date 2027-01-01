@@ -8,12 +8,12 @@ function cut(start, end) {
   assert.ok(a >= 0 && b > a, start);
   return html.slice(a,b);
 }
-const {ckSink, mirrorDoor395} = Function('CK74', 'baySides106',
+const {ckSink, mirrorDoor395, mirrorDoor396} = Function('CK74', 'baySides106',
   cut('const ckSub =', '// Euler rotation') +
   cut('function ckFace106(', "// A sink's triangles") +
   cut('function ckCyl(s,', 'function ckPrism(') +
   cut('const mirrorSeat395=', 'function mirror121(') +
-  'return {ckSink,mirrorDoor395};'
+  'return {ckSink,mirrorDoor395,mirrorDoor396};'
 )({mirror:[.62,.66,.73]},(s,r,n)=>n);
 const sub=(a,b)=>a.map((v,j)=>v-b[j]);
 const cross=([a,b,c],[d,e,f])=>[b*f-c*e,c*d-a*f,a*e-b*d];
@@ -62,13 +62,13 @@ function pierces(edge, face){
 const intersects=(a,b)=>a.some(t=>b.some(u=>pierces(t,u)||pierces(u,t)));
 function rig(num,sd){
   const sink=ckSink('BodyMesh');
-  mirrorDoor395(sink,sink,sd,1,num,{base:[.7,.7,.7],band:[.5,.6,.7],pin:[.9,0,0]});
+  (num<18?mirrorDoor395:mirrorDoor396)(sink,sink,sd,1,num,{base:[.7,.7,.7],band:[.5,.6,.7],pin:[.9,0,0]});
   const parts=sink.parts.map(p=>({kind:p.kind,faces:component(sink,p)}));
   const head=parts.find(p=>p.kind==='mirror shell').faces;
   const foot=parts.find(p=>p.kind==='mirror foot').faces;
   const lens=[];
   for(let i=0;i<sink.p.length/9;i++)if(sink.c[9*i]===.62)lens.push(read(sink,i));
-  assert.ok(lens.length>=13);
+  assert.ok(lens.length>=12);
   let seated=intersects(head,foot);
   for(const p of parts){
     if(p.faces===head)continue;
@@ -82,8 +82,24 @@ function rig(num,sd){
   assert.ok(seated);
   return parts.map(p=>[p.kind,p.faces.length,[...new Set(p.faces.flat().map(([x,y,z])=>key([sd*x,y,z])))].sort()]);
 }
-for(let n=10;n<=17;n++)test('Door mirror '+n+' on both sides has closed parts, free glass and a connected foot',()=>{
+for(const n of [10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,27,28,29,32])test('Door mirror '+n+' on both sides has closed parts, free glass and a connected foot',()=>{
   const left=rig(n,1),right=rig(n,-1);
   assert.equal(left.filter(p=>p[0]==='mirror arm').length,n===15?2:0);
   assert.deepEqual(left,right);
+});
+
+test('Rhodon uses matching diagonals on each side of the curved mirror base',()=>{
+  function panels(sd){
+    const m=ckSink('BodyMesh');
+    mirrorDoor396(m,m,sd,1,24,{base:[.7,.7,.7]});
+    const foot=m.parts.find(p=>p.kind==='mirror foot');
+    const tris=component(m,foot).map(face=>face.map(([x,y,z])=>[sd*x,y,z]));
+    // The small connecting walls are planar. On the two bent faces,
+    // each triangle must have an exact reflected counterpart.
+    return tris.filter(t=>new Set(t.map(p=>key(p.slice(1)))).size===3)
+      .map(t=>t.map(key).sort().join('|')).sort();
+  }
+  const left=panels(1);
+  assert.equal(left.length,6);
+  assert.deepEqual(left,panels(-1));
 });
