@@ -1,11 +1,12 @@
-# Seed Rally 86 · Build 402
+# Seed Rally 86 · Build 403
 
-[Latest progress](https://github.com/kimaiden1408/seed-rally-86/tree/models/progress) · [Current round](src/round402/README.md) · [Build 402 Solo](src/round402/Seed-Rally-86-402-Fleet-Solo.html)
+[Latest progress](https://github.com/kimaiden1408/seed-rally-86/tree/models/progress) · [Current round](src/round403/README.md) · [Build 403 Solo](src/round403/Seed-Rally-86-403-Fleet-Solo.html)
 
 Open the downloaded HTML file in a browser to play that round. The [public game](https://kimaiden1408.github.io/seed-rally-86/) follows a separate release schedule.
 
 | Build | What changed | Review | Play offline |
 |---|---|---|---|
+| [403 · Grilles, badges and paint](src/round403/README.md) | Matched views of 29 vehicles, measurements and panel checks. | [Compare views](src/round403/study.html) | [Solo](src/round403/Seed-Rally-86-403-Fleet-Solo.html) |
 | [402 · Limber 4x4 exterior fittings](src/round402/README.md) | The high roof, side lockers, vents and front lamp assemblies have revised mounts. Compare three photo angles and sixteen close views. | [Compare views](src/round402/study.html) | [Solo](src/round402/Seed-Rally-86-402-Fleet-Solo.html) |
 | [401 · Wipers, glass and moving panels](src/round401/README.md) | Compare the front mechanisms on fifteen cars and the moving rear blades on three hatches. Check bonnet joints, heater lines and sunstrips. | [Compare views](src/round401/study.html) | [Solo](src/round401/Seed-Rally-86-401-Fleet-Solo.html) |
 | [400 · Windscreen curvature and bonnet cuts](src/round400/README.md) | Compare the fixed cowl, glass, pillar edges and moving wipers on the first ten cars. Check the parking side, raised clamshells and lettering on the glass. | [Compare views](src/round400/study.html) | [Solo](src/round400/Seed-Rally-86-400-Fleet-Solo.html) |
