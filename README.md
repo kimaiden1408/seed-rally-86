@@ -1,11 +1,12 @@
-# Seed Rally 86 · Build 404
+# Seed Rally 86 · Build 405
 
-[Latest progress](https://github.com/kimaiden1408/seed-rally-86/tree/models/progress) · [Current round](src/round404/README.md) · [Build 404 Solo](src/round404/Seed-Rally-86-404-Fleet-Solo.html)
+[Latest progress](https://github.com/kimaiden1408/seed-rally-86/tree/models/progress) · [Current round](src/round405/README.md) · [Build 405 Solo](src/round405/Seed-Rally-86-405-Fleet-Solo.html)
 
 Open the downloaded HTML file in a browser to play that round. The [public game](https://kimaiden1408.github.io/seed-rally-86/) follows a separate release schedule.
 
 | Build | What changed | Review | Play offline |
 |---|---|---|---|
+| [405 · Reflectors and brake lights](src/round405/README.md) | Match the light sources to the front lenses on Halvik, Caspen and Pellam. Keep the Caspen centre stop off in reverse and light the single round reflector on Pellam in both beam modes. | [Compare views](src/round405/study.html) | [Solo](src/round405/Seed-Rally-86-405-Fleet-Solo.html) |
 | [404 · Grilles and bonnet fit](src/round404/README.md) | Halvik, Caspen and Pellam gain fitted grilles and continuous bonnet seams. Compare 923 reference points and 33 paired views. | [Compare views](src/round404/study.html) | [Solo](src/round404/Seed-Rally-86-404-Fleet-Solo.html) |
 | [403 · Grilles, badges and paint](src/round403/README.md) | Matched views of 29 vehicles, measurements and panel checks. | [Compare views](src/round403/study.html) | [Solo](src/round403/Seed-Rally-86-403-Fleet-Solo.html) |
 | [402 · Limber 4x4 exterior fittings](src/round402/README.md) | The high roof, side lockers, vents and front lamp assemblies have revised mounts. Compare three photo angles and sixteen close views. | [Compare views](src/round402/study.html) | [Solo](src/round402/Seed-Rally-86-402-Fleet-Solo.html) |

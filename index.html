@@ -22092,7 +22092,7 @@ function langButtons() {
     sel.value = I18N.lang; }
 }
 langButtons();
-const SR86_BUILD = '404';
+const SR86_BUILD = '405';
 // ---------- the co-driver's voice: the recorded phrases ----------
 // Every phrase the pace notes use, read by one voice: made with the open Kokoro-82M speech model (Apache 2.0) from an
 // even blend of two of its male voices, read at the model's own pace and then sped up by half with the pitch kept, as
@@ -25018,6 +25018,28 @@ function lensCanvas() {
       x+=w+2*Gp;
     }
   }
+  // The two narrow bars have the same artwork as before. Stack them
+  // in the first column and retain the full height of each rear lens.
+  // The same gap surrounds every tile, including on the small atlas.
+  {
+    const a=cells.sdip,b=cells.smain,y=a.y,h=Math.floor((U-2*Gp)/2);
+    for(const r of [a,b]){
+      r.original=[r.w,r.h];r.x=Gp;r.w=Math.round(.67*r.w);r.h=h;
+    }
+    b.y=y+h+2*Gp;
+    let x=Gp+a.w+2*Gp;
+    function place(name,w,height,Y){
+      const width=Math.round(BIG?w:w*.49);
+      cells[name]={x,y:Y,w:width,h:height,asp:width/height};
+      x+=width+2*Gp;
+    }
+    for(const [name,w] of [['hvRear',134],['cpRear',126],['plRear',182]])place(name,w,U,y);
+    const left=x;
+    for(const [name,w] of [['hvHigh',104],['hvLow',130],['hvCorner',70],['plPress',66],['plRound',114]])place(name,w,h,y);
+    x=left;
+    for(const [name,w] of [['cpHigh',136],['cpLow',121],['cpCorner',91],['plClear',133]])place(name,w,h,b.y);
+  }
+
   const rgba = (r, gg, b, a) => `rgba(${r | 0},${gg | 0},${b | 0},${a == null ? 1 : a})`;
   const rr = (x, y, w, h, r) => { r = Math.min(r, w / 2, h / 2); g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); };
   const lin = (x0, y0, x1, y1, stops) => { const gr = g.createLinearGradient(x0, y0, x1, y1); for (const [o, col] of stops) gr.addColorStop(o, col); return gr; };
@@ -25828,9 +25850,263 @@ function lensCanvas() {
       for (let j = 0, yy = y; yy < y + h + s; j++, yy += s * 1.5) for (let xx = x + (j % 2 ? s * 0.866 : 0); xx < x + w + s; xx += s * 1.732) { g.beginPath(); for (let k = 0; k < 6; k++) { const a = Math.PI / 6 + k * Math.PI / 3; g.lineTo(xx + Math.cos(a) * s, yy + Math.sin(a) * s); } g.closePath(); g.stroke(); } g.restore();
       g.fillStyle = rgba(24, 6, 6); g.fillRect(x, y, w, 4 * px); g.fillRect(x, y + h - 4 * px, w, 4 * px);g.restore(); }
   };
+  // Draw in the mould coordinates of the actual covers. x increases
+  // outwards on either side. The canvas points down from the upper lip.
+  {
+    const edge=(colour,width=1.6)=>{
+      g.strokeStyle=colour;g.lineWidth=width;g.stroke();
+    };
+    const path=pts=>{
+      g.beginPath();for(const [x,y] of pts)g.lineTo(x,y);g.closePath();
+    };
+    const panel=(pts,colour,line,d)=>{
+      path(pts);g.fillStyle=colour;g.fill();if(line)edge(line,d);
+    };
+    const oval=(x,y,a,b=a)=>{
+      g.beginPath();g.ellipse(x,y,a,b,0,0,Math.PI*2);
+    };
+    const band=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(x,y,w,h)};
+    const silver=(x,y,w,h,slant=0)=>lin(x,y,x+slant,y+h,[
+      [0,'#25313e'],[.1,'#bbc7cd'],[.27,'#67676a'],[.44,'#25262a'],
+      [.5,'#73797e'],[.54,'#f7f9ff'],[.67,'#c9d3df'],[.85,'#858785'],[1,'#323841']]);
+    const rim=(x,y,w,h)=>lin(x,y,x+w,y+h,[
+      [0,'#afbdc9'],[.19,'#fff'],[.32,'#353b47'],[.46,'#c9d4dc'],
+      [.57,'#f8fdff'],[.62,'#52535a'],[.83,'#fff'],[1,'#8998a8']]);
+    // Each stamped facet sees a different sliver of sky. Keep the
+    // flatter upper steps and the deeper lower dishes asymmetric.
+    function bowl(x,y,w,h,kind,lit){
+      const ring=rim(x-w,y-h,2*w,2*h);
+      const shape=()=>{
+        if(kind==='cpHigh'){oval(x-8,y+5,w,h);return}
+        if(kind==='hvHigh'){oval(x-4,y,w,h);return}
+        g.beginPath();g.moveTo(x-w,y+1);
+        g.bezierCurveTo(x-w,y-h*.72,x-w*.64,y-h,x-w*.26,y-h);
+        g.lineTo(x+w*.5,y-h*.92);
+        g.bezierCurveTo(x+w*1.03,y-h*.76,x+w*1.03,y+h*.55,x+w*.57,y+h*.88);
+        g.quadraticCurveTo(x+w*.13,y+h*1.05,x-w*.56,y+h*.82);
+        g.quadraticCurveTo(x-w*1.03,y+h*.5,x-w,y+1);g.closePath();
+      };
+      const high=kind.endsWith('High'),straight=kind==='cpHigh',n=straight?8:high?5:6;
+      shape();g.fillStyle='#171c22';g.fill();edge('#181b23',12);edge(ring,8.8);
+      g.save();shape();g.clip();band(x-w,y-h,w*2,h*2,silver(x-w,y-h,w*2,h*2));
+      const W=w*2/n;
+      for(let i=0;i<n;i++){
+        const u=x-w+W*i,mid=(i+.5)*2/n-1,d=high?.07 :.22;
+        const a=(i*7+(high?2:0))%5,b=(i*2+1)%3;
+        for(const s of [-1,1]){
+          const Y=y+s*h*1.04;
+          const near=y+h*((s>0?.08:-.06)*a-.03*b);
+          const pitch=mid*d*w+(2.4*(a-2)+2.3*s);
+          const c=s<0?['#495864','#e0e7ee','#413839','#171921','#9fa8ae']:
+            ['#e8edec','#353c43','#fff','#c2d2e3','#3a4351'];
+          const gradient=lin(u-pitch,Y,u+W-pitch,near,[
+            [0,c[a]],[.29,c[(a+b)%5]],[.55,c[(a+2)%5]],[.6,c[(a+2)%5]],
+            [.69,c[(b+1)%5]],[.99,c[(b+3)%5]]]);
+          panel([[u,y],[u+W,y],[u+W+pitch,Y],[u+pitch,Y]],gradient,'rgba(32,36,40,.34)',.85);
+          if(!straight)panel([[u+1,y],[u+W,near],[u+pitch,Y]],'rgba(255,255,255,.22)');
+          else band(u+1,Math.min(y,Y),1.6,h,'rgba(255,255,255,.63)');
+        }
+      }
+      if(!lit){
+        // The folded lip reflects in the lower half of each stepped bowl.
+        g.beginPath();g.moveTo(x-w,y+6);g.quadraticCurveTo(x-w*.26,y+29,x+w,y+11);
+        edge('#fffcef60',3);
+        panel([[x-w*.63,y+h],[x-w*.36,y+h],[x-w*.15,y+16],[x-w*.28,y+8]],'#ffffff8c');
+        panel([[x+w*.17,y-h],[x+w*.44,y-h],[x+w*.23,y+8],[x+w*.19,y-8]],'#ffffff70');
+        band(x-w,y-h*.42,2*w,2,'#eaf6ff77');
+        for(let j=-1;j<=1;j++){
+          const offset=(j<0?-.27 :.31)*w;
+          band(x+offset,y-33+6*j,14,3,j===0?'#2626328e':'#fafcffbb');
+        }
+      }
+      if(straight)flutes(x-w,y-h,w*2,h*2,14,true,.31);
+      if(lit){
+        ell(x,y,w*1.2,h*1.3,[[0,'#fff'],[.35,'#fffbe9'],[.87,'#f8edcfb0'],[1,'#efede568']],[x-w,y-h,w*2,h*2]);
+      }
+      oval(x,y,high?12:10,high?11:9.5);g.fillStyle=lit?'#fffcde':'#151a20';g.fill();edge(ring,4);
+      bulb(x,y,high?11:9.5,lit,!high);
+      if(!lit){
+        oval(x-3,y-3,3);g.fillStyle='#eef4ff';g.fill();
+        band(x-w,y-15,2*w,1.7,'#f6faff99');
+      }
+      g.restore();shape();edge('#181b1ec4',2.2);
+      if(!lit){
+        g.beginPath();g.moveTo(x-w+5,y-18);g.quadraticCurveTo(x-w*.8,y-h+1,x-3,y-h+2);
+        edge('#f9fdfff1',2.6);
+      }
+    }
+    function roundBeam(x,y,lit){
+      // One fluted circular unit sits in a dark annulus with a narrow
+      // bright flange. Both filaments illuminate this same bowl.
+      const R=57;
+      oval(x-5,y-1,78,76);g.fillStyle=lin(0,y-76,0,y+75,[
+        [0,'#b9bcb9'],[.14,'#313137'],[.64,'#141518'],[.96,'#56575a']]);g.fill();edge('#c5c9cc',2.5);
+      oval(x,y,R+4);g.fillStyle=rim(x-R,y-R,2*R,2*R);g.fill();edge('#555654',2.6);
+      g.save();oval(x,y,R);g.clip();
+      band(x-R,y-R,R*2,R*2,lin(x,y-R,x+7,y+R,[[0,'#77736b'],[.42,'#24272e'],[.47,'#b0b2af'],[.57,'#484c50'],[.82,'#acb5ba'],[1,'#575859']]));
+      if(lit)glowFill(x,y,R*1.3,R*1.2,HEAD_ON,[x-R,y-R,R*2,R*2]);
+      bulb(x,y,11,lit,true);
+      flutes(x-R,y-R,2*R,2*R,6,true,lit?.14 :.34);
+      flutes(x-R,y-6,2*R,R,8,false,.12);
+      for(let i=-4;i<=4;i++)band(x+i*12-1,y-R,1.5,R*1.8,'#ffffff40');
+      for(const r of [R-6,R-2]){oval(x,y,r);edge('#d6e3ee80',1.4)}
+      g.restore();
+    }
+    function indicator(x,y,w,h,name,lit){
+      const tall=name==='cpCorner',rib=name==='plClear',r=tall?29:rib?48:38;
+      g.save();
+      if(tall){
+        panel([[0,y],[14,y-35],[w-10,y-51],[w,y-39],[w*.58,y+41],[0,y+55]],'#242735',rim(0,y-49,w,98),5);
+        g.clip();
+      }
+      if(rib){oval(x+4,y+9,59,82);g.clip()}
+      band(0,0,w,h,silver(0,0,w,h,w*.08));
+      for(let i=0;i<14;i++){
+        const angle=2*Math.PI*i/14,b=angle+.26;
+        panel([[x,y],[x+1.75*r*Math.cos(angle),y+1.9*r*Math.sin(angle)],[x+1.75*r*Math.cos(b),y+1.9*r*Math.sin(b)]],['#fff9','#8c584966','#ffffff44','#191a215d'][i%4]);
+      }
+      oval(x,y,14);g.fillStyle=rad(x-3,y-4,1,20,[[0,'#fff'],[.32,'#fcb45c'],[.71,'#de7326'],[1,'#4e200b']]);g.fill();
+      if(lit)ell(x,y,1.55*r,1.55*r,[[0,'#fff'],[.28,'#fff0ba'],[.82,'#ffa12694'],[1,'#e2871621']],[0,0,w,h]);
+      bulb(x,y,rib?9:7,lit,false);
+      if(rib){
+        flutes(0,0,w,h,6.2,true,.47);flutes(0,0,w,h,22,false,.23);
+        prisms(0,0,w,h,8,11,.175);
+      }else prisms(0,0,w,h,9,7,.18);
+      g.restore();
+      if(!lit){
+        band(0,y+20,w,2.1,'#f3f3ef85');
+        g.beginPath();g.moveTo(x-w*.5,y+h*.32);g.quadraticCurveTo(x-w*.44,y-42,x+w*.14,y-44);edge('#ffffff84',2);
+      }
+    }
+    const red=[[0,'#650511'],[.2,'#d31124'],[.38,'#8e010c'],[.74,'#eb1a28'],[1,'#6a0211']];
+    function socket(x,y,a,b,type,lit){
+      const warm=type==='amber',clear=type==='clear'||warm;
+      const k=clear?(warm?'#d87410':'#90979b'):'#af0917';
+      const fill=lit?(clear?[[0,'#fff'],[.33,'#fbfcf0'],[.81,'#dee2ecb0'],[1,'#b8b8c506']]:
+        [[0,'#fffbc9'],[.16,'#ffe29e'],[.43,'#ff5a2a'],[.8,'#f70009c9'],[1,'#e6001000']]):
+        [[0,k],[.19,clear?'#fffbf5b0':'#ed3b3b'],[.55,clear?'#fff6':'#ff1f4166'],[1,'#fff0']];
+      ell(x,y,a,b,fill,[x-a,y-b,2*a,2*b]);
+      if(!lit){
+        oval(x,y,9.8,9.4);g.fillStyle=k+(clear?'a8':'6f');g.fill();edge(clear?'#fff7':'#ff758166',1.65);
+        if(warm){oval(x,y,16,13);edge('#e4833180',3)}
+      }
+    }
+    function ladder(T,x0,top,w,h,lit){
+      band(0,0,w,h,lin(0,0,5,h,red));
+      // Both clear bands end on the same red outer shoulder.
+      for(const row of T.cap354){
+        const i=row.i,clear=i===1||i===2;
+        const poly=row.p.map(([x,y])=>[x-x0,top-y]);
+        g.save();path(poly);g.clip();
+        if(clear){
+          const mid=top-(i===1?688:782);
+          band(0,0,w,h,lin(0,mid-42,6,mid+41,[[0,'#7d7c83'],[.33,'#f5f3ee'],[.65,'#cdd0d1'],[1,'#898a87']]));
+        }else if(i===4)band(0,0,w,h,'#c7081e');
+        else if(i===0)band(0,0,w,h,lin(0,0,0,100,red));
+        const q=T.bulbs405[i];
+        if(q)socket(q[0]-x0,top-q[1],clear?80:108,i===2?32:48,clear?(i===1?'clear':'amber'):'red',lit);
+        const ys=poly.map(p=>p[1]),y=Math.min(...ys),H=Math.max(...ys)-y;
+        flutes(0,y,w,H,clear?6:8,true,clear?.25 :.105);
+        flutes(0,y,w,H,6,false,clear?.23 :.11);
+        if(i===4||clear)prisms(0,y,w,H,8,7,i===4?.36 :.18);
+        g.restore();path(poly);edge(clear?'#69000acc':'#4c0b1644',clear?2.8:1.7);
+      }
+    }
+    function tower(x0,top,w,h,lit){
+      // A smoked ruby wedge. One turn bulb illuminates both upper
+      // sections. The thin reverse chamber and stop stay independent.
+      band(0,0,w,h,lin(0,0,w*.35,h,[[0,'#130c13'],[.29,'#470412'],[.52,'#220816'],[.66,'#5b0714'],[1,'#990b22']]));
+      for(const [y,a,b,d,col] of [[1036,559,67,105,'amber'],[917,620,99,42,'clear'],[816,669,131,72,'red']]){
+        socket(a-x0,top-y,b,d,col,lit);
+      }
+      if(!lit){
+        // A red outer cover hides the clear reverse lens and amber
+        // bulb when dark. Two horizontal lands catch the sunlight.
+        band(0,0,w,h,lin(0,0,0,h,[[0,'#150613ed'],[.58,'#21000dee'],[.81,'#280410e8'],[1,'#30000ebb']]));
+        for(const [x,y,l] of [[60,top-970,65],[93,top-879,67],[75,top-845,122]]){
+          band(x,y,l,7,'#77051e');band(x+8,y+.5,l*.73,3,'#ff55635b');
+        }
+        for(let i=0;i<9;i++)band(33+i%2*5,79+i*4,9,2,'#fc96333b');
+      }
+      const e=top-879;
+      band(0,e,w,3,'#4e0a17');
+      band(0,top-844,w,3,'#ef54613d');
+      flutes(0,0,w,h,7.5,false,lit?.071:.045);
+      flutes(0,top-879,w,h-(top-879),8,true,.061);
+      for(let j=0;j<4;j++){
+        g.beginPath();g.moveTo(17+4*j,0);g.quadraticCurveTo(92+4*j,172,95+4*j,224);
+        g.quadraticCurveTo(139+4*j,297,w,354);edge(['#c600163d','#fc72871d','#430019','#bd30452e'][j],2.5);
+      }
+    }
+    function coupe(T,x0,top,w,h,lit){
+      const split=x=>top-(645+.113*(x+x0-642)),bottom=top-573;
+      band(0,0,w,h,lin(0,0,0,h,red));
+      socket(676-x0,top-750,125,65,'red',lit);socket(681-x0,top-680,93,54,'red',lit);
+      flutes(0,0,w,h,6.2,false,.195);
+      panel([[37,135],[120,127],[103,169],[50,179]],'#730415bb','#ff63624f',2);
+      const cut=[[76,split(76)],[w-6,split(w-6)],[w-6,bottom],[54,bottom]];
+      path(cut);g.save();g.clip();
+      band(0,0,w,h,lin(0,bottom-105,10,bottom,[[0,'#605759'],[.28,'#fffbf5'],[.6,'#bbbabe'],[.97,'#f7f9fd']]));
+      for(const i of [1,2]){
+        const v=T.bulbs405[i];
+        socket(v[0]-x0,top-v[1],59,43,i===2?'amber':'clear',lit);
+      }
+      flutes(37,130,w,124,7,true,.39);flutes(36,130,w,124,8,false,.28);
+      prisms(36,130,w,124,7,7,.21);g.restore();path(cut);edge('#58000d',3.8);
+      band(0,bottom+2,w,30,'#50081395');
+    }
+
+    for(const model of [FABIA134,C4_135,ACCENT135])for(const T of [model.head,model.tail]){
+      for(const [name,l,r,b,t,cx,cy] of T.chambers405){
+        DRAW[name]=(u,v,width,height,lit)=>{
+          const w=r-l,h=t-b,x=cx-l,y=t-cy;
+          g.save();g.translate(u,v);g.scale(width/w,height/h);
+          g.beginPath();g.rect(0,0,w,h);g.clip();
+          if(T===model.tail){
+            if(name==='cpRear')tower(l,t,w,h,lit);
+            else if(name==='hvRear')ladder(T,l,t,w,h,lit);
+            else coupe(T,l,t,w,h,lit);
+          }else{
+            const dark=name==='hvHigh'||name==='hvCorner';
+            band(0,0,w,h,silver(0,0,w,h,w*.31));
+            if(dark)band(0,0,w,h,'#080a1799');
+            if(name==='cpHigh'||name==='cpLow'||name==='hvLow'){
+              band(0,0,w,h,'#19222d7a');
+              if(name==='cpLow')band(w-17,0,17,h,'#242b32');
+            }
+            if(name==='plRound'||name==='plPress'||name==='plClear'){
+              band(0,0,w,h,lin(0,0,w*.49,h,[[0,'#696c75'],[.21,'#c9ced5'],[.31,'#edf1f6'],[.57,'#9eabb8'],[.91,'#e5ebf3'],[1,'#8f8b84']]));
+            }
+            if(name==='plPress'){
+              panel([[14,h-18],[51,28],[69,24],[40,h-23],[53,h-10]],'#77808d66','#f8ffffba',2);
+              panel([[0,0],[33,0],[8,h-8],[0,h]],'#0c121e8d');
+            }else if(name==='plRound')roundBeam(x,y,lit);
+            else if(name.endsWith('Corner')||name==='plClear'){
+              if(name==='cpCorner')band(0,0,w,h,'#72899e');
+              indicator(x,y,w,h,name,lit);
+            }else if(name==='hvHigh')bowl(x,y,47,58,name,lit);
+            else if(name==='hvLow')bowl(x,y,76,55,name,lit);
+            else if(name==='cpLow')bowl(x,y,61,60,name,lit);
+            else bowl(x,y,74,61,name,lit);
+            if(name==='hvCorner'||name==='hvLow'||name==='hvHigh')band(0,t-650,w,1.6,'#ffffff8f');
+            vignette(0,0,w,h,10,.49);
+          }
+          sheen(0,0,w,h,T===model.tail?.038 :.128);
+          g.restore();
+        };
+      }
+    }
+  }
+
   g.fillStyle = rgba(20, 21, 23); g.fillRect(0, 0, W, H);
   for (const lit of [false, true]) for (const name in cells) { const r = cells[name], oy = lit ? half : 0;
-    g.save(); g.beginPath(); g.rect(r.x - Gp, r.y + oy - Gp, r.w + 2 * Gp, r.h + 2 * Gp); g.clip(); DRAW[name](r.x, r.y + oy, r.w, r.h, lit); g.restore(); }
+    g.save(); g.beginPath(); g.rect(r.x - Gp, r.y + oy - Gp, r.w + 2 * Gp, r.h + 2 * Gp); g.clip();
+    if(r.original){
+      const [w,h]=r.original;
+      g.translate(r.x,r.y+oy);g.scale(r.w/w,r.h/h);DRAW[name](0,0,w,h,lit);
+    }else DRAW[name](r.x, r.y+oy, r.w, r.h, lit);
+    g.restore();
+  }
   // texture coordinates of each cell's lit copy (canvas rows are flipped on upload; the unlit copy sits 0.5 above)
   const uv = {}; for (const name in cells) { const r = cells[name]; uv[name] = { u0: (r.x + 1) / W, u1: (r.x + r.w - 1) / W, v0: 1 - (r.y + half + r.h - 1) / H, v1: 1 - (r.y + half + 1) / H, asp: r.asp }; }
   return { canvas: c, uv };
@@ -26363,6 +26639,12 @@ function signalCells380(rig,segs){
   if(!num||rig.formula)return;
   for(const s of segs){
     const l=s.l,[x,y,z]=l.p,cell=s.cell,front=z>0;
+    // On the coupe the inboard silver wedge is a pressing. Both
+    // beam modes project through the single round reflector beside it.
+    if(num===32&&front&&s.optic==='plPress'){
+      s.g=LAMP_KIND.none;s.bulb=false;continue;
+    }
+    if(num===32&&front&&s.optic==='plRound')s.cell='caH4';
     if(num===13&&!front&&l.kind==='tail'&&cell==='tred'&&s.poly){
       // The middle moulding is a reflector. The left housing has
       // a drilled inboard socket and the right retains the blank.
@@ -26437,7 +26719,9 @@ function signalCells380(rig,segs){
     }
     // The three-door stack is wired from top to bottom. Five polygons
     // wrap around the corner, but only three sockets sit behind them.
-    if(num===31&&!front&&l.kind==='tail'&&s.poly){
+    // The separate high stop on the hatch has its own clipped polygon.
+    // Its height is local to that small lens, not to a side cluster.
+    if(num===31&&!front&&l.kind==='tail'&&s.g!==LAMP_KIND.stop&&s.poly){
       const [side,u]=[Math.sign(x),Math.max(...s.poly.map(p=>p[1]))];
       if(u>.05){
         s.g=x>0?10:11;
@@ -26833,7 +27117,9 @@ const CarLights = {
                   normal=f2V.norm(f2V.sub(slope,f2V.mul(l.ay,j)));
                 }else normal=f2V.norm(slope);
                 AX=f2V.mul(f2V.norm(f2V.add(l.ax,f2V.mul(n,k))),Math.sign(X1-X0));
-                DD[2]=.046;
+                // Surface mouldings have much less parallax than deep bowls.
+                DD[2]=s.optic&&s.optic.endsWith('Rear')?.009:.046;
+                if(s.optic&&s.optic.endsWith('Rear'))DD[3]=.035;
               }
               return vert(...on(l, l.p[0] + dx, l.p[1] + dy), normal, c.u0 + (c.u1 - c.u0) * a, c.v0 + (c.v1 - c.v0) * b, s.dual380||s.g, a, b, asp);
             });
@@ -83583,6 +83869,18 @@ function wrcLens130(c,rear,model=VIREO129){
       return {index,poly:local(poly),uv:uv?[U(uv[0]),U(uv[1]),V(uv[2]),V(uv[3])]:[U(l-17),U(r+17),V(Math.min(Y(l,b),Y(r,b))-8),V(Math.max(Y(l,t),Y(r,t))+8)],
         tint:(rear?model.tail:model.head).tint?.[index]||(!rear&&model===FABIA134?[[1.36,1.43,1.53],[.81,.89,.99],[.82,.78,.72]][index]:!rear&&model===LANCER133&&index===2?[.11,.098,.087]:rear?(index===1||cut&&index===2?[1.38,1.23,1.3]:[1.91,1.08,1.16]):[1.36,1.46,1.53])};
     });
+    // Atlas positions, light sources and glass cuts share the same
+    // coordinates. A complete rear cover wraps over all of its bulbs.
+    const glass=rear?model.tail:model.head;
+    if(glass.chambers405)for(const f of facets){
+      const [name,l,r,b,t,x,y,radius]=glass.chambers405[rear?0:f.index];
+      f.uv=[U(l),U(r),V(b),V(t)];f.optic=name;
+      if(!rear)f.bulb=radius?[U(x),V(y),radius*.001]:false;
+      else if(glass.bulbs405){
+        const bulb=glass.bulbs405[f.index];
+        f.bulb=bulb?[U(bulb[0]),V(bulb[1]),bulb[2]*.001]:false;
+      }
+    }
     if(sd*dir<0){rim.reverse();ring.reverse();}
     body.begin(rear&&model.tail.moving?'gate lamp':'lens',null,false,true);
     // A heavily twisted cell has two different diagonals. Cut the
@@ -86371,7 +86669,12 @@ const FABIA134 = {
     reach:[[753,746,735,717,694,676,654,624],[741,734,721,702,677,652,623,594],
       [712,706,693,671,639,613,587,552],[682,675,659,634,608,578,552,517],
       [646,638,622,602,571,543,516,487]],
-    tint:[[.716,.804,.882],[.871,.936,1.009],[.446,.472,.529]],
+    chambers405:[
+      ['hvHigh',346,471,546,699,433,630,44],
+      ['hvLow',461,628,546,696,542,639,57],
+      ['hvCorner',619,703,568,695,655,641,32]
+    ],
+    tint:[ [1,1,1],[1,1,1],[1,1,1] ],
     cells:[['krBeam','main'],['caH4','head'],['s12ind','none']],
     cuts:[[0,348,466,547,695],[1,466,623,547,695],[2,623,702,547,695]]
   },
@@ -86385,7 +86688,11 @@ const FABIA134 = {
       [617,609,599,585,565,541,515,487,437],[612,603,593,579,558,533,509,482,433],
       [606,599,587,571,551,527,502,478,428],[597,587,576,563,546,518,494,463,412],
       [585,568,555,543,517,479,445,406,365],[558,541,528,504,477,434,398,358,336]],
-    tint:[[1.083,.426,.365],[.965,1.047,1.091],[1.152,1.014,.89],[1.034,.325,.279],[.916,.192,.139]],
+    chambers405:[
+      ['hvRear',535,786,546,908]
+    ],
+    bulbs405:[[650,852,53],[643,688,38],[651,782,36],[651,601,46],null],
+    tint:Array(5).fill([1,1,1]),
     cells:[['tred','tail'],['rev','rev'],['s12ind','none'],['tred','tail'],['tref','none']],
     // Two clear strips stop short of the outer shoulder. The lower
     // opening climbs toward the return and keeps a solid red border.
@@ -87290,7 +87597,12 @@ const C4_135 = {
       [728,708,664,619,574,533,490,444,406],
       [695,657,612,571,530,482,440,397,361],
       [638,592,558,512,473,428,385,344,299]],
-    tint:[[1.424,1.464,1.499],[1.325,1.369,1.401],[1.172,1.113,1.026]],
+    chambers405:[
+      ['cpHigh',407,581,566,711,516,635,54],
+      ['cpLow',571,714,567,740,649,645,58],
+      ['cpCorner',705,775,566,796,738,680,33]
+    ],
+    tint:[ [1,1,1],[1,1,1],[1,1,1] ],
     cells:[['cpBeam','main'],['cpBeam','head'],['s12ind','none']],
     cuts:[[0,409,576,568,796,0,[410,580,571,712]],[1,576,709,568,796,0,[570,713,569,738]],[2,709,774,568,796,0,[683,777,547,798]]]
   },
@@ -87309,7 +87621,10 @@ const C4_135 = {
       [617,612,607,597,584,570,531,489,424,391,353],
       [604,599,588,574,557,524,497,448,402,358,323],
       [585,579,573,559,540,494,465,418,379,349,308]],
-    tint:[[.502,.094,.082],[.437,.283,.248],[.453,.069,.05],[.787,.121,.101],[.66,.082,.067]],
+    chambers405:[
+      ['cpRear',499,769,755,1134]
+    ],
+    tint:Array(5).fill([1,1,1]),
     cells:[['tred','tail'],['rev','rev'],['tref','none'],['tround','tail'],['tred','tail']],
     cuts:[[0,502,766,1045,1134],[3,502,766,957,1045],[2,502,766,879,957],
       [1,502,766,843,879],[4,502,766,760,843]],split:[843,.037]
@@ -88063,7 +88378,12 @@ const ACCENT135 = {
       [711,700,686,669,644,613,583,548,523,483,442],
       [694,682,665,648,623,586,558,516,492,447,415],
       [683,671,653,635,611,575,548,507,478,433,397]],
-    tint:[[1.462,1.472,1.473],[1.441,1.426,1.352],[1.373,1.225,1.121]],
+    chambers405:[
+      ['plPress',400,495,490,641],
+      ['plRound',477,657,492,658,558,569,62],
+      ['plClear',642,754,490,655,685,569,38]
+    ],
+    tint:[ [1,1,1],[1,1,1],[1,1,1] ],
     cells:[['krBeam','main'],['bmMain','head'],['s12ind','none']],
     cuts:[[0,407,486,496,651,0,[389,592,486,647]],[1,486,649,496,651,0,[479,650,496,649]],
       [2,649,748,496,651,0,[636,774,458,662]]]
@@ -88081,7 +88401,11 @@ const ACCENT135 = {
       [836,830,825,819,809,798,779,746,709,662,606],
       [826,820,814,807,797,786,766,734,696,655,601],
       [819,814,808,801,788,777,756,724,688,648,595]],
-    tint:[[.914,.086,.064],[1.355,1.312,1.268],[1.107,1.027,.971],[.631,.092,.076],[.914,.072,.051]],
+    chambers405:[
+      ['plRear',485,781,544,804]
+    ],
+    bulbs405:[[676,750,56],[605,606,36],[696,613,34],null,[681,680,48]],
+    tint:Array(5).fill([1,1,1]),
     cells:[['tred','tail'],['rev','rev'],['krClear','none'],['tref','none'],['tred','tail']],
     cuts:[[0,485,780,713,801],[4,485,780,645,713],[1,485,657,573,645],
       [2,657,780,573,645],[3,485,780,546,573]],split:[645,.113]
