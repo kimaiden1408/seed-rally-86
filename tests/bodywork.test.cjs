@@ -730,7 +730,7 @@ test('Bantam 6X · the two hatch corners meet the roof and belt exactly',()=>{
     const front=zAt(door.at(-1),door.at(-2),h),rear=zAt(quarter[0],quarter[1],h);
     assert.ok(front-rear>.08 && front-rear<.09);
   }
-  assert.deepEqual(cells.bantam_6x.map(c=>c[1]),['rev','none','tail','stop']);
+  assert.deepEqual(cells.bantam_6x.map(c=>c[1]),['rev','none','tail','stop','none']);
 });
 
 test('Bantam 6X · the two roof rails meet the screen and taper to the hatch',()=>{
@@ -756,13 +756,22 @@ test('Bantam 6X · the two roof rails meet the screen and taper to the hatch',()
 test('Bantam 6X · each rear lens rounds the outboard corner and keeps its inboard reverse section',()=>{
   const lamp=new Function(section('function bantamLens244(','function mambaLens236(')+'return bantamLens244;')();
   const [left,right]=[1,-1].map(sd=>lamp('tail',sd,.229,.151));
-  assert.deepEqual(left.shape(),right.shape());
-  assert.equal(left.bend.d.length,3);
-  for(let i=0;i<3;i++)assert.deepEqual(left.bend.d[i],right.bend.d[i].slice().reverse());
-  assert.ok(left.bend.d[1][0]-left.bend.d[1].at(-1)>.02);
+  // The factory applies the side transform after shape(). Both molds already encode handedness.
+  assert.deepEqual([left.sd,right.sd],[1,1]);
+  assert.deepEqual(left.shape(),right.shape().reverse().map(([x,y])=>[-x,y]));
+  assert.equal(left.bend.d.length,12);
+  assert.equal(left.bend.us.length,12);
+  for(let i=0;i<left.bend.d.length;i++){
+    const row=left.bend.d[i];
+    assert.deepEqual(row,right.bend.d[i].slice().reverse());
+    assert.ok(row[0]-row.at(-1)>.02);
+  }
+  assert.deepEqual(cells.bantam_6x[4],['tref','none',0,.39,.402,1]);
+  const fog=lamp('rfog',1,.138,.065);
+  assert.ok(fog.bend.d[3][3]-fog.bend.d[0][0]>.004);
   const [[,,a,b],[,,c,d]]=cells.bantam_6x;
   assert.deepEqual([a,b,c,d],[0,.39,.39,1]);
-  const head=lamp('head',1,.215,.151).shape();
+  const head=lamp('head',1,.216,.146).shape();
   assert.ok(Math.max(...head.filter(p=>p[1]>0).map(p=>p[0]))<Math.max(...head.map(p=>p[0])));
 });
 
@@ -780,7 +789,7 @@ test('Bantam 6X · factory assembly builds one set of intakes, glass seals and w
   const works=new Function(section('const GB107 = {','// Cabin fittings are built')+
     'return groupB107;')();
   const s={id:'bantam_6x',cls:'B'};
-  const base={...bantam(),lamps:{rear:['pair',.671,.229,.151]},cockpit:{}};
+  const base={...bantam(),lamps:{rear:['pair',.672,.229,.151]},cockpit:{}};
   const car=fit(works(s,base));
   assert.deepEqual(car.aero.map(([name])=>name),['worksBody107','coachwork108']);
   assert.deepEqual(fit(car).aero,car.aero);
