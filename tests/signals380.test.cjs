@@ -79,10 +79,10 @@ test('Both returns of every moulded lens keep winding, consistent UVs and one ow
    faces(skin,{u0:0,u1:1,v0:0,v1:1},(x,y,z,a,u,v,k,s,t,asp)=>{
      n.push(a);U.push(u);assert.ok(asp<0);return p.push([x,y,z])-1;
    },tris,10);
-   const courses=[1,2,48].includes(+num)?12:1;
+   const courses=[1,2,3,48].includes(+num)?12:1;
    assert.equal(tris.length,(skin.stations.length-1)*6*courses);
    assert.equal(p.length,skin.stations.length*(courses+1));
-   if([1,2,48].includes(+num))for(const [j,q] of skin.stations.entries()){
+   if([1,2,3,48].includes(+num))for(const [j,q] of skin.stations.entries()){
      const row=p.slice(j*13,j*13+13);
      const distance=(a,b)=>Math.hypot(...V.sub(a,b));
      assert.ok(distance(row[0],q.a)<1e-8&&distance(row.at(-1),q.b)<1e-8);
@@ -159,7 +159,7 @@ test('Replay step keeps switch, flasher phase and all 255 pop-up positions indep
  }
 });
 test('Formed turn lenses keep their amber cover visible between flashes',()=>{
-  for(const num of [1,2,48]){
+  for(const num of [1,2,3,48]){
     const rig={lamps:[]};
     windows(rig,num);
     const segs=rig.lamps.map(l=>({l,g:K.none,cell:'tamb'}));
