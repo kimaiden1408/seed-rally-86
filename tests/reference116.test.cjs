@@ -596,10 +596,10 @@ test('Hiryu screen bows taper towards the roof without crossing adjacent section
   }
   const bow=z=>Math.round((at(rows.find(r=>r[0]===z),0)[2]-z)*1000);
   const rake=rows.filter(row=>row[0]>=.166);
-  assert.deepEqual([rake[0][0],rake.at(-1)[0],...d.hatchGlass].map(bow),[43,24,-26,-74]);
+  assert.deepEqual([rake[0][0],rake.at(-1)[0],...d.hatchGlass].map(bow),[35,16,-20,-68]);
   const [base,head]=[at(rake[0],0),at(rake.at(-1),0)];
-  assert.ok(base[2]-head[2]>.62&&base[2]-head[2]<.63);
-  assert.ok(head[1]-base[1]>.42&&head[1]-base[1]<.43);
+  assert.ok(Math.abs(base[2]-head[2]-.612)<1e-6);
+  assert.ok(Math.abs(head[1]-base[1]-.406)<1e-6);
 });
 
 test('Hiryu waist rolls into the tail while the arch lip clears the wheel opening',()=>{
@@ -627,8 +627,8 @@ test('Hiryu rear quarters taper into the lamp band below the swept rear glass',(
   const [a,b]=d.hatchGlass.map(z=>d.sail284.find(r=>r[0]===z));
   const centre=([z,,,w,h,,c])=>bgCrown284(z,w,h,c,0,0);
   const run=centre(a)[2]-centre(b)[2],fall=centre(a)[1]-centre(b)[1];
-  assert.ok(run>.48&&run<.49&&fall>.38&&fall<.39);
-  assert.ok(b[3]-a[3]>.12&&b[4]<.89);
+  assert.ok(Math.abs(run-.455)<1e-6&&Math.abs(fall-.351)<1e-6);
+  assert.ok(b[3]-a[3]>.15&&b[4]>.89&&b[4]<.9);
   const [,door,quarter]=d.windows.map(q=>q.pts);
   const top=pts=>Math.min(...pts.filter(([,y])=>y>1.28).map(([z])=>z));
   assert.ok(top(door)<-.5&&top(door)>-.52);
@@ -911,7 +911,7 @@ test('Both sizes retain the distinct lens optics and isolate every lit and unlit
     'return {cells,Gp,W,half};}return lensCanvas();');
   const keys=['gcDip','gcCorner','gcStop','gcAmber','gcReverse',
     'cpH4','cpTurn','cpRed','cpAmber','cpClear','bmH4','bmMain','nH4','nCorner',
-    'nRed','nClear','nAux','nFog','bgH4','coMain','coDrive','bnBeam','peBeam'];
+    'nRed','nClear','nAux','nFog','bgH4','bgFront','bgPilot','bgRed','bgClear','bgStop','coMain','coDrive','bnBeam','peBeam'];
   for(const big of [true,false]){
     const {cells,Gp,W,half}=layout(()=>big,()=>[]);
     assert.equal(W,big?2048:1024);
@@ -1329,4 +1329,20 @@ test('Escort corner and tail glass have mirrored lateral returns and an unbroken
       }
     }
   }
+});
+
+test('Hiryu position, turn and split rear bulbs stay on their lenses in both handed assemblies',()=>{
+  for(const kind of ['head','tail'])lamps123('hiryu_18t',kind,l=>{
+    assert.equal(l.wrapNormals,true);
+    assert.deepEqual(l.optics,kind==='head'?{hrect:'bgH4',rev:'bgPilot',tamb:'bgFront'}:{tred:'bgRed',rev:'bgClear'});
+    const bulbs=l.facets.filter(f=>f.bulb).map(f=>f.index).sort();
+    assert.deepEqual(bulbs,kind==='head'?[0,1,2]:[1,2,3,3]);
+    for(const {uv:[x0,x1,y0,y1],poly,bulb} of l.facets){
+      const candidates=bulb?[...poly,bulb]:poly;
+      for(const [x,y] of candidates){
+        const s=(x-x0)/(x1-x0),t=(y-y0)/(y1-y0);
+        assert.ok(s>=-1e-9&&s<=1+1e-9&&t>=-1e-9&&t<=1+1e-9,kind+' atlas boundary');
+      }
+    }
+  });
 });

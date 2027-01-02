@@ -1,11 +1,12 @@
-# Seed Rally 86 · Build 440
+# Seed Rally 86 · Build 441
 
-[Latest progress](https://github.com/kimaiden1408/seed-rally-86/tree/models/progress) · [Current round](src/round440/README.md) · [Build 440 Solo](src/round440/Seed-Rally-86-440-Fleet-Solo.html)
+[Latest progress](https://github.com/kimaiden1408/seed-rally-86/tree/models/progress) · [Current round](src/round441/README.md) · [Build 441 Solo](src/round441/Seed-Rally-86-441-Fleet-Solo.html)
 
 Open the downloaded HTML file in a browser to play that round. The [public game](https://kimaiden1408.github.io/seed-rally-86/) follows a separate release schedule.
 
 | Build | What changed | Review | Play offline |
 |---|---|---|---|
+| [441 · Hiryu 18T glass, lamp bar and visor](src/round441/README.md) | Inspect the curved screens, roof spoiler, hatch stop lamp and paired uprights. | [Compare views](src/round441/study.html) | [Solo](src/round441/Seed-Rally-86-441-Fleet-Solo.html) |
 | [440 · Ronin TX body, lamps and liftgate](src/round440/README.md) | Inspect the four-port scoop, narrower screens, two-storey rear lights and six-lamp bar. | [Compare views](src/round440/study.html) | [Solo](src/round440/Seed-Rally-86-440-Fleet-Solo.html) |
 | [439 · Kaiser 3R body and lamps](src/round439/README.md) | Inspect the round headlamps, shaped indicators, mesh inlets, rear lamp returns, fixed wing and four-spot bonnet saddle. | [Compare views](src/round439/study.html) | [Solo](src/round439/Seed-Rally-86-439-Fleet-Solo.html) |
 | [438 · Bastion RS body and lamps](src/round438/README.md) | Inspect the curved corner lights, two-level hatch spoiler, wing repeaters and four driving lamps. | [Compare views](src/round438/study.html) | [Solo](src/round438/Seed-Rally-86-438-Fleet-Solo.html) |
