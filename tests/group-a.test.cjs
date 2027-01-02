@@ -426,6 +426,10 @@ test('ST185 pop-up reflectors and their light origin return to the same pose aft
   }
 });
 
+const stWindows435=section('const f2V = {','// the nose and tail stations')
+  +section('function turnSurface380(','// The roof bar has')
+  +section('function tray409(','function feParts190(');
+
 test('ST185 bezel stays on the moving bucket while the parking lamps stay on the nose',()=>{
   const faces=[],parts=[];
   const body={bone:0,begin(kind){parts.push([kind,this.bone]);},tri(){},quad(){},end(){}};
@@ -436,15 +440,23 @@ test('ST185 bezel stays on the moving bucket while the parking lamps stay on the
     faces.push([kind,ctx.body.bone,o.rim]);
     ctx.lamps.push({p});
   };
-  const build=new Function('THREE','f2Lamp','f2V','rake114',section('const f2Oct =','\n')+
+  const build=new Function('THREE','f2Lamp','rake114',stWindows435+section('const f2Oct =','\n')+
     section('function buckets115(','function optics115(')+'return buckets115;')(
-      {Bone:class {constructor(){this.position={set(){}};}}},add,{norm:v=>v},()=>.154);
+      {Bone:class {constructor(){this.position={set(){}};}}},add,()=>.154);
+  c.addLamp=(kind,p,n,r,w,h,rec)=>{
+    assert.equal(kind,'position');
+    assert.equal(body.bone,0);
+    assert.ok(rec.window406.stations.length>10);
+    assert.equal(rec.cells[0][1],'drl');
+    faces.push([kind,body.bone,rec.window406.prisms419]);
+    c.lamps.push({p});
+  };
   build(c);
   // A positive generic rim would leave a black, unskinned trim panel over the shut lid.
-  assert.deepEqual(faces,[['head',12,0],['position',0,.008],['head',12,0],['position',0,.008]]);
+  assert.deepEqual(faces,[['head',12,0],['position',0,4],['head',12,0],['position',0,4]]);
   assert.equal(c.pods.lamps.length,2);
   assert.equal(parts.filter(([tag])=>tag==='retainer').length,2);
-  assert.ok(parts.every(([,bone])=>bone===12));
+  assert.ok(parts.every(([kind,bone])=>bone===(kind.startsWith('indicator ')?0:12)));
   assert.equal(body.bone,0);
 });
 
@@ -456,9 +468,10 @@ test('ST185 parked covers clear the fixed lamp trays over every matching bonnet 
   });
   const c={body:sink(),trim:sink(),C:{},mir:fn=>[-1,1].forEach(fn),zf:2.14,base115:12,extras115:[],
     topAtX:()=>.776,shellTop:(x,z)=>.77-.18*x*x-.32*(z-1.735)**2,lamps:[],headF:[],occupyF(){}};
-  const build=new Function('THREE','f2Lamp','f2V','rake114',section('const f2Oct =','\n')+
+  const build=new Function('THREE','f2Lamp','rake114',stWindows435+section('const f2Oct =','\n')+
     section('function buckets115(','function optics115(')+'return buckets115;')(
-      {Bone:class {constructor(){this.position={set(){}};}}},(ctx,kind,p)=>ctx.lamps.push({p}),{norm:v=>v},()=>.153);
+      {Bone:class {constructor(){this.position={set(){}};}}},(ctx,kind,p)=>ctx.lamps.push({p}),()=>.153);
+  c.addLamp=(kind,p)=>c.lamps.push({p});
   build(c);
   const {pin,edge,angle}=c.pods,sn=Math.sin(angle),cs=Math.cos(angle);
   const park=([x,y,z])=>[x,pin+(y-pin)*cs-(z-edge)*sn,edge+(y-pin)*sn+(z-edge)*cs];
@@ -531,9 +544,11 @@ test('ST185 front and rear pillar rails match the revised glass profile',()=>{
   const extreme=(pts,fn)=>pts.reduce((a,b)=>fn(a[0],b[0])===a[0]?a:b);
   const [a]=extreme(sash,Math.max),[c]=extreme(sash,Math.min);
   const [p,y]=extreme(door,Math.min),[q,h]=extreme(quarter,Math.max);
-  assert.ok(Math.abs(a-700)<10&&Math.abs(c+850)<10);
+  // The door and fixed quarter share the new radiused outline.
+  assert.ok(Math.abs(a-705)<5&&Math.abs(c+901)<5);
+  assert.ok(Math.abs(extreme(quarter,Math.min)[0]+864)<5);
   const [base]=extreme(quarter.filter(([,v])=>v<950),Math.max);
-  assert.ok(Math.abs((p+base)/2+460)<10);
+  assert.ok(Math.abs((p+base)/2+481)<5);
   assert.ok(y<950&&h>1200&&q<p);
 });
 
