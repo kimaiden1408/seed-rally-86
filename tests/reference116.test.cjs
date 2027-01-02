@@ -190,7 +190,7 @@ test('CP9A uses the inner clear lens for reverse and keeps the adjacent reflecto
 
 test('CP9A lamp faces follow the diagonal lid gap and fill both housings without overlap',()=>{
   const lamps=[];
-  cp9aTail122({zr:-2.115,mir:fn=>[1,-1].forEach(fn),occupyR(){},
+  cp9aTail122({lamps,C:{base:[.7,0,0],band:[1,1,1]},zr:-2.115,mir:fn=>[1,-1].forEach(fn),occupyR(){},
     body:{begin(){},end(){},tri(){},quad(){}},
     addLamp(kind,p,n,r,w,h,opts){lamps.push({kind,p,n,r,w,h,...opts});}});
   assert.equal(lamps.length,4);
@@ -202,6 +202,16 @@ test('CP9A lamp faces follow the diagonal lid gap and fill both housings without
     assert.equal(lid.p[0]*sd,.456);
     assert.equal(wing.p[0]*sd,.646);
     assert.deepEqual(lid.facets.map(f=>f.index),[0,2]);
+    // Passive clear filler and reflex strips must not acquire extra bulbs.
+    const sockets=l=>l.facets.filter(f=>f.bulb).map(f=>f.index).sort();
+    assert.deepEqual(sockets(lid),[0,2]);
+    assert.deepEqual(sockets(wing),[1,4]);
+    for(const l of [lid,wing]){
+      assert.ok(l.follow436&&l.wrapNormals);
+      const outward=sd*.785-l.p[0];
+      const lateral=y=>sd*f2BendAt(l.bend.lateral,outward,y);
+      assert.ok(lateral(.08)<lateral(0)&&lateral(0)<lateral(-.08));
+    }
     assert.ok(wing.facets.every(f=>f.index!==0&&f.index!==2));
     for(const x of [.45,.489,.567,.59])for(const y of [-.075,0,.04]){
       const z=l=>l.p[2]-f2BendAt(l.bend,sd*x-l.p[0],y);
@@ -1040,7 +1050,7 @@ test('CP9A roof, cowl and parcel shelf follow continuous paired sections',()=>{
     assert.ok(rails[i-1][j][2]>rails[i][j][2],'fold in roof or screen');
   }
   const wrap=rails.map(p=>p[7][2]-p[0][2]);
-  assert.ok(Math.abs(wrap[0]-.091)<1e-7&&Math.abs(wrap.at(-1)+.108)<1e-7);
+  assert.ok(Math.abs(wrap[0]-.097)<1e-7&&Math.abs(wrap.at(-1)+.124)<1e-7);
   assert.ok(rails[0][7][1]<1 && rails.at(-1)[7][1]<1.04);
   assert.ok(d.hatchGlass.every(z=>rows.some(row=>row[0]===z)));
 });
@@ -1081,7 +1091,7 @@ test('CP9A screen edges meet the posts and follow the roof crown through both he
     bows.set(z,Math.round((row[9][2]-row[0][2])*1000));
     previous=row;
   }
-  assert.deepEqual([.821,.129,-.965,-1.523].map(z=>bows.get(z)),[91,8,-48,-108]);
+  assert.deepEqual([.821,.129,-1,-1.538].map(z=>bows.get(z)),[97,22,-71,-124]);
 });
 
 test('CP9A bumper returns follow a continuous curve into the wings at every depth',()=>{
@@ -1097,10 +1107,15 @@ test('CP9A bumper returns follow a continuous curve into the wings at every dept
 test('CP9A lenses wrap into the front and rear wings and crown above the bulb',()=>{
   const body={begin(){},end(){},tri(){},quad(){}};
   const lamps={};
-  const c={D:{gb107:'katana_evo'},zf:2.055,zr:-2.115,mir:f=>f(1),body,
-    occupyF(){},occupyR(){},headF:[],addLamp(k,p,n,r,w,h,l){lamps[k]=l.bend;}};
+  const c={lamps:[],C:{base:[.7,0,0],band:[1,1,1]},D:{gb107:'katana_evo'},zf:2.055,zr:-2.115,mir:f=>f(1),body,
+    occupyF(){},occupyR(){},headF:[],addLamp(k,p,n,r,w,h,l){lamps[k]=l.bend;this.lamps.push({k,p,n,r,w,h,...l});}};
   rallyLamp123(c,'head');
   cp9aTail122(c);
+  const head=c.lamps[0],out=.78-head.p[0];
+  assert.ok(head.follow436&&head.bend.arc&&head.bend.lateral);
+  const lean=y=>f2BendAt(head.bend.lateral,out,y);
+  assert.ok(lean(-.05)-lean(.05)>.012,'the indicator must turn into the upper wing');
+  assert.deepEqual(head.facets.map(f=>Math.round(1000*(head.p[0]+f.bulb[0]))),[515,715]);
   for(const [key,tip] of [['head',.296],['tail',.153]]){
     const at=(u,v)=>f2BendAt(lamps[key],u,v);
     assert.ok(at(0,0)-at(tip,0)>(key==='head'?.22:.109));

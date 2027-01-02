@@ -105,3 +105,18 @@ test('broad graphics ride above the distant shell without pulling the body outwa
     assert.deepEqual([...q.bits],Array(4).fill(0xffffffff));
   }
 });
+
+test('Katana Evo retains the original wheel vertices while reducing the rest of the body',()=>{
+  for(const bone of [0,1,2,3,4,5]){
+    const wheel=bone>=1&&bone<=4;
+    const full=[stream(.4,bone,wheel?'tyre':'shell',true),stream(.1,0,'mirror'),
+      stream(.12,0,'seat',true),stream(.42,0,'glass')];
+    const src=full.map(g=>g.clone()),far=full.slice(0,3).map(g=>g.clone());
+    const q={full,src,far,rig:{id:'katana_evo'},bits:new Uint32Array(3).fill(0xffffffff)};
+    distance291(q,96);
+    assert.equal(q.bits[0],wheel?0xffffffff:0);
+    if(wheel)assert.deepEqual(q.far[0].attributes.position.array,q.full[0].attributes.position.array);
+    assert.deepEqual(q.full[0].attributes.position.array,q.src[0].attributes.position.array);
+    assert.equal(q.bits[2],0);
+  }
+});
