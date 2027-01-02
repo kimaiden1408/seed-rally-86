@@ -11,6 +11,7 @@ function block(a,b){
 }
 // Exercise the shipped lamp builder without rendering or loading Three.
 const {lens,shape,quintel,brenik,acrobat,katana,halvik,caspen,pellam,at,f2Cells}=new Function([
+  block('const clamp = (x, a, b) =>', '\n'),
   block('function clipConvex(', 'const LAMP_K ='),
   block('function f2BendAt(', 'function f2BendShift('),
   block('function f2Offset(', 'function f2LensAxes('),
@@ -358,7 +359,7 @@ for(const [id,kit] of Object.entries(kits))for(const kind of ['head','tail']){
       const a=lamps[i-i%2],b=lamps[i-i%2+1];
       near(a.p[0],-b.p[0]);
       near(a.p[2],b.p[2]);
-      assert.deepEqual(l.cells.map(q=>q[1]),rear?['tail','rev','none','tail']:['main','head','none']);
+      assert.deepEqual(l.cells.map(q=>q[1]),rear?[id==='esker_kr'?'rfog':'tail','rev','none','tail']:['main','head','none']);
       if(spec.circles){
         // The gap between the two lenses is part of the dark carrier.
         const total=(q)=>q.reduce((sum,{poly})=>sum+area(poly)*1e6,0);
@@ -425,20 +426,24 @@ test('Esker KR 1998 bonnet, nose, quarter lights and hatch wing',()=>{
   assert.equal(k.head.indicator,'krClear');
   const tail=fold({axles:[[1.29],[-1.29]],zr:-1.829},true,k.tail);
   assert.equal(tail.cells[2][0],'tamb');
+  assert.deepEqual(tail.cells.map(q=>q[1]),['rfog','rev','none','tail']);
   // Reverse and amber share the low band. One red lens spans the brow.
   assert.deepEqual(tail.cuts,[
-    [0,436,587,590,649],[1,587,683,590,649],
-    [2,683,814,590,649],[3,436,814,649,757]
+    [0,434,579,588,645],[1,579,678,588,645],
+    [2,678,807,588,645],[3,434,807,645,760]
   ]);
 });
 test('Esker Evo 2 screen sweep meets the pillar rails without reversing a station',()=>{
   const k=kits.esker_kr;
+  const {rail,glassBase}=k.shape;
+  const foot=rail.roofEnd[0]+(rail.roofEnd[1]-glassBase)*Math.tan(rail.hatch*Math.PI/180);
+  near(foot,1.29-k.hatchGlass[1]);
   const crown=new Function(block('function krCrown288(', 'function krSection288(')+'return krCrown288')();
   const trace=(z,t)=>{
     const [,,,w,h,,centre]=k.sail288.find(row=>row[0]===z);
     return crown(z,w,h,centre,t,0);
   };
-  for(const [z,x,y] of [[.817,.876,.852],[.208,.233,1.277],[-1.181,-1.199,1.256],[-1.68,-1.724,.854]]){
+  for(const [z,x,y] of [[.817,.856,.84],[.208,.239,1.268],[-1.181,-1.194,1.249],[-1.68,-1.71,.843]]){
     const point=trace(z,0);
     near(point[1],y);
     near(point[2],x);
@@ -916,5 +921,31 @@ test('Setback preserves the steering-column pivot and clamps only tunnel levers'
     near(b[2]-t[2],.073);
     near(hb.base[2],-.1108);
     near(hb.top[2],-.0758);
+  }
+});
+
+test('Esker kit lenses retain source depths and assign one bulb per chamber on both sides',()=>{
+  const k=kits.esker_kr;
+  for(const [rear,shape] of [[false,k.head],[true,k.tail]]){
+    const lamps=[],c={axles:[[1.29],[-1.29]],mir,headF:[],occupyF:noop,occupyR:noop,body:sink,
+      addLamp:(id,p,n,r,w,h,opts)=>lamps.push({id,p,n,...opts})};
+    const outline=JSON.stringify(shape);
+    const spec=fold(c,rear,shape);
+    assert.equal(JSON.stringify(shape),outline);
+    assert.deepEqual(fold(c,rear,shape),spec);
+    assert.equal(spec.ys.length,9);
+    lens(c,rear,{[rear?'tail':'head']:spec});
+    for(const l of lamps){
+      assert.equal(l.wrapNormals,true);
+      for(const [index] of l.cells.entries()){
+        const active=l.facets.filter(f=>f.index===index&&f.bulb);
+        assert.equal(active.length,1);
+        const [{bulb:[x,y,r],poly}]=active;
+        assert.ok(r>=.025&&r<.06);
+        const fan=poly.reduce((v,p,i)=>v+area([p,poly[(i+1)%poly.length],[x,y]]),0);
+        near(fan,area(poly));
+      }
+      if(rear)assert.deepEqual([...new Set(l.facets.map(f=>f.optic))],['krRed','krSmoke']);
+    }
   }
 });
