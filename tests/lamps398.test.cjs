@@ -109,7 +109,13 @@ test('Inset rectangular lamps use their cut corners and the two projecting units
     const l=mock(lib,id,1);
     assert.deepEqual([Math.round(l.w*1000),Math.round(l.h*1000),l.poly.length],[w,h,8]);
   }
-  assert.equal(mock(lib,20,1).shroud398.depth,.212);
+  // Sorrel's smaller barrel returns behind the bumper lip on each side.
+  for (const side of [-1,1]) {
+    const l=mock(lib,20,side);
+    assert.deepEqual([l.r,l.shroud398.rim,l.shroud398.depth],[.099,.011,.171]);
+    const seat=l.p[2]-l.shroud398.depth*l.n[2];
+    assert.ok(Math.abs(seat-(1.92-.117))<.001);
+  }
   assert.equal(mock(lib,29,1).shroud398.depth,.184);
 });
 

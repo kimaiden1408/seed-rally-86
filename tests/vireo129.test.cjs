@@ -360,6 +360,7 @@ for(const [id,kit] of Object.entries(kits))for(const kind of ['head','tail']){
       near(a.p[0],-b.p[0]);
       near(a.p[2],b.p[2]);
       const back=[id==='esker_kr'?'rfog':'tail','rev','none','tail'];
+      if(id==='sorrel_ve')back[3]='rfog';
       if(id==='quintel_20')back.push('rfog');
       assert.deepEqual(l.cells.map(q=>q[1]),rear?back:['main','head','none']);
       if(spec.circles){
@@ -952,14 +953,17 @@ test(model+' kit lenses retain source depths and assign one bulb per chamber on 
   }
 });
 
-test('Quintel rear carrier separates fog, position, turn, reverse and the dual filament',()=>{
-  const signals=new Function([
+function kitSignals(){
+  return new Function([
     block('const LAMP_KIND =','\n'),
     block('function signalPoints380(', '\n}')+'\n}',
     block('function signalCells380(', '\n}')+'\n}',
     'return {wire:signalCells380,K:LAMP_KIND}'
   ].join('\n'))();
-  const {wire,K}=signals,lamps=[];
+}
+
+test('Quintel rear carrier separates fog, position, turn, reverse and the dual filament',()=>{
+  const {wire,K}=kitSignals(),lamps=[];
   const c={axles:[[.9709],[-1.5841]],mir,headF:[],occupyF:noop,occupyR:noop,body:sink,
     addLamp:(kind,p,n,r,w,h,opts)=>lamps.push({kind,p,n,...opts})};
   lens(c,true,{tail:fold(c,true,kits.quintel_20.tail)});
@@ -999,5 +1003,53 @@ test('Quintel braking uses only the outer filament in the shared tail housing',(
     assert.deepEqual(points(3),[8,24]);
     assert.deepEqual(points(9),[24]);
     assert.ok(groups[9].fixtures.every(f=>f.l===l));
+  }
+});
+
+for(const rear of [false,true])test('Sorrel E2 '+(rear?'smoked upper windows and lower stop filament':'shared round reflector and outboard indicator'),()=>{
+  const {wire,K}=kitSignals(),key=rear?'tail':'head',shape=kits.sorrel_ve[key];
+  const lamps=[],c={axles:[[.9272],[-1.5128]],mir,headF:[],occupyF:noop,occupyR:noop,body:sink,
+    addLamp:(kind,p,n,r,w,h,opts)=>lamps.push({kind,p,n,...opts})};
+  const before=JSON.stringify(shape);
+  const spec=fold(c,rear,shape);
+  assert.deepEqual(fold(c,rear,shape),spec);
+  assert.equal(JSON.stringify(shape),before);
+  assert.equal(spec.ys.length,9);
+  lens(c,rear,{[key]:spec});
+  assert.equal(lamps.length,2);
+  for(const l of lamps){
+    const parts=l.facets.map(f=>{
+      const [cell,kind]=l.cells[f.index];
+      return {...f,l,cell,g:K[kind]};
+    }).sort((a,b)=>a.index-b.index);
+    const rig={num380:20};
+    wire(rig,parts);
+    assert.equal(parts.length,rear?4:3);
+    assert.equal(l.wrapNormals,true);
+    const flash=l.p[0]>0?K.turnL:K.turnR;
+    assert.deepEqual(parts.map(f=>f.g),rear?[K.tail,K.rev,flash,K.rfog]:[K.main,K.head,flash]);
+    const X=f=>Math.abs(l.p[0]+f.bulb[0]);
+    for(const f of parts){
+      const {poly,bulb}=f;
+      assert.ok(bulb&&bulb[2]>=.019);
+      const slices=poly.reduce((v,p,i)=>v+area([p,poly[(i+1)%poly.length],bulb]),0);
+      near(slices,area(poly));
+    }
+    const [a,b,v,t]=parts;
+    if(rear){
+      assert.equal(a.dual380,14);
+      assert.equal(parts.filter(s=>s.dual380).length,1);
+      assert.ok(X(t)<X(b)&&X(b)<X(v));
+      assert.ok(a.bulb[1]<b.bulb[1]&&a.bulb[1]<v.bulb[1]);
+      assert.deepEqual(parts.map(s=>s.optic),['krRed','krSmoke','krSmoke','krRed']);
+    }else{
+      assert.equal(rig.pilot392,true);
+      near(X(a),X(b));
+      assert.deepEqual(a.uv,b.uv);
+      assert.equal(spec.ports.length,2);
+      assert.ok(spec.ports[0].length>=32);
+      assert.ok(Math.max(...spec.ports[0].map(p=>p[0]))<=Math.min(...v.poly.map(p=>Math.abs(l.p[0]+p[0])))*1000);
+      assert.deepEqual(parts.map(s=>s.optic),['caH4','caH4','krClear']);
+    }
   }
 });

@@ -1,11 +1,12 @@
-# Seed Rally 86 · Build 446
+# Seed Rally 86 · Build 447
 
-[Latest progress](https://github.com/kimaiden1408/seed-rally-86/tree/models/progress) · [Current round](src/round446/README.md) · [Build 446 Solo](src/round446/Seed-Rally-86-446-Fleet-Solo.html)
+[Latest progress](https://github.com/kimaiden1408/seed-rally-86/tree/models/progress) · [Current round](src/round447/README.md) · [Build 447 Solo](src/round447/Seed-Rally-86-447-Fleet-Solo.html)
 
 Open the downloaded HTML file in a browser to play that round. The [public game](https://kimaiden1408.github.io/seed-rally-86/) follows a separate release schedule.
 
 | Build | What changed | Review | Play offline |
 |---|---|---|---|
+| [447 · Sorrel VE three-door tarmac hatch and lights](src/round447/README.md) | Compare the Sorrel panels and lighting across two builds. | [Compare views](src/round447/study.html) | [Solo](src/round447/Seed-Rally-86-447-Fleet-Solo.html) |
 | [446 · Quintel 2.0 liftback, lamp carriers and glass](src/round446/README.md) | Compare the Quintel panels and lighting across two builds. | [Compare views](src/round446/study.html) | [Solo](src/round446/Seed-Rally-86-446-Fleet-Solo.html) |
 | [445 · Corvid F2 curved glass, flared wings and lighting](src/round445/README.md) | Compare the Corvid panels and lighting across two builds. | [Compare views](src/round445/study.html) | [Solo](src/round445/Seed-Rally-86-445-Fleet-Solo.html) |
 | [444 · Hiryu 18T curved glass and liftgate seals](src/round444/README.md) | Compare the windscreen and curved rear glass across two builds. | [Compare views](src/round444/study.html) | [Solo](src/round444/Seed-Rally-86-444-Fleet-Solo.html) |
