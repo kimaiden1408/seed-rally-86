@@ -653,7 +653,20 @@ test('Polacca keeps the screen in the rear frame, separate from the boot and spr
   }
 
   const row=u=>D.poRows.find(r=>r.u===u);
-  assert.equal(glass.pn.length,1120);
+  // Three restored rear arch stations also cut through both quarter
+  // windows. Each inserts seven rows of two triangles per side.
+  assert.equal(glass.pn.length,1120+3*2*7*2);
+  for(const [u,h] of [[0,676],[2330,661]]){
+    const lip=D.poRows.filter(r=>Math.abs(r.u-u)<=398);
+    assert.equal(lip.length,u===0?29:33);
+    assert.equal(row(u).pts[4][1],h);
+    for(const [j,r] of lip.entries()){
+      const a=r.pts;
+      assert.ok(a[3][1]>a[4][1] && a[5][1]>a[4][1]);
+      assert.ok(a[6][1]>a[5][1] && a[7][1]>a[6][1]);
+      if(!u)assert.equal(a[4][1],lip[28-j].pts[4][1]);
+    }
+  }
   for(const [u,w] of [[0,1685],[2330,1670]])assert.equal(Math.max(...row(u).pts.map(p=>p[0]))*2,w);
   assert.equal(Math.max(...D.poRows.flatMap(r=>(r.roof||[]).map(p=>p[1]))),1300);
   assert.equal(row(690).screen[0].at(-1)[2],461);
