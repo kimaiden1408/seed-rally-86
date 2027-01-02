@@ -81,8 +81,9 @@ test('Halberd B-280 keeps the axle datum, clam width, single side pane and segme
     aero:Object.freeze([['worksBody107',{}],['coachFace',{}]]),exhaust:{},windows:[]});
   const d=fit(base);
   assert.equal(d.track,base.track);
-  assert.equal(d.ribs[0].z*1000+90-1265,778);
-  assert.equal(-d.ribs.at(-1).z*1000+90-1265,692);
+  assert.deepEqual(d.fit.ends,[.09,.124]);
+  assert.equal(Math.round(1000*(d.ribs[0].z+d.fit.ends[0]))-1265,778);
+  assert.equal(Math.round(1000*(-d.ribs.at(-1).z+d.fit.ends[1]))-1265,692);
   assert.deepEqual(d.flareHW.map(w=>Math.round(2000*w)),[1772,1785]);
   assert.ok(d.ribs.every((r,i)=>i===0||d.ribs[i-1].z>r.z));
   assert.equal(d.windows.filter(w=>w.kind!=='black').length,1);
@@ -368,7 +369,7 @@ test('Halberd X4 · A posts, door glass and rear screen meet the roof and deck i
 test('Halberd X4 · B-280 bumper returns, axle widths and rear lamp divisions',()=>{
   const d=halberd(),waves=[];
   const sweep=(s,k,sign,rows)=>waves.push({tag:s.tag,sign,rows});
-  const aprons=new Function('sweep219',section('function aprons231(','function exterior231(')+'return aprons231;')(sweep);
+  const aprons=new Function('sweep219',section('const nose429=','function exterior231(')+'return aprons231;')(sweep);
   aprons({}, {},d.ribs[0].z,d.ribs.at(-1).z);
   assert.equal(waves.length,4);
   for(const dir of [1,-1]){
@@ -382,7 +383,16 @@ test('Halberd X4 · B-280 bumper returns, axle widths and rear lamp divisions',(
     }
     const overhang=Math.max(...left.rows.flat().map(p=>dir*p[2]))-1.265;
     assert.equal(Math.round(overhang*1000),dir>0?778:692);
-    if(dir<0)assert.ok(left.rows[0][1][1]-left.rows[6][1][1]>.09);
+    if(dir<0){
+      const outer=left.rows.find(row=>Math.abs(row[1][0])>.58);
+      assert.ok(left.rows[0][1][1]-outer[1][1]>.09);
+      assert.ok(left.rows[0].every(p=>p[2]>=-1.957-1e-9));
+    }else{
+      // The upright end return reaches the outer lip at the arch.
+      const end=left.rows.at(-1);
+      assert.ok(Math.abs(end[4][0])>=.87);
+      assert.ok(end[4][2]<1.265+.39);
+    }
   }
   const flare=new Function('sweep219',section('function arch231(','function mirror231(')+'return arch231;')(sweep);
   for(const [i,z] of [1.265,-1.265].entries()){
@@ -416,7 +426,8 @@ test('Halberd X4 · the wing skin and its underside share the quarter return on 
       assert.ok(row[3][1]>row[2][1] && row[3][0]*side>0);
       if(i)assert.ok(edge[i-1][2]>edge[i][2]);
     }
-    assert.equal(Math.round(1000*Math.max(...foil.flat().map(p=>p[1]))),1082);
+    assert.equal(Math.round(1000*Math.max(...foil.flat().map(p=>p[1]))),1116);
+    assert.equal(Math.round(-1000*edge[n-1][2]),1934);
   }
 });
 
@@ -433,7 +444,16 @@ test('Halberd X4 · the rear lens wraps evenly around both amber corners',()=>{
   for(const [x,y] of outline)
     assert.ok(Math.abs(f2BendAt(left.bend,x,y)-f2BendAt(right.bend,-x,y))<1e-9);
   assert.ok(f2BendAt(left.bend,.206,0)<-.05);
-  assert.ok(Math.abs(f2BendAt(left.bend,-.18,0))<.002);
+  const centre=f2BendAt(left.bend,-.18,0);
+  // The clear and inner red sections share a shallow crown and two reveals.
+  assert.ok(centre>.003 && centre<.0036);
+  for(const seam of [-.413*.24,-.413*.099,.413*.3]){
+    const relief=f2BendAt(left.bend,seam,0);
+    assert.ok(relief<f2BendAt(left.bend,seam-.005,0));
+    if(seam<0)assert.ok(relief<f2BendAt(left.bend,seam+.005,0));
+  }
+  assert.equal(left.shape().length,16);
+  assert.ok(f2BendAt(left.bend,.2065,0)<-.085);
 });
 
 const mamba=()=>fit({gb107:'mamba_tc',fit:{L:4.092,W:1.86,H:1.36},exhaust:{},track:[1.51,1.535]});
