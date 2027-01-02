@@ -549,8 +549,24 @@ test('RNN14 front corners and two-level rear clusters wrap without gaps or doubl
   const at=(x,y)=>tail.find(({path:p})=>p.every((a,i)=>side(a,p[(i+1)%p.length],[x,y])>=0));
   assert.equal(at(604,751).g,LAMP_KIND.rev);
   assert.equal(at(736,751).g,LAMP_KIND.none);
-  for(const x of [514,644,752])assert.equal(at(x,667).g,LAMP_KIND.tail);
+  assert.equal(at(514,667).g,LAMP_KIND.rfog);
+  assert.equal(at(620,667).g,LAMP_KIND.none);
+  for(const x of [689,752])assert.equal(at(x,667).g,LAMP_KIND.tail);
   assert.ok(Math.min(...tail.flatMap(q=>q.path.map(v=>v[2])))< -130);
+});
+
+test('RNN14 European rear carrier has four sockets and one passive reflex insert per side',()=>{
+  lamps123('ronin_tx','tail',l=>{
+    const parts=lampSegments([l]);
+    assert.deepEqual(parts.map(s=>s.g),[LAMP_KIND.rfog,LAMP_KIND.none,LAMP_KIND.tail,LAMP_KIND.rev,LAMP_KIND.none]);
+    assert.equal(parts[1].bulb,false);
+    const sockets=parts.filter(s=>s.bulb!==false);
+    assert.equal(sockets.length,4);
+    for(const {bulb,poly} of sockets){
+      assert.ok(bulb[2]>0);
+      assert.ok(poly.every((a,i)=>side(a,poly[(i+1)%poly.length],bulb)*Math.sign(l.p[0])>=0));
+    }
+  });
 });
 
 test('BG8Z uses A-5473 overhangs and different front and rear arch widths',()=>{
