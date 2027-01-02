@@ -38,7 +38,7 @@ test('Every rear optical window fits between the step support and the fixed ladd
   const collect=new Function(`
     const A=t=>-t,unit=()=>{},ckBox=()=>{},shackle=()=>{},body={},trim={};
     const c=[],back=[0,0,-1],C={},red={},dk={},amber={},st={},ol={};
-    const spLamp=(c,k,p,n,w,h,col,o)=>c.push([k,p,w,h,o]);
+    const fastener409=()=>{},utilityLens423=(c,k,p,n,w,h,col,o)=>c.push([k,p,w,h,o]);
     ${code}
     return c;
   `);
