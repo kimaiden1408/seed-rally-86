@@ -13,8 +13,9 @@ const fixture=Function('ck74On','L37',[
   cut('function f2Axes(n) {'),cut('function f2LensAxes(n) {'),
   cut('function f2Offset(Q, e) {','\n}')+'\n}',
   cut('const f2Ring = '),cut('const f2Oct = '),cut('function lampSides106('),
+  ...['clipConvex','f2BendAt','f2CutEdge','f2Cells'].map(name=>cut('function '+name+'(', '\n}')+'\n}'),
   cut('const fogUnits398=', 'function lampSegments('),
-  'return {fogUnits398,socket398,fogShell398,f2Ring,f2V,f2LensAxes,lampSides106}'
+  'return {fogUnits398,socket398,fogShell398,f2Ring,f2V,f2LensAxes,lampSides106,f2Cells,f2BendAt}'
 ].join('\n'));
 const C={base:[1,.9,.2],pin:[.5,.5,.5]};
 const cars=[4,...Array.from({length:22},(_,i)=>i+11)];
@@ -35,7 +36,17 @@ function shell(lib,l){
   const loop=l.poly||lib.f2Ring(l.r,lib.lampSides106(l.r)),m=loop.length;
   const v=lib.f2V;
   const ring=loop.map(([x,y])=>p.push(v.add(v.add(l.p,v.mul(l.ax,x)),v.mul(l.ay,y)))-1);
-  if(l.poly){
+  if(l.sealGrid439){
+    // Close the real split seam with the curved face, preserving every
+    // edge subdivision. A fan across the eight original points misses it.
+    for(const cell of lib.f2Cells(loop,l.bend)){
+      const points=cell.map(([x,y])=>{
+        const d=lib.f2BendAt(l.bend,x,y);
+        return p.push(l.p.map((a,j)=>a+l.ax[j]*x+l.ay[j]*y+l.n[j]*d))-1;
+      });
+      for(let j=2;j<points.length;j++)idx.push(points[0],points[j-1],points[j]);
+    }
+  }else if(l.poly){
     for(let i=2;i<m;i++)idx.push(ring[0],ring[i-1],ring[i]);
   }else{
     const c=p.push(l.p)-1;
@@ -58,6 +69,18 @@ function shell(lib,l){
   for(const e of edges)assert.ok(edges.has(e.split('>').reverse().join('>')),e);
   return {volume,triangles:idx.length/3,loop:m,pts:new Set(p.map(key))};
 }
+
+test('Kaiser curved low lamps share all 24 glass edge segments with the recessed casing',()=>{
+  const lib=fixture(()=>true,{fg:'own'});
+  const grid=Function(cut('const us=[-.0905,-.0855,-.067', "c.addLamp('fog'")+'return {us,vs,d}')();
+  assert.equal(lib.f2BendAt(grid,0,0),.0038);
+  for(const night of [false,true])for(const sign of [-1,1]){
+    const l=mock(lib,14,sign,night);
+    const body=shell(lib,{...l,bend:grid,sealGrid439:true});
+    assert.equal(body.triangles,24*5+92);
+    assert.equal(l.shield119,!night);
+  }
+});
 
 test('Optional fog inserts keep both lens seams closed, outward and symmetric on each tier',()=>{
   for(const high of [false,true]){

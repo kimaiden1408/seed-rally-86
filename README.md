@@ -1,11 +1,12 @@
-# Seed Rally 86 · Build 438
+# Seed Rally 86 · Build 439
 
-[Latest progress](https://github.com/kimaiden1408/seed-rally-86/tree/models/progress) · [Current round](src/round438/README.md) · [Build 438 Solo](src/round438/Seed-Rally-86-438-Fleet-Solo.html)
+[Latest progress](https://github.com/kimaiden1408/seed-rally-86/tree/models/progress) · [Current round](src/round439/README.md) · [Build 439 Solo](src/round439/Seed-Rally-86-439-Fleet-Solo.html)
 
 Open the downloaded HTML file in a browser to play that round. The [public game](https://kimaiden1408.github.io/seed-rally-86/) follows a separate release schedule.
 
 | Build | What changed | Review | Play offline |
 |---|---|---|---|
+| [439 · Kaiser 3R body and lamps](src/round439/README.md) | Inspect the round headlamps, shaped indicators, mesh inlets, rear lamp returns, fixed wing and four-spot bonnet saddle. | [Compare views](src/round439/study.html) | [Solo](src/round439/Seed-Rally-86-439-Fleet-Solo.html) |
 | [438 · Bastion RS body and lamps](src/round438/README.md) | Inspect the curved corner lights, two-level hatch spoiler, wing repeaters and four driving lamps. | [Compare views](src/round438/study.html) | [Solo](src/round438/Seed-Rally-86-438-Fleet-Solo.html) |
 | [437 · Katana Evo body and lamps](src/round437/README.md) | Inspect the diagonal boot joint, working wing indicators and four-lamp bonnet pod. | [Compare views](src/round437/study.html) | [Solo](src/round437/Seed-Rally-86-437-Fleet-Solo.html) |
 | [436 · Acrobat 2T body and lighting](src/round436/README.md) | Inspect the curved lamp seats, working wing indicators, brake light and bonnet spots. | [Compare views](src/round436/study.html) | [Solo](src/round436/Seed-Rally-86-436-Fleet-Solo.html) |
