@@ -981,11 +981,33 @@ test('GC8 wraparound screens land on the pillars and turn smoothly through the r
     const [,r]=rows.find(([u])=>u===z);
     return Math.round((r[7][2]-r[0][2])*1000);
   };
-  assert.deepEqual([.886,.155,-.436,-.914,-1.508].map(bow),[47,-14,0,-19,-28]);
+  assert.deepEqual([.844,.183,-.436,-.921,-1.461].map(bow),[82,49,0,-54,-74]);
+});
+
+test('Acrobat 2T front and rear glass bow outwards through every post section',()=>{
+  const rows=gcRows(fit(cars.find(s=>s.id==='acrobat_2t')),-.1638);
+  for(const [sense,start,end,count] of [[1,.183,.844,14],[-1,-.921,-1.461,11]]){
+    const glass=rows.filter(([z])=>sense*(z-start)>=0&&sense*(end-z)>=0);
+    if(sense>0)glass.reverse();
+    assert.equal(glass.length,count);
+    const top=glass[0][1][0],foot=glass.at(-1)[1][0];
+    const run=Math.abs(foot[2]-top[2]),drop=top[1]-foot[1];
+    let lastWidth=0,lastWrap=0;
+    for(const [,r]of glass){
+      const width=r[0][0],wrap=(r[7][2]-r[0][2])*sense;
+      assert.ok(width>=lastWidth&&wrap>lastWrap,'the glass tapers towards the roof and wraps further at the foot');
+      const normal=r.map(([,y,z])=>((y-r[0][1])*run+(z-r[0][2])*sense*drop)/Math.hypot(run,drop));
+      assert.ok(normal[7]>.040&&normal[7]<.065);
+      for(let j=1;j<r.length-1;j++)
+        assert.ok(normal[j]*2>normal[j-1]+normal[j+1],'local inflection across the glass');
+      lastWidth=width;
+      lastWrap=wrap;
+    }
+  }
 });
 
 for(const [model,id,off,header,minLength,maxGap,anchor] of [
-  ['GC8','acrobat_2t',-.1638,.155,.46,.005,'// Start near the parked spindles.'],
+  ['GC8','acrobat_2t',-.1638,.183,.46,.005,'// Start near the parked spindles.'],
   ['Escort','bastion_rs',-.15306,.119,.46,.0055,'Object.assign(wsInfo,{zBase:zOff+.828'],
   ['CP9A','katana_evo',-.2761,.129,.44,.0055,'Object.assign(wsInfo,{zBase:zOff+.91']
 ]){
