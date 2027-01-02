@@ -32,10 +32,14 @@ test('Caisson five-tonne platform, wheelbase, gear range and peak figures agree'
 test('Caisson inner and outer tyres are closed bands and the dishes face outwards',()=>{
   const R=S.wheel.R,r=D.rimR,h=D.tyreHalf[1],gap=D.dualGap/2+h;
   const C={rim:[.1,.2,.1],rubber:[.01,.01,.01]};
-  for(const side of [-1,1])for(const axle of [-1,0,1]){
+  for(const fine of [false,true])for(const side of [-1,1])for(const axle of [-1,0,1]){
     const b=kit.ckSink('wheel'),p=(x,y,a)=>[side*(x+axle*gap),R+y*Math.sin(a),y*Math.cos(a)];
     b.begin('tyre',kit.truckBand330(p),true);
-    kit.truckTyre330(b,p,R,r,h,24,C);
+    kit.truckTyre330(b,p,R,r,h,24,C,fine);
+    const radii=[];
+    for(let j=0;j<b.p.length;j+=3)radii.push(Math.hypot(b.p[j+1]-R,b.p[j+2]));
+    assert.ok(Math.abs(Math.max(...radii)-R)<1e-6);
+    if(fine)assert.ok(radii.some(rho=>Math.abs(rho-(R-.017))<1e-6));
     b.end();
     const edges=new Map(),key=i=>b.p.slice(i,i+3).map(x=>Math.round(1e6*x)).join('/');
     let volume=0;
@@ -48,7 +52,7 @@ test('Caisson inner and outer tyres are closed bands and the dishes face outward
       }
     }
     assert.ok(volume>0);
-    assert.equal(edges.size,432);
+    assert.equal(edges.size,fine?1152:432);
     assert.ok([...edges.values()].every(([n,sum])=>n===2&&sum===0));
     b.begin('rim',q=>[q[0]-side,q[1],q[2]],false);
     if(axle<0)kit.truckInner330(b,p,r,24,C);

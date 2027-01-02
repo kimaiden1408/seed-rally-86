@@ -25,9 +25,9 @@ const geometry=[
 ].join('\n');
 
 test('The amber cover ends above the pressed lower shield on both wings',()=>{
-  const [glass,lid,edge]=new Function(geometry+'\n'+section('const turns=16,r=.067',"spLamp(c,'head',[x(.723)")+
+  const [glass,lid,edge]=new Function(geometry+'\n'+section('const turns=28,r=.067',"socket('head',[x(.723)")+
     'return [glass,lid,edge]')();
-  assert.ok(glass.length>=8&&lid.length>=5&&edge<0);
+  assert.ok(glass.length>=17&&lid.length>=11&&edge<0);
   assert.ok(glass.every(([x,y])=>y>=edge-1e-6&&Math.hypot(x,y)<=.067001));
   assert.ok(lid.every(([x,y])=>y<=edge-.0009&&Math.hypot(x,y)<=.070001));
   assert.ok(Math.min(...glass.map(p=>p[1]))<0);
