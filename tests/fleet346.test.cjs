@@ -54,7 +54,15 @@ test('The low and high front lips include the raised crown and follow the bumper
     }
     const rhs=trace.pop(),lhs=trace.pop();
     assert.equal(rhs.length,n+1);
-    assert.ok(lhs[n/2][1][1]>=(lift?.727:.733));
+    // Check the exposed lip separately from the higher inner return.
+    assert.equal(lhs[n/2][1][1],lift?.728:.715);
+    if(!lift)for(let j=1;j<n;j++){
+      const [,y,z]=lhs[j][1];
+      if(Math.abs(z)<.344){
+        const arc=.715-1.303*z*z-6.502*z**4;
+        assert.ok(Math.abs(y-Math.max(rows[j+1][1]-.004,arc))<1e-9);
+      }
+    }
     for(let j=0;j<=n;j++){
       const [x,y,z]=lhs[j][1];
       assert.ok([x,y,z].every(Number.isFinite));

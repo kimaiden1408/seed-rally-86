@@ -114,6 +114,7 @@ for(const s of cars)test(s.id+' sections, lenses, drive layout and intake and ex
 });
 
 const {skin,contours,ends,apron,rake}=new Function(
+  section('const ckLerp =','\n')+
   section('const GA113 =','const GB107 =')+
   'return {skin:GA114,contours:outline114,ends:ends114,apron:apron114,rake:rake114};'
 )();

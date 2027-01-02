@@ -1,11 +1,12 @@
-# Seed Rally 86 · Build 433
+# Seed Rally 86 · Build 434
 
-[Latest progress](https://github.com/kimaiden1408/seed-rally-86/tree/models/progress) · [Current round](src/round433/README.md) · [Build 433 Solo](src/round433/Seed-Rally-86-433-Fleet-Solo.html)
+[Latest progress](https://github.com/kimaiden1408/seed-rally-86/tree/models/progress) · [Current round](src/round434/README.md) · [Build 434 Solo](src/round434/Seed-Rally-86-434-Fleet-Solo.html)
 
 Open the downloaded HTML file in a browser to play that round. The [public game](https://kimaiden1408.github.io/seed-rally-86/) follows a separate release schedule.
 
 | Build | What changed | Review | Play offline |
 |---|---|---|---|
+| [434 · Veloce HR body and lighting](src/round434/README.md) | Inspect the formed wheel openings, curved headlamps, separate fog and turn lights, wing repeaters and wraparound rear lenses. The four additional driving lamps now sit in a removable tray across the grille. | [Compare views](src/round434/study.html) | [Solo](src/round434/Seed-Rally-86-434-Fleet-Solo.html) |
 | [433 · Corbeau Maxi body and lighting](src/round433/README.md) | Inspect the lower wheel arches, sliding glass, paired bumper lamps and recessed tail covers. | [Compare views](src/round433/study.html) | [Solo](src/round433/Seed-Rally-86-433-Fleet-Solo.html) |
 | [432 · Bantam 6X body and lighting](src/round432/README.md) | Inspect the tapered rear wing, folded wheel housings, amber lamp returns and removable six-lamp rack. | [Compare views](src/round432/study.html) | [Solo](src/round432/Seed-Rally-86-432-Fleet-Solo.html) |
 | [431 · Tasman 6R body and lighting](src/round431/README.md) | Inspect the swept wings, recessed indicators, curved glass, single mirror and four-light night pod. | [Compare views](src/round431/study.html) | [Solo](src/round431/Seed-Rally-86-431-Fleet-Solo.html) |

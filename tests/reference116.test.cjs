@@ -1220,3 +1220,43 @@ test('Escort mirror bead is a closed outward-facing surface on both doors',()=>{
     for(const reverse of edges.values())assert.ok(edges.has(reverse),'open rim');
   }
 });
+
+test('Veloce rear moulding partitions red, amber and passive reflector without holes',()=>{
+  const optic=new Function('clipConvex',
+    part('function evoStack251(', 'function evoSeal434(')+'return evoOptic434;')(clipConvex);
+  const area=p=>Math.abs(p.reduce((a,q,i)=>a+side([0,0],q,p[(i+1)%p.length]),0))/2;
+  for(const sd of [1,-1]){
+    const base=lens113.veloce_hr;
+    const rec={cells:base},q=optic({},sd,'tail',.262,.267,rec);
+    assert.equal(base.length,3);
+    assert.deepEqual(rec.facets.map(f=>rec.cells[f.index][0]),['tref','tred','tamb','tred']);
+    assert.equal(rec.facets[0].bulb,false);
+    assert.equal(rec.optics.tamb,'veAmber');
+    let sum=0;
+    for(const [i,f] of rec.facets.entries()){
+      assert.ok(area(f.poly)>.004);
+      sum+=area(f.poly);
+      for(const b of rec.facets.slice(i+1))assert.ok(area(clipConvex(f.poly,b.poly))<1e-11);
+      if(f.bulb)assert.ok(Number.isFinite(f2BendAt(q.bend,...f.bulb)));
+    }
+    assert.ok(Math.abs(sum-area(q.shape()))<1e-11);
+  }
+});
+
+test('Veloce front lamps keep distinct optical depths and the smaller fog cup at both resolutions',()=>{
+  const optic=new Function(part('function dome408(', 'function roundFace408(')+
+    part('function bowl427(', 'function collar427(')+
+    part('function evoStack251(', 'function evoSeal434(')+'return evoOptic434;')();
+  for(const fine of [true,false])for(const sd of [1,-1]){
+    const parts=[['head',.134],['head',.124],['fog',.055]].map(([kind,w])=>{
+      const rec={},v=optic({fine},sd,kind,w,0,rec);
+      assert.ok(v.sides>=16&&v.sides===rec.dome408.sides);
+      assert.ok(rec.dome408.rake*sd>0);
+      return rec;
+    });
+    const [a,b,c]=parts;
+    assert.equal(new Set(parts.map(x=>x.face)).size,3);
+    assert.ok(a.dome408.rise>b.dome408.rise&&b.dome408.rise>c.dome408.rise);
+    assert.ok(b.reflectorDepth>a.reflectorDepth&&a.reflectorDepth>c.reflectorDepth);
+  }
+});
