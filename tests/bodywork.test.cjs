@@ -650,7 +650,27 @@ test('Tasman 6R · the front lid sits in a channel between the lamp housings',()
     assert.ok(r[11][1]>r[19][1]&&r[11][0]>r[14][0]);
     assert.ok(r[14][1]<r[19][1]);
   }
-  assert.ok(row(-728,true).pts[11][1]-row(-728,true).pts[19][1]>200);
+  // The raked beam now sits behind the bumper corner. The wing passes
+  // below the retainer at its foot and rises to the glass at its crown.
+  const stations431=[-777,-765,-749,-728,-704,-682,-661,-638,-611,-568,-510];
+  for(const [i,u] of stations431.entries()){
+    const pts=row(u,true).pts;
+    assert.ok(pts[11][1]>pts[19][1]&&pts[11][0]>pts[14][0]);
+    if(i)assert.ok(pts[11][1]>row(stations431[i-1],true).pts[11][1]);
+  }
+  const foot=row(-728,true).pts, crest=row(-611,true).pts;
+  assert.ok(foot[11][1]-foot[19][1]<12);
+  assert.ok(crest[11][1]-crest[19][1]>155);
+  assert.ok(crest[11][1]>780&&Math.abs(crest[11][0]-617)<3);
+  // The centre edge of the curved pressing is narrower than the two
+  // front wings 107 mm behind it. Check both sections independently.
+  const tip=row(-827,true).pts;
+  assert.equal(Math.max(...tip.filter(v=>v[2]===-827).map(v=>v[0])),406);
+  const a=tip[7],b=row(-813,true).pts[7];
+  assert.ok(a[2]<-720&&b[2]>-720);
+  const section=a[0]+(b[0]-a[0])*(-720-a[2])/(b[2]-a[2]);
+  assert.ok(Math.abs(section-730)<1);
+  assert.deepEqual(row(1320,true).pts[14],[522,1266,1329]);
   for(const [u,y] of tasman.keHood)assert.equal(row(u,true).pts[19][1],y);
 });
 
