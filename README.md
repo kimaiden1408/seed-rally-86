@@ -1,11 +1,12 @@
-# Seed Rally 86 · Build 435
+# Seed Rally 86 · Build 436
 
-[Latest progress](https://github.com/kimaiden1408/seed-rally-86/tree/models/progress) · [Current round](src/round435/README.md) · [Build 435 Solo](src/round435/Seed-Rally-86-435-Fleet-Solo.html)
+[Latest progress](https://github.com/kimaiden1408/seed-rally-86/tree/models/progress) · [Current round](src/round436/README.md) · [Build 436 Solo](src/round436/Seed-Rally-86-436-Fleet-Solo.html)
 
 Open the downloaded HTML file in a browser to play that round. The [public game](https://kimaiden1408.github.io/seed-rally-86/) follows a separate release schedule.
 
 | Build | What changed | Review | Play offline |
 |---|---|---|---|
+| [436 · Acrobat 2T body and lighting](src/round436/README.md) | Inspect the curved lamp seats, working wing indicators, brake light and bonnet spots. | [Compare views](src/round436/study.html) | [Solo](src/round436/Seed-Rally-86-436-Fleet-Solo.html) |
 | [435 · Sentai GT4 body and lighting](src/round435/README.md) | Inspect the revised liftback glass, moving headlamps and four-lamp bonnet carrier. | [Compare views](src/round435/study.html) | [Solo](src/round435/Seed-Rally-86-435-Fleet-Solo.html) |
 | [434 · Veloce HR body and lighting](src/round434/README.md) | Inspect the formed wheel openings, curved headlamps, separate fog and turn lights, wing repeaters and wraparound rear lenses. The four additional driving lamps now sit in a removable tray across the grille. | [Compare views](src/round434/study.html) | [Solo](src/round434/Seed-Rally-86-434-Fleet-Solo.html) |
 | [433 · Corbeau Maxi body and lighting](src/round433/README.md) | Inspect the lower wheel arches, sliding glass, paired bumper lamps and recessed tail covers. | [Compare views](src/round433/study.html) | [Solo](src/round433/Seed-Rally-86-433-Fleet-Solo.html) |
