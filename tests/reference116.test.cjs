@@ -1289,3 +1289,28 @@ test('Veloce front lamps keep distinct optical depths and the smaller fog cup at
     assert.ok(b.reflectorDepth>a.reflectorDepth&&a.reflectorDepth>c.reflectorDepth);
   }
 });
+
+test('Escort corner and tail glass have mirrored lateral returns and an unbroken optical chart',()=>{
+  for(const rear of [false,true]){
+    const {bend:r,w,h}=rsLens272(1,rear),{bend:l}=rsLens272(-1,rear);
+    const at=(field,u,v)=>f2BendAt(field,u,v);
+    const start=-w/2,end=w/2;
+    const length=at(r.arc,end,0)-at(r.arc,start,0);
+    assert.ok(length>w*1.18);
+    const top=h*.41;
+    assert.ok(at(r.lateral,end,top)<-.003);
+    assert.ok(Math.abs(at(r.lateral,start,top))<.0001);
+    let prev=0;
+    for(let i=0;i<=40;i++){
+      const u=start+i*w/40;
+      const arc=at(r.arc,u,0)-at(r.arc,start,0);
+      if(i)assert.ok(arc>prev);
+      prev=arc;
+      assert.ok(Math.abs(arc-(at(l.arc,end,0)-at(l.arc,-u,0)))<1e-8);
+      for(const y of [-top,0,top]){
+        assert.ok(Math.abs(at(r,u,y)-at(l,-u,y))<1e-8);
+        assert.ok(Math.abs(at(r.lateral,u,y)+at(l.lateral,-u,y))<1e-8);
+      }
+    }
+  }
+});
