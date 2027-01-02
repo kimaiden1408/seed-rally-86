@@ -1,11 +1,12 @@
-# Seed Rally 86 · Build 424
+# Seed Rally 86 · Build 425
 
-[Latest progress](https://github.com/kimaiden1408/seed-rally-86/tree/models/progress) · [Current round](src/round424/README.md) · [Build 424 Solo](src/round424/Seed-Rally-86-424-Fleet-Solo.html)
+[Latest progress](https://github.com/kimaiden1408/seed-rally-86/tree/models/progress) · [Current round](src/round425/README.md) · [Build 425 Solo](src/round425/Seed-Rally-86-425-Fleet-Solo.html)
 
 Open the downloaded HTML file in a browser to play that round. The [public game](https://kimaiden1408.github.io/seed-rally-86/) follows a separate release schedule.
 
 | Build | What changed | Review | Play offline |
 |---|---|---|---|
+| [425 · Ballista V10 body and lighting](src/round425/README.md) | Rolled wing edges, seated pylons, recessed side ducts, a rounded airbox and one shaped rain lamp in the lower plane. | [Compare views](src/round425/study.html) | [Solo](src/round425/Seed-Rally-86-425-Fleet-Solo.html) |
 | [424 · Palanquin 25D body and lights](src/round424/README.md) | The standard roof has a curved windscreen header. The two sliders carry their own handles. A stepped grille, deeply set fog lamps, swept headlight housings and two rear corner clusters with formed lenses follow the early van. | [Compare views](src/round424/study.html) | [Solo](src/round424/Seed-Rally-86-424-Fleet-Solo.html) |
 | [423 · Limber 4x4 body and lights](src/round423/README.md) | The three windscreen blades park at the top of the glass. A folded step, arch return and curved wing mirror follow the two-door utility body. The round headlights sit behind rolled rings alongside half-shielded amber lamps. | [Compare views](src/round423/study.html) | [Solo](src/round423/Seed-Rally-86-423-Fleet-Solo.html) |
 | [422 · Caisson 6x6 body and lighting](src/round422/README.md) | Curved pressed wings, separate sealed-beam and shielded indicator housings, rear carriers, grille reveals and dual-wheel tread. | [Compare views](src/round422/study.html) | [Solo](src/round422/Seed-Rally-86-422-Fleet-Solo.html) |

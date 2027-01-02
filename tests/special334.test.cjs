@@ -124,3 +124,41 @@ test('A single visible secondary bone at the second or third corner keeps the wh
   assert.equal(low.geometry.attributes.skinWeight,source.attributes.skinWeight);
   q.gpPilot.dispose();source.dispose();
 });
+
+test('Ballista carries one curved, replaceable rain lamp seated inside the lower plane',()=>{
+  const floor=new Function('profileRim409',[
+    get('const f2Oct = ','\n'),
+    get('function gp334Floor(','\n}'),
+    'return gp334Floor'
+  ].join('\n'));
+  const lamps=[],frames=[],casings=[],tips=[],skip=()=>{};
+  let group;
+  const build=floor((buffer,lens,depth)=>frames.push({lens,depth,group}));
+  build({
+    s:{begin:skip,end:skip},C:{},lamps,exTips:tips,
+    part:(name,tag)=>group=tag,pipe:skip,box:skip,join:skip,cap:skip,plate:skip,
+    mirror:a=>a.slice().reverse().map(([x,y])=>[-x,y]),
+    z:a=>1.652-a,ring:(d,loop)=>loop.map(([x,y])=>[x,y,1.652-d]),
+    closed:(rows,col,a,b,k)=>{if(group==='gpRain')casings.push({rows,k})}
+  });
+  assert.equal(lamps.length,1);
+  assert.equal(frames.length,1);
+  const [lens]=lamps;
+  assert.equal(lens.kind,'rfog');
+  assert.equal(frames[0].lens,lens);
+  assert.equal(frames[0].group,'gpRain');
+  assert.deepEqual(lens.n,[0,0,-1]);
+  assert.equal(lens.p[0],0);
+  assert.equal(lens.poly.length,8);
+  assert.equal(tips.length,2);
+  const {us,vs,d}=lens.bend;
+  assert.equal(vs.length,d.length);
+  assert.ok(d.every(row=>row.length===us.length&&row.every(Number.isFinite)));
+  const depths=d.flat(),rim=casings.find(q=>q.k==='lamp seat').rows.at(-1);
+  assert.ok(Math.max(...depths)-Math.min(...depths)>.003);
+  const air=rim[0][2]-lens.p[2];
+  assert.ok(air+Math.min(...depths)>0);
+  assert.ok(air+Math.max(...d[0])<frames[0].depth);
+  assert.ok(rim.every(([x])=>Math.abs(x)<.05));
+  assert.ok(Math.max(...us)<Math.max(...rim.map(q=>q[0])));
+});
