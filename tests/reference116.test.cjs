@@ -595,11 +595,39 @@ test('Hiryu screen bows taper towards the roof without crossing adjacent section
     }
   }
   const bow=z=>Math.round((at(rows.find(r=>r[0]===z),0)[2]-z)*1000);
-  const rake=rows.filter(row=>row[0]>=.166);
-  assert.deepEqual([rake[0][0],rake.at(-1)[0],...d.hatchGlass].map(bow),[35,16,-20,-68]);
+  const rake=rows.filter(row=>row[0]>=.151);
+  assert.deepEqual([rake[0][0],rake.at(-1)[0],...d.hatchGlass].map(bow),[78,38,-32,-84]);
   const [base,head]=[at(rake[0],0),at(rake.at(-1),0)];
-  assert.ok(Math.abs(base[2]-head[2]-.612)<1e-6);
-  assert.ok(Math.abs(head[1]-base[1]-.406)<1e-6);
+  assert.ok(Math.abs(base[2]-head[2]-.627)<1e-6);
+  assert.ok(Math.abs(head[1]-base[1]-.388)<1e-6);
+});
+
+test('Hiryu glass follows the posts and stays convex from centre to corner',()=>{
+  const d=fit(cars.find(s=>s.id==='hiryu_18t')),offset=-.1638;
+  for(const [sign,start,end,count] of [[1,.151,.738,10],[-1,...d.hatchGlass,11]]){
+    const span=d.sail284.filter(([z])=>sign*(z-start)>=0&&sign*(end-z)>=0);
+    if(sign>0)span.reverse();
+    assert.equal(span.length,count);
+    const rows=span.map(([z,,,w,h,,c])=>{
+      const row=Array.from({length:19},(_,i)=>bgCrown284(z,w,h,c,(i-9)/9,offset));
+      assert.deepEqual(row[0],[-w,h,z+offset]);
+      assert.deepEqual(row[18],[w,h,z+offset]);
+      return row;
+    });
+    const top=rows[0][9],foot=rows.at(-1)[9];
+    const run=(foot[2]-top[2])*sign,fall=top[1]-foot[1];
+    let lastWidth=0,lastWrap=0;
+    for(const row of rows){
+      const width=row[18][0],wrap=(row[9][2]-row[18][2])*sign;
+      assert.ok(width>lastWidth&&wrap>lastWrap);
+      const lift=row.map(([,y,z])=>((y-row[0][1])*run+(z-row[0][2])*sign*fall)/Math.hypot(run,fall));
+      assert.ok(lift[9]>.032&&lift[9]<.064);
+      for(let j=1;j<row.length-1;j++)
+        assert.ok(lift[j]*2>lift[j-1]+lift[j+1],'inflection across the glass');
+      lastWidth=width;
+      lastWrap=wrap;
+    }
+  }
 });
 
 test('Hiryu waist rolls into the tail while the arch lip clears the wheel opening',()=>{
@@ -627,7 +655,7 @@ test('Hiryu rear quarters taper into the lamp band below the swept rear glass',(
   const [a,b]=d.hatchGlass.map(z=>d.sail284.find(r=>r[0]===z));
   const centre=([z,,,w,h,,c])=>bgCrown284(z,w,h,c,0,0);
   const run=centre(a)[2]-centre(b)[2],fall=centre(a)[1]-centre(b)[1];
-  assert.ok(Math.abs(run-.455)<1e-6&&Math.abs(fall-.351)<1e-6);
+  assert.ok(Math.abs(run-.438)<1e-6&&Math.abs(fall-.342)<1e-6);
   assert.ok(b[3]-a[3]>.15&&b[4]>.89&&b[4]<.9);
   const [,door,quarter]=d.windows.map(q=>q.pts);
   const top=pts=>Math.min(...pts.filter(([,y])=>y>1.28).map(([z])=>z));

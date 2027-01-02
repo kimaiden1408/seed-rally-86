@@ -1,11 +1,12 @@
-# Seed Rally 86 · Build 443
+# Seed Rally 86 · Build 444
 
-[Latest progress](https://github.com/kimaiden1408/seed-rally-86/tree/models/progress) · [Current round](src/round443/README.md) · [Build 443 Solo](src/round443/Seed-Rally-86-443-Fleet-Solo.html)
+[Latest progress](https://github.com/kimaiden1408/seed-rally-86/tree/models/progress) · [Current round](src/round444/README.md) · [Build 444 Solo](src/round444/Seed-Rally-86-444-Fleet-Solo.html)
 
 Open the downloaded HTML file in a browser to play that round. The [public game](https://kimaiden1408.github.io/seed-rally-86/) follows a separate release schedule.
 
 | Build | What changed | Review | Play offline |
 |---|---|---|---|
+| [444 · Hiryu 18T curved glass and liftgate seals](src/round444/README.md) | Compare the windscreen and curved rear glass across two builds. | [Compare views](src/round444/study.html) | [Solo](src/round444/Seed-Rally-86-444-Fleet-Solo.html) |
 | [443 · Acrobat 2T curved glass and seated wipers](src/round443/README.md) | Compare the new screen shapes and inspect the rounded seals. | [Compare views](src/round443/study.html) | [Solo](src/round443/Seed-Rally-86-443-Fleet-Solo.html) |
 | [442 · Esker KR glass, lamp pods and corner returns](src/round442/README.md) | Inspect the curved screens, lamp supports, bonnet and hatch glass. | [Compare views](src/round442/study.html) | [Solo](src/round442/Seed-Rally-86-442-Fleet-Solo.html) |
 | [441 · Hiryu 18T glass, lamp bar and visor](src/round441/README.md) | Inspect the curved screens, roof spoiler, hatch stop lamp and paired uprights. | [Compare views](src/round441/study.html) | [Solo](src/round441/Seed-Rally-86-441-Fleet-Solo.html) |
