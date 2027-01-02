@@ -1,11 +1,12 @@
-# Seed Rally 86 · Build 429
+# Seed Rally 86 · Build 430
 
-[Latest progress](https://github.com/kimaiden1408/seed-rally-86/tree/models/progress) · [Current round](src/round429/README.md) · [Build 429 Solo](src/round429/Seed-Rally-86-429-Fleet-Solo.html)
+[Latest progress](https://github.com/kimaiden1408/seed-rally-86/tree/models/progress) · [Current round](src/round430/README.md) · [Build 430 Solo](src/round430/Seed-Rally-86-430-Fleet-Solo.html)
 
 Open the downloaded HTML file in a browser to play that round. The [public game](https://kimaiden1408.github.io/seed-rally-86/) follows a separate release schedule.
 
 | Build | What changed | Review | Play offline |
 |---|---|---|---|
+| [430 · Mamba TC body and lighting](src/round430/README.md) | Inspect the twin headlamps, roof scoop, sliding glass, flared wing mounts and separate rear reflectors. | [Compare views](src/round430/study.html) | [Solo](src/round430/Seed-Rally-86-430-Fleet-Solo.html) |
 | [429 · Halberd X4 body and lighting](src/round429/README.md) | Reformed clamshell, screen, door furniture, returned aprons, rear bridge and 4-lamp stage rack. | [Compare views](src/round429/study.html) | [Solo](src/round429/Seed-Rally-86-429-Fleet-Solo.html) |
 | [428 · Petrel M4 body and lighting](src/round428/README.md) | The shaped rear cluster, wing supports, side ducts and revised nose meet the second evolution shell. | [Compare views](src/round428/study.html) | [Solo](src/round428/Seed-Rally-86-428-Fleet-Solo.html) |
 | [427 · Vespera SC clamshells and optics](src/round427/README.md) | Curved clamshells, individual lamp wells and a revised twin-blister roof on the 1984 competition coupe. | [Compare views](src/round427/study.html) | [Solo](src/round427/Seed-Rally-86-427-Fleet-Solo.html) |

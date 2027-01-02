@@ -503,11 +503,11 @@ test('Mamba TC · raked B posts separate the moving door pane from the quarter g
   }
   assert.deepEqual(d.aero.map(a=>a[0]),['worksBody107','coachwork108']);
 });
-test('Mamba TC · vertical rear lights have two red cells below the separate amber lens',()=>{
+test('Mamba TC · rear stop and amber cups share a raised passive red reflector',()=>{
   const rear=cells.mamba_tc;
-  assert.deepEqual(rear.map(q=>q.slice(0,2)),[['tred','tail'],['tred','tail'],['tamb','none']]);
+  assert.deepEqual(rear.map(q=>q.slice(0,2)),[['tred','tail'],['tref','none'],['tamb','none']]);
   assert.ok(rear.every(q=>q[2]===0&&q[3]===1));
-  assert.deepEqual(rear.map(q=>q[5]),[.4,.626,1]);
+  assert.deepEqual(rear.map(q=>q[5]),[.388,.612,1]);
 });
 
 test('Mamba TC · the rear inlet leaves the quarter light clear at the shoulder',()=>{
@@ -545,22 +545,37 @@ test('Mamba TC · inner and outer reflectors fit in the cowl with separate beam 
 });
 
 test('Mamba TC · the three rear cells share a convex lens with a raised centre',()=>{
-  const optic=new Function(section('function mambaLens236(','function seams108(')+'return mambaLens236;')();
-  const {shape,bend}=optic(.113,.185),p=shape();
+  const optic=new Function(section('function clipConvex(','\n}')+'\n}\n'+
+    section('function mambaLens236(','function seams108(')+'return stack430;')();
+  const rec={kind:'tail',p:[.696,.72,-2],n:[0,0,-1],w:.116,h:.182,cells:cells.mamba_tc};
+  const {shape,bend}=optic(rec,rec.w,rec.h),p=shape();
   assert.equal(p.length,16);
   for(let i=0;i<p.length;i++){
     const [x,y]=p[i],[a,b]=p[(i+1)%p.length],[c,d]=p[(i+2)%p.length];
     assert.ok((a-x)*(d-b)-(b-y)*(c-a)>0);
     assert.ok(Math.abs(x)<bend.us.at(-1)&&Math.abs(y)<bend.vs.at(-1));
   }
-  const [lower,centre,upper]=bend.d;
+  const lower=bend.d[0],centre=bend.d[(bend.d.length-1)/2],upper=bend.d.at(-1);
   assert.deepEqual(lower,upper);
-  assert.equal(centre[0],centre[2]);
-  assert.ok(centre[1]>centre[0]&&centre[1]>lower[1]);
-  const pieces=segments([{kind:'tail',p:[.697,.711,-2],n:[0,0,-1],
-    poly:p,w:.113,h:.185,cells:cells.mamba_tc,bend}]);
-  assert.deepEqual(pieces.map(s=>s.cell),['tred','tred','tamb']);
-  for(let i=1;i<pieces.length;i++)assert.equal(pieces[i-1].y1,pieces[i].y0);
+  for(const row of bend.d)assert.deepEqual(row,[...row].reverse());
+  const m=(centre.length-1)/2;
+  assert.ok(centre[m]>centre[0]&&centre[m]>lower[m]&&centre[m]>.012);
+  const pieces=segments([{...rec,poly:p,bend}]);
+  assert.deepEqual(pieces.filter(s=>s.bulb).map(s=>s.cell),['tred','tamb']);
+  const reflex=pieces.filter(s=>s.cell==='tref');
+  assert.equal(reflex.length,1);
+  assert.equal(reflex[0].bulb,false);
+  assert.equal(reflex[0].g,kinds.none);
+  assert.ok(reflex[0].x1-reflex[0].x0<rec.w*.65);
+  // Verify that the narrow shoulders of both colours meet the reflector
+  // on each side and cover the entire rounded outline.
+  assert.equal(pieces.length,7);
+  const area=q=>q.reduce((a,[x,y],i)=>{
+    const [u,v]=q[(i+1)%q.length];return a+x*v-y*u;
+  },0)/2;
+  assert.ok(pieces.every(s=>area(s.poly)>0));
+  const outline=p.map(q=>q.map(v=>+v.toFixed(4)));
+  assert.ok(Math.abs(pieces.reduce((a,s)=>a+area(s.poly),0)-area(outline))<1e-10);
 });
 
 const coupe911=new Function(
