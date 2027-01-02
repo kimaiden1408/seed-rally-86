@@ -359,7 +359,9 @@ for(const [id,kit] of Object.entries(kits))for(const kind of ['head','tail']){
       const a=lamps[i-i%2],b=lamps[i-i%2+1];
       near(a.p[0],-b.p[0]);
       near(a.p[2],b.p[2]);
-      assert.deepEqual(l.cells.map(q=>q[1]),rear?[id==='esker_kr'?'rfog':'tail','rev','none','tail']:['main','head','none']);
+      const back=[id==='esker_kr'?'rfog':'tail','rev','none','tail'];
+      if(id==='quintel_20')back.push('rfog');
+      assert.deepEqual(l.cells.map(q=>q[1]),rear?back:['main','head','none']);
       if(spec.circles){
         // The gap between the two lenses is part of the dark carrier.
         const total=(q)=>q.reduce((sum,{poly})=>sum+area(poly)*1e6,0);
@@ -539,7 +541,7 @@ test('Quintel 2.0 pre-facelift lenses follow the corners and split the dark rear
     }
   }
   const tail=fold({axles:[[1.2775],[-1.2775]],zr:-2.0375},true,k.tail);
-  assert.deepEqual(tail.cells.map(q=>q[1]),['tail','rev','none','tail']);
+  assert.deepEqual(tail.cells.map(q=>q[1]),['tail','rev','none','tail','rfog']);
   assert.equal(tail.cuts[1][2],tail.cuts[2][1]);
   for(const cut of tail.cuts.slice(1,3))assert.deepEqual(cut.slice(3,5),[tail.cuts[0][4],tail.cuts[3][3]]);
 });
@@ -924,8 +926,8 @@ test('Setback preserves the steering-column pivot and clamps only tunnel levers'
   }
 });
 
-test('Esker kit lenses retain source depths and assign one bulb per chamber on both sides',()=>{
-  const k=kits.esker_kr;
+for(const [model,k] of [['Esker',kits.esker_kr],['Quintel',kits.quintel_20]])
+test(model+' kit lenses retain source depths and assign one bulb per chamber on both sides',()=>{
   for(const [rear,shape] of [[false,k.head],[true,k.tail]]){
     const lamps=[],c={axles:[[1.29],[-1.29]],mir,headF:[],occupyF:noop,occupyR:noop,body:sink,
       addLamp:(id,p,n,r,w,h,opts)=>lamps.push({id,p,n,...opts})};
@@ -947,5 +949,55 @@ test('Esker kit lenses retain source depths and assign one bulb per chamber on b
       }
       if(rear)assert.deepEqual([...new Set(l.facets.map(f=>f.optic))],['krRed','krSmoke']);
     }
+  }
+});
+
+test('Quintel rear carrier separates fog, position, turn, reverse and the dual filament',()=>{
+  const signals=new Function([
+    block('const LAMP_KIND =','\n'),
+    block('function signalPoints380(', '\n}')+'\n}',
+    block('function signalCells380(', '\n}')+'\n}',
+    'return {wire:signalCells380,K:LAMP_KIND}'
+  ].join('\n'))();
+  const {wire,K}=signals,lamps=[];
+  const c={axles:[[.9709],[-1.5841]],mir,headF:[],occupyF:noop,occupyR:noop,body:sink,
+    addLamp:(kind,p,n,r,w,h,opts)=>lamps.push({kind,p,n,...opts})};
+  lens(c,true,{tail:fold(c,true,kits.quintel_20.tail)});
+  for(const l of lamps){
+    const faces=l.facets.map(f=>{
+      const [cell,kind]=l.cells[f.index];
+      return {...f,l,cell,g:K[kind]};
+    });
+    wire({num380:19},faces);
+    const sockets=faces.filter(s=>s.bulb).sort((a,b)=>a.index-b.index);
+    const flash=l.p[0]>0?K.turnL:K.turnR;
+    assert.deepEqual(sockets.map(s=>s.dual380||s.g),[K.tail,K.rev,flash,14,K.rfog]);
+    assert.equal(sockets[3].g,K.tail);
+    const pos=s=>Math.abs(l.p[0]+s.bulb[0]);
+    const [tail,rev,turn,stop,fog]=sockets;
+    assert.ok(pos(fog)<pos(tail)&&pos(rev)<pos(turn)&&pos(turn)<pos(stop));
+    assert.ok(fog.bulb[1]<rev.bulb[1]&&tail.bulb[1]<turn.bulb[1]);
+    for(const s of faces)assert.equal(s.dual380===14,s.index===3);
+  }
+});
+
+test('Quintel braking uses only the outer filament in the shared tail housing',()=>{
+  const map=new Function('THREE',[
+    block('const LAMP_KIND =','\n'),
+    block('function circuitMap379(', '\n}')+'\n}',
+    'return circuitMap379'
+  ].join('\n'))({Vector3:class {},Quaternion:class {}});
+  const l={n:[0,0,-1]},rig={_glow:{geometry:{attributes:{}}}};
+  const position={l,g:3,cell:'tred',point379:8};
+  const outer={l,g:3,cell:'tround',point379:24,dual380:14};
+  for(const order of [[position,outer],[outer,position]]){
+    const {groups,split}=map(rig,order);
+    assert.equal(split,true);
+    const points=i=>groups[i].fixtures.flatMap(f=>f.indices).sort((a,b)=>a-b);
+    assert.equal(groups[3].fixtures.length,1);
+    assert.equal(groups[9].fixtures.length,1);
+    assert.deepEqual(points(3),[8,24]);
+    assert.deepEqual(points(9),[24]);
+    assert.ok(groups[9].fixtures.every(f=>f.l===l));
   }
 });
